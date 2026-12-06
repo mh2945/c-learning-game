@@ -1,0 +1,38 @@
+id: c03-q-compound-fill
+type: fill-blank
+concepts: [c03.assign]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  복합 대입은 `glue`의 지금 값과 {{b}}를 그 연산자로 계산한 결과를 다시 `glue`에 넣습니다. 예를 들어 `glue -= {{b}};`는 `glue = glue - {{b}};`와 같습니다. `glue`의 처음 값은 {{a}}이므로 보기마다 {{a}}와 {{b}}를 그 연산자로 계산한 값이 찍힙니다. `/=`는 `int`끼리 나누므로 몫의 소수점 아래를 버리고, `%=`는 나머지만 남깁니다. 보기마다 찍히는 값이 모두 다르며, 목표 출력 {{output}}이 나오는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int glue = {{a}};
+      glue ____ {{b}};
+      printf("%d\n", glue);
+      return 0;
+  }
+params:
+  a: { int: [20, 60] }
+  b: { int: [3, 9] }
+  good: { pick: ['+=', '-=', '*=', '/=', '%='] }
+  bad1: { pick: ['+=', '-=', '*=', '/=', '%='] }
+  bad2: { pick: ['+=', '-=', '*=', '/=', '%='] }
+  bad3: { pick: ['+=', '-=', '*=', '/=', '%='] }
+constraints:
+  - a / b != a % b
+  - good != bad1
+  - good != bad2
+  - good != bad3
+  - bad1 != bad2
+  - bad1 != bad3
+  - bad2 != bad3
+options: ['{{good}}', '{{bad1}}', '{{bad2}}', '{{bad3}}']
+answer: 0
+variants: 8

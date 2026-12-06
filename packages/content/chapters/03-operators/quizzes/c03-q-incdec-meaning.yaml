@@ -1,0 +1,50 @@
+id: c03-q-incdec-meaning
+type: mcq
+concepts: [c03.incdec]
+source: https://en.cppreference.com/w/c/language/operator_incdec
+variants:
+  - prompt: 다음 프로그램은 무엇을 출력합니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int ticket = 4;
+          int shown = ticket++;
+          printf("%d %d\n", shown, ticket);
+          return 0;
+      }
+    explain: |
+      후위 증가 `ticket++`가 식에 내놓는 값은 1을 더하기 전의 값입니다. 그래서 `shown`에는 4가 들어갑니다. 그와 별도로 `ticket`은 1 커져 5가 되므로 출력은 `4 5`입니다. 변수에 1을 더하는 일은 전위와 후위가 같고, 다른 것은 식에 내놓는 값뿐입니다.
+    options:
+      - 4 5
+      - 5 5
+      - 4 4
+      - 5 4
+    answer: 0
+  - prompt: 다음 프로그램은 무엇을 출력합니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int ticket = 4;
+          int shown = --ticket;
+          printf("%d %d\n", shown, ticket);
+          return 0;
+      }
+    explain: |
+      전위 감소 `--ticket`은 `ticket`에서 1을 뺀 뒤의 값을 식에 내놓습니다. `--ticket`은 `ticket -= 1`과 같습니다. 그래서 `ticket`은 3이 되고 `shown`에도 3이 들어가 출력은 `3 3`입니다. 후위 `ticket--`였다면 `shown`에는 빼기 전의 값 4가 들어가 `4 3`이 찍혔을 것입니다.
+    options:
+      - 3 3
+      - 4 3
+      - 3 4
+      - 4 4
+    answer: 0
+  - prompt: 식 안에서 `x++`와 `++x`가 내놓는 값에 대한 설명으로 옳은 것은 무엇입니까?
+    explain: |
+      둘 다 `x`에 1을 더합니다. 다른 것은 식에 내놓는 값입니다. 후위 `x++`는 더하기 전의 `x` 값을, 전위 `++x`는 1을 더한 뒤의 값을 내놓습니다. 예를 들어 `x`가 7일 때 `x++`의 값은 7이고 `++x`의 값은 8이며, 어느 쪽이든 그 뒤에 `x`는 8입니다.
+    options:
+      - x++는 1을 더하기 전의 값을, ++x는 1을 더한 뒤의 값을 내놓습니다
+      - x++는 1을 더한 뒤의 값을, ++x는 1을 더하기 전의 값을 내놓습니다
+      - 둘 다 1을 더한 뒤의 값을 내놓습니다
+      - x++는 x를 바꾸지 않고 x + 1이라는 값만 내놓습니다
+    answer: 0

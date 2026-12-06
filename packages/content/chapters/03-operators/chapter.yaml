@@ -9,6 +9,10 @@ concepts:
     name: 정수 나눗셈과 나머지
   - id: c03.precedence
     name: 우선순위와 결합 방향
+  - id: c03.assign
+    name: 대입과 복합 대입
+  - id: c03.incdec
+    name: 증감 연산자
 nodes:
   - id: c03-lesson-arith
     kind: lesson
@@ -34,3 +38,27 @@ nodes:
     title: 작업 시간 나누기
     requires: [c03-quiz-arith]
     missionId: c03-m-time-split
+  - id: c03-lesson-assign
+    kind: lesson
+    title: 대입과 증감
+    requires: [c03-quiz-arith]
+    file: lessons/02-assign.md
+  - id: c03-quiz-assign
+    kind: quiz
+    title: 대입 연습
+    requires: [c03-lesson-assign]
+    templateIds:
+      - c03-q-incdec-meaning
+      - c03-q-unsequenced
+      - c03-q-compound
+      - c03-q-postfix-print
+      - c03-q-assign-chain
+      - c03-q-compound-fill
+      - c03-q-postfix-bug
+      - c03-q-plus-assign-bug
+    setSize: 5
+  - id: c03-mission-stock
+    kind: mission
+    title: 활자 재고
+    requires: [c03-quiz-assign]
+    missionId: c03-m-stock
