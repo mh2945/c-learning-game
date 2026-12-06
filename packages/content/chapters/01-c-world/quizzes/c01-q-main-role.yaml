@@ -1,0 +1,40 @@
+id: c01-q-main-role
+type: mcq
+concepts: [c01.structure]
+source: https://en.cppreference.com/w/c/language/main_function
+variants:
+  - prompt: C 프로그램을 실행하면 어디서부터 실행이 시작됩니까?
+    explain: |
+      실행은 언제나 `main` 함수에서 시작합니다. `main`이 파일의 맨 위에 있지 않아도, 앞에 다른 함수가 먼저 정의되어 있어도 마찬가지입니다.
+    options:
+      - main 함수
+      - 파일의 첫째 줄
+      - 파일에서 가장 먼저 정의된 함수
+      - stdio.h 헤더 안의 코드
+    answer: 0
+  - prompt: "`main` 함수 끝의 `return 0;`은 무슨 뜻입니까?"
+    explain: |
+      `main`이 돌려준 값은 프로그램을 실행한 쪽(운영체제 등)에 전달됩니다. 0은 프로그램이 정상적으로 끝났다는 뜻입니다. 화면에 0을 출력하는 것이 아닙니다.
+    options:
+      - 프로그램이 정상적으로 끝났다고 실행한 쪽에 알립니다
+      - 화면에 0을 출력합니다
+      - main 함수를 처음부터 다시 실행합니다
+      - 프로그램에 오류가 있었다고 알립니다
+    answer: 0
+  - prompt: 다음 프로그램은 무엇을 출력합니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("A\n");
+          return 0;
+          printf("B\n");
+      }
+    explain: |
+      `main`에서 `return`을 실행하면 `main`이 끝나고, 그와 함께 프로그램도 끝납니다. 그래서 `return 0;` 아래의 `printf("B\n");`은 실행되지 않고 `A`만 출력됩니다.
+    options:
+      - A만 출력합니다
+      - A와 B를 한 줄씩 출력합니다
+      - B만 출력합니다
+      - 아무것도 출력하지 않습니다
+    answer: 0

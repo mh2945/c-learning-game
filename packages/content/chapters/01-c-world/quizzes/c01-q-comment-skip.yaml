@@ -1,0 +1,31 @@
+id: c01-q-comment-skip
+type: predict-output
+concepts: [c01.comment]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  주석 안에 있는 `printf`는 실행되지 않습니다. `//`는 그 자리부터 줄 끝까지를 주석으로 만들므로, 같은 줄에서 `//` 앞에 있는 코드는 그대로 실행됩니다. `/*`와 `*/` 사이는 여러 줄이라도 모두 주석입니다. 주석 밖의 `printf`만 위에서부터 차례로 실행되므로 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("{{a}}\n"); // printf("{{b}}\n");
+      {{p}}printf("{{c}}\n");
+      /* printf("{{d}}\n");
+      printf("{{e}}\n"); */
+      printf("{{f}}\n");
+      return 0;
+  }
+params:
+  a: { int: [10, 29] }
+  b: { int: [30, 39] }
+  p: { pick: ['// ', ''] }
+  c: { int: [40, 59] }
+  d: { int: [60, 69] }
+  e: { int: [70, 79] }
+  f: { int: [80, 99] }
+variants: 8

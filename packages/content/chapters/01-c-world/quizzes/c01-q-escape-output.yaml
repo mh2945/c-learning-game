@@ -1,0 +1,27 @@
+id: c01-q-escape-output
+type: predict-output
+concepts: [c01.printf]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까? 탭 문자는 공백으로 바꾸지 말고 탭 문자로 쓰십시오.
+explain: |
+  `\t`는 탭 문자 하나로, `\n`은 줄바꿈으로 바뀌어 출력됩니다. 역슬래시와 그 뒤의 글자가 화면에 그대로 찍히지는 않습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("{{a}}{{x}}{{b}}{{y}}{{c}}\n");
+      return 0;
+  }
+params:
+  a: { pick: [ink, pen, cap] }
+  b: { pick: [type, font, mark] }
+  c: { pick: [page, line, sheet] }
+  x: { pick: ['\t', '\n'] }
+  y: { pick: ['\t', '\n'] }
+constraints:
+  - 'x == "\t" || y == "\t"'
+variants: 8

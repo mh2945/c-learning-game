@@ -1,0 +1,51 @@
+id: c01-q-comment-hides-code
+type: find-bug
+concepts: [c01.comment, c01.printf]
+prompt: |
+  다음 프로그램은 아래 세 줄을 출력해야 하는데, 한 줄이 빠진 채로 출력됩니다. 고쳐야 할 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `/*` 주석은 `*/`를 만나야 끝납니다. 설명 주석 하나가 `*/`로 닫히지 않아서, 그 아래의 `printf` 줄까지 주석이 되었습니다. 주석은 다음 주석의 `*/`에서야 끝납니다. 출력이 빠진 `printf` 줄이 아니라 닫히지 않은 주석 줄을 고쳐야 합니다. 그 줄 끝에 `*/`를 붙이면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      /* 체력을 출력합니다{{e1}}
+      printf("HP {{a}}\n");
+      /* 마력을 출력합니다{{e2}}
+      printf("MP {{b}}\n");
+      /* 레벨을 출력합니다{{e3}}
+      printf("LV {{c}}\n");
+      /* 프로그램을 마칩니다 */
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      /* 체력을 출력합니다 */
+      printf("HP {{a}}\n");
+      /* 마력을 출력합니다 */
+      printf("MP {{b}}\n");
+      /* 레벨을 출력합니다 */
+      printf("LV {{c}}\n");
+      /* 프로그램을 마칩니다 */
+      return 0;
+  }
+params:
+  e1: { pick: [' */', ''] }
+  e2: { pick: [' */', ''] }
+  e3: { pick: [' */', ''] }
+  a: { int: [20, 99] }
+  b: { int: [10, 50] }
+  c: { int: [1, 9] }
+constraints:
+  - (e1 == '') + (e2 == '') + (e3 == '') == 1
+variants: 8

@@ -1,0 +1,23 @@
+id: c01-q-dec-to-hex
+type: predict-output
+concepts: [c01.radix, c01.printf]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  `%x`는 부호 없는 정수를 16진수로 찍습니다. 그래서 넘기는 수 뒤에 `u`를 붙였습니다. 10부터 15까지는 16진수 한 자리 a부터 f로 씁니다. 16부터 255까지의 수는 16진수 두 자리가 되며, 16으로 나눈 몫이 왼쪽 자리, 나머지가 오른쪽 자리입니다. `%x`는 a~f를 소문자로 찍고, 앞에 `0x`를 붙이지 않습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("%x\n", {{a}}u);
+      printf("%x\n", {{b}}u);
+      return 0;
+  }
+params:
+  a: { int: [10, 15] }
+  b: { int: [26, 255] }
+variants: 8
