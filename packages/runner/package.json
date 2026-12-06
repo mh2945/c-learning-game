@@ -1,0 +1,21 @@
+{
+  "name": "@clg/runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@clg/core": "*",
+    "@yowasp/clang": "22.0.0-git20695-13"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0"
+  }
+}
