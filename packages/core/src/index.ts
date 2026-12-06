@@ -1,5 +1,5 @@
-export { createRng, type Rng } from './rng';
-export { compareOutput, normalizeOutput, type CompareMode } from './grading';
+export * from './rng';
+export * from './grading';
 export * from './schema/ids';
 export * from './schema/content';
 export * from './schema/run';
@@ -14,3 +14,4 @@ export * from './quiz';
 export * from './battle';
 export * from './save/schema';
 export * from './save/save';
+export * from './game';

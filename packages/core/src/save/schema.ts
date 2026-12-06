@@ -72,7 +72,7 @@ export type SaveData = z.infer<typeof saveSchema>;
 
 // Compile-time guards: schema drift away from the domain interfaces breaks typecheck.
 type Assert<T extends true> = T;
-export type _SchemaMatchesDomain = [
+type _SchemaMatchesDomain = [
   Assert<SaveData['review']['cards'][string] extends ReviewCard ? true : false>,
   Assert<SaveData['review']['streak'] extends StreakState ? true : false>,
   Assert<SaveData['progress']['quizHistory'] extends QuizHistory ? true : false>,
