@@ -1,0 +1,15 @@
+id: c01-q-double
+type: predict-output
+concepts: [c01.basics]
+prompt: 다음 프로그램의 출력은 무엇입니까?
+explain: 값을 2배 하므로 출력은 {{output}}입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+    printf("%d\n", {{a}} * 2);
+    return 0;
+  }
+params:
+  a: { int: [10, 99] }
+variants: 6

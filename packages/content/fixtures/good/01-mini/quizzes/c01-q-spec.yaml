@@ -1,0 +1,17 @@
+id: c01-q-spec
+type: fill-blank
+concepts: [c01.basics]
+prompt: 정수를 십진수로 출력하려면 빈칸에 무엇을 써야 합니까? 출력은 {{output}}이어야 합니다.
+explain: "%d는 정수를 십진수로 출력합니다. 출력은 {{output}}입니다."
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+    printf("____\n", {{a}});
+    return 0;
+  }
+params:
+  a: { int: [16, 99] }
+options: ["%d", "%x"]
+answer: 0
+variants: 6

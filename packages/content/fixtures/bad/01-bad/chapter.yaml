@@ -1,0 +1,19 @@
+id: c01
+order: 1
+title: 오류 시험용 챕터
+draft: true
+concepts:
+  - id: c01.basics
+    name: 기본 출력
+nodes:
+  - id: c01-quiz
+    kind: quiz
+    title: 오류 퀴즈
+    requires: []
+    templateIds: [c01-q-ub, c01-q-same, c01-q-two-lines, c01-q-mcq]
+    setSize: 4
+  - id: c01-mission
+    kind: mission
+    title: 나쁜 미션
+    requires: [c01-quiz]
+    missionId: c01-m-bad

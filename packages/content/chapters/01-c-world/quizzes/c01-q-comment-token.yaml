@@ -1,0 +1,31 @@
+id: c01-q-comment-token
+type: fill-blank
+concepts: [c01.comment]
+prompt: |
+  빈칸에 기호를 넣어 프로그램이 아래와 같이 출력하게 하려고 합니다. 빈칸에 알맞은 것은 무엇입니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `//`는 그 줄 끝까지만 주석으로 만들고, `/*`는 `*/`를 만날 때까지 여러 줄을 주석으로 만듭니다. 마지막 `printf` 줄 끝의 `// */`는 `//` 주석일 때는 그냥 주석이지만, `/*` 주석 안에서는 주석을 닫는 `*/`가 됩니다. 따라서 목표 출력을 내는 기호는 `{{good}}`입니다. 나머지 두 보기(`#`, `--`)는 C의 주석 기호가 아니므로 이 자리에 쓰면 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("{{a}}\n");
+      ____ printf("{{b}}\n");
+      printf("{{c}}\n"); // */
+      return 0;
+  }
+params:
+  a: { int: [10, 39] }
+  b: { int: [40, 69] }
+  c: { int: [70, 99] }
+  good: { pick: ['//', '/*'] }
+  bad: { pick: ['//', '/*'] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', '#', '--']
+answer: 0
+variants: 8

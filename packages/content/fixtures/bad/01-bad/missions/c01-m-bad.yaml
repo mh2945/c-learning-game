@@ -1,0 +1,23 @@
+id: c01-m-bad
+concepts: [c01.basics]
+title: 이미 끝난 미션
+prompt: hi를 한 줄 출력하는 프로그램을 작성하십시오.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+    printf("hi\n");
+    return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+    printf("hi\n");
+    return 0;
+  }
+hints:
+  - printf 함수를 사용합니다.
+tests:
+  - expected: hi
+    visible: true

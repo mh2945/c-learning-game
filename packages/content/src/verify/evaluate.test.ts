@@ -1,0 +1,263 @@
+import { describe, expect, it } from 'vitest';
+import type { Chapter, MissionId, RunResponse, TemplateId } from '@clg/core';
+import type { DraftVariant, ExpandedTemplate } from '../expand/expand.ts';
+import type { LoadedContent, Located } from '../source/load.ts';
+import type { MissionSource } from '../source/schema.ts';
+import { evaluate } from './evaluate.ts';
+import { planJobs } from './jobs.ts';
+
+const compile = { ok: true, diagnostics: [], durationMs: 1 };
+const res = (stdout: string, exitCode = 0, durationMs = 5) => ({
+  passed: null as boolean | null,
+  stdout,
+  stderr: '',
+  exitCode: exitCode as number | null,
+  outcome: 'ok' as const,
+  durationMs,
+});
+const ok = (stdout: string, exitCode = 0, durationMs = 5): RunResponse => ({ compile, results: [res(stdout, exitCode, durationMs)] });
+const crash = (reason: string): RunResponse => ({
+  compile,
+  results: [{ ...res(''), outcome: 'crash', exitCode: null, crashReason: reason }],
+});
+const cfail = (message: string): RunResponse => ({
+  compile: { ok: false, diagnostics: [{ line: 1, column: 1, severity: 'error', message }], durationMs: 1 },
+  results: [],
+});
+/** 미션 실행 결과: passed 배열대로 테스트 결과를 만든다. */
+const mres = (passed: boolean[], durationMs = 5): RunResponse => ({
+  compile,
+  results: passed.map((p) => ({ ...res('x', 0, durationMs), passed: p })),
+});
+
+const T = (id: string) => id as TemplateId;
+const tpl = (id: string, type: ExpandedTemplate['type'], variants: DraftVariant[]): Record<TemplateId, Located<ExpandedTemplate>> => ({
+  [T(id)]: { file: `${id}.yaml`, value: { id: T(id), type, concepts: [], variants } },
+});
+const emptyContent = (): LoadedContent => ({ chapters: [], templates: {}, missions: {}, bosses: {} });
+const predict = (code: string, a = 5): DraftVariant => ({
+  type: 'predict-output', params: { a }, prompt: 'p', explain: '출력: {{output}}', code,
+});
+
+/** 계획된 job마다 fn(id)를 결과로 채워 평가한다. */
+function run(content: LoadedContent, expanded: Record<TemplateId, Located<ExpandedTemplate>>, fn: (id: string) => RunResponse) {
+  const results = new Map(planJobs(content, expanded).map((j) => [j.id, fn(j.id)]));
+  return evaluate(content, expanded, results);
+}
+const msgs = (e: { issues: { level: string; message: string }[] }, level = 'error') =>
+  e.issues.filter((i) => i.level === level).map((i) => i.message);
+
+describe('predict-output', () => {
+  it('keeps raw stdout as expected and fills {{output}}', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), () => ok('42\n'));
+    expect(e.issues).toEqual([]);
+    const v = e.templates[T('t-p')]?.variants[0];
+    expect(v).toMatchObject({ expected: '42\n', explain: '출력: 42' });
+  });
+
+  it('flags -O0/-O2 differences and drops the template', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), (id) => (id.endsWith('O2') ? ok('1\n') : ok('0\n')));
+    expect(msgs(e)[0]).toContain('미정의 동작');
+    expect(e.templates[T('t-p')]).toBeUndefined();
+    expect(e.issues[0]?.where).toContain('변형 0 (a=5)');
+  });
+
+  it('flags an -O2-only compile failure', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), (id) => (id.endsWith('O2') ? cfail('w') : ok('1\n')));
+    expect(msgs(e)[0]).toContain('-Werror');
+  });
+
+  it('reports a crash with its reason', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), () => crash('0으로 나눔: x'));
+    expect(msgs(e)[0]).toContain('0으로 나눔');
+    expect(msgs(e)[0]).toContain('crash');
+  });
+
+  it('reports the compile error message', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), () => cfail('expected ;'));
+    expect(msgs(e)[0]).toBe('컴파일되지 않습니다: expected ;');
+  });
+
+  it('flags empty output', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), () => ok(' \n'));
+    expect(msgs(e)[0]).toContain('비어 있습니다');
+  });
+
+  it('warns when two variants have the same answer, without dropping the template', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c1', 1), predict('c2', 2)]), () => ok('7\n'));
+    expect(msgs(e, 'warning')).toEqual(['변형 0와 1의 정답이 같습니다']);
+    expect(e.templates[T('t-p')]).toBeDefined();
+  });
+
+  it('names the right variants in the duplicate warning when an earlier variant fails', () => {
+    const e = run(
+      emptyContent(),
+      tpl('t-p', 'predict-output', [predict('k0', 0), predict('k1', 1), predict('k2', 2)]),
+      (id) => ok(id.startsWith('t-p#0') ? '' : '7' + String.fromCharCode(10)),
+    );
+    expect(msgs(e, 'warning')).toEqual(['변형 1와 2의 정답이 같습니다']);
+  });
+
+  it('rejects #pragma in the code', () => {
+    const code = '#pragma clang diagnostic ignored "-Wall"\nint main(void){return 0;}';
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(code)]), () => ok('1\n'));
+    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+    expect(e.issues[0]?.where).toContain('변형 0 (a=5)');
+    expect(e.templates[T('t-p')]).toBeUndefined();
+  });
+});
+
+describe('fill-blank', () => {
+  const fb = (options = ['5', '6', '7']): DraftVariant => ({
+    type: 'fill-blank', params: { a: 5 }, prompt: '값은 {{output}}', explain: 'e {{output}}', code: 'x = ____;', options, answer: 0,
+  });
+  const byId = (wrong: RunResponse) => (id: string) => (id.includes('/option') ? wrong : ok('5\n'));
+
+  it('fills the output and keeps the blank', () => {
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb()]), byId(ok('6\n')));
+    expect(e.issues).toEqual([]);
+    expect(e.templates[T('t-f')]?.variants[0]).toMatchObject({ prompt: '값은 5', explain: 'e 5', code: 'x = ____;' });
+  });
+
+  it('flags a wrong option that prints the same output (lenient)', () => {
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb(['5', '6', '7'])]), byId(ok('5 \n')));
+    expect(msgs(e)[0]).toContain('"6"');
+    expect(e.templates[T('t-f')]).toBeUndefined();
+  });
+
+  it('accepts a wrong option that fails to compile', () => {
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb()]), byId(cfail('x')));
+    expect(e.issues).toEqual([]);
+  });
+
+  it('warns on identical variants', () => {
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb(), fb()]), byId(ok('6\n')));
+    expect(msgs(e, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
+  });
+});
+
+describe('find-bug', () => {
+  const fx = (code: string, fixed: string): DraftVariant => ({
+    type: 'find-bug', params: { a: 5 }, prompt: '{{output}}', explain: 'e', code, fixed,
+  });
+  const lines = (n: number, at: number, mark: string) =>
+    Array.from({ length: n }, (_, i) => (i + 1 === at ? mark : `l${i + 1}`)).join('\n');
+  const byId = (buggy: RunResponse) => (id: string) => (id.includes('/buggy') ? buggy : ok('3\n'));
+
+  it('records the differing line as bugLine', () => {
+    const e = run(emptyContent(), tpl('t-b', 'find-bug', [fx(lines(6, 4, 'bad'), lines(6, 4, 'good'))]), byId(ok('9\n')));
+    expect(e.issues).toEqual([]);
+    expect(e.templates[T('t-b')]?.variants[0]).toMatchObject({ bugLine: 4, prompt: '3' });
+  });
+
+  it('requires exactly one differing line', () => {
+    const two = fx('a\nb\nc', 'x\nb\ny');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [two]), byId(ok('9\n'))))[0]).toContain('한 줄만');
+    const len = fx('a\nb', 'a\nb\nc');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [len]), byId(ok('9\n'))))[0]).toContain('한 줄만');
+  });
+
+  it('flags a buggy program with the same output, but accepts one that fails to compile', () => {
+    const v = fx('a\nbad', 'a\ngood');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(ok('3\n'))))[0]).toContain('같은 출력');
+    expect(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(cfail('x'))).issues).toEqual([]);
+  });
+});
+
+describe('mcq', () => {
+  it('passes variants through unchanged', () => {
+    const v: DraftVariant = { type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 1 };
+    const e = run(emptyContent(), tpl('t-m', 'mcq', [v]), () => { throw new Error('unused'); });
+    expect(e.templates[T('t-m')]?.variants).toEqual([v]);
+  });
+});
+
+describe('missions', () => {
+  const mission = (solution = 'sol', tests = [{ stdin: '1', expected: '1', visible: true, mode: 'lenient' as const }]): LoadedContent => {
+    const m: MissionSource = { id: 'c01-m-a' as MissionId, concepts: [], title: 't', prompt: 'p', starter: 'start', solution, hints: ['h'], tests };
+    return { ...emptyContent(), missions: { [m.id]: { file: 'm.yaml', value: m } } };
+  };
+  const good = (id: string, n = 1, dur = 5): RunResponse => (id.includes('/starter') ? mres(Array(n).fill(false)) : mres(Array(n).fill(true), dur));
+
+  it('accepts a good mission and strips the solution', () => {
+    const e = run(mission(), {}, good);
+    expect(e.issues).toEqual([]);
+    const m = e.missions['c01-m-a' as MissionId];
+    expect(m).toBeDefined();
+    expect('solution' in (m as object)).toBe(false);
+    expect(m?.tests[0]).toEqual({ stdin: '1', expected: '1', visible: true, mode: 'lenient' });
+  });
+
+  it('flags a starter that already passes', () => {
+    const e = run(mission(), {}, () => mres([true]));
+    expect(msgs(e)[0]).toContain('시작 코드가 이미');
+    expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+
+  it('flags a starter that does not compile', () => {
+    const e = run(mission(), {}, (id) => (id.includes('/starter') ? cfail('x') : good(id)));
+    expect(msgs(e)).toEqual(['시작 코드가 컴파일되지 않습니다']);
+  });
+
+  it('flags a solution failing a test, naming the first failing test', () => {
+    const t = (stdin: string) => ({ stdin, expected: '1', visible: true, mode: 'lenient' as const });
+    const e = run(mission('sol', [t('1'), t('2')]), {}, (id) =>
+      id.includes('/starter') ? mres([false, false]) : { compile, results: [{ ...res('x'), passed: true }, { ...res('x'), passed: false, outcome: 'timeout' as const }] },
+    );
+    expect(msgs(e)[0]).toBe('모범답안이 테스트를 통과하지 못합니다: 테스트 1 (timeout)');
+  });
+
+  it('flags a solution failing under -O2 -Werror', () => {
+    const e = run(mission(), {}, (id) => (id.endsWith('solution/O2') ? cfail('w') : good(id)));
+    expect(msgs(e)[0]).toContain('-O2 -Werror에서');
+  });
+
+  it('warns about slow tests', () => {
+    const e = run(mission(), {}, (id) => good(id, 1, 1500));
+    expect(msgs(e, 'warning')[0]).toContain('절반');
+    expect(e.missions['c01-m-a' as MissionId]).toBeDefined();
+  });
+
+  it('warns about tests with equal stdin', () => {
+    const t = { stdin: 's', expected: '1', visible: true, mode: 'lenient' as const };
+    const e = run(mission('sol', [t, t]), {}, (id) => good(id, 2));
+    expect(msgs(e, 'warning')).toEqual(['테스트 0와 1의 입력이 같습니다']);
+  });
+
+  it('rejects _Pragma in the solution', () => {
+    const e = run(mission('_Pragma("clang diagnostic ignored \\"-Wall\\"")'), {}, good);
+    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+    expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+});
+
+describe('lesson blocks', () => {
+  const lesson = (body: string): LoadedContent => ({
+    ...emptyContent(),
+    chapters: [
+      {
+        file: '01-x/chapter.yaml',
+        draft: false,
+        chapter: { id: 'c01', order: 1, title: 't', concepts: [], nodes: [{ id: 'c01-lesson-a', title: 'l', requires: [], kind: 'lesson', body }] } as unknown as Chapter,
+        lessonFiles: { 'c01-lesson-a': '01-x/lessons/a.md' } as never,
+      },
+    ],
+  });
+
+  it('names the lesson file, block number and line when O0 and O2 differ', () => {
+    const e = run(lesson('x\n\n```c\nint a;\n```\n'), {}, (id) => (id.endsWith('O2') ? ok('1') : ok('0')));
+    expect(e.issues[0]?.where).toBe('01-x/lessons/a.md 코드 블록 1 (3행)');
+    expect(e.issues[0]?.message).toContain('미정의 동작');
+  });
+
+  it('rejects "#  pragma once" in a block', () => {
+    const e = run(lesson('```c\n#  pragma once\nint a;\n```\n'), {}, () => ok('1'));
+    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+  });
+});
+
+describe('missing results', () => {
+  it('throws when a planned job has no result', () => {
+    expect(() => evaluate(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), new Map())).toThrow();
+  });
+});

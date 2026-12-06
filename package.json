@@ -14,7 +14,10 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "check": "npm run lint && npm run typecheck && npm test && node scripts/check-node-load.mjs"
+    "check": "npm run lint && npm run typecheck && npm test && node scripts/check-node-load.mjs && npm run verify:content && npm run verify:originality",
+    "build:content": "node packages/content/src/cli/content.ts build",
+    "verify:content": "node packages/content/src/cli/content.ts verify --strict",
+    "verify:originality": "node packages/content/src/cli/originality.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

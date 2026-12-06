@@ -1,0 +1,13 @@
+id: c01-q-concept
+type: mcq
+concepts: [c01.basics]
+source: https://en.cppreference.com/w/c/io/fprintf
+variants:
+  - prompt: 화면에 서식을 맞춰 출력하는 함수는 무엇입니까?
+    explain: printf가 서식 문자열에 따라 출력합니다.
+    options: [printf, scanf, malloc]
+    answer: 0
+  - prompt: 정수를 십진수로 출력하는 서식 지정자는 무엇입니까?
+    explain: "%d가 정수를 십진수로 출력합니다."
+    options: ["%d", "%s"]
+    answer: 0

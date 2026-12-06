@@ -1,0 +1,44 @@
+id: c01-q-missing-semicolon
+type: find-bug
+concepts: [c01.structure]
+prompt: |
+  다음 프로그램은 아래와 같이 출력하려고 만들었지만 컴파일되지 않습니다. 고쳐야 할 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  C의 문장은 세미콜론(`;`)으로 끝나야 합니다. 세미콜론이 빠진 줄이 있으면 컴파일러는 그 문장이 어디서 끝나는지 알 수 없어 오류를 냅니다. 그 줄 끝에 세미콜론을 붙이면 프로그램이 컴파일되고 다음과 같이 출력합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("{{a}}\n"){{s1}}
+      printf("{{b}}\n"){{s2}}
+      printf("{{c}}\n"){{s3}}
+      return 0{{s4}}
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("{{a}}\n");
+      printf("{{b}}\n");
+      printf("{{c}}\n");
+      return 0;
+  }
+params:
+  s1: { pick: [';', ''] }
+  s2: { pick: [';', ''] }
+  a: { int: [1, 9] }
+  b: { int: [10, 99] }
+  c: { int: [100, 999] }
+  s3: { pick: [';', ''] }
+  s4: { pick: [';', ''] }
+constraints:
+  - (s1 == '') + (s2 == '') + (s3 == '') + (s4 == '') == 1
+variants: 8

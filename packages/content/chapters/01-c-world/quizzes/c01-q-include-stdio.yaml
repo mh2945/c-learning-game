@@ -1,0 +1,37 @@
+id: c01-q-include-stdio
+type: mcq
+concepts: [c01.structure, c01.printf]
+source: https://en.cppreference.com/w/c/io/fprintf
+variants:
+  - prompt: "`printf` 함수의 선언이 들어 있는 표준 헤더는 무엇입니까?"
+    explain: |
+      `printf`는 표준 입출력 헤더 `<stdio.h>`에 선언되어 있습니다. 이름의 stdio는 standard input/output(표준 입출력)을 줄인 말입니다.
+    options:
+      - <stdio.h>
+      - <stdlib.h>
+      - <string.h>
+      - <math.h>
+    answer: 0
+  - prompt: 다음 프로그램에서 `printf`를 쓰려면 맨 위에 어떤 줄을 추가해야 합니까?
+    code: |
+      int main(void) {
+          printf("hello\n");
+          return 0;
+      }
+    explain: |
+      헤더는 `#include` 뒤에 헤더 이름을 꺾쇠괄호로 감싸서 들여옵니다. `#` 기호를 빠뜨리거나 꺾쇠괄호를 빼면 컴파일러가 알아듣지 못하고, `#define`은 헤더를 들여오는 지시문이 아닙니다.
+    options:
+      - "#include <stdio.h>"
+      - "#include stdio.h"
+      - include <stdio.h>
+      - "#define <stdio.h>"
+    answer: 0
+  - prompt: 프로그램 맨 위의 `#include <stdio.h>`를 지우면 어떤 문제가 생깁니까?
+    explain: |
+      `printf`의 선언은 `<stdio.h>`에 들어 있습니다. 이 줄을 지우면 컴파일러는 `printf`가 어떤 함수인지 알 수 없어 컴파일 단계에서 문제를 알립니다. `main`이나 주석과는 관계가 없습니다.
+    options:
+      - 컴파일러가 printf의 선언을 알 수 없게 됩니다
+      - main 함수가 실행되지 않습니다
+      - 주석이 모두 코드로 바뀝니다
+      - 아무 문제도 생기지 않습니다
+    answer: 0
