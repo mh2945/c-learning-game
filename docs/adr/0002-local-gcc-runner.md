@@ -1,7 +1,7 @@
 # ADR-0002: 코드 채점은 로컬 gcc 실행기 (교체 가능한 CodeRunner)
 
 **Date**: 2026-12-06
-**Status**: accepted
+**Status**: superseded by [ADR-0004](0004-wasm-sandbox-runner.md) — 스마트 앱 컨트롤이 gcc가 만든 exe 실행을 차단해 WebAssembly 샌드박스로 바꿨다. 아래 보안 장치는 ADR-0004의 대비책(Node HTTP 서버)에서만 쓴다.
 **Deciders**: 사용자 (인터뷰: "혼합: 퀴즈 + 로컬 gcc"), Claude (제안)
 
 ## Context

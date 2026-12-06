@@ -2,7 +2,7 @@
 
 - 작성일: 2026-12-06
 - 상태: 사용자 승인 (인터뷰 + 계획 승인), builder-check 반영 완료 (§13)
-- 관련 ADR: [0001 스택](../../adr/0001-web-react-canvas-monorepo.md), [0002 gcc 실행기](../../adr/0002-local-gcc-runner.md), [0003 저장 방식](../../adr/0003-localstorage-save.md)
+- 관련 ADR: [0001 스택](../../adr/0001-web-react-canvas-monorepo.md), [0002 gcc 실행기](../../adr/0002-local-gcc-runner.md), [0003 저장 방식](../../adr/0003-localstorage-save.md), [0004 WebAssembly 실행기](../../adr/0004-wasm-sandbox-runner.md) (0002 대체)
 - 구현 계획: [M0+M1 기반·core](../plans/2026-12-06-m0-m1-foundation-core.md) (M2 실행기, M3 콘텐츠, M4 웹 계획은 앞 단계 완료 후 실제 인터페이스 기준으로 작성)
 
 ## 1. 의도와 이유
@@ -12,14 +12,14 @@ C 언어를 "읽고 끝나는" 공부가 아니라, 직접 코드를 써 보고 
 - **1차 사용자: 사용자 본인 (자기 학습).** 설명은 간결하게, 실제로 코드를 작성하는 비중은 높게 한다.
 - **2차 사용자: 이후 프로그래밍 입문자.** 그래서 처음부터 다음 두 가지를 지킨다.
   - 콘텐츠를 데이터로 분리한다. 엔진을 수정하지 않고 챕터를 추가할 수 있게 한다.
-  - 코드 실행기를 교체할 수 있게 둔다. 지금은 로컬 gcc를 쓰고, 나중에 WASM이나 원격 실행으로 바꿀 수 있다.
+  - 코드 실행기를 교체할 수 있게 둔다. 지금은 브라우저 안의 WebAssembly 컴파일러를 쓰고(ADR-0004), 필요하면 원격 실행으로 바꿀 수 있다.
 - **이후 확장**: C 7~22장, C++ 트랙(같은 엔진에 콘텐츠만 추가), AI 튜터.
 
 ## 2. 목표 / 비목표 / 반목표
 
 **목표 (MVP)**
 - C 1~6장을 게임으로 처음부터 끝까지 진행할 수 있다. 흐름은 월드맵 → 레슨 → 퀴즈 → 코딩 미션 → 보스전이다.
-- 실제 C 코드를 작성해서 로컬 gcc로 컴파일·채점받는다. 컴파일 에러에는 한국어 해설이 붙는다.
+- 실제 C 코드를 작성해서 브라우저 안의 clang(WebAssembly)으로 컴파일·채점받는다. 컴파일 에러에는 한국어 해설이 붙는다.
 - 캐릭터가 성장한다. 레벨, 개념별 숙련도, 보스 보상(외형·칭호)이 있다.
 - 매일 복습 퀘스트(간격 반복)와 연속 학습일(스트릭)이 있다.
 - 진행도가 저장되고, JSON으로 내보내기·가져오기를 할 수 있다.
@@ -40,10 +40,10 @@ C 언어를 "읽고 끝나는" 공부가 아니라, 직접 코드를 써 보고 
 
 ## 3. 제약
 
-- Windows 11, Node 26, 로컬 전용이다. C 컴파일러가 아직 없어 MSYS2 ucrt64 gcc를 설치해야 한다. 설치는 사용자 확인 후 진행한다.
+- Windows 11, Node 26, 로컬 전용이다. 스마트 앱 컨트롤이 켜져 있어 새로 만든 exe는 실행되지 않는다. 그래서 C 코드는 WebAssembly로 컴파일해 샌드박스에서 실행한다(ADR-0004).
 - 커리큘럼은 「씹어먹는 C 언어」(modoocode, ©이재범)의 **장 순서와 주제만** 참고한다. 설명, 예제, 문제는 모두 새로 쓰고 cppreference와 C11 표준으로 검증한다. PDF는 저장소에 넣지 않는다.
 - 언어 표준은 C11이다. UI와 콘텐츠는 한국어로 쓴다.
-- MinGW에는 AddressSanitizer와 UBSan이 없다. 미정의 동작은 콘텐츠 검증에서 따로 걸러낸다(§8).
+- WebAssembly 대상에는 AddressSanitizer와 UBSan이 없다. 미정의 동작은 콘텐츠 검증에서 따로 걸러낸다(§8). wasm32에서 포인터와 `size_t`는 4바이트다.
 
 ## 4. 검토한 접근 방식
 
@@ -54,7 +54,7 @@ C 언어를 "읽고 끝나는" 공부가 아니라, 직접 코드를 써 보고 
 | 바닐라 TS + Canvas | 의존성이 가장 적다 | 퀴즈, 메뉴, 에디터를 모두 손으로 만들어야 한다 | 기각 |
 | Godot / 터미널(TUI) | (엔진 기능 / 가벼움) | 사용자가 웹을 선택했다 | 기각 |
 
-코드 채점은 **퀴즈(즉시 채점)와 로컬 gcc 미션을 섞는 방식**으로 정했다. 브라우저에서 WASM으로 컴파일하는 방식은 무겁거나 C의 일부만 지원한다. 퀴즈만 두는 방식은 직접 코딩하는 경험이 부족하다. 자세한 내용은 ADR-0002에 있다.
+코드 채점은 **퀴즈(즉시 채점)와 코딩 미션을 섞는 방식**으로 정했다. 퀴즈만 두는 방식은 직접 코딩하는 경험이 부족하다. 처음에는 로컬 gcc로 정했지만(ADR-0002), 스마트 앱 컨트롤이 새 exe 실행을 막아서 완전한 clang을 WebAssembly로 돌리는 방식으로 바꿨다(ADR-0004). 일부 C만 지원하는 인터프리터는 여전히 쓰지 않는다.
 
 진행 프로세스는 superpowers 파이프라인을 뼈대로 하고, ecc 리뷰어와 테스트 도구를 보조로 쓴다. ecc orch-*는 쓰지 않는다. 승인 관문이 겹치고, Playwright MCP가 없기 때문이다.
 
@@ -64,14 +64,14 @@ npm workspaces 모노레포:
 
 ```
 apps/web          Vite + React + TS (127.0.0.1:5173, strictPort)
-apps/runner       Node 로컬 HTTP 서버, gcc 컴파일·실행, 상태 없음
+packages/runner   C → wasm 컴파일(clang WebAssembly)·샌드박스 실행. 브라우저 Web Worker와 Node 공용
 packages/core     순수 TS 게임 로직 (React·Node API 의존 없음)
 packages/content  챕터 YAML/Markdown → 빌드 시 JSON 번들 + zod 검증
 tools/            verify-content, verify-originality, PDF 목차 추출
 docs/             설계 문서, ADR, curriculum.md
 ```
 
-의존 방향: `web → core, content` / `runner → core` (출력 비교 함수 공유) / `content(검증 스크립트) → core`. core는 어디에도 의존하지 않는다.
+의존 방향: `web → core, content, runner` / `runner → core` (출력 비교 함수와 와이어 스키마 공유) / `content(검증 스크립트) → core, runner`. core는 어디에도 의존하지 않는다.
 
 ### 5.1 core 모듈
 
@@ -86,49 +86,33 @@ docs/             설계 문서, ADR, curriculum.md
 | `save` | 세이브 스키마 버전, 마이그레이션, 가져오기 검증 |
 | `ports` | `CodeRunner`, `HintProvider`(AI 튜터 확장 지점), `SaveStore`, `Clock` 인터페이스 |
 
-### 5.2 runner (ADR-0002)
+### 5.2 runner (ADR-0004, ADR-0002 대체)
 
-- **API**
-  - `POST /api/run { code, tests[] | stdin }` → `{ compile: {ok, diagnostics[]}, results[] }`
-  - `GET /api/health` → gcc 버전
-- **보안** (다층 방어)
-  - 실행기와 Vite 모두 127.0.0.1에만 바인딩한다.
-  - **1차 방어는 Origin과 Host 검사다.**
-    - `Origin`은 정확히 `http://127.0.0.1:5173`이어야 한다. Origin이 없거나 다르면 거부한다.
-    - `Host`는 `127.0.0.1:<port>` 또는 `localhost:<port>`만 허용한다. DNS rebinding을 막기 위해서다.
-    - Vite proxy는 원래 Origin을 그대로 전달하도록 설정한다(`changeOrigin: false`, 또는 Origin을 명시적으로 보존).
-  - **`Content-Type: application/json`을 강제한다.** 다른 출처에서 보내는 요청은 사전 확인(preflight)을 거치게 되고, 실행기는 CORS 헤더를 보내지 않으므로 브라우저가 차단한다.
-  - **토큰은 보조 수단이다.** 시작할 때 랜덤 토큰을 만들고 Vite proxy가 `X-Runner-Token`에 넣어 보낸다. Vite를 거치지 않고 실행기 포트로 직접 들어오는 요청을 막는 용도다. 프록시를 거치는 요청은 모두 토큰을 받으므로 토큰만으로는 방어가 되지 않는다.
-  - 요청 본문은 64KB로 제한하고, 작업은 한 번에 하나씩 처리한다(큐).
-  - 보안 테스트: 다른 Origin, Origin 없음, 잘못된 Host, `text/plain` 본문, 토큰 없이 직접 호출하는 경우를 모두 거부하는지 확인한다.
-- **컴파일**
-  - 플래그: `gcc -std=c11 -Wall -Wextra -O0 -static -fdiagnostics-color=never -finput-charset=UTF-8 -fexec-charset=UTF-8`
-  - stdout을 무버퍼(`_IONBF`)로 바꾸는 헬퍼 오브젝트를 함께 링크한다. 그래야 강제 종료돼도 그때까지의 출력이 남는다.
-  - 컴파일은 15초로 제한한다.
-- **실행**
-  - 한 번 컴파일한 exe로 모든 테스트를 실행한다.
-  - 프로세스는 `shell:false, windowsHide:true`로 띄운다.
-  - stdin은 쓴 다음 바로 `end()`해서 입력이 없으면 EOF가 되게 한다.
-  - 실행 제한은 2초다. 초과하면 `taskkill /PID n /T /F`로 프로세스 트리를 종료한다.
-  - 출력은 64KB를 넘으면 종료한다.
-- **정리**
-  - 제출마다 `mkdtemp`로 임시 폴더를 만들고, 삭제할 때 EBUSY에 대비해 재시도한다.
-  - 시작할 때 오래된 임시 폴더를 청소하고 워밍업 컴파일을 한다.
+- **형태**: 환경에 의존하지 않는 패키지 `packages/runner`. core의 `CodeRunner`(`run(RunRequest) → RunResponse`, `health()`)를 구현한다.
+  - 게임은 브라우저 **Web Worker** 안에서 쓴다. 로컬 HTTP 서버가 없으므로 Origin·토큰 같은 네트워크 보안 장치가 필요 없다.
+  - Node(Vitest 테스트, `verify:content`)는 `worker_threads`로 같은 코드를 쓴다.
+  - 대비책: 브라우저 통합이 막히면 같은 패키지를 얇은 Node HTTP 서버로 감싼다. 이때는 ADR-0002의 보안 장치를 적용한다.
+- **컴파일**: `@yowasp/clang`(버전 정확히 고정), `--target=wasm32-wasip1 -std=c11 -Wall -Wextra -O0 -fno-color-diagnostics`. 메모리 상한 약 64MB(링커 옵션). 컴파일러 인스턴스는 Worker 하나에서 재사용하고, 앱이 시작될 때 워밍업 컴파일을 한다. 컴파일은 15초로 제한한다.
+- **실행**: 한 번 컴파일한 wasm으로 모든 테스트를 실행한다.
+  - 직접 만든 최소 WASI preview1 구현 위에서 돌린다. stdin은 미리 넣은 문자열을 읽고 끝나면 EOF다. stdout·stderr는 메모리로 받는다.
+  - 파일 시스템, 네트워크, 프로세스 기능은 없다(`fopen`, `system`은 실패).
+  - 실행 제한은 2초이고, 넘으면 Worker를 종료한다. 출력이 64KB를 넘으면 실행을 끊는다(`output-limit`).
 - **결과 해석**
-  - gcc 진단은 텍스트(`file:line:col: error:`)를 파싱한다.
-  - 자주 나오는 에러 약 20종에 한국어 해설을 붙인다.
-  - Windows 종료 코드를 한국어로 바꾼다: `0xC0000005` 메모리 접근 위반, `0xC0000094` 0으로 나눔, `0xC00000FD` 스택 오버플로.
+  - clang 진단 텍스트(`main.c:line:col: error|warning|note: message`)를 파싱한다. 자주 나오는 에러 약 20종에 한국어 해설을 붙인다.
+  - wasm 트랩을 한국어로 바꾼다: `memory access out of bounds` → 메모리 접근 위반, `integer divide by zero` → 0으로 나눔, `unreachable` → 비정상 종료, 스택 소진 → 스택 오버플로.
   - 경고는 실패로 치지 않는다. 경고가 없으면 "클린 코드" 보너스 XP를 준다.
+  - 테스트는 출력이 core `compareOutput`으로 일치하고 `outcome`이 `ok`일 때 통과다. 종료 코드는 크래시가 아니면 판정에 쓰지 않는다.
+- **보안 테스트**(Vitest): `fopen`/`system`이 실패하는지, 무한 루프가 2초 안팎에 끊기는지, 출력 폭주가 64KB에서 끊기는지, 거대한 메모리 할당이 상한에서 실패하는지 확인한다.
 
 ### 5.3 web 화면
 
 | 화면 | 내용 |
 |---|---|
-| Title | 새 게임, 이어하기, 세이브 내보내기·가져오기. 실행기가 꺼져 있으면 "컴파일러 없음" 배너를 띄운다 |
+| Title | 새 게임, 이어하기, 세이브 내보내기·가져오기. 컴파일러를 처음 불러오는 동안 "컴파일러 준비 중" 상태를 보여준다(불러오기 실패 시 코딩 미션만 잠그고 나머지는 동작) |
 | WorldMap | 픽셀 타일 배경 위에 챕터 노드를 둔다. 각 챕터 안에는 레슨, 퀴즈, 미션, 보스 노드가 있다. 잠김·열림·완료 상태를 표시한다 |
 | Lesson | Markdown을 렌더링한다(raw HTML 금지). 짧은 설명 + 예제 + "직접 실행해 보기" |
 | Quiz | 4종: 객관식, 출력 예측, 빈칸 채우기, 버그 찾기 |
-| Mission | CodeMirror 6(`lang-cpp`)을 쓴다. gcc 진단을 lint 마커로 표시한다. "내 입력으로 실행" 입력란과 제출 버튼을 두고, 테스트 결과는 공개 테스트와 숨김 테스트로 나눠 보여준다 |
+| Mission | CodeMirror 6(`lang-cpp`)을 쓴다. 컴파일러 진단을 lint 마커로 표시한다. "내 입력으로 실행" 입력란과 제출 버튼을 두고, 테스트 결과는 공개 테스트와 숨김 테스트로 나눠 보여준다 |
 | Battle | 320×180 캔버스와 pixelfx(§7)를 쓴다 |
 | Character | 레벨, XP, 개념별 숙련도 스탯, 외형·칭호 |
 | DailyReview | 오늘의 복습 문항과 스트릭 |
@@ -141,7 +125,7 @@ docs/             설계 문서, ADR, curriculum.md
 
 1. 월드맵에서 열린 노드를 고른다.
 2. 레슨을 읽는다(짧게). 그다음 퀴즈로 즉시 채점받고 XP를 조금 얻는다.
-3. 코딩 미션에서 gcc로 채점받고 XP를 크게 얻는다. 관련 개념의 숙련도가 오른다.
+3. 코딩 미션에서 실제로 컴파일·실행해 채점받고 XP를 크게 얻는다. 관련 개념의 숙련도가 오른다.
 4. 챕터의 필수 노드를 모두 완료하면 보스가 열린다. 보스를 격파하면 다음 챕터가 열리고 외형이나 칭호를 보상으로 받는다.
 5. 매일 복습 퀘스트가 나온다. 틀렸던 문항과 오래된 문항이 다시 나오고, 완료하면 스트릭 보상을 받는다.
 
@@ -210,7 +194,7 @@ tests:
 
 **문항 템플릿과 변형**
 
-코드형 문항은 매개변수를 가진 템플릿으로 쓴다. 정답은 사람이 쓰지 않는다. 빌드할 때 변형마다 gcc로 컴파일·실행해서 계산하고, 그 결과를 JSON 번들에 넣는다. 그래서 게임을 실행할 때는 실행기가 필요 없다.
+코드형 문항은 매개변수를 가진 템플릿으로 쓴다. 정답은 사람이 쓰지 않는다. 빌드할 때 변형마다 `packages/runner`(게임과 같은 컴파일러·실행 환경)로 컴파일·실행해서 계산하고, 그 결과를 JSON 번들에 넣는다. 그래서 퀴즈를 낼 때는 컴파일이 필요 없다.
 
 ```yaml
 id: c03-q-int-division          # 영구 ID (복습·세이브는 템플릿 ID 기준)
@@ -276,15 +260,15 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 | 계층 | 도구 | 핵심 |
 |---|---|---|
 | core | Vitest + fast-check, TDD | 세이브 왕복, XP 단조 증가, 정답 시 복습 간격이 줄지 않음, 전투 결정성(시드) |
-| runner | Vitest 통합(실제 gcc) | hello, 무한 루프, 입력 없는 scanf, 출력 폭주, 컴파일 에러, 크래시, 한글 출력, `system("ping -t")`. 시간 초과 범위와 임시 폴더가 비는지 확인한다. gcc가 없으면 skip하고 그 사실을 명확히 경고한다 |
+| runner | Vitest 통합(실제 clang WebAssembly, Node worker_threads) | hello, 무한 루프, 입력 없는 scanf, 출력 폭주, 컴파일 에러, 크래시(메모리 접근·0 나눔·스택), 한글 출력, `system("...")`·`fopen` 실패, 메모리 상한. 시간 초과가 정해진 범위 안에서 동작하는지 확인한다 |
 | content | 스키마 테스트 + `verify:content` + `verify:originality` | 커밋 전에 모두 통과해야 한다 |
 | web | React Testing Library + 가짜 `CodeRunner` | 화면별 상호작용. pixelfx는 마운트·언마운트 생명주기만 확인한다 |
-| E2E | Playwright (webServer가 web과 runner를 함께 띄움) | 골든 패스(새 게임 → 레슨 → 퀴즈 → 미션 → 레벨업 → 보스 → 새로고침 후 유지 → 다음 날 복습, `page.clock` 사용), 실행기가 꺼진 시나리오 |
+| E2E | Playwright (webServer가 Vite를 띄움) | 골든 패스(새 게임 → 레슨 → 퀴즈 → 미션 → 레벨업 → 보스 → 새로고침 후 유지 → 다음 날 복습, `page.clock` 사용), 컴파일러 로딩 실패 시나리오 |
 | 실제 플레이 | claude-in-chrome | 화면, 연출, 한글 폰트, 콘솔 에러 |
 
 ## 11. 마일스톤
 
-- **M0 준비**: gcc 설치(사용자 확인 후), workspaces, TypeScript, Vitest, ESLint
+- **M0 준비**: workspaces, TypeScript, Vitest, ESLint (gcc 설치는 했지만 ADR-0004로 쓰지 않는다)
 - **M1 core**: TDD로 구현
 - **M2 runner**: 구현 후 security-reviewer 리뷰
 - **M3 콘텐츠 파이프라인 + 1장 콘텐츠**
@@ -296,7 +280,7 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 
 - 보스 HP와 피해량, 패배 조건 같은 전투 수치
 - 보스 캐릭터와 월드맵 아트, 화면 레이아웃 세부
-- 한국어 해설을 붙일 gcc 에러 20종 선정
+- 한국어 해설을 붙일 clang 에러 20종 선정
 - pixelfx 이펙트 선택과 팔레트
 - XP와 숙련도 계수 미세 조정 (§6.2는 출발점이다)
 - 외형·칭호 보상 목록
@@ -310,3 +294,4 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 | ADR 파일이 어디 있는가 | 해결됨 | `docs/adr/0001~0003` 작성 완료 |
 | Vite proxy가 토큰을 넣으므로 토큰은 사실상 방어가 아님 | Claude 결정 | Origin/Host 검사와 JSON Content-Type 강제를 1차 방어로 삼고, 토큰은 직접 호출 차단용 보조로 둔다 (§5.2) |
 | 복습 문항은 별도로 쓰는가 | Claude 결정 | 퀴즈 템플릿에 개념 태그를 달아 함께 쓴다 (§6.4) |
+| gcc exe가 스마트 앱 컨트롤에 막힘 (M0 중 발견) | 사용자 결정 + Claude 결정 | 사용자: WebAssembly 실행기. Claude: 서버 없이 브라우저 Web Worker에서 실행, Node와 공용 패키지 (§5.2, ADR-0004) |
