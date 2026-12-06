@@ -174,7 +174,7 @@ describe('loadContent', () => {
     files['01-mini/quizzes/c01-q-a.yaml'] = 'id: c01-q-a\nconcepts: [a\nprompt: x\n';
     const { issues } = loadContent(writeTree(files));
     const issue = errors(issues).find((i) => i.where.startsWith('01-mini/quizzes/c01-q-a.yaml'));
-    expect(issue?.where).toMatch(/c01-q-a\.yaml:\d+$/);
+    expect(issue?.where).toBe('01-mini/quizzes/c01-q-a.yaml:3');
   });
 
   it('reports unknown keys', () => {
