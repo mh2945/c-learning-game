@@ -1,5 +1,6 @@
 import { LessonScreen } from '../screens/lesson/LessonScreen.tsx';
 import { WorldMapScreen } from '../screens/map/WorldMapScreen.tsx';
+import { QuizScreen } from '../screens/quiz/QuizScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
@@ -7,10 +8,9 @@ import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
 // Placeholder titles until Tasks 7–12 give each screen its own component.
-const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title' | 'map' | 'lesson'>, string> = {
+const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title' | 'map' | 'lesson' | 'quiz'>, string> = {
   character: '캐릭터',
   review: '오늘의 복습',
-  quiz: '퀴즈',
   mission: '미션',
   battle: '보스전',
 };
@@ -20,6 +20,7 @@ function ScreenView({ screen }: { screen: Screen }) {
   if (screen.name === 'title') return <TitleScreen />;
   if (screen.name === 'map') return <WorldMapScreen />;
   if (screen.name === 'lesson') return <LessonScreen nodeId={screen.nodeId} />;
+  if (screen.name === 'quiz') return <QuizScreen nodeId={screen.nodeId} />;
   return <TopBar title={SCREEN_TITLES[screen.name]} />;
 }
 
