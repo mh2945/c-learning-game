@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+export const RUN_LIMITS = {
+  codeMaxChars: 32_000,
+  stdinMaxChars: 16_000,
+  expectedMaxChars: 16_000,
+  maxTests: 20,
+} as const;
+
+export const compareModeSchema = z.enum(['exact', 'lenient', 'tokens']);
+
+const runTestSchema = z.strictObject({
+  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
+  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
+  mode: compareModeSchema.default('lenient'),
+});
+
+// strictObject: the runner is a security boundary, unknown keys are rejected.
+export const runRequestSchema = z
+  .strictObject({
+    code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
+    tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
+    stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
+  })
+  .refine((r) => !(r.tests !== undefined && r.stdin !== undefined), {
+    message: 'tests와 stdin은 함께 보낼 수 없습니다',
+  });
+export type RunRequest = z.infer<typeof runRequestSchema>;
+
+export const diagnosticSchema = z.object({
+  line: z.number().int(),
+  column: z.number().int(),
+  severity: z.enum(['error', 'warning', 'note']),
+  message: z.string(),
+  hint: z.string().optional(),
+});
+export type Diagnostic = z.infer<typeof diagnosticSchema>;
+
+export const testRunResultSchema = z.object({
+  passed: z.boolean().nullable(),
+  stdout: z.string(),
+  exitCode: z.number().int().nullable(),
+  outcome: z.enum(['ok', 'timeout', 'crash', 'output-limit']),
+  crashReason: z.string().optional(),
+  durationMs: z.number().nonnegative(),
+});
+export type TestRunResult = z.infer<typeof testRunResultSchema>;
+
+export const runResponseSchema = z.object({
+  compile: z.object({
+    ok: z.boolean(),
+    diagnostics: z.array(diagnosticSchema),
+    durationMs: z.number().nonnegative(),
+  }),
+  results: z.array(testRunResultSchema),
+});
+export type RunResponse = z.infer<typeof runResponseSchema>;
+
+export const runnerHealthSchema = z.object({
+  ok: z.boolean(),
+  compiler: z.string().nullable(),
+});
+export type RunnerHealth = z.infer<typeof runnerHealthSchema>;

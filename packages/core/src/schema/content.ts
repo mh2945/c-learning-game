@@ -7,12 +7,13 @@ import {
   nodeIdSchema,
   templateIdSchema,
 } from './ids';
+import { compareModeSchema } from './run';
 
 export const testCaseSchema = z.object({
   stdin: z.string().default(''),
   expected: z.string(),
   visible: z.boolean().default(false),
-  mode: z.enum(['exact', 'lenient', 'tokens']).default('lenient'),
+  mode: compareModeSchema.default('lenient'),
 });
 export type TestCase = z.infer<typeof testCaseSchema>;
 
