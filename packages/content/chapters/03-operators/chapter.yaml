@@ -13,6 +13,10 @@ concepts:
     name: 대입과 복합 대입
   - id: c03.incdec
     name: 증감 연산자
+  - id: c03.bitwise
+    name: 비트 연산자
+  - id: c03.twos-complement
+    name: 2의 보수
 nodes:
   - id: c03-lesson-arith
     kind: lesson
@@ -62,3 +66,27 @@ nodes:
     title: 활자 재고
     requires: [c03-quiz-assign]
     missionId: c03-m-stock
+  - id: c03-lesson-bits
+    kind: lesson
+    title: 비트와 2의 보수
+    requires: [c03-quiz-assign]
+    file: lessons/03-bits.md
+  - id: c03-quiz-bits
+    kind: quiz
+    title: 비트 연습
+    requires: [c03-lesson-bits]
+    templateIds:
+      - c03-q-twos-negate
+      - c03-q-shift-meaning
+      - c03-q-bit-and-or
+      - c03-q-shift-value
+      - c03-q-negative-hex
+      - c03-q-mask-fill
+      - c03-q-byte-wrap-bug
+      - c03-q-shift-dir-bug
+    setSize: 5
+  - id: c03-mission-flags
+    kind: mission
+    title: 공방 설정 비트
+    requires: [c03-quiz-bits]
+    missionId: c03-m-flags
