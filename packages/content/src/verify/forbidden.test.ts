@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { hasForbiddenDirective, normalizeForDirectives } from './forbidden.ts';
+import {
+  ATTRIBUTE_MESSAGE,
+  FORBIDDEN_MESSAGE,
+  HAS_INCLUDE_MESSAGE,
+  TRIGRAPH_MESSAGE,
+  forbiddenReason,
+  hasForbiddenDirective,
+  normalizeForDirectives,
+} from './forbidden.ts';
 
 const body = 'int main(void) {\n  int unused = 3;\n  return 0;\n}\n';
 const W = '"clang diagnostic ignored \\"-Wunused-variable\\""';
@@ -35,6 +43,54 @@ describe('hasForbiddenDirective', () => {
     ['the comment-token quiz program', 'int main(void) {\n  /*\n  printf("B\\n");\n  // */\n  return 0;\n}'],
   ])('accepts %s', (_name, code) => {
     expect(hasForbiddenDirective(code)).toBe(false);
+  });
+});
+
+describe('forbiddenReason', () => {
+  it.each([
+    // FR10: inside a header name `/*` is not a comment, but the normalized copy treats it as one and
+    // swallows the `%:pragma` line, so the directive checks alone let this through.
+    ['a %:pragma hidden behind "/*" in a header name', '#if __has_include(<a/*>)\n%:pragma clang optimize off\n#endif /* */\nint main(void) { return 0; }'],
+    ['__has_include_next', '#if __has_include_next(<x.h>)\n#endif'],
+    ['__has_embed', '#if __has_embed(<x>)\n#endif'],
+    ['__has_include split by a splice', '#if __has_inc\\\nlude(<x.h>)\n#endif'],
+  ])('rejects the __has_include family: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(HAS_INCLUDE_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it.each([
+    ['__attribute__((optnone))', '__attribute__((optnone)) int f(void);'],
+    ['__attribute((noinline))', '__attribute((noinline)) int f(void);'],
+    ['[[clang::optnone]]', '[[clang::optnone]] int f(void);'],
+    ['__declspec(noinline)', '__declspec(noinline) int f(void);'],
+    ['__attribute__((__optnone__))', '__attribute__((__optnone__)) int f(void);'],
+    ['__attribute__ and optnone split by a splice', '__attri\\\nbute__((optnone)) int f(void);'],
+    // Nothing else banned appears in the original, so only the normalized copy can catch this one.
+    ['__attribute__ split by a splice', '__attri\\\nbute__((noinline)) int f(void);'],
+  ])('rejects attributes: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(ATTRIBUTE_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it.each([
+    ['??! in a string', 'printf("왜??!\\n");'],
+    ['??= in place of #', '??=pragma once'],
+    ['??/ at the end of a comment', '// ??/'],
+  ])('rejects trigraph sequences: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(TRIGRAPH_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it('allows an escaped question mark', () => {
+    expect(forbiddenReason('printf("?\\?\\n");')).toBeUndefined();
+    expect(hasForbiddenDirective('printf("?\\?\\n");')).toBe(false);
+  });
+
+  it('reports the first check that fails: trigraphs, directives, __has_include, attributes', () => {
+    expect(forbiddenReason('#pragma once\n// ??/')).toBe(TRIGRAPH_MESSAGE);
+    expect(forbiddenReason('#pragma once\n#if __has_include(<x.h>)\n#endif')).toBe(FORBIDDEN_MESSAGE);
+    expect(forbiddenReason('#if __has_include(<x.h>)\n#endif\n__declspec(noinline) int f(void);')).toBe(HAS_INCLUDE_MESSAGE);
   });
 });
 

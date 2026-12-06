@@ -5,7 +5,7 @@ import { fillOutput } from '../expand/expand.ts';
 import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
 import { cCodeBlocks } from '../source/markdown.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
-import { FORBIDDEN_MESSAGE, hasForbiddenDirective } from './forbidden.ts';
+import { forbiddenReason } from './forbidden.ts';
 import { HEADROOM_MS, fillBlank, unrunnableReason } from './jobs.ts';
 import { LIMITS } from '@clg/runner';
 
@@ -17,9 +17,9 @@ export interface Evaluation {
 
 type Results = ReadonlyMap<string, RunResponse>;
 
-/** 실행 결과를 보기 전에 거르는 코드 문제: 실행기가 받지 않는 크기(planJobs가 계획하지 않음), 금지된 지시문(P1). */
+/** 실행 결과를 보기 전에 거르는 코드 문제: 실행기가 받지 않는 크기(planJobs가 계획하지 않음), 금지 구문(P1). */
 function codeProblem(code: string): string | undefined {
-  return unrunnableReason(code) ?? (hasForbiddenDirective(code) ? FORBIDDEN_MESSAGE : undefined);
+  return unrunnableReason(code) ?? forbiddenReason(code);
 }
 
 function need(results: Results, id: string): RunResponse {
@@ -75,6 +75,12 @@ function evaluateTemplate(
   const base = { id: t.id, type: t.type, concepts: t.concepts, ...(t.source === undefined ? {} : { source: t.source }) };
 
   if (t.type === 'mcq') {
+    // mcq 코드는 실행하지 않지만 학습자가 옮겨 쓰므로 같은 금지 검사를 받는다(D14).
+    t.variants.forEach((v, i) => {
+      const problem = v.type === 'mcq' && v.code !== undefined ? forbiddenReason(v.code) : undefined;
+      if (problem !== undefined) error(`${file} 변형 ${i}`, problem);
+    });
+    if (issues.slice(before).some((x) => x.level === 'error')) return undefined;
     return { ...base, variants: t.variants.map(({ type: _t, ...rest }) => ({ type: 'mcq', ...rest })) } as QuizTemplate;
   }
 

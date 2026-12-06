@@ -20,7 +20,15 @@ export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
 export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
 export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
 export { HEADROOM_MS, planJobs, unrunnableReason } from './verify/jobs.ts';
-export { FORBIDDEN_MESSAGE, hasForbiddenDirective, normalizeForDirectives } from './verify/forbidden.ts';
+export {
+  ATTRIBUTE_MESSAGE,
+  FORBIDDEN_MESSAGE,
+  HAS_INCLUDE_MESSAGE,
+  TRIGRAPH_MESSAGE,
+  forbiddenReason,
+  hasForbiddenDirective,
+  normalizeForDirectives,
+} from './verify/forbidden.ts';
 export type { RunJob } from './verify/jobs.ts';
 export { evaluate } from './verify/evaluate.ts';
 export type { Evaluation } from './verify/evaluate.ts';

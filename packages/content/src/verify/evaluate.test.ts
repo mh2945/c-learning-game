@@ -110,6 +110,14 @@ describe('predict-output', () => {
     expect(e.templates[T('t-p')]).toBeUndefined();
   });
 
+  it('rejects an attribute in the code', () => {
+    const code = '__attribute__((optnone)) int main(void){return 0;}';
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(code)]), () => ok('1\n'));
+    expect(msgs(e)).toHaveLength(1);
+    expect(msgs(e)[0]).toContain('속성');
+    expect(e.templates[T('t-p')]).toBeUndefined();
+  });
+
   it('reports empty and oversized code at its variant instead of running it', () => {
     const big = 'x'.repeat(MAX + 1);
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(''), predict(big, 6)]), () => ok('1\n'));
@@ -212,6 +220,16 @@ describe('mcq', () => {
     const v: DraftVariant = { type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 1 };
     const e = run(emptyContent(), tpl('t-m', 'mcq', [v]), () => { throw new Error('unused'); });
     expect(e.templates[T('t-m')]?.variants).toEqual([v]);
+  });
+
+  it('checks variant code it never runs and drops the template', () => {
+    const plain: DraftVariant = { type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0 };
+    const trigraph: DraftVariant = { ...plain, code: 'printf("??!");' };
+    const e = run(emptyContent(), tpl('t-m', 'mcq', [plain, trigraph]), () => { throw new Error('unused'); });
+    expect(msgs(e)).toHaveLength(1);
+    expect(msgs(e)[0]).toContain('??');
+    expect(e.issues[0]?.where).toBe('t-m.yaml 변형 1');
+    expect(e.templates[T('t-m')]).toBeUndefined();
   });
 });
 
