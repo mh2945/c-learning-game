@@ -1,0 +1,187 @@
+import { z } from 'zod';
+import {
+  bossIdSchema,
+  chapterIdSchema,
+  conceptIdSchema,
+  missionIdSchema,
+  nodeIdSchema,
+  templateIdSchema,
+} from './ids';
+
+export const testCaseSchema = z.object({
+  stdin: z.string().default(''),
+  expected: z.string(),
+  visible: z.boolean().default(false),
+  mode: z.enum(['exact', 'lenient', 'tokens']).default('lenient'),
+});
+export type TestCase = z.infer<typeof testCaseSchema>;
+
+export const missionSchema = z
+  .object({
+    id: missionIdSchema,
+    concepts: z.array(conceptIdSchema).min(1),
+    title: z.string(),
+    prompt: z.string(),
+    starter: z.string(),
+    hints: z.array(z.string()),
+    tests: z.array(testCaseSchema).min(1),
+  })
+  .superRefine((m, ctx) => {
+    if (!m.tests.some((t) => t.visible)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tests'],
+        message: '공개 테스트가 최소 1개 필요합니다',
+      });
+    }
+  });
+export type Mission = z.infer<typeof missionSchema>;
+
+const quizBase = { prompt: z.string(), explain: z.string() };
+const optionsSchema = z.array(z.string()).min(2).max(6);
+
+export const quizVariantSchema = z
+  .discriminatedUnion('type', [
+    z.object({
+      type: z.literal('mcq'),
+      ...quizBase,
+      code: z.string().optional(),
+      options: optionsSchema,
+      answer: z.number().int().min(0),
+    }),
+    z.object({
+      type: z.literal('predict-output'),
+      ...quizBase,
+      code: z.string(),
+      expected: z.string(),
+    }),
+    z.object({
+      type: z.literal('fill-blank'),
+      ...quizBase,
+      code: z.string(),
+      options: optionsSchema,
+      answer: z.number().int().min(0),
+    }),
+    z.object({
+      type: z.literal('find-bug'),
+      ...quizBase,
+      code: z.string(),
+      bugLine: z.number().int().min(1),
+      fixed: z.string(),
+    }),
+  ])
+  .superRefine((v, ctx) => {
+    if ((v.type === 'mcq' || v.type === 'fill-blank') && v.answer >= v.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['answer'], message: '정답 인덱스가 보기 범위를 벗어났습니다' });
+    }
+    if (v.type === 'fill-blank' && v.code.split('____').length - 1 !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['code'], message: "코드에 '____'가 정확히 1번 있어야 합니다" });
+    }
+    if (v.type === 'find-bug' && v.bugLine > v.code.split('\n').length) {
+      ctx.addIssue({ code: 'custom', path: ['bugLine'], message: '버그 줄 번호가 코드 줄 수를 벗어났습니다' });
+    }
+  });
+export type QuizVariant = z.infer<typeof quizVariantSchema>;
+
+export const quizTemplateSchema = z
+  .object({
+    id: templateIdSchema,
+    type: z.enum(['mcq', 'predict-output', 'fill-blank', 'find-bug']),
+    concepts: z.array(conceptIdSchema).min(1),
+    source: z.url().optional(),
+    variants: z.array(quizVariantSchema).min(1),
+  })
+  .superRefine((t, ctx) => {
+    if (t.type === 'mcq' && t.source === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['source'], message: 'mcq 템플릿에는 출처(source)가 필요합니다' });
+    }
+    t.variants.forEach((v, i) => {
+      if (v.type !== t.type) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['variants', i, 'type'],
+          message: '변형의 type이 템플릿 type과 일치해야 합니다',
+        });
+      }
+    });
+  });
+export type QuizTemplate = z.infer<typeof quizTemplateSchema>;
+
+const nodeBase = { id: nodeIdSchema, title: z.string(), requires: z.array(nodeIdSchema) };
+
+export const nodeSchema = z.discriminatedUnion('kind', [
+  z.object({ ...nodeBase, kind: z.literal('lesson'), body: z.string() }),
+  z.object({
+    ...nodeBase,
+    kind: z.literal('quiz'),
+    templateIds: z.array(templateIdSchema).min(1),
+    setSize: z.union([z.literal(4), z.literal(5)]),
+  }),
+  z.object({ ...nodeBase, kind: z.literal('mission'), missionId: missionIdSchema }),
+  z.object({ ...nodeBase, kind: z.literal('boss'), bossId: bossIdSchema }),
+]);
+export type Node = z.infer<typeof nodeSchema>;
+
+export const chapterSchema = z.object({
+  id: chapterIdSchema,
+  order: z.number(),
+  title: z.string(),
+  concepts: z.array(z.object({ id: conceptIdSchema, name: z.string() })),
+  nodes: z.array(nodeSchema),
+});
+export type Chapter = z.infer<typeof chapterSchema>;
+
+export const bossSchema = z.object({
+  id: bossIdSchema,
+  name: z.string(),
+  hp: z.number(),
+  attack: z.number(),
+  templateIds: z.array(templateIdSchema),
+  finisherMissionId: missionIdSchema,
+  reward: z.object({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
+});
+export type Boss = z.infer<typeof bossSchema>;
+
+export const contentBundleSchema = z.object({
+  formatVersion: z.literal(1),
+  contentHash: z.string(),
+  chapters: z.array(chapterSchema),
+  templates: z.record(templateIdSchema, quizTemplateSchema),
+  missions: z.record(missionIdSchema, missionSchema),
+  bosses: z.record(bossIdSchema, bossSchema),
+});
+export type ContentBundle = z.infer<typeof contentBundleSchema>;
+
+/** 번들 안의 끊어진 참조를 `"<참조하는 id> -> <없는 id>"` 형태로 반환한다. */
+export function findMissingRefs(bundle: ContentBundle): string[] {
+  const out: string[] = [];
+  const concepts = new Set(bundle.chapters.flatMap((c) => c.concepts.map((k) => k.id)));
+  const check = (from: string, to: string, exists: boolean): void => {
+    if (!exists) out.push(`${from} -> ${to}`);
+  };
+  const has = (rec: Record<string, unknown>, key: string): boolean =>
+    Object.prototype.hasOwnProperty.call(rec, key);
+
+  for (const ch of bundle.chapters) {
+    for (const n of ch.nodes) {
+      if (n.kind === 'quiz') {
+        for (const t of n.templateIds) check(n.id, t, has(bundle.templates, t));
+      } else if (n.kind === 'mission') {
+        check(n.id, n.missionId, has(bundle.missions, n.missionId));
+      } else if (n.kind === 'boss') {
+        check(n.id, n.bossId, has(bundle.bosses, n.bossId));
+      }
+    }
+  }
+  for (const b of Object.values(bundle.bosses)) {
+    for (const t of b.templateIds) check(b.id, t, has(bundle.templates, t));
+    check(b.id, b.finisherMissionId, has(bundle.missions, b.finisherMissionId));
+  }
+  for (const t of Object.values(bundle.templates)) {
+    for (const c of t.concepts) check(t.id, c, concepts.has(c));
+  }
+  for (const m of Object.values(bundle.missions)) {
+    for (const c of m.concepts) check(m.id, c, concepts.has(c));
+  }
+  return out;
+}
