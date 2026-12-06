@@ -573,10 +573,95 @@ describe('environment failures stay out of learner-visible text', () => {
     expect(JSON.stringify(res)).not.toContain('Users');
   });
 
-  it('keeps the disposed message for a run after dispose()', async () => {
+  it('rejects run after dispose', async () => {
     runner.dispose();
-    const res = await runner.run({ code: CODE });
-    expect(res.compile.diagnostics[0]?.message).toBe('컴파일러 오류: 실행기가 종료되었습니다.');
+    await expect(runner.run({ code: CODE })).rejects.toThrow('실행기가 종료되었습니다.');
+    expect(f.compilers).toHaveLength(0);
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('rejects queued and running runs on dispose', async () => {
+    f.onCompile = () => undefined;
+    const a = runner.run({ code: CODE });
+    const b = runner.run({ code: CODE });
+    const settled = Promise.allSettled([a, b]);
+    await flush();
+    runner.dispose();
+    const [ra, rb] = await settled;
+    for (const r of [ra, rb]) {
+      expect(r?.status).toBe('rejected');
+      expect((r as PromiseRejectedResult).reason).toEqual(new Error('실행기가 종료되었습니다.'));
+    }
+  });
+
+  it('aborts a queued run immediately', async () => {
+    let hold: ((msg: CompileMsg) => void) | undefined;
+    f.onCompile = (_msg, port) => {
+      hold = (m) => port.emit(compiledOk(m.id));
+      return undefined;
+    };
+    const a = runner.run({ code: CODE });
+    await flush();
+    const ctl = new AbortController();
+    const b = runner.run({ code: CODE }, { signal: ctl.signal });
+    const bResult = b.then(
+      () => undefined,
+      (err: unknown) => err as Error,
+    );
+    await flush();
+    ctl.abort();
+    const err = await bResult;
+    expect(err?.name).toBe('AbortError');
+    const first = f.compileMessages()[0];
+    expect(first).toBeDefined();
+    hold?.(first as CompileMsg);
+    await a;
+    await flush();
+    expect(f.compileMessages()).toHaveLength(1);
+  });
+
+  it('health waits healthTimeoutMs', async () => {
+    runner.dispose();
+    runner = new WasmCodeRunner(f, {
+      compileTimeoutMs: 15_000,
+      healthTimeoutMs: 60_000,
+    });
+    f.onVersion = () => undefined;
+    let result: unknown;
+    const pending = runner.health().then((h) => (result = h));
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(result).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(45_000);
+    await pending;
+    expect(result).toEqual({ ok: false, compiler: null });
+    expect(f.compilers[0]?.terminateCalls).toBe(0);
+  });
+
+  it('run deadline skips the remaining tests', async () => {
+    runner.dispose();
+    runner = new WasmCodeRunner(f, { runDeadlineMs: 3_000 });
+    f.onExec = (msg, port) => {
+      setTimeout(() => port.emit(executed(msg.id, { stdout: 'x' })), 1_500);
+      return undefined;
+    };
+    const pending = runner.run({
+      code: CODE,
+      tests: [testCase('x'), testCase('x'), testCase('x'), testCase('x')],
+    });
+    await vi.advanceTimersByTimeAsync(3_000);
+    const res = await pending;
+    expect(res.results).toHaveLength(4);
+    expect(res.results[2]).toEqual({
+      passed: false,
+      ...timedOut,
+      durationMs: 0,
+    });
+    expect(res.results[3]).toEqual({
+      passed: false,
+      ...timedOut,
+      durationMs: 0,
+    });
+    expect(f.execMessages()).toHaveLength(2);
+    expect(f.executors[0]?.terminateCalls).toBe(0);
   });
 });
