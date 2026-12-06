@@ -1,0 +1,49 @@
+id: c01-q-octal-literal
+type: find-bug
+concepts: [c01.radix]
+prompt: |
+  다음 프로그램은 아래와 같이 출력해야 하는데, 한 줄에서 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `0x` 없이 `0`으로 시작하는 정수 상수는 8진수입니다. 숫자 앞에 붙은 `0` 하나 때문에 그 줄의 상수가 8진수로 읽혀서 의도와 다른 값이 찍혔습니다. 예를 들어 `037`의 값은 37이 아니라 3×8 + 7 = 31입니다. 첫째 줄처럼 `0x`로 시작하는 상수는 16진수이므로 의도한 값이 제대로 찍힙니다. 문제의 줄에서 앞의 `0`을 지우면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("%d\n", 0x{{h:hex}});
+      printf("%d\n", {{z1}}{{a}});
+      printf("%d\n", {{z2}}{{b}});
+      printf("%d\n", {{z3}}{{c}});
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("%d\n", 0x{{h:hex}});
+      printf("%d\n", {{a}});
+      printf("%d\n", {{b}});
+      printf("%d\n", {{c}});
+      return 0;
+  }
+params:
+  h: { int: [26, 255] }
+  z1: { pick: ['0', ''] }
+  a: { int: [10, 99] }
+  z2: { pick: ['0', ''] }
+  b: { int: [10, 99] }
+  z3: { pick: ['0', ''] }
+  c: { int: [10, 99] }
+constraints:
+  - (z1 == '0') + (z2 == '0') + (z3 == '0') == 1
+  - z1 == '' || a % 10 <= 7 && a / 10 <= 7
+  - z2 == '' || b % 10 <= 7 && b / 10 <= 7
+  - z3 == '' || c % 10 <= 7 && c / 10 <= 7
+variants: 8
