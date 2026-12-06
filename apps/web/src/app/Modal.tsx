@@ -41,10 +41,12 @@ function initialFocus(dialog: HTMLElement): HTMLElement {
   return stops.find((el) => el.hasAttribute('data-autofocus')) ?? stops[0] ?? dialog;
 }
 
-/** The target if it can still take focus, otherwise the screen title. */
-function focusTarget(target: HTMLElement | null): HTMLElement | null {
-  if (target !== null && target.isConnected && !target.matches(':disabled')) return target;
-  return document.querySelector<HTMLElement>('main h1');
+const canTakeFocus = (el: HTMLElement | null): el is HTMLElement =>
+  el !== null && el.isConnected && !el.matches(':disabled');
+
+/** The first candidate that can still take focus, otherwise the screen title. */
+function focusTarget(candidates: readonly (HTMLElement | null)[]): HTMLElement | null {
+  return candidates.find(canTakeFocus) ?? document.querySelector<HTMLElement>('main h1');
 }
 
 export interface ModalProps {
@@ -56,6 +58,12 @@ export interface ModalProps {
    * open) can miss it. If the target is gone or disabled, focus goes to the screen's `<h1>`.
    */
   returnFocus?: RefObject<HTMLElement | null>;
+  /**
+   * On close, focus the screen's `[data-autofocus]` control (inside `<main>`) first, when it can take
+   * focus; then `returnFocus` or the opener; then the screen's `<h1>`. For a dialog the app opens over a
+   * screen that changes under it (the level-up dialog over a quiz result).
+   */
+  preferScreenAutofocus?: boolean;
   children: ReactNode;
 }
 
@@ -63,10 +71,11 @@ export interface ModalProps {
  * The app's one modal dialog. On open it focuses its `[data-autofocus]` control or else its first
  * control; Tab and Shift+Tab cycle inside it, and focus that lands outside it is pulled back; Escape
  * calls `onClose` (except while an IME is composing); when it unmounts, focus goes to `returnFocus`,
- * or to the element that had focus on open. The parent decides when to unmount it.
+ * or to the element that had focus on open (after the screen's `[data-autofocus]` control with
+ * `preferScreenAutofocus`). The parent decides when to unmount it.
  * Do not put `autoFocus` on its children (use `data-autofocus`): it would run before the opener is recorded.
  */
-export function Modal({ title, onClose, returnFocus, children }: ModalProps) {
+export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = false, children }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +97,8 @@ export function Modal({ title, onClose, returnFocus, children }: ModalProps) {
     document.addEventListener('focusin', onFocusIn);
     return () => {
       document.removeEventListener('focusin', onFocusIn);
-      focusTarget(returnFocus?.current ?? opener)?.focus();
+      const screenAutofocus = preferScreenAutofocus ? document.querySelector<HTMLElement>('main [data-autofocus]') : null;
+      focusTarget([screenAutofocus, returnFocus?.current ?? opener])?.focus();
     };
     // Runs once per open on purpose; `returnFocus` is a ref object whose target is read on close.
   }, []);

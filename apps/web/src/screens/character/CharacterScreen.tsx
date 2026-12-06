@@ -1,0 +1,225 @@
+import { levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
+import { useId, useMemo } from 'react';
+import { SpriteCanvas } from '../../art/SpriteCanvas.tsx';
+import { COSMETIC_NAMES, heroSprite } from '../../art/sprites.ts';
+import { TopBar } from '../../app/TopBar.tsx';
+import { useGame, useGameStore } from '../../state/GameProvider.tsx';
+import { equipTitle } from '../../state/save-actions.ts';
+import './character.css';
+
+const EMPTY = '1장 보스를 물리치면 첫 칭호를 받습니다.';
+const HERO_LABEL = '견습 식자공 주인공';
+/** The sprite's zoom on this screen (design §7 Character). */
+const PORTRAIT_SCALE = 6;
+const XP_CELLS = Array.from({ length: 12 }, (_, i) => i);
+const MASTERY_CELLS = Array.from({ length: 10 }, (_, i) => i);
+
+const cosmeticName = (id: string): string => COSMETIC_NAMES[id] ?? id;
+
+/** The cosmetics some boss of this content gives (bosses that give none are skipped). */
+function bossCosmetics(bundle: ContentBundle): ReadonlySet<string> {
+  const ids = Object.values(bundle.bosses).map((boss) => boss.reward.cosmetic);
+  return new Set(ids.filter((id): id is string => id !== null));
+}
+
+/** The proof of the hero, the name and title, the cosmetics owned and the title to wear. */
+function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle }) {
+  const store = useGameStore();
+  const headingId = useId();
+  const cosmeticsId = useId();
+  const titleGroup = useId();
+  const { name, titles, cosmetics, equippedTitle } = save.player;
+  const sprite = useMemo(() => heroSprite(cosmetics), [cosmetics]);
+  const fromBosses = useMemo(() => bossCosmetics(bundle), [bundle]);
+  const worn = cosmetics.filter((id) => Object.hasOwn(COSMETIC_NAMES, id)).map(cosmeticName);
+  const label = worn.length === 0 ? HERO_LABEL : `${HERO_LABEL}. 입은 외형: ${worn.join(', ')}`;
+  const nothingYet = titles.length === 0 && cosmetics.length === 0;
+
+  return (
+    <section className="page character-card" aria-labelledby={headingId}>
+      <header className="character-card__head">
+        <h2 id={headingId} className="character-card__name">
+          {name}
+        </h2>
+        <p className="character-card__title" data-none={equippedTitle === null}>
+          {equippedTitle ?? '칭호 없음'}
+        </p>
+      </header>
+      <figure className="character-proof">
+        <SpriteCanvas rows={sprite.rows} pal={sprite.pal} scale={PORTRAIT_SCALE} label={label} />
+      </figure>
+
+      {nothingYet ? (
+        <p className="character-card__empty">{EMPTY}</p>
+      ) : (
+        <>
+          <section className="character-card__part" aria-labelledby={cosmeticsId}>
+            <h3 id={cosmeticsId} className="character-card__part-title">
+              외형
+            </h3>
+            {cosmetics.length === 0 ? (
+              <p className="character-card__note">받은 외형이 없습니다.</p>
+            ) : (
+              <>
+                <ul className="cosmetic-list" aria-labelledby={cosmeticsId}>
+                  {cosmetics.map((id) => {
+                    const bossReward = fromBosses.has(id);
+                    return (
+                      <li key={id} className="cosmetic" data-boss-reward={bossReward}>
+                        <span className="cosmetic__name">{cosmeticName(id)}</span>
+                        {bossReward && <span className="cosmetic__tag">보스 보상</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="character-card__note">가진 외형은 모두 입습니다.</p>
+              </>
+            )}
+          </section>
+          {titles.length === 0 ? (
+            <p className="character-card__note">받은 칭호가 없습니다.</p>
+          ) : (
+            <fieldset className="title-choice" role="radiogroup" aria-labelledby={`${titleGroup}-legend`}>
+              <legend id={`${titleGroup}-legend`} className="character-card__part-title">
+                칭호
+              </legend>
+              {[null, ...titles].map((title) => (
+                <label key={title ?? ''} className="title-choice__option">
+                  <input
+                    type="radio"
+                    name={titleGroup}
+                    checked={equippedTitle === title}
+                    onChange={() => store.update((s) => equipTitle(s, title))}
+                  />
+                  {title ?? '없음'}
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+const chapterName = (chapter: Chapter): string => `${chapter.order}장 ${chapter.title}`;
+
+/** One chapter's concepts: name, a ten-cell meter and the number (0 to 100). */
+function MasteryTable({ chapter, mastery }: { chapter: Chapter; mastery: SaveData['progress']['mastery'] }) {
+  return (
+    <table className="mastery-table">
+      <caption className="mastery-table__caption">{chapterName(chapter)}</caption>
+      <thead>
+        <tr>
+          <th scope="col">개념</th>
+          <th scope="col" colSpan={2}>
+            숙련도 (0~100)
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {chapter.concepts.map((concept) => {
+          const value = Math.round(mastery[concept.id] ?? 0);
+          const lit = Math.round(value / 10);
+          return (
+            <tr key={concept.id}>
+              <th scope="row">{concept.name}</th>
+              <td className="mastery-table__meter">
+                <span
+                  role="meter"
+                  className="character-meter character-meter--mastery"
+                  aria-label={`${concept.name} 숙련도`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={value}
+                >
+                  {MASTERY_CELLS.map((i) => (
+                    <i key={i} data-lit={i < lit} />
+                  ))}
+                </span>
+              </td>
+              <td className="mastery-table__value">{value}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/** The level, the experience toward the next one, and every chapter's concept mastery. */
+function GrowthPage({ save, bundle }: { save: SaveData; bundle: ContentBundle }) {
+  const headingId = useId();
+  const xpLabelId = useId();
+  const masteryId = useId();
+  const { level, xpIntoLevel, xpForNext } = levelInfo(save.player.totalXp);
+  const lit = Math.floor((xpIntoLevel / xpForNext) * XP_CELLS.length);
+  const chapters = useMemo(() => [...bundle.chapters].sort((a, b) => a.order - b.order), [bundle]);
+
+  return (
+    <section className="page character-growth" aria-labelledby={headingId}>
+      <h2 id={headingId} className="character-growth__level">{`레벨 ${level}`}</h2>
+      <div className="character-growth__xp">
+        <span id={xpLabelId} className="character-growth__label">
+          경험치
+        </span>
+        <span
+          role="meter"
+          className="character-meter character-meter--xp"
+          aria-labelledby={xpLabelId}
+          aria-valuemin={0}
+          aria-valuemax={xpForNext}
+          aria-valuenow={xpIntoLevel}
+          aria-valuetext={`${xpIntoLevel} / ${xpForNext}`}
+        >
+          {XP_CELLS.map((i) => (
+            <i key={i} data-lit={i < lit} />
+          ))}
+        </span>
+        <span className="character-growth__label">{`${xpIntoLevel} / ${xpForNext}`}</span>
+      </div>
+      <p className="character-growth__next">{`다음 레벨까지 ${xpForNext - xpIntoLevel}`}</p>
+
+      <section className="character-growth__mastery" aria-labelledby={masteryId}>
+        <h3 id={masteryId} className="character-card__part-title">
+          개념 숙련도
+        </h3>
+        {chapters.map((chapter) => (
+          <MasteryTable key={chapter.id} chapter={chapter} mastery={save.progress.mastery} />
+        ))}
+      </section>
+    </section>
+  );
+}
+
+/**
+ * The character: on the left page the hero drawn large (with what the save has them wear), the
+ * cosmetics owned (a boss reward in a seal frame) and the title to wear; on the right page the level,
+ * the experience meter and the concept mastery of each chapter.
+ */
+export function CharacterScreen() {
+  const store = useGameStore();
+  const save = useGame((s) => s.save);
+  const { bundle } = store.context();
+  const toMap = { label: '지도로', onClick: () => store.go({ name: 'map' }) };
+
+  if (save === null) {
+    return (
+      <>
+        <TopBar title="캐릭터" onBack={toMap} />
+        <section className="page">
+          <p>불러온 세이브가 없습니다. 타이틀에서 새로 시작하거나 세이브를 가져오십시오.</p>
+        </section>
+      </>
+    );
+  }
+  return (
+    <>
+      <TopBar title="캐릭터" onBack={toMap} />
+      <div className="character">
+        <CharacterCard save={save} bundle={bundle} />
+        <GrowthPage save={save} bundle={bundle} />
+      </div>
+    </>
+  );
+}

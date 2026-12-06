@@ -188,6 +188,55 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: '취소' })).toHaveFocus();
   });
 
+  describe("returning focus to the screen's [data-autofocus] control", () => {
+    /** Opening also brings a `[data-autofocus]` control onto the screen, which stays after closing. */
+    function ScreenWithResult({ prefer }: { prefer: boolean }) {
+      const [open, setOpen] = useState(false);
+      const [result, setResult] = useState(false);
+      return (
+        <main>
+          <h1 tabIndex={-1}>화면</h1>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true);
+              setResult(true);
+            }}
+          >
+            열기
+          </button>
+          {result && (
+            <button type="button" data-autofocus>
+              다음으로
+            </button>
+          )}
+          {open && (
+            <Modal title="확인" onClose={() => setOpen(false)} preferScreenAutofocus={prefer}>
+              <button type="button">확인하기</button>
+            </Modal>
+          )}
+        </main>
+      );
+    }
+
+    it('goes there first when asked', async () => {
+      const user = userEvent.setup();
+      render(<ScreenWithResult prefer />);
+      await user.click(screen.getByRole('button', { name: '열기' }));
+      expect(screen.getByRole('button', { name: '확인하기' })).toHaveFocus();
+      await user.keyboard('{Escape}');
+      expect(screen.getByRole('button', { name: '다음으로' })).toHaveFocus();
+    });
+
+    it('goes back to the opener when not asked', async () => {
+      const user = userEvent.setup();
+      render(<ScreenWithResult prefer={false} />);
+      await user.click(screen.getByRole('button', { name: '열기' }));
+      await user.keyboard('{Escape}');
+      expect(screen.getByRole('button', { name: '열기' })).toHaveFocus();
+    });
+  });
+
   it('does not close on an Escape that ends an IME composition', async () => {
     const onClose = vi.fn();
     const user = await openHarness(onClose);

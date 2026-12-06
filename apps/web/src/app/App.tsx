@@ -1,3 +1,4 @@
+import { CharacterScreen } from '../screens/character/CharacterScreen.tsx';
 import { LessonScreen } from '../screens/lesson/LessonScreen.tsx';
 import { WorldMapScreen } from '../screens/map/WorldMapScreen.tsx';
 import { MissionScreen } from '../screens/mission/MissionScreen.tsx';
@@ -5,12 +6,12 @@ import { QuizScreen } from '../screens/quiz/QuizScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
+import { LevelUpOverlay } from './LevelUpOverlay.tsx';
 import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
 // Placeholder titles until Tasks 7–12 give each screen its own component.
-const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title' | 'map' | 'lesson' | 'quiz' | 'mission'>, string> = {
-  character: '캐릭터',
+const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title' | 'map' | 'lesson' | 'quiz' | 'mission' | 'character'>, string> = {
   review: '오늘의 복습',
   battle: '보스전',
 };
@@ -22,6 +23,7 @@ function ScreenView({ screen }: { screen: Screen }) {
   if (screen.name === 'lesson') return <LessonScreen nodeId={screen.nodeId} />;
   if (screen.name === 'quiz') return <QuizScreen nodeId={screen.nodeId} />;
   if (screen.name === 'mission') return <MissionScreen nodeId={screen.nodeId} />;
+  if (screen.name === 'character') return <CharacterScreen />;
   return <TopBar title={SCREEN_TITLES[screen.name]} />;
 }
 
@@ -32,6 +34,7 @@ export function App() {
   const screen = useGame((s) => s.screen);
   const staleTab = useGame((s) => s.staleTab);
   const saveFailed = useGame((s) => s.saveStatus === 'error' || s.saveStatus === 'unavailable');
+  const levelUp = useGame((s) => s.levelUp);
   useReducedMotion();
 
   return (
@@ -53,6 +56,8 @@ export function App() {
       <main className="app__screen">
         <ScreenView key={screenKey(screen)} screen={screen} />
       </main>
+      {/* Over every screen. After <main>, so a result panel that focuses itself on mount does so first. */}
+      {levelUp !== null && <LevelUpOverlay level={levelUp} />}
     </div>
   );
 }

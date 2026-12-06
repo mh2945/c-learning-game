@@ -1,0 +1,171 @@
+import { act, render } from '@testing-library/react';
+import { StrictMode, useRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import type { Frame } from './pixelfx.ts';
+import type { FxHandle } from './stage.ts';
+import { usePixelStage } from './usePixelStage.ts';
+
+/** A requestAnimationFrame the test drives: callbacks wait in a queue until `step(now)` runs them. */
+function fakeFrames() {
+  const queue = new Map<number, FrameRequestCallback>();
+  let nextId = 1;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback): number => {
+    const id = nextId++;
+    queue.set(id, callback);
+    return id;
+  });
+  const cancel = vi.fn((id: number): void => {
+    queue.delete(id);
+  });
+  vi.stubGlobal('cancelAnimationFrame', cancel);
+  return {
+    queue,
+    cancel,
+    step(now: number): void {
+      const due = [...queue.values()];
+      queue.clear();
+      for (const callback of due) callback(now);
+    },
+  };
+}
+
+/** A 2D context with just what the hook calls. */
+function fakeContext() {
+  const ctx = {
+    createImageData: vi.fn((w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })),
+    putImageData: vi.fn(),
+    clearRect: vi.fn(),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  return ctx;
+}
+
+type StageApi = ReturnType<typeof usePixelStage>;
+
+function Probe({ onStage, drawActors = () => {}, label = '' }: { onStage(api: StageApi): void; drawActors?: (frame: Frame) => void; label?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  onStage(usePixelStage(canvasRef, { background: 0xff291e19, reducedMotion: false, drawActors }));
+  return (
+    <div data-testid="parent">
+      <canvas ref={canvasRef} aria-label={label} />
+    </div>
+  );
+}
+
+describe('usePixelStage', () => {
+  it('runs one animation-frame loop while mounted and cancels it on unmount', () => {
+    const frames = fakeFrames();
+    const { unmount } = render(<Probe onStage={() => {}} />);
+    expect(frames.queue.size).toBe(1);
+    frames.step(0);
+    frames.step(16);
+    expect(frames.queue.size).toBe(1);
+    unmount();
+    expect(frames.cancel).toHaveBeenCalled();
+    expect(frames.queue.size).toBe(0);
+  });
+
+  it('keeps a single loop after the StrictMode double mount', () => {
+    const frames = fakeFrames();
+    render(
+      <StrictMode>
+        <Probe onStage={() => {}} />
+      </StrictMode>,
+    );
+    expect(frames.queue.size).toBe(1);
+    frames.step(0);
+    expect(frames.queue.size).toBe(1);
+  });
+
+  it('keeps the effects running without a 2D context, and throws nothing', () => {
+    const frames = fakeFrames();
+    let api: StageApi | null = null;
+    render(<Probe onStage={(a) => (api = a)} />);
+    let handle: FxHandle | null = null;
+    act(() => {
+      handle = (api as StageApi | null)?.play('level-up', { x: 160, y: 150 }) ?? null;
+    });
+    expect(() => {
+      frames.step(0);
+      frames.step(1000);
+    }).not.toThrow();
+    // The first frame only sets the clock; the next one is cut to 50 ms.
+    expect((handle as FxHandle | null)?.t).toBe(0.05);
+  });
+
+  it('draws each frame into one ImageData, actors included, at the shake offset', () => {
+    const frames = fakeFrames();
+    const ctx = fakeContext();
+    const drawActors = vi.fn();
+    render(<Probe onStage={() => {}} drawActors={drawActors} />);
+    const canvas = document.querySelector('canvas');
+    expect(canvas).toHaveAttribute('width', '320');
+    expect(canvas).toHaveAttribute('height', '180');
+    expect(canvas?.style.imageRendering).toBe('pixelated');
+
+    frames.step(0);
+    frames.step(16);
+    expect(ctx.createImageData).toHaveBeenCalledTimes(1);
+    expect(ctx.createImageData).toHaveBeenCalledWith(320, 180);
+    expect(ctx.putImageData).toHaveBeenCalledTimes(2);
+    expect(ctx.putImageData).toHaveBeenLastCalledWith(ctx.createImageData.mock.results[0]?.value, 0, 0);
+    expect(drawActors).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the latest drawActors without starting a new loop', () => {
+    const frames = fakeFrames();
+    fakeContext();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<Probe onStage={() => {}} drawActors={first} />);
+    frames.step(0);
+    rerender(<Probe onStage={() => {}} drawActors={second} />);
+    expect(frames.queue.size).toBe(1);
+    frames.step(16);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns the same handle on every render', () => {
+    fakeFrames();
+    const seen: StageApi[] = [];
+    const { rerender } = render(<Probe onStage={(a) => seen.push(a)} label="a" />);
+    rerender(<Probe onStage={(a) => seen.push(a)} label="b" />);
+    expect(seen.length).toBeGreaterThanOrEqual(2);
+    expect(seen.every((a) => Object.is(a, seen[0]))).toBe(true);
+  });
+
+  it('scales the canvas by whole steps to fit its parent', () => {
+    fakeFrames();
+    let notify: ResizeObserverCallback = () => {};
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          notify = callback;
+        }
+        observe(target: Element): void {
+          observed.push(target);
+        }
+        unobserve(): void {}
+        disconnect(): void {}
+      },
+    );
+    const { getByTestId } = render(<Probe onStage={() => {}} />);
+    const parent = getByTestId('parent');
+    expect(observed).toEqual([parent]);
+    const resize = (width: number, height: number): void =>
+      act(() =>
+        notify([{ target: parent, contentRect: { width, height } } as unknown as ResizeObserverEntry], {} as ResizeObserver),
+      );
+    const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+    resize(700, 400);
+    expect([canvas.style.width, canvas.style.height]).toEqual(['640px', '360px']);
+    resize(1000, 400);
+    expect([canvas.style.width, canvas.style.height]).toEqual(['640px', '360px']);
+    resize(200, 100);
+    expect([canvas.style.width, canvas.style.height]).toEqual(['320px', '180px']);
+  });
+});
