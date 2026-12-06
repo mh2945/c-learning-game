@@ -1,0 +1,24 @@
+id: c03-q-int-division
+type: predict-output
+concepts: [c03.arith, c03.int-div]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  `/`와 `*`는 우선순위가 같고 왼쪽부터 묶이므로 `{{a}} / {{b}}`를 먼저 계산합니다. 정수끼리 나누면 몫의 소수점 아래를 버리므로 `{{a}} / {{b}}`에는 몫만 남고, 그 몫에 {{c}}를 곱합니다. {{a}}에 {{c}}를 먼저 곱한 뒤 나누는 것과는 값이 다를 수 있습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("%d\n", {{a}} / {{b}} * {{c}});
+      return 0;
+  }
+params:
+  a: { int: [5, 30] }
+  b: { int: [2, 9] }
+  c: { int: [2, 5] }
+constraints: ['a % b != 0']
+variants: 8
