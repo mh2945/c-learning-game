@@ -1,0 +1,136 @@
+/*
+ * Lesson and mission Markdown on a 한지 page (design §7 Lesson). Prose keeps a 64ch measure; the runnable
+ * c examples are composed on a plate at the editor size (--fs-editor, 24px unless the settings choose
+ * 12px), may run wider than the prose and scroll inside the plate rather than wrap. Other code blocks
+ * and inline code sit on the brighter paper in the code face.
+ */
+
+.md {
+  display: grid;
+  gap: var(--s-3);
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  color: var(--ink);
+}
+
+.md > :is(p, ul, ol, h2, h3, h4, h5, h6) {
+  max-width: 64ch;
+  margin: 0;
+}
+
+/* Galmuri14 has no bold face, so headings are set in Galmuri11, which has one. */
+.md :is(h2, h3) {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+.md > :is(h2, h3) {
+  margin-top: var(--s-3);
+}
+.md :is(h4, h5, h6) {
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.md :is(ul, ol) {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: var(--s-4);
+}
+.md li > :is(ul, ol) {
+  margin-top: var(--s-2);
+}
+.md li::marker {
+  color: var(--seal);
+}
+
+.md strong {
+  /* Galmuri14 draws no bold; a faked one smears the pixels, so strong text is underlined instead. */
+  font-weight: inherit;
+  font-synthesis: none;
+  text-decoration: underline var(--bw) var(--seal);
+  text-underline-offset: 4px;
+}
+
+.md a {
+  color: var(--indigo);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Inline code: a slug of type on brighter paper. */
+.md :not(pre) > code {
+  padding: 0 var(--s-1);
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  background-color: var(--paper-hi);
+  border: 1px solid var(--paper-deep);
+}
+
+/* Code blocks that do not run: fragments and sample output, on brighter paper. */
+.md-pre {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  overflow-x: auto;
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  background-color: var(--paper-hi);
+  border: var(--bw) dashed var(--ink-soft);
+  scrollbar-color: var(--ink-soft) var(--paper-deep);
+}
+
+/* A runnable example: the plate, then the button on the paper below it. */
+.md-example {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-block: var(--s-2);
+}
+
+/* The plate frames; the code inside scrolls, so the plate's corner wedges are never clipped. */
+.md-example__plate {
+  justify-self: stretch;
+  min-width: 0;
+}
+
+.md-example__code {
+  margin: 0;
+  padding: var(--s-3);
+  overflow-x: auto;
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--plate-text);
+  tab-size: 4;
+  /* A drawn scrollbar, so a line that runs past the plate shows that it does. */
+  scrollbar-color: var(--brass) var(--plate-2);
+}
+
+.md-example__run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+/* The aria-disabled run button looks like a disabled one (frames.css .btn[disabled]); two classes,
+   since this file loads before frames.css and must beat its :hover and :active. */
+.md-example__run .btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  background-color: var(--paper-deep);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+
+.md-example__reason {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* Read by assistive technology, not drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

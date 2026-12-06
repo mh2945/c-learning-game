@@ -1,0 +1,146 @@
+/*
+ * The result plate (design §7 Mission console): a dark plate whose head names it, a status line, then
+ * what the run printed or the proofreader's list of what stopped it. Errors carry a square mark and
+ * warnings a triangle, besides their words, so no state is told by colour alone.
+ */
+
+.run-output {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.run-output__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  padding-bottom: var(--s-2);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  border-bottom: var(--bw) solid var(--plate-line);
+}
+
+.run-output__title {
+  font-weight: 700;
+}
+
+.run-output__outcome {
+  color: var(--plate-muted);
+}
+
+.run-output__status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+/* Never display: none, even when empty: a hidden live region may not be read when it fills. */
+.run-output__status[data-failed='true']::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background-color: var(--seal-light);
+}
+
+.run-output__idle,
+.run-output__empty {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+}
+
+.run-output__stream {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.run-output__label {
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--plate-muted);
+}
+
+/* Wrapped, so a long line stays inside the column. */
+.run-output__stream pre {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  white-space: pre-wrap;
+  background-color: var(--plate-2);
+  border: var(--bw) solid var(--plate-line);
+}
+
+/* 교정 쪽지: each diagnostic is a slip of proof notes on the plate. */
+.run-output__diags {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-output__diag {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  background-color: var(--plate-2);
+  border-left: 4px solid var(--plate-line);
+}
+.run-output__diag[data-severity='error'] {
+  border-left-color: var(--seal-light);
+}
+.run-output__diag[data-severity='warning'] {
+  border-left-color: var(--gold);
+}
+
+.run-output__where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+.run-output__diag[data-severity='error'] .run-output__where {
+  color: var(--seal-light);
+}
+.run-output__diag[data-severity='warning'] .run-output__where {
+  color: var(--gold);
+}
+/* The mark: a square for an error, a triangle for a warning, a hollow square for a note. */
+.run-output__where::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: var(--bw) solid currentColor;
+}
+.run-output__diag[data-severity='error'] .run-output__where::before {
+  background-color: currentColor;
+}
+.run-output__diag[data-severity='warning'] .run-output__where::before {
+  width: 0;
+  height: 0;
+  border-width: 0 6px 10px;
+  border-color: transparent transparent currentColor;
+}
+
+.run-output__line {
+  font-weight: 400;
+  color: var(--plate-muted);
+}
+
+.run-output__hint {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.run-output__message {
+  margin: 0;
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  color: var(--plate-muted);
+}
