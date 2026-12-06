@@ -89,6 +89,15 @@ describe('predict-output', () => {
     expect(e.templates[T('t-p')]).toBeDefined();
   });
 
+  it('names the right variants in the duplicate warning when an earlier variant fails', () => {
+    const e = run(
+      emptyContent(),
+      tpl('t-p', 'predict-output', [predict('k0', 0), predict('k1', 1), predict('k2', 2)]),
+      (id) => ok(id.startsWith('t-p#0') ? '' : '7' + String.fromCharCode(10)),
+    );
+    expect(msgs(e, 'warning')).toEqual(['변형 1와 2의 정답이 같습니다']);
+  });
+
   it('rejects #pragma in the code', () => {
     const code = '#pragma clang diagnostic ignored "-Wall"\nint main(void){return 0;}';
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(code)]), () => ok('1\n'));

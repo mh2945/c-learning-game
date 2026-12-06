@@ -95,7 +95,10 @@ function evaluateTemplate(
     if (v.type === 'predict-output') {
       const b = judged(v.code, `${t.id}#${i}`);
       if (b === undefined) return void expecteds.push(undefined);
-      if (normalizeOutput(b.stdout, 'lenient') === '') return void error(where, '출력이 비어 있습니다');
+      if (normalizeOutput(b.stdout, 'lenient') === '') {
+        expecteds.push(undefined);
+        return void error(where, '출력이 비어 있습니다');
+      }
       expecteds.push(normalizeOutput(b.stdout, 'lenient'));
       out.push({ type: 'predict-output', prompt: v.prompt, explain: fillOutput(v.explain, b.stdout), code: v.code, expected: b.stdout });
     } else if (v.type === 'fill-blank') {
