@@ -22,6 +22,9 @@ export function NewGameDialog({
   const store = useGameStore();
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Counts failed submits; it keys the error so each failure mounts a new alert, which screen readers
+  // announce even when the message is the same as last time (focus may not move: Enter keeps it here).
+  const [failures, setFailures] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -38,6 +41,7 @@ export function NewGameDialog({
     const parsed = playerNameSchema.safeParse(name);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? '이름을 다시 입력하십시오');
+      setFailures((n) => n + 1);
       inputRef.current?.focus();
       return;
     }
@@ -88,7 +92,7 @@ export function NewGameDialog({
           게임 안에서 부를 이름입니다. 20자까지 쓸 수 있습니다.
         </p>
         {error !== null && (
-          <p id={errorId} className="name-form__error">
+          <p key={failures} id={errorId} className="name-form__error" role="alert">
             <span aria-hidden="true">■ </span>
             <span>{error}</span>
           </p>

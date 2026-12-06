@@ -95,6 +95,31 @@ describe('TitleScreen', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('announces a name error submitted with Enter, again on every failed try', async () => {
+    const { user, store } = renderApp(<App />, { save: null });
+    await user.click(screen.getByRole('button', { name: '새로 시작하기' }));
+    const dialog = screen.getByRole('dialog', { name: '이름 정하기' });
+    const input = within(dialog).getByRole('textbox', { name: '이름' });
+
+    await user.type(input, '   {Enter}');
+    const first = within(dialog).getByRole('alert');
+    expect(first).toHaveTextContent('이름을 입력하십시오');
+    expect(input).toHaveFocus();
+    expect(input).toHaveAccessibleDescription(/이름을 입력하십시오/);
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+
+    // The same message again: a new alert element, so screen readers speak it again.
+    await user.keyboard('{Enter}');
+    const repeated = within(dialog).getByRole('alert');
+    expect(repeated).toHaveTextContent('이름을 입력하십시오');
+    expect(repeated).not.toBe(first);
+
+    await user.type(input, `${'가'.repeat(21)}{Enter}`);
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('이름은 20자 이하여야 합니다');
+    expect(input).toHaveAccessibleDescription(/이름은 20자 이하여야 합니다/);
+    expect(store.getState().save).toBeNull();
+  });
+
   it('asks before a new game replaces the save, and keeps it on cancel', async () => {
     const { user, store } = renderApp(<App />);
     const before = store.getState().save;
