@@ -71,7 +71,7 @@ export function drawAssignments(
 
 export function fillOutput(text: string, output: string): string {
   const trimmed = output.replace(/\n+$/, '');
-  return text.replace(/\{\{output\}\}/g, () => trimmed);
+  return text.replace(/\{\{\s*output\s*\}\}/g, () => trimmed);
 }
 
 export type DraftVariant =

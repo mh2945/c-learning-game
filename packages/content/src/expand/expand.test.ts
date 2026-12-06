@@ -58,6 +58,7 @@ describe('drawAssignments', () => {
 describe('fillOutput', () => {
   it('replaces {{output}} without trailing newlines', () => {
     expect(fillOutput('결과: {{output}}', 'a\n\n')).toBe('결과: a');
+    expect(fillOutput('결과: {{ output }}', 'a\n')).toBe('결과: a');
   });
 });
 
