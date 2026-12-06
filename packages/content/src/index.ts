@@ -19,3 +19,7 @@ export { loadContent } from './source/load.ts';
 export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
 export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
 export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
+export { HEADROOM_MS, planJobs } from './verify/jobs.ts';
+export type { RunJob } from './verify/jobs.ts';
+export { evaluate } from './verify/evaluate.ts';
+export type { Evaluation } from './verify/evaluate.ts';
