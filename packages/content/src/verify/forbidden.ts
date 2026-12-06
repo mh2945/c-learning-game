@@ -2,7 +2,8 @@
 // (`#pragma clang diagnostic ignored`, `#pragma clang optimize off`), and so can a GNU line marker that
 // declares the rest of the file a system header (`# 1 "x.h" 1 3`). Attributes can too: `optnone` keeps
 // a function at -O0 in the -O2 run, so the two runs agree even on undefined behaviour. Trigraphs (on
-// under -std=c11) and the `__has_include` family can hide a directive from the normalized copy below.
+// under -std=c11), the `__has_include` family and comment marks inside a header name `<…>` can hide a
+// directive from the normalized copy below.
 // The detector over-matches on purpose: a false error costs a contributor one rewrite, a miss silently
 // disables the gate.
 
@@ -19,15 +20,30 @@ const TOKEN_PASTE = /##/;
 const TRIGRAPH = /\?\?/;
 /** Inside a header name `<…>`, `/*` is not a comment, but the normalized copy would treat it as one. */
 const HAS_INCLUDE = /\b__has_(?:include_next|include|embed)\b/;
+/**
+ * The same trick through `#include <…>` (or any other header name): `/*` or `//` between `<` and `>` on
+ * one line. Checked on the splice-joined original, before comments are stripped. Over-matches on purpose
+ * (`a < b // c > d` is refused too).
+ */
+const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
 /** `optnone` is matched as a substring on purpose, to catch `__optnone__`, `[[clang::optnone]]` and the word in a literal. */
 const ATTRIBUTE = /\b__attribute(?:__)?\b|\b__declspec\b|optnone/;
+/** Standard attributes `[[…]]`; the two brackets may be separate tokens (`[ [`). */
+const STANDARD_ATTRIBUTE = /\[\s*\[/;
 
 export const FORBIDDEN_MESSAGE =
   '콘텐츠 코드에는 #pragma, _Pragma, 줄 표시 지시문(#line, # 숫자), 토큰 붙이기(##)를 쓸 수 없습니다';
 export const TRIGRAPH_MESSAGE =
   '콘텐츠 코드에는 ??를 쓸 수 없습니다(-std=c11에서는 ??= 같은 삼중자가 다른 문자로 바뀝니다). 물음표 두 개는 "?\\?"처럼 쓰십시오';
 export const HAS_INCLUDE_MESSAGE = '콘텐츠 코드에는 __has_include, __has_include_next, __has_embed를 쓸 수 없습니다';
-export const ATTRIBUTE_MESSAGE = '콘텐츠 코드에는 속성(__attribute__, __declspec, optnone)을 쓸 수 없습니다';
+export const HEADER_NAME_COMMENT_MESSAGE =
+  '콘텐츠 코드에서는 < > 안에 /* 나 //를 쓸 수 없습니다(헤더 이름 안의 주석 기호는 검사를 속일 수 있습니다)';
+export const ATTRIBUTE_MESSAGE = '콘텐츠 코드에는 속성(__attribute__, __declspec, [[…]], optnone)을 쓸 수 없습니다';
+
+/** Removes line splices (backslash + newline), as translation phase 2 does. */
+function joinSplices(code: string): string {
+  return code.replace(/\\\r?\n/g, '');
+}
 
 /**
  * A copy of `code` laid out the way the preprocessor sees directives: line splices (backslash +
@@ -36,7 +52,7 @@ export const ATTRIBUTE_MESSAGE = '콘텐츠 코드에는 속성(__attribute__, _
  * Literals end at their closing quote or at the end of the line, like the compiler's lexer.
  */
 export function normalizeForDirectives(code: string): string {
-  const text = code.replace(/\\\r?\n/g, '');
+  const text = joinSplices(code);
   let out = '';
   let i = 0;
   while (i < text.length) {
@@ -67,8 +83,9 @@ export function normalizeForDirectives(code: string): string {
 /**
  * Why `code` may not be content code, or undefined when it may. Checks run in this order and the
  * first hit wins: `??` in the original; a pragma, line directive or token pasting; the
- * `__has_include` family; attributes. All but the first look at both the original and the
- * normalized copy, so splices, comments and `%:` cannot hide them.
+ * `__has_include` family; `/*` or `//` inside `<…>` in the splice-joined original; attributes.
+ * The directive, `__has_include` and attribute checks look at both the original and the normalized
+ * copy, so splices, comments and `%:` cannot hide them.
  */
 export function forbiddenReason(code: string): string | undefined {
   if (TRIGRAPH.test(code)) return TRIGRAPH_MESSAGE;
@@ -76,7 +93,8 @@ export function forbiddenReason(code: string): string | undefined {
   const either = (pattern: RegExp): boolean => pattern.test(code) || pattern.test(normalized);
   if (either(DIRECTIVE) || either(PRAGMA_OPERATOR) || TOKEN_PASTE.test(normalized)) return FORBIDDEN_MESSAGE;
   if (either(HAS_INCLUDE)) return HAS_INCLUDE_MESSAGE;
-  if (either(ATTRIBUTE)) return ATTRIBUTE_MESSAGE;
+  if (HEADER_NAME_COMMENT.test(joinSplices(code))) return HEADER_NAME_COMMENT_MESSAGE;
+  if (either(ATTRIBUTE) || either(STANDARD_ATTRIBUTE)) return ATTRIBUTE_MESSAGE;
   return undefined;
 }
 

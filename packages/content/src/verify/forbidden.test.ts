@@ -3,6 +3,7 @@ import {
   ATTRIBUTE_MESSAGE,
   FORBIDDEN_MESSAGE,
   HAS_INCLUDE_MESSAGE,
+  HEADER_NAME_COMMENT_MESSAGE,
   TRIGRAPH_MESSAGE,
   forbiddenReason,
   hasForbiddenDirective,
@@ -68,9 +69,27 @@ describe('forbiddenReason', () => {
     ['__attribute__ and optnone split by a splice', '__attri\\\nbute__((optnone)) int f(void);'],
     // Nothing else banned appears in the original, so only the normalized copy can catch this one.
     ['__attribute__ split by a splice', '__attri\\\nbute__((noinline)) int f(void);'],
+    ['[[gnu::cold]]', '[[gnu::cold]] int f(void);'],
+    ['[ [ with a space between the brackets', '[ [clang::noinline]] int f(void);'],
   ])('rejects attributes: %s', (_name, code) => {
     expect(forbiddenReason(code)).toBe(ATTRIBUTE_MESSAGE);
     expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  // In `#include <…>` the header name is lexed whole, so `/*` there opens no comment; the normalized
+  // copy would still treat it as one and swallow the `%:pragma` line up to the later `*/`.
+  const hiddenPragma = '%:pragma clang optimize off\n/* */\nint main(void) { return 0; }';
+  it.each([
+    ['/* in an #include header name', `#include <x/*/../../stdio.h>\n${hiddenPragma}`],
+    ['/* in a header name split by a splice', `#include <x/\\\n*/../../stdio.h>\n${hiddenPragma}`],
+  ])('rejects comment marks inside angle brackets: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(HEADER_NAME_COMMENT_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it('allows < and a comment on different lines', () => {
+    const code = 'int main(void) {\n  int a = 1, b = 2, x = 0;\n  if (a < b)\n    x = 1; /* ok */\n  return x;\n}';
+    expect(forbiddenReason(code)).toBeUndefined();
   });
 
   it.each([
@@ -87,10 +106,11 @@ describe('forbiddenReason', () => {
     expect(hasForbiddenDirective('printf("?\\?\\n");')).toBe(false);
   });
 
-  it('reports the first check that fails: trigraphs, directives, __has_include, attributes', () => {
+  it('reports the first check that fails: trigraphs, directives, __has_include, header-name comments, attributes', () => {
     expect(forbiddenReason('#pragma once\n// ??/')).toBe(TRIGRAPH_MESSAGE);
     expect(forbiddenReason('#pragma once\n#if __has_include(<x.h>)\n#endif')).toBe(FORBIDDEN_MESSAGE);
-    expect(forbiddenReason('#if __has_include(<x.h>)\n#endif\n__declspec(noinline) int f(void);')).toBe(HAS_INCLUDE_MESSAGE);
+    expect(forbiddenReason('#if __has_include(<x//y.h>)\n#endif\n__declspec(noinline) int f(void);')).toBe(HAS_INCLUDE_MESSAGE);
+    expect(forbiddenReason('#include <x//y.h>\n[[gnu::cold]] int f(void);')).toBe(HEADER_NAME_COMMENT_MESSAGE);
   });
 });
 

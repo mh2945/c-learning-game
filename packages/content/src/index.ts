@@ -24,6 +24,7 @@ export {
   ATTRIBUTE_MESSAGE,
   FORBIDDEN_MESSAGE,
   HAS_INCLUDE_MESSAGE,
+  HEADER_NAME_COMMENT_MESSAGE,
   TRIGRAPH_MESSAGE,
   forbiddenReason,
   hasForbiddenDirective,
