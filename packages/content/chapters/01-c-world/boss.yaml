@@ -1,0 +1,25 @@
+id: c01-boss
+name: 먹물 도깨비
+hp: 80
+attack: 20
+templateIds:
+  - c01-q-main-role
+  - c01-q-include-stdio
+  - c01-q-escape-output
+  - c01-q-printf-order
+  - c01-q-comment-skip
+  - c01-q-comment-token
+  - c01-q-missing-semicolon
+  - c01-q-comment-hides-code
+  - c01-q-bit-byte
+  - c01-q-binary-value
+  - c01-q-hex-to-dec
+  - c01-q-dec-to-hex
+  - c01-q-byte-range
+  - c01-q-radix-specifier
+  - c01-q-octal-literal
+  - c01-q-byte-bits
+finisherMissionId: c01-m-boss-banner
+reward:
+  title: 첫 출력의 개척자
+  cosmetic: cape-red

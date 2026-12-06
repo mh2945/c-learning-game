@@ -1,7 +1,6 @@
 id: c01
 order: 1
 title: C의 세계로
-draft: true
 concepts:
   - id: c01.structure
     name: 프로그램 구조
@@ -62,3 +61,8 @@ nodes:
     title: 진법 출력
     requires: [c01-quiz-numbers]
     missionId: c01-m-radix
+  - id: c01-boss-node
+    kind: boss
+    title: 먹물 도깨비
+    requires: [c01-mission-intro, c01-mission-radix]
+    bossId: c01-boss
