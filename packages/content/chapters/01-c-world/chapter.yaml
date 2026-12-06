@@ -1,0 +1,36 @@
+id: c01
+order: 1
+title: C의 세계로
+draft: true
+concepts:
+  - id: c01.structure
+    name: 프로그램 구조
+  - id: c01.printf
+    name: printf 출력
+  - id: c01.comment
+    name: 주석
+nodes:
+  - id: c01-lesson-first-program
+    kind: lesson
+    title: 첫 프로그램
+    requires: []
+    file: lessons/01-first-program.md
+  - id: c01-quiz-print
+    kind: quiz
+    title: 출력 연습
+    requires: [c01-lesson-first-program]
+    templateIds:
+      - c01-q-main-role
+      - c01-q-include-stdio
+      - c01-q-escape-output
+      - c01-q-printf-order
+      - c01-q-comment-skip
+      - c01-q-comment-token
+      - c01-q-missing-semicolon
+      - c01-q-comment-hides-code
+    setSize: 5
+  - id: c01-mission-intro
+    kind: mission
+    title: 자기소개 출력
+    requires: [c01-quiz-print]
+    missionId: c01-m-intro
