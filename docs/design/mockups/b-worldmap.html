@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B 비트 광맥: 월드맵</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root {
+  --deep: #17142A; --rock: #262240; --rock-hi: #3B3560; --rock-edge: #7068A8; --rock-shadow: #0E0C1A;
+  --text: #EEE9FF; --muted: #ABA3CC;
+  --crystal: #5EE6D3; --crystal-dim: #2C4F5A; --amber: #FFB547; --garnet: #FF6B85;
+  --font-ui: 'Galmuri11', monospace; --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace; --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
+  --fs-micro: 10px; --lh-micro: 12px; --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-body: 15px; --lh-body: 24px; --fs-h2: 24px; --lh-h2: 32px;
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px;
+  --bw: 2px;
+  --chamfer: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms;
+  --z-raised: 10; --z-mock: 90;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--text); background: var(--rock-shadow); -webkit-font-smoothing: none; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: var(--bw) solid var(--crystal); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+img.px { image-rendering: pixelated; display: block; }
+.slab { background: var(--rock); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge); clip-path: var(--chamfer); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); cursor: pointer; padding: var(--s-2) var(--s-3); min-height: 40px;
+  background: var(--rock-hi); color: var(--text); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge);
+  clip-path: var(--chamfer); font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); transition: background var(--dur-quick) steps(2, end);
+}
+.btn:hover { background: #4A4378; }
+.btn:active { border-color: var(--rock-shadow) var(--rock-edge) var(--rock-edge) var(--rock-shadow); }
+.btn.primary { background: var(--crystal); color: var(--deep); border-color: #B4FFF0 #108088 #108088 #B4FFF0; }
+.btn.primary:hover { background: #7FF0E0; }
+.btn[disabled] { cursor: not-allowed; background: var(--rock-shadow); color: var(--muted); border-style: dashed; border-color: var(--rock-edge); }
+.tag { display: inline-flex; padding: 0 var(--s-1); border: var(--bw) solid currentColor; font: var(--fs-micro)/var(--lh-micro) var(--font-micro); }
+
+.topbar { position: fixed; top: var(--s-3); left: var(--s-4); right: var(--s-4); height: 64px; display: flex; align-items: center; gap: var(--s-4); padding: 0 var(--s-3); z-index: var(--z-raised); }
+.who { display: flex; align-items: center; gap: var(--s-2); }
+.who strong { display: block; font: 700 var(--fs-body)/var(--lh-ui-loose) var(--font-ui); }
+.who span { color: var(--muted); }
+.byte { display: flex; gap: 3px; }
+.byte i { width: 10px; height: 14px; background: var(--crystal-dim); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.byte i.on { background: var(--amber); }
+.lv { display: grid; gap: var(--s-1); }
+.streak b { color: var(--amber); }
+.spacer { flex: 1; }
+
+.ruler { position: fixed; left: var(--s-4); top: 104px; bottom: var(--s-3); width: 64px; color: var(--muted); }
+.ruler span { position: absolute; left: 0; right: 0; border-top: var(--bw) solid var(--rock-edge); padding-top: 2px; font: var(--fs-micro)/var(--lh-micro) var(--font-micro); }
+.ruler span b { display: block; color: var(--text); font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); }
+
+.mine { position: fixed; left: 104px; top: 104px; right: 384px; bottom: var(--s-3); overflow: hidden; background-color: var(--rock); background-size: 64px 64px; image-rendering: pixelated; }
+.surface { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: linear-gradient(#100D22, #1E1A36); border-bottom: 4px solid #3B5A3A; }
+.shaft { position: absolute; left: 28px; top: 40px; bottom: 0; width: 24px; background: var(--rock-shadow); border-left: 2px solid var(--rock-edge); }
+.shaft::after { content: ""; position: absolute; inset: 0 6px; background: repeating-linear-gradient(transparent 0 10px, #6B4C38 10px 12px); border-left: 2px solid #6B4C38; border-right: 2px solid #6B4C38; }
+.chamber { position: absolute; background: var(--deep); clip-path: var(--chamfer); }
+.chamber.lit { box-shadow: inset 0 0 0 2px var(--rock-edge); }
+.chamber.dark { background: #110F20; }
+.chamber .label { position: absolute; left: var(--s-3); top: var(--s-2); display: flex; gap: var(--s-3); align-items: baseline; }
+.chamber .label h1, .chamber .label h2 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.chamber.dark .label h2 { color: var(--muted); font-size: var(--fs-body); line-height: var(--lh-ui-loose); }
+.chamber .label p { color: var(--muted); }
+.glow { position: absolute; width: 160px; height: 160px; margin: -80px 0 0 -80px; background: radial-gradient(circle, rgba(255, 181, 71, .16), rgba(255, 181, 71, 0) 70%); pointer-events: none; }
+.lamp { position: absolute; width: 6px; height: 6px; background: var(--amber); box-shadow: 0 0 0 2px #6B4C38; }
+
+.graph { position: absolute; left: 32px; top: 56px; width: 640px; height: 420px; }
+.graph svg { position: absolute; inset: 0; overflow: visible; }
+.node { position: absolute; width: 120px; display: grid; justify-items: center; gap: var(--s-1); background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
+.node .sock { width: 56px; height: 56px; display: grid; place-items: center; position: relative; clip-path: var(--chamfer);
+  background: var(--rock-hi); border: var(--bw) solid var(--amber); transition: background var(--dur-quick) steps(2, end); }
+.node[data-kind="boss"] { width: 136px; }
+.node[data-kind="boss"] .sock { width: 80px; height: 80px; }
+.node[data-state="done"] .sock { background: var(--crystal); border-color: #B4FFF0; }
+.node[data-state="done"] { filter: drop-shadow(0 0 6px rgba(94, 230, 211, .45)); }
+.node[data-state="locked"] { cursor: default; }
+.node[data-state="locked"] .sock { background: var(--rock-shadow); border: var(--bw) dashed var(--rock-edge); }
+.node .name { font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); }
+.node .state { font: var(--fs-micro)/var(--lh-micro) var(--font-micro); color: var(--muted); }
+.node[data-state="done"] .state { color: var(--crystal); }
+.node[data-state="open"] .state { color: var(--amber); }
+.node[data-state="locked"] .name { color: var(--muted); font-weight: 400; }
+.node:not([data-state="locked"]):hover .sock { background: #4A4378; }
+.node[data-state="done"]:hover .sock { background: #7FF0E0; }
+.node[aria-current="true"] .sock { outline: var(--bw) solid var(--text); outline-offset: 3px; }
+.node .lock { position: absolute; right: 2px; bottom: 2px; }
+.next { position: absolute; transform: translate(-50%, -100%); font: 700 var(--fs-micro)/var(--lh-micro) var(--font-micro); color: var(--deep); background: var(--amber); padding: 2px var(--s-1); }
+
+.concepts { position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-2); display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-3); }
+.concepts h2 { grid-column: 1 / -1; font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--muted); }
+.concepts li { list-style: none; display: grid; gap: 2px; }
+.concepts .byte i.on { background: var(--crystal); }
+.concepts span { color: var(--muted); }
+.concepts ul { display: contents; }
+
+.detail { position: fixed; right: var(--s-4); top: 104px; bottom: var(--s-3); width: 336px; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.detail .kind { align-self: flex-start; color: var(--amber); }
+.detail h2 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.detail p { font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.detail dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1) var(--s-3); }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; font-weight: 700; }
+.detail .actions { margin-top: auto; display: grid; gap: var(--s-2); }
+.detail .why { color: var(--muted); }
+.preview { background: var(--deep); border: var(--bw) solid var(--rock-hi); padding: var(--s-2) var(--s-3); font: var(--fs-ui)/var(--lh-ui-loose) var(--font-code); white-space: pre; }
+.mock { position: fixed; right: 408px; top: 114px; z-index: var(--z-mock); background: #fff; color: #000; border: 1px dashed #000; padding: 8px; font: 12px/16px 'Galmuri11', monospace; }
+.mock a { color: #000; }
+.embedded .mock { display: none; }
+</style>
+</head>
+<body>
+<header class="topbar slab">
+  <div class="who"><img class="px" id="avatar" width="36" height="36" alt=""><div><strong>씨앗</strong><span>초보 탐사자</span></div></div>
+  <div class="lv" aria-label="레벨 3, 경험치 260 중 120"><span><b>레벨 3</b> 경험치 120 / 260</span><span class="byte" id="xp" aria-hidden="true"></span></div>
+  <span class="streak"><b>연속 4일</b> 오늘 복습을 끝내면 5일이 됩니다</span>
+  <div class="spacer"></div>
+  <button class="btn primary" type="button">오늘의 복습 3문항</button>
+  <button class="btn" type="button">캐릭터</button>
+  <button class="btn" type="button">메뉴</button>
+</header>
+
+<div class="ruler" aria-hidden="true">
+  <span style="top:0"><b>0x00</b>지상</span>
+  <span style="top:56px"><b>0x10</b>1장</span>
+  <span style="top:600px"><b>0x20</b>2장</span>
+  <span style="top:736px"><b>0x30</b>3장</span>
+</div>
+
+<main class="mine" id="mine" aria-label="광산 지도">
+  <div class="surface" aria-hidden="true"></div>
+  <div class="shaft" aria-hidden="true"></div>
+  <section class="chamber lit" style="left:72px;top:56px;width:calc(100% - 96px);height:528px" aria-labelledby="ch1">
+    <div class="glow" style="left:120px;top:60px"></div><div class="glow" style="left:520px;top:300px"></div>
+    <span class="lamp" style="left:118px;top:44px"></span><span class="lamp" style="left:518px;top:284px"></span>
+    <div class="label"><h1 id="ch1">1장 C의 세계로</h1><p>8개 중 3개 완료</p></div>
+    <div class="graph" id="graph"><svg id="edges" width="640" height="420" aria-hidden="true" shape-rendering="crispEdges"></svg></div>
+    <section class="concepts" aria-labelledby="cc"><h2 id="cc">이 장의 개념 숙련도</h2><ul id="concepts"></ul></section>
+  </section>
+  <section class="chamber dark" style="left:72px;top:600px;width:60%;height:120px" aria-label="2장 변수, 잠김">
+    <div class="label"><h2>2장 변수</h2><p>1장 보스를 물리치면 열립니다</p></div>
+  </section>
+  <section class="chamber dark" style="left:30%;top:736px;width:55%;height:120px" aria-label="3장부터 6장까지, 잠김">
+    <div class="label"><h2>3장 계산하기, 그리고 더 깊은 곳</h2><p>4장 입력 받기, 5장 조건문, 6장 반복문</p></div>
+  </section>
+</main>
+
+<aside class="detail slab" id="detail" aria-live="polite"></aside>
+<aside class="mock" aria-label="목업 전용 제어"><b>목업 전용</b> 노드를 눌러 상세를 바꿔 보세요. <a href="index.html">비교 페이지</a></aside>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function tile(size, paint) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); paint(g, size); return c.toDataURL(); }
+function sprite(rows, pal) { return tile(Math.max(rows.length, rows[0].length), (g) => { rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } })); }); }
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// rock with strata and the odd unlit crystal
+document.getElementById('mine').style.backgroundImage = `url(${tile(32, (g, s) => { const r = rng(9);
+  for (let y = 4; y < s; y += 9) for (let x = 0; x < s; x++) if (r() < .55) g.fillStyle = '#1E1A36', g.fillRect(x, y + (r() < .2 ? 1 : 0), 1, 1);
+  for (let i = 0; i < 6; i++) { g.fillStyle = '#322D52'; g.fillRect(r() * s | 0, r() * s | 0, 2, 1); }
+  g.fillStyle = css('--crystal-dim'); g.fillRect(22, 14, 2, 3); g.fillRect(23, 13, 1, 1); })})`;
+
+document.getElementById('avatar').src = sprite(['...aaaaaa...', '..aaaaaaaa..', '.aaaayyaaaa.', '.kkkkkkkkkk.', '.kffffffffk.', '.kfkfffkffk.', '.kffffffffk.', '.kfffmmfffk.', '..kffffffk..', '...kkkkkk...', '..bbbbbbbb..', '.bbbbbbbbbb.'],
+  { a: '#FFB547', y: '#FFE6A8', k: '#0E0C1A', f: '#E8C39E', m: '#B5654A', b: '#4A6B8C' });
+const xp = document.getElementById('xp'); for (let i = 0; i < 8; i++) { const c = document.createElement('i'); if (i < 4) c.className = 'on'; xp.appendChild(c); }
+
+const ICON = {
+  lesson: ['.kkkk.kkkk.', 'k....k....k', 'k.kk.k.kk.k', 'k....k....k', 'k.kk.k.kk.k', 'k....k....k', 'k.kk.k.kk.k', '.kkkk.kkkk.', '.....k.....'],
+  quiz: ['.kkkkkkk.', 'k.......k', 'k..kkk..k', 'k.k...k.k', 'k.....k.k', 'k....k..k', 'k...k...k', 'k.......k', 'k...k...k', 'k.......k', '.kkkkkkk.'],
+  mission: ['kkkkkkkkkkk', 'k.........k', 'k..k...k..k', 'k.k.....k.k', 'k.k.....k.k', 'kk.......kk', 'k.k.....k.k', 'k.k.....k.k', 'k..k...k..k', 'k.........k', 'kkkkkkkkkkk'],
+  boss: ['...kkkkk...', '..kk.k.kk..', '..kkkkkkk..', 'kkkkkkkkkkk', 'kk.kkkkk.kk', 'kk.kk.kk.kk', 'kk.kkkkk.kk', '...kk.kk...', '...kk.kk...', '..kkk.kkk..'],
+};
+const lockRows = ['.kkk.', 'k...k', 'k...k', 'kkkkk', 'kk.kk', 'kk.kk', 'kkkkk'];
+const KIND = { lesson: '레슨', quiz: '퀴즈', mission: '미션', boss: '보스' };
+const STATE = { done: '완료', open: '열림', locked: '잠김' };
+const nodes = [
+  { id: 'n1', kind: 'lesson', state: 'done', x: 0, y: 170, name: 'C 프로그램의 뼈대', req: [], text: '#include, main 함수, 중괄호, return 0이 각각 무슨 일을 하는지 봅니다.', rows: [['읽은 날', '12월 4일']], act: ['다시 읽기'] },
+  { id: 'n2', kind: 'lesson', state: 'done', x: 130, y: 80, name: 'printf로 첫 출력', req: ['n1'], text: 'printf가 따옴표 안의 글자를 그대로 찍고, \\n에서 줄을 바꾼다는 것을 직접 실행해 확인합니다.', rows: [['읽은 날', '12월 5일']], act: ['다시 읽기'] },
+  { id: 'n5', kind: 'lesson', state: 'open', x: 130, y: 290, name: '주석, 2진수와 16진수', req: ['n1'], text: '주석을 쓰는 두 가지 방법과, 같은 수를 2진수와 16진수로 적는 법을 익힙니다.', rows: [['예상 시간', '약 8분']], act: ['레슨 펼치기'] },
+  { id: 'n3', kind: 'quiz', state: 'done', x: 265, y: 0, name: '첫 출력 퀴즈', req: ['n2'], text: '5문항 중 4문항을 맞혀 통과했습니다. 틀린 1문항은 복습에 들어갔습니다.', rows: [['결과', '5문항 중 4문항']], act: ['다시 풀기'] },
+  { id: 'n4', kind: 'mission', state: 'open', x: 265, y: 150, name: '탐사 표지판 찍기', req: ['n2'], text: 'printf로 표지판 세 줄을 똑같이 출력합니다. 줄바꿈 \\n을 어디에 넣는지가 핵심입니다.', rows: [['보상', '경험치 30'], ['클린 코드', '경고가 없으면 +5'], ['힌트', '단계마다 보상 20% 감소']], act: ['미션 시작하기'], preview: '[탐사 표지판]\n이름: 씨앗\n목표: 하루에 한 줄씩' },
+  { id: 'n6', kind: 'quiz', state: 'locked', x: 265, y: 290, name: '비트와 바이트', req: ['n5'], text: '먼저 주석, 2진수와 16진수 레슨을 끝내야 열립니다.', rows: [['필요', '주석, 2진수와 16진수']], act: [] },
+  { id: 'n7', kind: 'mission', state: 'locked', x: 395, y: 290, name: '진법 변환표 찍기', req: ['n6'], text: '비트와 바이트 퀴즈를 통과하면 열립니다.', rows: [['필요', '비트와 바이트']], act: [] },
+  { id: 'n8', kind: 'boss', state: 'locked', x: 504, y: 130, name: '보스 바이트 골렘', req: ['n3', 'n4', 'n7'], text: '여덟 개의 비트 수정을 몸에 박은 바위 거인입니다. 수정 하나가 체력 10입니다.', rows: [['남은 노드', '4개'], ['보상', '칭호 골렘 해체반'], ['보상', '2장 변수 열림']], act: [] },
+];
+const graph = document.getElementById('graph'), svg = document.getElementById('edges'), center = {}, byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const pal = (s) => s === 'done' ? { k: css('--deep') } : s === 'locked' ? { k: css('--rock-edge') } : { k: css('--amber') };
+for (const n of nodes) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'node'; b.dataset.kind = n.kind; b.dataset.state = n.state; b.dataset.id = n.id;
+  b.style.left = n.x + 'px'; b.style.top = n.y + 'px';
+  const size = n.kind === 'boss' ? 80 : 56, rows = ICON[n.kind], sc = n.kind === 'boss' ? 4 : 3;
+  b.innerHTML = `<span class="sock"><img class="px" alt="" width="${rows[0].length * sc}" height="${rows.length * sc}" src="${sprite(rows, pal(n.state))}">${n.state === 'locked' ? `<img class="px lock" alt="" width="10" height="14" src="${sprite(lockRows, { k: css('--muted') })}">` : ''}</span><span class="name">${n.name}</span><span class="state">${KIND[n.kind]}, ${STATE[n.state]}</span>`;
+  b.setAttribute('aria-label', `${n.name}, ${KIND[n.kind]}, ${STATE[n.state]}`);
+  graph.appendChild(b); center[n.id] = { x: n.x + (n.kind === 'boss' ? 68 : 60), y: n.y + size / 2, half: size / 2 + 2 };
+  b.addEventListener('click', () => select(n.id));
+}
+// tunnels: a dug-out channel, with a lit vein down the middle when the way is open
+for (const n of nodes) for (const r of n.req) {
+  const a = center[r], b = center[n.id], mid = Math.round((a.x + a.half + b.x - b.half) / 2), d = `M${a.x + a.half} ${a.y} H${mid} V${b.y} H${b.x - b.half}`;
+  const style = byId[r].state === 'done' && n.state !== 'locked' ? 'done' : n.state === 'locked' ? 'locked' : 'open';
+  const tun = document.createElementNS('http://www.w3.org/2000/svg', 'path'); tun.setAttribute('d', d); tun.setAttribute('fill', 'none'); tun.setAttribute('stroke', css('--rock-shadow')); tun.setAttribute('stroke-width', '10'); svg.appendChild(tun);
+  const vein = document.createElementNS('http://www.w3.org/2000/svg', 'path'); vein.setAttribute('d', d); vein.setAttribute('fill', 'none'); vein.setAttribute('stroke-width', '2');
+  vein.setAttribute('stroke', style === 'done' ? css('--crystal') : style === 'open' ? css('--amber') : css('--rock-hi'));
+  vein.setAttribute('stroke-dasharray', style === 'locked' ? '2 6' : style === 'open' ? '6 4' : '4 2'); svg.appendChild(vein);
+}
+const nx = center.n4, mark = document.createElement('div'); mark.className = 'next'; mark.style.left = nx.x + 'px'; mark.style.top = (nx.y - nx.half - 6) + 'px'; mark.textContent = '다음'; mark.setAttribute('aria-hidden', 'true'); graph.appendChild(mark);
+function select(id) {
+  const n = byId[id];
+  document.querySelectorAll('.node').forEach((b) => b.dataset.id === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  const actions = n.act.length ? n.act.map((a, i) => `<button class="btn ${i === 0 ? 'primary' : ''}" type="button">${a}</button>`).join('')
+    : `<button class="btn" type="button" disabled>아직 잠겨 있습니다</button><p class="why">필요한 노드를 먼저 끝내면 이 자리에 시작 버튼이 나옵니다.</p>`;
+  document.getElementById('detail').innerHTML = `<span class="tag kind">${KIND[n.kind]}, ${STATE[n.state]}</span><h2>${n.name}</h2><p>${n.text}</p>
+    <dl>${n.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${n.preview ? `<p style="color:var(--muted);font-size:12px;line-height:16px">찍어 내야 할 결과</p><div class="preview">${n.preview}</div>` : ''}<div class="actions">${actions}</div>`;
+}
+select('n4');
+const concepts = [['프로그램 구조', 72], ['printf', 63], ['주석', 0], ['진법 변환', 12], ['비트와 바이트', 0]];
+document.getElementById('concepts').innerHTML = concepts.map(([k, v]) => `<li><b>${k}</b><span class="byte" role="meter" aria-label="${k} 숙련도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.round(v / 12.5) ? 'on' : ''}"></i>`).join('')}</span><span>${v} / 100</span></li>`).join('');
+</script>
+</body>
+</html>

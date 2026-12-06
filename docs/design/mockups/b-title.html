@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B 비트 광맥: 타이틀</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* Direction B: 비트 광맥. Tokens are duplicated in every B mockup so each file stands alone. */
+:root {
+  --deep: #17142A; --rock: #262240; --rock-hi: #3B3560; --rock-edge: #7068A8; --rock-shadow: #0E0C1A;
+  --text: #EEE9FF; --muted: #ABA3CC;
+  --crystal: #5EE6D3; --crystal-dim: #2C4F5A; --amber: #FFB547; --garnet: #FF6B85;
+  --font-ui: 'Galmuri11', monospace; --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace; --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
+  --fs-micro: 10px; --lh-micro: 12px; --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-body: 15px; --lh-body: 24px; --fs-h2: 24px; --lh-h2: 32px; --fs-display: 48px; --lh-display: 56px;
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px;
+  --bw: 2px;
+  --chamfer: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms;
+  --z-raised: 10; --z-mock: 90;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--text); background: var(--deep);
+  -webkit-font-smoothing: none; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: var(--bw) solid var(--crystal); outline-offset: 2px; }
+h1, p { margin: 0; }
+#scene { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; }
+
+/* 깎은 암반: a chiselled slab, lit from the top left by the lantern */
+.slab {
+  background: var(--rock); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge);
+  clip-path: var(--chamfer); padding: var(--s-3) var(--s-4);
+}
+.title { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); text-align: center; }
+.title h1 { font: 700 var(--fs-display)/var(--lh-display) var(--font-ui); letter-spacing: 4px; color: var(--text); text-shadow: 4px 4px 0 var(--rock-shadow); }
+.title p { margin-top: var(--s-2); color: var(--muted); font: var(--fs-body)/var(--lh-body) var(--font-body); text-shadow: 2px 2px 0 var(--rock-shadow); }
+
+.menu { position: fixed; right: 64px; top: 50%; transform: translateY(-50%); width: 344px; display: grid; gap: var(--s-2); }
+.menu .head { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); }
+.btn {
+  display: grid; gap: 2px; width: 100%; text-align: left; cursor: pointer; padding: var(--s-2) var(--s-3);
+  background: var(--rock-hi); color: var(--text); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge);
+  clip-path: var(--chamfer); transition: background var(--dur-quick) steps(2, end), color var(--dur-quick) steps(2, end);
+}
+.btn .label { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.btn .meta { color: var(--muted); }
+.btn:hover { background: #4A4378; }
+.btn:active { border-color: var(--rock-shadow) var(--rock-edge) var(--rock-edge) var(--rock-shadow); }
+.btn.primary { background: var(--crystal); color: var(--deep); border-color: #B4FFF0 #108088 #108088 #B4FFF0; }
+.btn.primary .meta { color: var(--deep); }
+.btn.primary:hover { background: #7FF0E0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.row .label { font-size: var(--fs-ui); line-height: var(--lh-ui-loose); }
+
+.status { position: fixed; left: 64px; right: 64px; bottom: 32px; display: flex; align-items: center; gap: var(--s-4); }
+.bits { display: flex; gap: 4px; }
+.bits i { width: 10px; height: 14px; background: var(--crystal-dim); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.bits i.on { background: var(--crystal); }
+.status[data-state="failed"] .bits i.on { background: var(--garnet); }
+.status .msg { flex: 1; }
+.status .msg strong { color: var(--crystal); }
+.status[data-state="failed"] .msg strong { color: var(--garnet); }
+.backup { color: var(--amber); }
+
+.mock { position: fixed; left: 16px; top: 16px; z-index: var(--z-mock); background: #fff; color: #000; border: 1px dashed #000; padding: 8px; font: 12px/16px 'Galmuri11', monospace; display: grid; gap: 4px; width: 220px; }
+.mock button { border: 1px solid #000; background: #f2f2f2; padding: 2px 6px; cursor: pointer; text-align: left; }
+.mock button[aria-pressed="true"] { background: #000; color: #fff; }
+.mock a { color: #000; }
+.embedded .mock { display: none; }
+</style>
+</head>
+<body>
+<canvas id="scene" width="320" height="180" role="img" aria-label="밤의 광산 입구. 입구 위 바위에 박힌 수정 여덟 개가 01000011, 곧 글자 C를 2진수로 밝히고 있습니다."></canvas>
+
+<header class="title">
+  <h1>비트 광맥</h1>
+  <p>깊이 내려갈수록 C가 단단해집니다</p>
+</header>
+
+<nav class="menu slab" aria-label="시작 메뉴">
+  <div class="head"><span>탐사 기록</span><span>0x13 지점</span></div>
+  <button class="btn primary" type="button" id="cont"><span class="label">이어서 하기</span><span class="meta">씨앗, 초보 탐사자, 레벨 3</span><span class="meta">1장 C의 세계로, 8개 중 3개 완료</span></button>
+  <button class="btn" type="button" id="new"><span class="label">새로 시작하기</span><span class="meta" id="new-meta">지금 기록을 덮어쓰기 전에 한 번 더 묻습니다</span></button>
+  <div class="row">
+    <button class="btn" type="button"><span class="label">세이브 내보내기</span><span class="meta">JSON 파일로 저장</span></button>
+    <button class="btn" type="button"><span class="label">세이브 가져오기</span><span class="meta">검사한 뒤 불러옵니다</span></button>
+  </div>
+</nav>
+
+<section class="status slab" id="status" data-state="loading" aria-live="polite">
+  <span class="bits" id="bits" aria-hidden="true"></span>
+  <p class="msg" id="msg"><strong>컴파일러를 준비하고 있습니다.</strong> 62% 레슨과 퀴즈는 지금 바로 할 수 있습니다.</p>
+  <span class="backup">마지막 내보내기 9일 전</span>
+</section>
+
+<aside class="mock" aria-label="목업 전용 제어">
+  <b>목업 전용 제어</b>
+  <button type="button" data-state="loading" aria-pressed="true">컴파일러 준비 중</button>
+  <button type="button" data-state="ready" aria-pressed="false">컴파일러 준비 완료</button>
+  <button type="button" data-state="failed" aria-pressed="false">컴파일러 불러오기 실패</button>
+  <button type="button" data-state="first" aria-pressed="false">첫 실행 (세이브 없음)</button>
+  <a href="index.html">비교 페이지로 돌아가기</a>
+</aside>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W = 320, H = 180, cv = document.getElementById('scene'), g = cv.getContext('2d');
+const C = { sky0: '#100D22', sky1: '#17142A', star: '#ABA3CC', hill: '#1E1A36', rock: '#262240', rockHi: '#3B3560', rockLo: '#141126', edge: '#7068A8',
+  dim: '#2C4F5A', lit: '#5EE6D3', litHi: '#B4FFF0', amber: '#FFB547', amberHi: '#FFE6A8', wood: '#4A3428', woodHi: '#6B4C38', rail: '#8C86AA', dark: '#07060D' };
+// cover the viewport with a whole-number scale, cropping the edges rather than letterboxing
+function fit() { const s = Math.max(1, Math.ceil(Math.max(innerWidth / W, innerHeight / H))); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
+addEventListener('resize', fit); fit();
+
+const R = rng(5), stars = Array.from({ length: 40 }, () => ({ x: R() * W | 0, y: R() * 50 | 0, p: R() * 6 }));
+const f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+// rock silhouette: a ridge with a cave mouth cut into it
+const ridge = Array.from({ length: W }, (_, x) => Math.round(62 + 10 * Math.sin(x / 37) + 6 * Math.sin(x / 13 + 1)));
+function paint(t) {
+  // two sky steps joined by a 2x2 ordered dither, so the band edge never reads as a seam
+  f(0, 0, W, H, C.sky0); f(0, 34, W, 36, C.sky1);
+  for (let y = 26; y < 34; y++) for (let x = 0; x < W; x++) if ((x + y) % 2 === 0 && (y >= 30 || (x % 2 === 0 && y % 2 === 0))) f(x, y, 1, 1, C.sky1);
+  for (const s of stars) { const on = RM || Math.sin(t * 1.5 + s.p) > -.6; if (on) f(s.x, s.y, 1, 1, C.star); }
+  for (let x = 0; x < W; x++) { f(x, ridge[x], 1, H - ridge[x], C.rock); f(x, ridge[x], 1, 1, C.edge); }
+  // strata lines
+  for (let y = 96; y < H; y += 14) for (let x = 0; x < W; x++) if ((x + y * 3) % 23 < 15) f(x, y + Math.round(Math.sin(x / 19 + y) * 2), 1, 1, C.rockLo);
+  // the mouth: a dark arch with a lit timber frame
+  const mx = 128, my = 104, mw = 64, mh = 76;
+  for (let y = 0; y < mh; y++) { const half = y < 20 ? Math.round(Math.sqrt(1 - ((20 - y) / 20) ** 2) * mw / 2) : mw / 2; f(mx + mw / 2 - half, my + y, half * 2, 1, C.dark); }
+  f(mx + 4, my + 14, 4, mh - 14, C.wood); f(mx + mw - 8, my + 14, 4, mh - 14, C.wood); f(mx, my + 12, mw, 4, C.woodHi); f(mx, my + 15, mw, 1, C.wood);
+  // rails running into the dark
+  for (let y = 0; y < 26; y++) { const k = y / 26, spread = 6 + k * 26; f(160 - spread, 154 + y, 2, 1, C.rail); f(158 + spread, 154 + y, 2, 1, C.rail); if (y % 5 === 0) f(160 - spread, 154 + y, spread * 2, 1, C.wood); }
+  // eight crystals over the mouth: 01000011, the bits of 'C'
+  const bits = '01000011';
+  for (let i = 0; i < 8; i++) {
+    const cx = 120 + i * 11, cy = 88, on = bits[i] === '1';
+    const col = on ? C.lit : C.dim;
+    f(cx + 2, cy, 3, 1, col); f(cx + 1, cy + 1, 5, 6, col); f(cx + 2, cy + 7, 3, 1, col);
+    if (on) { f(cx + 2, cy + 2, 1, 3, C.litHi); }
+  }
+  // lantern on a post at the mouth
+  f(110, 130, 2, 50, C.wood); f(108, 126, 6, 2, C.woodHi);
+  const fl = RM ? 1 : .85 + .15 * Math.sin(t * 9) * Math.sin(t * 2.3);
+  f(107, 120, 8, 6, C.amber); f(109, 121, 4, 3, C.amberHi);
+  // light: amber pool from the lantern, cyan halo off the lit bits
+  g.globalCompositeOperation = 'lighter';
+  const pool = (x, y, r, rgb, k) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${k})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  pool(111, 123, 70 * fl, '255,181,71', .28);
+  for (let i = 0; i < 8; i++) if (bits[i] === '1') pool(123.5 + i * 11, 92, 12, '94,230,211', .35);
+  g.globalCompositeOperation = 'source-over';
+}
+let t0 = performance.now();
+function loop(now) { paint((now - t0) / 1000); if (!RM) requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+// compiler status as bit crystals filling up, so loading, ready, failed and first-run can be reviewed
+const bitsEl = document.getElementById('bits');
+for (let i = 0; i < 8; i++) { const b = document.createElement('i'); if (i < 5) b.className = 'on'; bitsEl.appendChild(b); }
+const copy = {
+  loading: '<strong>컴파일러를 준비하고 있습니다.</strong> 62% 레슨과 퀴즈는 지금 바로 할 수 있습니다.',
+  ready: '<strong>컴파일러가 준비되었습니다.</strong> 코딩 미션과 필살기를 쓸 수 있습니다.',
+  failed: '<strong>컴파일러를 불러오지 못했습니다.</strong> 코딩 미션만 잠기고 레슨, 퀴즈, 복습은 그대로 할 수 있습니다.',
+};
+document.querySelectorAll('.mock button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.mock button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  const s = b.dataset.state, first = s === 'first', st = document.getElementById('status');
+  document.getElementById('cont').hidden = first;
+  document.getElementById('new').classList.toggle('primary', first);
+  document.getElementById('new-meta').textContent = first ? '이름을 정하고 1장부터 시작합니다' : '지금 기록을 덮어쓰기 전에 한 번 더 묻습니다';
+  st.dataset.state = first ? 'loading' : s; document.getElementById('msg').innerHTML = copy[first ? 'loading' : s];
+  bitsEl.querySelectorAll('i').forEach((el, i) => el.className = s === 'ready' ? 'on' : s === 'failed' ? (i < 2 ? 'on' : '') : (i < 5 ? 'on' : ''));
+}));
+</script>
+</body>
+</html>

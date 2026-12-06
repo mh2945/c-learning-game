@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 활자 공방: 타이틀</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* Direction A: 활자 공방. Tokens are duplicated in every A mockup so each file stands alone. */
+:root {
+  --ink: #1F2430; --ink-soft: #4F5463; --ink-deep: #0F1219;
+  --paper: #EDE6D4; --paper-hi: #F6F0E2; --paper-deep: #DCD2BA; --paper-fleck: #E2D8C2;
+  --cover: #C2953A; --cover-deep: #A97C28; --cover-shade: #8E6820; --cover-hi: #D4AA52;
+  --seal: #A82A20; --seal-light: #FF7A6B; --indigo: #284A8A; --verdigris: #256A52; --ochre-text: #7A5714;
+  --gold: #E7B743; --brass: #B08A43; --locked: #7C7F88;
+  --plate: #191E29; --plate-2: #252B38; --plate-line: #3A4254; --plate-text: #E6E1D3; --plate-muted: #A3A9B8;
+  --font-ui: 'Galmuri11', monospace; --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace; --font-code: 'GalmuriMono11', monospace;
+  --fs-micro: 10px; --lh-micro: 12px; --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-body: 15px; --lh-body: 24px; --fs-h2: 24px; --lh-h2: 32px; --fs-h1: 30px; --lh-h1: 40px;
+  --fs-display: 48px; --lh-display: 56px;
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px; --s-7: 64px;
+  --bw: 2px; --bind-w: 16px;
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --z-raised: 10; --z-overlay: 20; --z-popover: 30; --z-toast: 40; --z-modal: 60; --z-curtain: 70; --z-mock: 90;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--ink);
+  background-color: var(--cover); background-size: 32px 32px; image-rendering: pixelated;
+  -webkit-font-smoothing: none; font-smooth: never;
+  min-height: 100vh; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: var(--bw) solid var(--indigo); outline-offset: 2px; }
+
+/* the stitched spine along the left edge of the cover */
+.spine {
+  position: fixed; inset: 0 auto 0 0; width: 40px; background: var(--cover-deep);
+  border-right: var(--bw) solid var(--ink);
+}
+.spine::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(var(--seal), var(--seal)) 18px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 8% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 29% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 50% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 71% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 92% / 34px 4px no-repeat;
+}
+
+.stage {
+  position: relative; height: 100vh; margin-left: 40px;
+  display: grid; grid-template-columns: 168px minmax(0, 1fr) 400px; gap: var(--s-6);
+  align-items: center; padding: var(--s-6) var(--s-6) var(--s-7);
+}
+
+/* 제첨: the vertical title slip pasted on the cover */
+.title-slip {
+  align-self: start; margin-top: var(--s-4);
+  background: var(--paper-hi); border: var(--bw) solid var(--ink); box-shadow: 6px 6px 0 var(--cover-shade);
+  padding: var(--s-4) var(--s-3); height: 600px;
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-4);
+}
+.title-slip h1, .title-slip .sub { flex: none; }
+.title-slip h1 {
+  margin: 0; writing-mode: vertical-rl; text-orientation: upright;
+  font: 700 var(--fs-display)/var(--lh-display) var(--font-ui); letter-spacing: 8px;
+}
+.title-slip .sub {
+  writing-mode: vertical-rl; font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui); color: var(--ink-soft);
+  border-right: var(--bw) solid var(--seal); padding-right: var(--s-2);
+}
+
+.hero { display: grid; justify-items: center; gap: var(--s-3); }
+.hero canvas { width: 512px; height: 320px; image-rendering: pixelated; display: block; }
+.hero p {
+  margin: 0; max-width: 46ch; text-align: center;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  background: var(--paper); border: var(--bw) solid var(--ink); padding: var(--s-2) var(--s-3);
+}
+.hero code { font-family: var(--font-code); font-size: var(--fs-ui); color: var(--seal); }
+
+/* a bound page: paper, ink border, red-thread binding on the left */
+.page {
+  position: relative; background-color: var(--paper); border: var(--bw) solid var(--ink);
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+  box-shadow: 6px 6px 0 var(--cover-shade);
+}
+.page::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--bind-w);
+  border-right: 1px solid var(--ink-soft);
+  background:
+    linear-gradient(var(--seal), var(--seal)) 7px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 8% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 29% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 50% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 71% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 92% / 12px 2px no-repeat,
+    var(--paper-deep);
+}
+
+.menu h2 { margin: 0 0 var(--s-3); font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+
+/* a button is a type sort: an ink block with a hard depth edge that presses down */
+.btn {
+  display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: var(--s-1);
+  text-align: left; cursor: pointer; padding: var(--s-2) var(--s-3);
+  background: var(--paper-hi); color: var(--ink); border: var(--bw) solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  transition: transform var(--dur-snap) steps(2, end), box-shadow var(--dur-snap) steps(2, end), background var(--dur-quick);
+}
+.btn:hover { background: #FFFFFF; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.btn .label { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.btn .meta { font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--ink-soft); }
+.btn.primary { background: var(--ink); color: var(--paper-hi); box-shadow: 0 4px 0 var(--ink-deep); }
+.btn.primary .meta { color: var(--paper-deep); }
+.btn.primary:hover { background: #2C3344; }
+.btn[disabled] { cursor: not-allowed; background: var(--paper-deep); border-style: dashed; box-shadow: none; color: var(--ink-soft); }
+.menu .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.menu .row .btn .label { font-size: var(--fs-ui); line-height: var(--lh-ui-loose); }
+
+/* compiler status: a strip of type sorts filling a composing stick */
+.status {
+  position: fixed; left: 88px; right: var(--s-6); bottom: var(--s-4);
+  display: flex; align-items: center; gap: var(--s-4);
+  background: var(--paper); border: var(--bw) solid var(--ink); padding: var(--s-2) var(--s-3);
+}
+.status .msg { flex: 1; }
+.status .msg strong { font-weight: 700; }
+.stick { display: flex; gap: 2px; padding: 2px; border: var(--bw) solid var(--ink); background: var(--paper-deep); }
+.stick i { display: block; width: 8px; height: 12px; background: transparent; }
+.stick i.on { background: var(--ink); }
+.status[data-state="ready"] .stick i { background: var(--verdigris); }
+.status[data-state="failed"] { border-color: var(--seal); }
+.status[data-state="failed"] .stick { border-color: var(--seal); }
+.status .retry { display: none; }
+.status[data-state="failed"] .retry { display: inline-flex; }
+.status .backup { color: var(--ochre-text); }
+.pill {
+  display: inline-flex; padding: 2px var(--s-2); border: var(--bw) solid currentColor;
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+}
+
+/* mockup-only controls: deliberately outside the design language */
+.mock {
+  position: fixed; right: var(--s-3); top: var(--s-3); z-index: var(--z-mock);
+  background: #fff; color: #000; border: 1px dashed #000; padding: 8px; font: 12px/16px 'Galmuri11', monospace;
+  display: grid; gap: 4px; max-width: 220px;
+}
+.mock b { font-weight: 700; }
+.mock button { border: 1px solid #000; background: #f2f2f2; padding: 2px 6px; cursor: pointer; text-align: left; }
+.mock button[aria-pressed="true"] { background: #000; color: #fff; }
+.mock a { color: #000; }
+.embedded .mock { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="spine" aria-hidden="true"></div>
+
+<main class="stage">
+  <div class="title-slip">
+    <h1>C활자공방</h1>
+    <p class="sub">한 줄씩 찍어 내는 C 수련</p>
+  </div>
+
+  <div class="hero">
+    <canvas id="sort" width="128" height="80" role="img" aria-label="거울처럼 뒤집힌 C 활자와, 그 활자로 종이에 찍어 낸 C 글자"></canvas>
+    <p>뒤집힌 활자를 바르게 짜야 종이에 바른 글자가 찍힙니다. 여기서는 <code>printf</code> 한 줄이 첫 활자입니다.</p>
+  </div>
+
+  <nav class="page menu" aria-labelledby="menu-h">
+    <h2 id="menu-h">공방 문 열기</h2>
+    <ul>
+      <li id="continue-item">
+        <button class="btn primary" type="button">
+          <span class="label">이어서 하기</span>
+          <span class="meta">씨앗, 견습 식자공, 레벨 3</span>
+          <span class="meta">1장 C의 세계로, 8개 중 3개 완료</span>
+        </button>
+      </li>
+      <li>
+        <button class="btn" type="button" id="new-game">
+          <span class="label">새로 시작하기</span>
+          <span class="meta" id="new-meta">지금 세이브를 덮어쓰기 전에 한 번 더 묻습니다</span>
+        </button>
+      </li>
+      <li class="row">
+        <button class="btn" type="button"><span class="label">세이브 내보내기</span><span class="meta">JSON 파일로 저장</span></button>
+        <button class="btn" type="button"><span class="label">세이브 가져오기</span><span class="meta">검사한 뒤 불러옵니다</span></button>
+      </li>
+    </ul>
+  </nav>
+</main>
+
+<section class="status" id="status" data-state="loading" aria-live="polite">
+  <div class="stick" aria-hidden="true" id="stick"></div>
+  <p class="msg" id="status-msg"><strong>컴파일러를 준비하고 있습니다.</strong> 62% 레슨과 퀴즈는 지금 바로 할 수 있습니다.</p>
+  <button class="btn retry" type="button" style="width:auto;flex-direction:row"><span class="label" style="font-size:12px;line-height:20px">다시 불러오기</span></button>
+  <span class="backup pill">마지막 내보내기 9일 전</span>
+</section>
+
+<aside class="mock" aria-label="목업 전용 제어">
+  <b>목업 전용 제어</b>
+  <button type="button" data-state="loading" aria-pressed="true">컴파일러 준비 중</button>
+  <button type="button" data-state="ready" aria-pressed="false">컴파일러 준비 완료</button>
+  <button type="button" data-state="failed" aria-pressed="false">컴파일러 불러오기 실패</button>
+  <button type="button" data-state="first" aria-pressed="false">첫 실행 (세이브 없음)</button>
+  <a href="index.html">비교 페이지로 돌아가기</a>
+</aside>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+
+// seeded RNG so every texture is the same on every load
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function tile(size, paint) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); paint(g, size); return c.toDataURL(); }
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// 능화문 cover lattice: a pixel diamond lattice with a four-petal flower in each cell
+document.body.style.backgroundImage = `url(${tile(16, (g) => {
+  g.fillStyle = css('--cover-deep');
+  for (let i = 0; i < 8; i++) { g.fillRect(8 + i, i, 1, 1); g.fillRect(15 - i, 8 + i, 1, 1); g.fillRect(7 - i, 15 - i, 1, 1); g.fillRect(i, 7 - i, 1, 1); }
+  g.fillRect(8, 6, 1, 1); g.fillRect(6, 8, 1, 1); g.fillRect(10, 8, 1, 1); g.fillRect(8, 10, 1, 1);
+  g.fillStyle = css('--cover-hi'); g.fillRect(8, 8, 1, 1);
+})})`;
+
+// 한지 fibre flecks on every page
+const fleck = tile(64, (g, s) => { const r = rng(7); g.fillStyle = css('--paper-fleck'); for (let i = 0; i < 70; i++) { const x = r() * s | 0, y = r() * s | 0; g.fillRect(x, y, r() < .3 ? 2 : 1, 1); } });
+document.querySelectorAll('.page, .hero p, .status').forEach((el) => { el.style.backgroundImage = `url(${fleck})`; el.style.backgroundSize = '128px 128px'; });
+
+// the hero picture: a type sort with a mirrored C, and the C it printed
+(function drawSort() {
+  const cv = document.getElementById('sort'), g = cv.getContext('2d');
+  const px = (x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const C = { ink: '#1F2430', deep: '#0F1219', lead: '#5E6470', leadHi: '#8C93A0', leadLo: '#3B404B', face: '#C9CED6', faceLo: '#9097A3', paper: '#F6F0E2', paperLo: '#DCD2BA', seal: '#A82A20', sealHi: '#C9463A' };
+  // glyph mask for a C: an elliptical ring opened on the right
+  const glyph = (mirror) => { const m = []; for (let y = 0; y < 28; y++) for (let x = 0; x < 24; x++) {
+    const dx = (x + .5 - 12) / 12, dy = (y + .5 - 14) / 14, ix = (x + .5 - 12) / 6.2, iy = (y + .5 - 14) / 8.2;
+    const ring = dx * dx + dy * dy <= 1 && ix * ix + iy * iy > 1, open = x > 13 && Math.abs(y + .5 - 14) < 5.5;
+    if (ring && !open) m.push([mirror ? 23 - x : x, y]); } return m; };
+  // body of the sort in oblique view: front face below the printing face
+  const SX = 10, SY = 10, W = 44, H = 44;
+  px(SX, SY + H, C.leadLo, W, 16);                   // the body below the printing face
+  px(SX, SY + H, C.lead, 2, 16);                      // lit left edge of the body
+  px(SX, SY + H + 5, C.deep, W, 2);                   // the nick (groove) every sort has
+  px(SX, SY + H + 16, C.deep, W, 2);                  // its foot
+  px(SX, SY, C.lead, W, H);                            // printing face, the shoulder
+  px(SX, SY, C.leadHi, W, 2); px(SX, SY, C.leadHi, 2, H); // lit from the top left
+  px(SX, SY + H - 2, C.leadLo, W, 2); px(SX + W - 2, SY, C.leadLo, 2, H);
+  for (const [x, y] of glyph(true)) { px(SX + 10 + x + 1, SY + 8 + y + 1, C.deep); }
+  for (const [x, y] of glyph(true)) { px(SX + 10 + x, SY + 8 + y, C.face); }
+  for (const [x, y] of glyph(true)) { if ((x + y) % 7 === 0) px(SX + 10 + x, SY + 8 + y, C.faceLo); }
+  // the printed slip
+  const PX = 72, PY = 8;
+  px(PX + 2, PY + 2, C.ink, 48, 62); px(PX, PY, C.paper, 48, 62); px(PX, PY, C.ink, 48, 1); px(PX, PY + 61, C.ink, 48, 1); px(PX, PY, C.ink, 1, 62); px(PX + 47, PY, C.ink, 1, 62);
+  const r = rng(11);
+  for (const [x, y] of glyph(false)) { if (r() > .07) px(PX + 12 + x, PY + 12 + y, C.ink); }
+  // a small seal in the corner, a C knocked out of vermilion
+  px(PX + 34, PY + 46, C.seal, 10, 10); px(PX + 34, PY + 46, C.sealHi, 10, 1);
+  [[2,2],[3,2],[4,2],[5,2],[1,3],[1,4],[1,5],[1,6],[2,7],[3,7],[4,7],[5,7]].forEach(([x, y]) => px(PX + 35 + x, PY + 46 + y, C.paper));
+})();
+
+// compiler status states, so the loading, ready, failed and first-run screens can be reviewed
+const stick = document.getElementById('stick');
+for (let i = 0; i < 16; i++) { const s = document.createElement('i'); if (i < 10) s.className = 'on'; stick.appendChild(s); }
+const copy = {
+  loading: '<strong>컴파일러를 준비하고 있습니다.</strong> 62% 레슨과 퀴즈는 지금 바로 할 수 있습니다.',
+  ready: '<strong>컴파일러가 준비되었습니다.</strong> 코딩 미션과 필살기를 쓸 수 있습니다.',
+  failed: '<strong>컴파일러를 불러오지 못했습니다.</strong> 코딩 미션만 잠기고 레슨, 퀴즈, 복습은 그대로 할 수 있습니다.',
+};
+document.querySelectorAll('.mock button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.mock button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  const s = b.dataset.state, st = document.getElementById('status');
+  const first = s === 'first';
+  document.getElementById('continue-item').hidden = first;
+  document.getElementById('new-game').classList.toggle('primary', first);
+  document.getElementById('new-meta').textContent = first ? '이름을 정하고 1장부터 시작합니다' : '지금 세이브를 덮어쓰기 전에 한 번 더 묻습니다';
+  st.dataset.state = first ? 'loading' : s;
+  document.getElementById('status-msg').innerHTML = copy[first ? 'loading' : s];
+  stick.querySelectorAll('i').forEach((el, i) => el.className = (s === 'ready' || i < 10) && s !== 'failed' ? 'on' : (s === 'failed' && i < 3 ? 'on' : ''));
+}));
+</script>
+</body>
+</html>

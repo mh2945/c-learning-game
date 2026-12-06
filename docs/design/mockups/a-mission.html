@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 활자 공방: 코딩 미션</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root {
+  --ink: #1F2430; --ink-soft: #4F5463; --ink-deep: #0F1219;
+  --paper: #EDE6D4; --paper-hi: #F6F0E2; --paper-deep: #DCD2BA; --paper-fleck: #E2D8C2;
+  --cover: #C2953A; --cover-deep: #A97C28; --cover-shade: #8E6820; --cover-hi: #D4AA52;
+  --seal: #A82A20; --seal-light: #FF7A6B; --indigo: #284A8A; --verdigris: #256A52; --ochre-text: #7A5714;
+  --gold: #E7B743; --brass: #B08A43; --locked: #7C7F88;
+  --plate: #191E29; --plate-2: #252B38; --plate-line: #3A4254; --plate-text: #E6E1D3; --plate-muted: #A3A9B8;
+  --pass-on-plate: #8FD3AE;
+  --syn-keyword: #93B4F2; --syn-string: #8FD3AE; --syn-comment: #959CAD; --syn-number: #E7B743;
+  --font-ui: 'Galmuri11', monospace; --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace; --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
+  --fs-micro: 10px; --lh-micro: 12px; --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-body: 15px; --lh-body: 24px; --fs-h2: 24px; --lh-h2: 32px; --fs-code: 12px; --lh-code: 20px;
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px;
+  --bw: 2px; --bind-w: 16px;
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms; --dur-slow: 400ms;
+  --z-raised: 10; --z-overlay: 20; --z-popover: 30; --z-toast: 40; --z-modal: 60; --z-curtain: 70; --z-mock: 90;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--ink);
+  background-color: var(--cover); background-size: 32px 32px; image-rendering: pixelated;
+  -webkit-font-smoothing: none; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden;
+}
+button, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: var(--bw) solid var(--indigo); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+.slip { background-color: var(--paper-hi); border: var(--bw) solid var(--ink); box-shadow: 4px 4px 0 var(--cover-shade); }
+.page {
+  position: relative; background-color: var(--paper); border: var(--bw) solid var(--ink);
+  padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--bind-w) + var(--s-3)); box-shadow: 6px 6px 0 var(--cover-shade);
+}
+.page::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--bind-w); border-right: 1px solid var(--ink-soft);
+  background:
+    linear-gradient(var(--seal), var(--seal)) 7px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 8% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 29% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 50% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 71% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 92% / 12px 2px no-repeat, var(--paper-deep);
+}
+.plate { position: relative; background: var(--plate); border: var(--bw) solid var(--brass); color: var(--plate-text); }
+.plate::before, .plate::after { content: ""; position: absolute; width: 8px; height: 8px; background: var(--brass); box-shadow: 0 0 0 2px var(--ink-deep); z-index: 1; }
+.plate::before { left: -6px; top: -6px; }
+.plate::after { right: -6px; bottom: -6px; }
+.plate :focus-visible { outline-color: var(--gold); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); cursor: pointer;
+  padding: var(--s-2) var(--s-3); min-height: 40px; background: var(--paper-hi); color: var(--ink); border: var(--bw) solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  transition: transform var(--dur-snap) steps(2, end), box-shadow var(--dur-snap) steps(2, end);
+}
+.btn:hover { background: #fff; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper-hi); box-shadow: 0 4px 0 var(--ink-deep); }
+.btn.primary:hover { background: #2C3344; }
+.btn[disabled] { cursor: not-allowed; background: var(--paper-deep); color: var(--ink-soft); border-style: dashed; box-shadow: none; transform: none; }
+.tag { display: inline-flex; padding: 0 var(--s-1); border: var(--bw) solid currentColor; font: var(--fs-micro)/var(--lh-micro) var(--font-micro); }
+.muted { color: var(--ink-soft); }
+
+.topbar { position: fixed; top: var(--s-3); left: var(--s-4); right: var(--s-4); height: 56px; display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-3); z-index: var(--z-raised); }
+.topbar h1 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.spacer { flex: 1; }
+.reward b { color: var(--ochre-text); }
+
+.work { position: absolute; top: 96px; left: var(--s-4); right: var(--s-4); bottom: var(--s-3); display: grid; grid-template-columns: 336px minmax(0, 1fr) 368px; gap: var(--s-4); }
+
+/* prompt */
+.prompt { display: flex; flex-direction: column; gap: var(--s-3); overflow: auto; }
+.prompt h2 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.prompt p, .prompt li { font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.prompt ul { padding-left: 0; list-style: none; display: grid; gap: var(--s-1); }
+.prompt li::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--seal); margin: 0 var(--s-2) 2px 0; }
+.prompt code { font-family: var(--font-code); font-size: var(--fs-code); background: var(--paper-hi); border: 1px solid var(--paper-deep); padding: 0 2px; }
+.out { font: var(--fs-code)/var(--lh-code) var(--font-code); white-space: pre; padding: var(--s-2) var(--s-3); margin: 0; }
+.cap { font-weight: 700; }
+.hint { border: var(--bw) dashed var(--ink-soft); padding: var(--s-2) var(--s-3); display: grid; gap: var(--s-2); }
+.hint p { font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui); color: var(--ink-soft); }
+
+/* editor */
+.editor { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-bottom: var(--bw) solid var(--plate-line); }
+.toolbar .file { font: var(--fs-code)/var(--lh-code) var(--font-code); }
+.toolbar .state { color: var(--plate-muted); }
+.toolbar .state b { color: var(--pass-on-plate); font-weight: 400; }
+.toolbar .btn { min-height: 32px; padding: var(--s-1) var(--s-3); }
+.code { position: relative; overflow: auto; padding: var(--s-3) 0; font: var(--fs-code)/var(--lh-code) var(--font-code); }
+.ln { display: grid; grid-template-columns: 24px 32px 1fr; white-space: pre; min-height: var(--lh-code); }
+.ln .mk { display: grid; place-items: center; }
+.ln .no { color: var(--plate-muted); text-align: right; padding-right: var(--s-2); }
+.ln.cur { background: var(--plate-2); }
+.mk i { display: block; width: 10px; height: 10px; }
+.mk i.err { background: var(--seal-light); box-shadow: inset 0 0 0 2px var(--plate), 0 0 0 0 transparent; }
+.mk i.warn { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--gold); }
+.k { color: var(--syn-keyword); } .s { color: var(--syn-string); } .n { color: var(--syn-number); } .c { color: var(--syn-comment); } .p { color: var(--syn-keyword); }
+/* proofreader marks: a dotted rule under a warning, an insertion caret where something is missing */
+.w-under { border-bottom: 2px dotted var(--gold); }
+.ins { position: relative; display: inline-block; width: 0; }
+.ins::after { content: ""; position: absolute; left: -4px; top: 14px; width: 6px; height: 6px; border-left: 2px solid var(--seal-light); border-top: 2px solid var(--seal-light); transform: rotate(45deg); }
+.ins::before { content: ""; position: absolute; left: -2px; top: 2px; width: 2px; height: 14px; background: var(--seal-light); }
+/* 교정 쪽지: the popover note a proofreader pins to the line */
+.note {
+  position: absolute; z-index: var(--z-popover); width: 360px; background: var(--paper-hi); color: var(--ink);
+  border: var(--bw) solid var(--ink); border-left: 6px solid var(--seal); box-shadow: 4px 4px 0 var(--ink-deep);
+  padding: var(--s-2) var(--s-3); display: grid; gap: var(--s-1); font: var(--fs-ui)/var(--lh-ui) var(--font-ui); white-space: normal;
+}
+.note .h { display: flex; gap: var(--s-2); align-items: center; font-weight: 700; }
+.note .ko { font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.note .raw { font: var(--fs-micro)/var(--lh-ui) var(--font-code); color: var(--ink-soft); }
+.note::before { content: ""; position: absolute; left: -14px; top: 10px; width: 8px; height: 2px; background: var(--seal-light); box-shadow: -8px 0 0 var(--seal-light), -16px 0 0 var(--seal-light); }
+.diags { border-top: var(--bw) solid var(--plate-line); padding: var(--s-2) var(--s-3); display: grid; gap: var(--s-1); }
+.diags h3 { font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui); }
+.diags button { display: flex; gap: var(--s-2); align-items: baseline; text-align: left; background: none; border: 0; padding: 2px 0; cursor: pointer; color: var(--plate-text); }
+.diags button:hover { text-decoration: underline; }
+.lvl-e { color: var(--seal-light); font-weight: 700; } .lvl-w { color: var(--gold); font-weight: 700; }
+.diags .ok { color: var(--pass-on-plate); }
+
+/* run + tests */
+.right { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s-4); min-height: 0; }
+.stdin { padding: var(--s-2) var(--s-3); display: grid; gap: var(--s-2); }
+.stdin label { font-weight: 700; }
+.stdin textarea { resize: none; height: 56px; background: var(--plate-2); color: var(--plate-text); border: var(--bw) solid var(--plate-line); padding: var(--s-1) var(--s-2); font: var(--fs-code)/var(--lh-code) var(--font-code); }
+.stdin textarea::placeholder { color: var(--plate-muted); }
+.stdin .row { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); }
+.stdin .row span { color: var(--plate-muted); }
+.console { padding: var(--s-2) var(--s-3); display: grid; gap: var(--s-1); }
+.console .head { display: flex; justify-content: space-between; font-weight: 700; }
+.console .meta { color: var(--plate-muted); font-weight: 400; }
+.console pre { margin: 0; min-height: 60px; font: var(--fs-code)/var(--lh-code) var(--font-code); white-space: pre-wrap; }
+.tests { display: flex; flex-direction: column; gap: var(--s-2); overflow: auto; }
+.tests h2 { font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui); }
+.t { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-2); align-items: start; padding: var(--s-2); border: var(--bw) solid var(--ink); background: var(--paper-hi); }
+.t .st { font-weight: 700; }
+.t.pass { border-color: var(--verdigris); } .t.pass .st { color: var(--verdigris); }
+.t.fail { border-color: var(--seal); } .t.fail .st { color: var(--seal); }
+.t.wait { border-style: dashed; border-color: var(--ink-soft); } .t.wait .st { color: var(--ink-soft); }
+.t .d { grid-column: 1 / -1; display: grid; gap: 2px; font: var(--fs-code)/var(--lh-code) var(--font-code); }
+.t .d .exp { color: var(--verdigris); } .t .d .act { color: var(--seal); }
+.t .d mark { background: var(--seal); color: var(--paper-hi); padding: 0 2px; }
+.t .mode { color: var(--ink-soft); font: var(--fs-micro)/var(--lh-micro) var(--font-micro); }
+.bonus { display: grid; grid-template-columns: 48px 1fr; gap: var(--s-2); align-items: center; padding: var(--s-2); border: var(--bw) dashed var(--ink-soft); }
+.bonus .seal { width: 48px; height: 48px; display: grid; place-items: center; border: var(--bw) dashed var(--locked); color: var(--locked); font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); }
+.bonus.got { border-style: solid; border-color: var(--seal); }
+.bonus.got .seal { background: var(--seal); color: var(--paper-hi); border: var(--bw) solid var(--ink); animation: stamp var(--dur-base) steps(3, end); }
+@keyframes stamp { 0% { transform: scale(1.6) rotate(-8deg); } 100% { transform: scale(1) rotate(-4deg); } }
+.done { display: none; border: var(--bw) solid var(--ink); background: var(--ink); color: var(--paper-hi); padding: var(--s-2) var(--s-3); gap: var(--s-1); }
+.done.on { display: grid; }
+.done b { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); color: var(--gold); }
+.submit { display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
+
+.mock { position: fixed; right: 40px; bottom: 28px; z-index: var(--z-mock); background: #fff; color: #000; border: 1px dashed #000; padding: 8px; font: 12px/16px 'Galmuri11', monospace; display: flex; flex-wrap: wrap; gap: 4px; max-width: 320px; }
+.mock b { width: 100%; }
+.mock button { border: 1px solid #000; background: #f2f2f2; padding: 2px 6px; cursor: pointer; }
+.mock button[aria-pressed="true"] { background: #000; color: #fff; }
+.mock a { color: #000; }
+.embedded .mock { display: none; }
+</style>
+</head>
+<body>
+<header class="topbar slip">
+  <button class="btn" type="button">월드맵</button>
+  <span class="muted">1장 미션</span>
+  <h1>견습생 명패 찍기</h1>
+  <div class="spacer"></div>
+  <span class="reward">통과하면 <b>경험치 30</b>, 경고가 없으면 <b>+5</b></span>
+</header>
+
+<main class="work">
+  <section class="prompt page" aria-labelledby="p-h">
+    <h2 id="p-h">문제</h2>
+    <p>공방 입구에 걸 명패를 찍습니다. <code>printf</code>로 아래 세 줄을 글자 하나 틀리지 않게 출력하세요.</p>
+    <p class="cap">찍어 내야 할 결과</p>
+    <div class="plate"><pre class="out">[견습생 명패]
+이름: 씨앗
+목표: 하루에 한 줄씩</pre></div>
+    <ul>
+      <li>입력은 받지 않습니다.</li>
+      <li>마지막 줄도 줄바꿈 <code>\n</code>으로 끝냅니다.</li>
+      <li>콜론(:) 뒤에는 빈칸이 하나 있습니다.</li>
+    </ul>
+    <div class="hint">
+      <p>막히면 힌트를 보세요. 단계마다 이 미션의 경험치가 20%씩 줄어듭니다.</p>
+      <button class="btn" type="button" style="justify-self:start">힌트 1단계 보기</button>
+    </div>
+  </section>
+
+  <section class="editor plate" aria-label="코드 편집기">
+    <div class="toolbar">
+      <span class="file">main.c</span>
+      <span class="state" id="cstate">컴파일러 <b>준비됨</b></span>
+      <div class="spacer"></div>
+      <button class="btn" type="button" id="run">실행하기</button>
+      <button class="btn primary" type="button" id="submit" style="background:var(--seal)">제출하기</button>
+    </div>
+    <div class="code" id="code" role="textbox" aria-multiline="true" aria-label="main.c" tabindex="0"></div>
+    <div class="diags" id="diags" aria-live="polite"></div>
+  </section>
+
+  <section class="right">
+    <div class="plate stdin">
+      <label for="stdin">내 입력으로 실행</label>
+      <textarea id="stdin" placeholder="여기에 적은 내용이 프로그램의 입력(stdin)이 됩니다. 이 미션은 입력 없이도 실행됩니다."></textarea>
+      <div class="row"><span>실행은 2초까지, 출력은 64KB까지</span><button class="btn" type="button" id="run2">이 입력으로 실행하기</button></div>
+    </div>
+    <div class="plate console" aria-live="polite">
+      <div class="head"><span>실행 결과</span><span class="meta" id="cmeta"></span></div>
+      <pre id="cout"></pre>
+    </div>
+    <div class="tests page" aria-labelledby="t-h">
+      <h2 id="t-h">채점 결과</h2>
+      <div id="tests"></div>
+      <div class="bonus" id="bonus"><span class="seal" aria-hidden="true">무결</span><span id="bonus-t"></span></div>
+      <div class="done" id="done" role="status"><b>미션 완료</b><span>경험치 35를 받았습니다. 기본 30, 클린 코드 5.</span><span>보스 글자좀까지 남은 노드는 3개입니다.</span></div>
+    </div>
+  </section>
+</main>
+
+<aside class="mock" aria-label="목업 전용 제어">
+  <b>목업 전용: 상태 바꾸기</b>
+  <button type="button" data-s="error" aria-pressed="true">컴파일 오류</button>
+  <button type="button" data-s="partial" aria-pressed="false">테스트 일부 실패</button>
+  <button type="button" data-s="pass" aria-pressed="false">통과와 보너스</button>
+  <button type="button" data-s="loading" aria-pressed="false">컴파일러 준비 중</button>
+  <a href="index.html">비교 페이지</a>
+</aside>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function tile(size, paint) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); paint(g, size); return c.toDataURL(); }
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+document.body.style.backgroundImage = `url(${tile(16, (g) => {
+  g.fillStyle = css('--cover-deep');
+  for (let i = 0; i < 8; i++) { g.fillRect(8 + i, i, 1, 1); g.fillRect(15 - i, 8 + i, 1, 1); g.fillRect(7 - i, 15 - i, 1, 1); g.fillRect(i, 7 - i, 1, 1); }
+  g.fillRect(8, 6, 1, 1); g.fillRect(6, 8, 1, 1); g.fillRect(10, 8, 1, 1); g.fillRect(8, 10, 1, 1);
+})})`;
+const fleck = tile(64, (g, s) => { const r = rng(7); g.fillStyle = css('--paper-fleck'); for (let i = 0; i < 70; i++) g.fillRect(r() * s | 0, r() * s | 0, r() < .3 ? 2 : 1, 1); });
+document.querySelectorAll('.page, .slip').forEach((el) => { el.style.backgroundImage = `url(${fleck})`; el.style.backgroundSize = '128px 128px'; });
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// a tiny highlighter, enough for chapter 1 code
+function hl(src) {
+  let h = esc(src);
+  if (/^\s*\/\*/.test(src)) return `<span class="c">${h}</span>`;
+  h = h.replace(/"(.*?)"/g, '<span class="s">"$1"</span>');
+  h = h.replace(/^#include/, '<span class="p">#include</span>').replace('&lt;stdio.h&gt;', '<span class="s">&lt;stdio.h&gt;</span>');
+  return h.replace(/\b(int|void|return)\b/g, '<span class="k">$1</span>').replace(/\b0(?=;)/, '<span class="n">0</span>');
+}
+const BASE = ['#include <stdio.h>', '', '/* 견습생 명패 /* 첫 미션 */', 'int main(void)', '{', '    printf("[견습생 명패]\\n");', '    printf("이름: 씨앗\\n")', '    printf("목표: 하루에 한 줄씩\\n");', '    return 0;', '}'];
+const STATES = {
+  error: {
+    code: BASE,
+    marks: { 3: 'warn', 7: 'err' },
+    deco: { 3: (h) => h.replace('/* 첫 미션', '<span class="w-under">/*</span> 첫 미션'), 7: (h) => h + '<span class="ins" aria-hidden="true"></span>' },
+    cur: 7,
+    note: { line: 7, lvl: '오류', where: '7번째 줄 31칸', ko: '문장 끝에 세미콜론(;)이 없습니다. printf(...) 뒤에 ;를 붙이세요.', raw: "main.c:7:31: error: expected ';' after expression" },
+    diags: [['e', 7, '문장 끝에 세미콜론(;)이 없습니다.'], ['w', 3, '주석 안에 /*가 또 있습니다. /* */ 주석은 겹쳐 쓸 수 없어서 처음 나온 */에서 끝납니다.']],
+    cmeta: '컴파일 실패', cout: '컴파일하지 못했습니다. 오류 1개를 고친 뒤 다시 실행하세요.',
+    tests: [['wait', '공개 테스트 1', '명패 세 줄', '실행 전', 'lenient'], ['wait', '숨김 테스트 2개', '내용은 보여 주지 않습니다', '실행 전']],
+    bonus: ['', '경고 1개가 남아 있습니다. 경고 없이 통과하면 무결 인장과 경험치 5를 더 받습니다.'], done: false,
+  },
+  partial: {
+    code: BASE.map((l, i) => i === 6 ? '    printf("이름:씨앗\\n");' : l),
+    marks: { 3: 'warn' }, deco: { 3: (h) => h.replace('/* 첫 미션', '<span class="w-under">/*</span> 첫 미션') }, cur: 7, note: null,
+    diags: [['w', 3, '주석 안에 /*가 또 있습니다. /* */ 주석은 겹쳐 쓸 수 없어서 처음 나온 */에서 끝납니다.']],
+    cmeta: '정상 종료, 0.02초', cout: '[견습생 명패]\n이름:씨앗\n목표: 하루에 한 줄씩',
+    tests: [['fail', '공개 테스트 1', '명패 세 줄', '실패', 'lenient', '2번째 줄이 다릅니다', '이름: 씨앗', '이름:<mark>␣</mark>씨앗', '이름:씨앗'],
+            ['fail', '숨김 테스트 2개', '1개 통과, 1개 실패', '실패']],
+    bonus: ['', '경고 1개가 남아 있습니다. 경고 없이 통과하면 무결 인장과 경험치 5를 더 받습니다.'], done: false,
+  },
+  pass: {
+    code: BASE.map((l, i) => i === 2 ? '/* 견습생 명패: 첫 미션 */' : i === 6 ? '    printf("이름: 씨앗\\n");' : l),
+    marks: {}, deco: {}, cur: 0, note: null,
+    diags: [], cmeta: '정상 종료, 0.02초', cout: '[견습생 명패]\n이름: 씨앗\n목표: 하루에 한 줄씩',
+    tests: [['pass', '공개 테스트 1', '명패 세 줄', '통과', 'lenient'], ['pass', '숨김 테스트 2개', '2개 모두 통과', '통과']],
+    bonus: ['got', '경고 없이 통과했습니다. 무결 인장으로 경험치 5를 더 받습니다.'], done: true,
+  },
+  loading: {
+    code: BASE, marks: {}, deco: {}, cur: 0, note: null, diags: null,
+    cmeta: '', cout: '컴파일러를 준비하고 있습니다. 62%\n준비되면 실행하기와 제출하기가 켜집니다. 그동안 코드를 고쳐 둘 수 있습니다.',
+    tests: [['wait', '공개 테스트 1', '명패 세 줄', '실행 전', 'lenient'], ['wait', '숨김 테스트 2개', '내용은 보여 주지 않습니다', '실행 전']],
+    bonus: ['', '경고 없이 통과하면 무결 인장과 경험치 5를 더 받습니다.'], done: false,
+  },
+};
+
+function show(name) {
+  const st = STATES[name], code = document.getElementById('code');
+  code.innerHTML = st.code.map((src, i) => {
+    const n = i + 1, mk = st.marks[n], deco = st.deco[n];
+    let h = hl(src); if (deco) h = deco(h);
+    const label = mk === 'err' ? '오류' : mk === 'warn' ? '경고' : '';
+    return `<div class="ln${st.cur === n ? ' cur' : ''}" id="L${n}"><span class="mk">${mk ? `<i class="${mk}" title="${label}" aria-label="${label}"></i>` : ''}</span><span class="no">${n}</span><span>${h || ' '}</span></div>`;
+  }).join('');
+  if (st.note) {
+    const row = document.getElementById('L' + st.note.line), note = document.createElement('div');
+    note.className = 'note'; note.setAttribute('role', 'note');
+    note.innerHTML = `<span class="h"><span class="tag" style="color:var(--seal)">${st.note.lvl}</span>${st.note.where}</span><span class="ko">${st.note.ko}</span><span class="raw">${esc(st.note.raw)}</span>`;
+    // pinned in the right margin beside its line, the way a proofreader writes in the margin, so no code is covered
+    note.style.right = '16px'; note.style.width = '272px'; note.style.top = (row.offsetTop - 2) + 'px'; code.appendChild(note);
+  }
+  const d = document.getElementById('diags');
+  if (st.diags === null) d.innerHTML = '<h3>교정 쪽지</h3><span class="lvl-w" style="font-weight:400">컴파일러가 준비되면 코드를 검사합니다.</span>';
+  else if (!st.diags.length) d.innerHTML = '<h3>교정 쪽지</h3><span class="ok">오류와 경고가 없습니다.</span>';
+  else d.innerHTML = `<h3>교정 쪽지 ${st.diags.length}개</h3>` + st.diags.map(([l, n, t]) => `<button type="button" data-line="${n}"><span class="${l === 'e' ? 'lvl-e' : 'lvl-w'}">${l === 'e' ? '오류' : '경고'}</span><span>${n}번째 줄</span><span>${esc(t)}</span></button>`).join('');
+  document.getElementById('cmeta').textContent = st.cmeta;
+  document.getElementById('cout').textContent = st.cout;
+  document.getElementById('tests').innerHTML = st.tests.map(([cls, name, sub, label, mode, why, exp, actMarked]) =>
+    `<div class="t ${cls}" style="margin-bottom:8px"><span class="st">${label}</span><span><b>${name}</b><br><span class="muted">${sub}</span></span>${mode ? `<span class="mode">비교 방식 ${mode === 'lenient' ? '너그럽게' : mode}</span>` : '<span></span>'}
+     ${why ? `<div class="d"><span>${why}</span><span class="exp">기대: ${exp}</span><span class="act">실제: ${actMarked}</span></div>` : ''}</div>`).join('');
+  const b = document.getElementById('bonus'); b.className = 'bonus ' + st.bonus[0]; document.getElementById('bonus-t').textContent = st.bonus[1];
+  document.getElementById('done').classList.toggle('on', st.done);
+  const loading = name === 'loading';
+  ['run', 'run2', 'submit'].forEach((id) => { document.getElementById(id).disabled = loading; });
+  document.getElementById('cstate').innerHTML = loading ? '컴파일러 준비 중 62%' : '컴파일러 <b>준비됨</b>';
+  document.querySelectorAll('.mock [data-s]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === name)));
+}
+document.querySelectorAll('.mock [data-s]').forEach((x) => x.addEventListener('click', () => show(x.dataset.s)));
+document.getElementById('diags').addEventListener('click', (e) => { const b = e.target.closest('[data-line]'); if (!b) return; document.querySelectorAll('.ln').forEach((l) => l.classList.toggle('cur', l.id === 'L' + b.dataset.line)); });
+show(new URLSearchParams(location.search).get('state') || 'error');
+</script>
+</body>
+</html>

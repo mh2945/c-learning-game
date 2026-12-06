@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 화면 방향 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* A neutral review page: grey and black only, so neither direction is favoured by the frame around it. */
+:root { --bg: #F2F2F2; --fg: #1A1A1A; --soft: #555; --line: #BDBDBD; --card: #FFFFFF; --shot-w: 605px; --shot-h: 378px; --shot-k: .42; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/24px 'Galmuri14', 'Galmuri11', sans-serif; -webkit-font-smoothing: none; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol, dl { margin: 0; }
+main { max-width: 1280px; margin: 0 auto; padding: 48px 32px 64px; display: grid; gap: 48px; }
+header { display: grid; gap: 8px; max-width: 760px; }
+h1 { font: 700 30px/40px 'Galmuri11', sans-serif; }
+h2 { font: 700 24px/32px 'Galmuri11', sans-serif; }
+h3 { font: 700 15px/24px 'Galmuri11', sans-serif; }
+.soft { color: var(--soft); }
+.small { font: 12px/16px 'Galmuri11', sans-serif; }
+
+.pair { display: grid; grid-template-columns: repeat(2, var(--shot-w)); gap: 24px; justify-content: space-between; }
+.dir { display: grid; gap: 16px; align-content: start; }
+.dir .name { display: flex; align-items: baseline; gap: 16px; }
+.dir .name span { color: var(--soft); font: 12px/16px 'Galmuri11', sans-serif; }
+.dir dl { display: grid; grid-template-columns: 64px 1fr; gap: 8px 16px; }
+.dir dt { font: 700 12px/24px 'Galmuri11', sans-serif; }
+.dir dd { margin: 0; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { display: grid; gap: 4px; width: 64px; font: 10px/12px 'Galmuri9', 'Galmuri11', sans-serif; }
+.sw i { display: block; height: 32px; border: 1px solid var(--line); }
+
+.row { display: grid; gap: 16px; }
+.row .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.shot { display: grid; gap: 8px; }
+.frame { width: var(--shot-w); height: var(--shot-h); overflow: hidden; border: 1px solid var(--fg); background: #000; }
+.frame iframe { width: 1440px; height: 900px; border: 0; transform: scale(var(--shot-k)); transform-origin: 0 0; display: block; }
+.shot .links { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 12px/16px 'Galmuri11', sans-serif; }
+
+.rec { display: grid; gap: 16px; background: var(--card); border: 1px solid var(--fg); padding: 24px 32px; }
+.rec ol { padding-left: 24px; display: grid; gap: 8px; max-width: 76ch; }
+.rec .big .frame { --shot-w: 1008px; --shot-h: 630px; --shot-k: .7; width: 1008px; height: 630px; }
+.rec .big .frame iframe { transform: scale(.7); }
+.files { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 32px; }
+
+@media (max-width: 1320px) {
+  .pair { grid-template-columns: var(--shot-w); justify-content: start; }
+  .rec .big .frame { width: var(--shot-w); height: var(--shot-h); }
+  .rec .big .frame iframe { transform: scale(var(--shot-k)); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>M4 화면 방향 비교</h1>
+    <p>C 학습 픽셀 RPG의 웹 화면을 두 가지 방향으로 그렸습니다. 같은 1장 데이터(씨앗, 레벨 3, 1장 C의 세계로)를 두 방향에 똑같이 넣었으니 화면별로 나란히 비교해 보세요. 미리보기 안의 화면은 축소본이고, 아래 링크로 열면 원래 크기와 목업 전용 상태 버튼이 나옵니다.</p>
+    <p class="soft small">모든 픽셀 그림은 코드로 그렸고 외부 이미지가 없습니다. 글꼴만 Galmuri CDN에서 불러옵니다.</p>
+  </header>
+
+  <section class="pair" aria-label="두 방향 요약">
+    <article class="dir">
+      <div class="name"><h2>A 활자 공방</h2><span>추천</span></div>
+      <p>printf는 찍어 낸다는 뜻입니다. 금속활자의 나라에 있는 인쇄 공방을 무대로 삼아 컴파일은 조판, 실행은 인쇄, 컴파일러 오류는 교정 쪽지, 클린 코드 보너스는 무결 인장으로 옮겼습니다. 긴 한국어 설명은 밝은 한지 페이지에서 읽고, 픽셀 효과와 코드 편집기는 어두운 조판대 위에 두어 빛 효과가 제대로 보입니다.</p>
+      <dl>
+        <dt>색</dt><dd><div class="swatches">
+          <span class="sw"><i style="background:#C2953A"></i>치자 표지<br>#C2953A</span>
+          <span class="sw"><i style="background:#EDE6D4"></i>한지<br>#EDE6D4</span>
+          <span class="sw"><i style="background:#1F2430"></i>먹<br>#1F2430</span>
+          <span class="sw"><i style="background:#A82A20"></i>인주<br>#A82A20</span>
+          <span class="sw"><i style="background:#284A8A"></i>쪽빛<br>#284A8A</span>
+          <span class="sw"><i style="background:#256A52"></i>녹청<br>#256A52</span>
+          <span class="sw"><i style="background:#191E29"></i>조판대<br>#191E29</span>
+          <span class="sw"><i style="background:#E7B743"></i>금박<br>#E7B743</span>
+        </div></dd>
+        <dt>글꼴</dt><dd>Galmuri14 본문 15/24, Galmuri11 화면 글자 12/16과 제목 24, 30, 48, GalmuriMono11 코드 12/20</dd>
+        <dt>틀</dt><dd>왼쪽을 붉은 실로 다섯 번 꿰맨 한지 페이지, 놋쇠 테와 쐐기가 있는 어두운 조판대, 4px 깊이로 눌리는 활자 모양 버튼</dd>
+        <dt>움직임</dt><dd>누르고 찍기. 계단식으로 끊어 움직이고, 인장이 떨어져 찍히는 순간에만 크게 움직입니다.</dd>
+      </dl>
+    </article>
+    <article class="dir">
+      <div class="name"><h2>B 비트 광맥</h2><span>대안</span></div>
+      <p>메모리를 아래로 파 내려가는 광산입니다. 깊이는 16진수 주소로 표시하고 수정 하나가 비트 하나입니다. 체력, 집중력, 숙련도 게이지가 모두 비트 수정 줄이고, 1장 보스 바이트 골렘은 몸에 박힌 수정 여덟 개, 곧 1바이트가 체력입니다. 타이틀 화면의 수정은 01000011, 글자 C를 밝히고 있습니다.</p>
+      <dl>
+        <dt>색</dt><dd><div class="swatches">
+          <span class="sw"><i style="background:#17142A"></i>심층<br>#17142A</span>
+          <span class="sw"><i style="background:#262240"></i>암반<br>#262240</span>
+          <span class="sw"><i style="background:#7068A8"></i>모서리<br>#7068A8</span>
+          <span class="sw"><i style="background:#5EE6D3"></i>켜진 비트<br>#5EE6D3</span>
+          <span class="sw"><i style="background:#2C4F5A"></i>꺼진 비트<br>#2C4F5A</span>
+          <span class="sw"><i style="background:#FFB547"></i>호박<br>#FFB547</span>
+          <span class="sw"><i style="background:#FF6B85"></i>석류<br>#FF6B85</span>
+          <span class="sw"><i style="background:#EEE9FF"></i>글자<br>#EEE9FF</span>
+        </div></dd>
+        <dt>글꼴</dt><dd>A와 같은 Galmuri 체계, 제목에는 4px 그림자를 붙입니다</dd>
+        <dt>틀</dt><dd>모서리를 픽셀 계단으로 깎은 암반 석판, 왼쪽 위는 밝고 오른쪽 아래는 어두운 베벨</dd>
+        <dt>움직임</dt><dd>불 켜기와 비트 뒤집기. 게이지는 수정이 하나씩 켜지고 꺼지며, 필살기는 수정 빛줄기가 내리꽂힙니다.</dd>
+      </dl>
+    </article>
+  </section>
+
+  <section class="row" aria-labelledby="r-title">
+    <div class="head"><h2 id="r-title">타이틀</h2><p class="soft small">컴파일러 준비 상태와 세이브 백업 알림이 함께 보입니다</p></div>
+    <div class="pair">
+      <div class="shot"><div class="frame"><iframe src="a-title.html" title="A 활자 공방 타이틀 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="a-title.html">A 타이틀 열기</a></p></div>
+      <div class="shot"><div class="frame"><iframe src="b-title.html" title="B 비트 광맥 타이틀 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="b-title.html">B 타이틀 열기</a></p></div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r-map">
+    <div class="head"><h2 id="r-map">월드맵</h2><p class="soft small">1장 노드 8개: 완료 3, 열림 2, 잠김 3. 노드를 누르면 오른쪽 상세가 바뀝니다</p></div>
+    <div class="pair">
+      <div class="shot"><div class="frame"><iframe src="a-worldmap.html" title="A 활자 공방 월드맵 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="a-worldmap.html">A 월드맵 열기</a></p></div>
+      <div class="shot"><div class="frame"><iframe src="b-worldmap.html" title="B 비트 광맥 월드맵 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="b-worldmap.html">B 월드맵 열기</a></p></div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r-battle">
+    <div class="head"><h2 id="r-battle">보스전</h2><p class="soft small">미리보기는 필살기가 적중하는 순간에 멈춰 있습니다. 아래 링크로 연출 하나씩 다시 볼 수 있습니다</p></div>
+    <div class="pair">
+      <div class="shot"><div class="frame"><iframe src="a-battle.html?play=fin&amp;scrub=1.55" title="A 활자 공방 보스전 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="a-battle.html">A 보스전 열기</a><a href="a-battle.html?play=crit">치명타</a><a href="a-battle.html?play=miss">오답과 반격</a><a href="a-battle.html?play=fin">필살기</a><a href="a-battle.html?play=fail">필살기 불발</a><a href="a-battle.html?play=win">승리와 레벨업</a><a href="a-battle.html?rm=1&amp;play=win">움직임 줄이기</a></p></div>
+      <div class="shot"><div class="frame"><iframe src="b-battle.html?play=fin&amp;scrub=1.4" title="B 비트 광맥 보스전 미리보기" loading="lazy" tabindex="-1"></iframe></div>
+        <p class="links"><a href="b-battle.html">B 보스전 열기</a><a href="b-battle.html?play=crit">치명타</a><a href="b-battle.html?play=miss">오답과 반격</a><a href="b-battle.html?play=fin">필살기</a><a href="b-battle.html?play=fail">필살기 불발</a><a href="b-battle.html?play=win">승리와 레벨업</a><a href="b-battle.html?rm=1&amp;play=win">움직임 줄이기</a></p></div>
+    </div>
+  </section>
+
+  <section class="rec" aria-labelledby="r-rec">
+    <h2 id="r-rec">추천: A 활자 공방</h2>
+    <ol>
+      <li>은유가 학습 흐름 끝까지 이어집니다. 문제는 원고, 코드 작성은 조판, 실행은 인쇄, 컴파일러 오류는 교정 쪽지, 통과는 인장입니다. B의 광산 은유는 월드맵과 게이지에서는 강하지만 미션 화면에서는 할 말이 적습니다.</li>
+      <li>이 게임에서 가장 오래 보는 것은 한국어 설명 글입니다. A는 긴 글을 밝은 종이 위에서 읽게 하고 빛 효과는 어두운 판 안에서만 터뜨립니다. B는 화면 전체가 어두워서 레슨과 퀴즈를 오래 읽기에 더 피곤합니다.</li>
+      <li>A는 다른 게임과 헷갈릴 일이 적습니다. 어두운 동굴과 청록 수정은 픽셀 RPG에서 흔히 보는 조합이라 B는 덜 기억에 남습니다.</li>
+      <li>B에서 가져올 것: 진법과 비트를 배우는 1장 레슨 안에서는 비트 수정 줄 같은 2진수 시각화가 효과적입니다. A의 레슨 화면에 삽화 컴포넌트로 들여올 수 있습니다.</li>
+    </ol>
+    <div class="shot big"><div class="frame"><iframe src="a-mission.html?state=error" title="A 활자 공방 미션 화면 미리보기, 컴파일 오류 상태" loading="lazy" tabindex="-1"></iframe></div>
+      <p class="links"><a href="a-mission.html?state=error">A 미션: 컴파일 오류</a><a href="a-mission.html?state=partial">테스트 일부 실패</a><a href="a-mission.html?state=pass">통과와 무결 보너스</a><a href="a-mission.html?state=loading">컴파일러 준비 중</a></p></div>
+  </section>
+
+  <section class="row" aria-labelledby="r-files">
+    <div class="head"><h2 id="r-files">파일</h2></div>
+    <div class="files small">
+      <a href="a-title.html">a-title.html: A 타이틀</a><a href="b-title.html">b-title.html: B 타이틀</a>
+      <a href="a-worldmap.html">a-worldmap.html: A 월드맵</a><a href="b-worldmap.html">b-worldmap.html: B 월드맵</a>
+      <a href="a-battle.html">a-battle.html: A 보스전</a><a href="b-battle.html">b-battle.html: B 보스전</a>
+      <a href="a-mission.html">a-mission.html: A 미션</a><a href="../2026-12-06-visual-direction.md">2026-12-06-visual-direction.md: 방향 문서와 토큰</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
