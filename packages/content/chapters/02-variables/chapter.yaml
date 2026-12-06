@@ -7,6 +7,12 @@ concepts:
     name: 변수 선언과 초기화
   - id: c02.int
     name: 정수형 int
+  - id: c02.char
+    name: 문자형 char
+  - id: c02.real
+    name: 실수형 float·double
+  - id: c02.format
+    name: 서식 지정자
 nodes:
   - id: c02-lesson-variables
     kind: lesson
@@ -32,3 +38,27 @@ nodes:
     title: 견습생 명부
     requires: [c02-quiz-variables]
     missionId: c02-m-profile
+  - id: c02-lesson-types
+    kind: lesson
+    title: 자료형과 서식 지정자
+    requires: [c02-quiz-variables]
+    file: lessons/02-types.md
+  - id: c02-quiz-types
+    kind: quiz
+    title: 자료형 연습
+    requires: [c02-lesson-types]
+    templateIds:
+      - c02-q-type-choice
+      - c02-q-specifier-match
+      - c02-q-char-code
+      - c02-q-precision
+      - c02-q-float-double
+      - c02-q-char-specifier
+      - c02-q-precision-bug
+      - c02-q-char-quote
+    setSize: 5
+  - id: c02-mission-receipt
+    kind: mission
+    title: 활자 주문서
+    requires: [c02-quiz-types]
+    missionId: c02-m-receipt
