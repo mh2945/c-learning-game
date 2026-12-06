@@ -113,6 +113,9 @@ describe('save', () => {
     expect(() => newSave('', clock)).toThrow(playerNameSchema.safeParse('').error!.issues[0]!.message);
     expect(newSave('  민호  ', clock).player.name).toBe('민호');
   });
+  it('asks for a name in the formal style when the name is blank', () => {
+    expect(playerNameSchema.safeParse('   ').error?.issues[0]?.message).toBe('이름을 입력하십시오');
+  });
   it('player names are limited to 20 code points, not UTF-16 units', () => {
     const emoji20 = '😀'.repeat(20);
     expect(playerNameSchema.safeParse(emoji20).success).toBe(true);

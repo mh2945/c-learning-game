@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Modal } from './Modal.tsx';
 
@@ -30,6 +30,40 @@ function Harness({ onClose = () => {} }: { onClose?: () => void }) {
       )}
     </main>
   );
+}
+
+/**
+ * An opener that does not take focus when clicked (as in Safari), so on open focus is on <body>.
+ * `withReturnFocus` hands the opener to the modal as its return-focus target.
+ */
+function MouseOpened({ children, withReturnFocus = false }: { children: ReactNode; withReturnFocus?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <main>
+      <h1 tabIndex={-1}>화면</h1>
+      <button
+        ref={openerRef}
+        type="button"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => setOpen(true)}
+      >
+        열기
+      </button>
+      {open && (
+        <Modal title="확인" onClose={() => setOpen(false)} {...(withReturnFocus ? { returnFocus: openerRef } : {})}>
+          {children}
+        </Modal>
+      )}
+    </main>
+  );
+}
+
+async function openMouseOpened(children: ReactNode, withReturnFocus = false) {
+  const user = userEvent.setup();
+  render(<MouseOpened withReturnFocus={withReturnFocus}>{children}</MouseOpened>);
+  await user.click(screen.getByRole('button', { name: '열기' }));
+  return user;
 }
 
 async function openHarness(onClose?: () => void) {
@@ -92,5 +126,76 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: '확인하기' })).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(screen.getByRole('heading', { name: '화면' })).toHaveFocus();
+  });
+
+  it('gives focus back to the return-focus target even when opening did not focus it', async () => {
+    const user = await openMouseOpened(<button type="button">확인하기</button>, true);
+    expect(screen.getByRole('button', { name: '확인하기' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: '열기' })).toHaveFocus();
+  });
+
+  it('starts on the [data-autofocus] control when there is one', async () => {
+    await openMouseOpened(
+      <>
+        <button type="button">취소</button>
+        <button type="button" data-autofocus>
+          확인하기
+        </button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: '확인하기' })).toHaveFocus();
+  });
+
+  it('skips controls that are not displayed or not visible', async () => {
+    const user = await openMouseOpened(
+      <>
+        <button type="button" style={{ display: 'none' }}>
+          숨은 첫 버튼
+        </button>
+        <div hidden>
+          <button type="button">감춘 버튼</button>
+        </div>
+        <button type="button">취소</button>
+        <button type="button">확인하기</button>
+        <span style={{ visibility: 'hidden' }}>
+          <button type="button">안 보이는 버튼</button>
+        </span>
+        <div style={{ display: 'none' }}>
+          <button type="button">숨은 끝 버튼</button>
+        </div>
+      </>,
+    );
+    const cancel = screen.getByRole('button', { name: '취소' });
+    const confirm = screen.getByRole('button', { name: '확인하기' });
+    expect(cancel).toHaveFocus();
+    await user.tab();
+    expect(confirm).toHaveFocus();
+    await user.tab();
+    expect(cancel).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(confirm).toHaveFocus();
+  });
+
+  it('pulls focus back when it leaves the dialog', async () => {
+    await openMouseOpened(
+      <>
+        <button type="button">취소</button>
+        <button type="button">확인하기</button>
+      </>,
+    );
+    act(() => screen.getByRole('button', { name: '열기', hidden: true }).focus());
+    expect(screen.getByRole('button', { name: '취소' })).toHaveFocus();
+  });
+
+  it('does not close on an Escape that ends an IME composition', async () => {
+    const onClose = vi.fn();
+    const user = await openHarness(onClose);
+    const input = screen.getByRole('textbox', { name: '이름' });
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

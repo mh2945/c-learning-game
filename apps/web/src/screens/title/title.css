@@ -1,0 +1,349 @@
+/*
+ * Title (design §7): the cover of a thread-bound book. The spine with its five stitches runs down
+ * the left edge, the 제첨 title slip is pasted beside it, the picture sits on the cover, the menu is a
+ * bound page on the right, and the compiler strip lies along the bottom.
+ */
+
+.title-cover {
+  display: grid;
+  grid-template-columns: 16px 168px minmax(0, 1fr) 400px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'spine slip hero menu'
+    'spine band band band';
+  column-gap: var(--s-5);
+  row-gap: var(--s-5);
+  min-height: calc(100vh - 2 * var(--s-4));
+}
+
+/* The spine: 16px of column plus the app's 24px edge, so it meets the window's left edge. */
+.title-cover__spine {
+  grid-area: spine;
+  margin: calc(-1 * var(--s-4)) 0 calc(-1 * var(--s-4)) calc(-1 * var(--s-4));
+  border-right: var(--bw) solid var(--ink);
+  background:
+    linear-gradient(var(--seal), var(--seal)) 18px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 8% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 29% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 50% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 71% / 34px 4px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 6px 92% / 34px 4px no-repeat,
+    var(--cover-deep);
+}
+
+/* 제첨: the title slip, read top to bottom. */
+.title-cover__slip {
+  grid-area: slip;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: min(600px, 100%);
+  padding: var(--s-5) var(--s-3);
+}
+
+.title-cover__name {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: var(--s-2);
+  /* Galmuri11 has a real bold face; never let the browser fake one. */
+  font: 700 var(--fs-display)/var(--lh-display) var(--font-ui);
+  font-synthesis: none;
+}
+
+.title-cover__motto {
+  margin: 0;
+  padding-right: var(--s-2);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+  border-right: var(--bw) solid var(--seal);
+}
+
+.title-cover__hero {
+  grid-area: hero;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+/* 128×80 drawn at 4×; whole-number scales only, so the pixels stay square. */
+.title-art {
+  display: block;
+  width: 512px;
+  height: 320px;
+  image-rendering: pixelated;
+}
+
+.title-cover__caption {
+  max-width: 34em;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  font-synthesis: none;
+  text-align: center;
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+}
+
+.title-cover__caption code {
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+}
+
+/* The menu page. Two classes where a frame class (.page, .btn) is overridden: App, and so this file,
+   loads before frames.css. */
+.page.title-menu {
+  grid-area: menu;
+  align-self: center;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+}
+
+.title-menu__heading {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.title-menu__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title-menu__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+/* A menu entry: the label over its lines, set flush left like a slug of type. */
+.btn.title-menu__button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--s-1);
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+
+.title-menu__label {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.title-menu__pair .title-menu__label {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui-loose);
+}
+
+.title-menu__lines {
+  display: grid;
+  font: 400 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.title-menu__button.btn--ink .title-menu__lines {
+  color: var(--paper-deep);
+}
+
+.title-menu__error {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--seal);
+}
+
+/* Always there (a live region must exist before it speaks); one line tall when empty. */
+.title-menu__notice {
+  min-height: var(--lh-ui-loose);
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--verdigris);
+}
+
+/* The compiler strip. */
+.title-cover > .compiler-band {
+  grid-area: band;
+}
+
+.compiler-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.compiler-band__stick {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--paper-deep);
+  border: var(--bw) solid var(--ink);
+}
+
+.compiler-band__stick i {
+  display: block;
+  width: 8px;
+  height: 12px;
+}
+
+.compiler-band__message {
+  flex: 1 1 24em;
+  margin: 0;
+}
+
+.compiler-band__head {
+  font-weight: 700;
+}
+
+/* Loading: the sorts are set one by one, then lifted one by one; no progress is claimed. */
+.compiler-band[data-state='loading'] .compiler-band__stick[data-still='false'] i {
+  animation: compiler-band-set 3200ms steps(1, end) infinite;
+}
+/* With motion reduced the stick holds still, every other sort in place. */
+.compiler-band[data-state='loading'] .compiler-band__stick[data-still='true'] i:nth-child(odd) {
+  background-color: var(--ink);
+}
+
+@keyframes compiler-band-set {
+  0% { background-color: var(--ink); }
+  50% { background-color: transparent; }
+}
+
+.compiler-band[data-state='ready'] .compiler-band__stick i {
+  background-color: var(--verdigris);
+}
+.compiler-band[data-state='ready'] .compiler-band__head {
+  color: var(--verdigris);
+}
+
+.compiler-band[data-state='failed'],
+.compiler-band[data-state='failed'] .compiler-band__stick {
+  border-color: var(--seal);
+}
+.compiler-band[data-state='failed'] .compiler-band__message > :not(.compiler-band__detail) {
+  color: var(--seal);
+}
+
+/* Warnings on paper are ochre with a triangle (design §6.1). */
+.backup-reminder {
+  flex: none;
+  margin: 0;
+  padding: 2px var(--s-2);
+  color: var(--ochre-text);
+  border: var(--bw) solid currentColor;
+}
+
+/* The new-game name field. */
+.name-form {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.name-form__label {
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.name-form__input {
+  min-height: 40px;
+  padding: var(--s-1) var(--s-2);
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+}
+.name-form__input[aria-invalid='true'] {
+  border-color: var(--seal);
+}
+
+.name-form__hint,
+.name-form__error {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.name-form__hint {
+  color: var(--ink-soft);
+}
+.name-form__error {
+  color: var(--seal);
+}
+
+.import-error {
+  color: var(--seal);
+}
+
+.import-facts {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  list-style: none;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink-soft);
+}
+
+/* Narrower windows: the picture steps down to 3×, then the menu moves under it (design §6.3), then one column. */
+@media (max-width: 1239px) {
+  .title-art {
+    width: 384px;
+    height: 240px;
+  }
+}
+
+@media (max-width: 1119px) {
+  .title-cover {
+    grid-template-columns: 16px 168px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'spine slip hero'
+      'spine slip menu'
+      'spine band band';
+  }
+  .page.title-menu {
+    align-self: start;
+  }
+}
+
+@media (max-width: 719px) {
+  .title-cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'slip' 'hero' 'menu' 'band';
+  }
+  .title-cover__spine {
+    display: none;
+  }
+  .title-cover__slip {
+    min-height: 0;
+    align-self: stretch;
+  }
+  .title-cover__name,
+  .title-cover__motto {
+    writing-mode: horizontal-tb;
+  }
+  .title-cover__motto {
+    padding: 0 0 var(--s-1);
+    border-right: 0;
+    border-bottom: var(--bw) solid var(--seal);
+  }
+  .title-art {
+    width: 256px;
+    height: 160px;
+  }
+  .title-menu__pair {
+    grid-template-columns: 1fr;
+  }
+}
