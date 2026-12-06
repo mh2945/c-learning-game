@@ -1,0 +1,589 @@
+/*
+ * Mission (design §7): three columns at 1280px. At the left the problem on a sewn page with its hints
+ * in a dashed box; in the middle the 조판대 plate, its tool bar over the editor and the proof slips
+ * pinned under the code; at the right the learner's own input on a plate, the result plate, and the
+ * grading page with the 무결 seal, the one moment that moves. At 1023px and below the right column goes
+ * under the other two; at 719px and below everything is one column (design §6.3). Two classes where a
+ * frame class (.page, .plate, .btn) is overridden: App, and so this file, loads before frames.css.
+ */
+
+.mission {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr) 368px;
+  grid-template-areas: 'brief editor side';
+  align-items: start;
+  gap: var(--s-4);
+}
+
+/* The reward the top slip promises: the numbers in ochre, the reward colour on paper. */
+.mission-reward {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.mission-reward b {
+  color: var(--ochre-text);
+}
+
+/* The problem page. */
+.page.mission-brief {
+  grid-area: brief;
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.mission-brief__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+/* Hints: a dashed box at the foot of the page; each revealed hint is numbered, since they come in order. */
+.hint-panel {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border: var(--bw) dashed var(--ink-soft);
+}
+
+.hint-panel__title {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.hint-panel__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hint-panel__list:empty {
+  display: none;
+}
+
+.hint-panel__hint {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  background-color: var(--paper-hi);
+  border-left: 4px solid var(--ochre-text);
+}
+
+.hint-panel__step {
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ochre-text);
+}
+
+.hint-panel__more {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+.hint-panel__note {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* The editor plate: tool bar, the way-out notice, the code, the proof slips. */
+.plate.mission-editor {
+  grid-area: editor;
+  display: grid;
+  min-width: 0;
+}
+
+.mission-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: var(--bw) solid var(--plate-line);
+}
+
+.mission-editor__file {
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+}
+
+/* The compiler's state in words, with a mark: a filled square when ready, hollow while loading. */
+.mission-editor__compiler {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--plate-muted);
+}
+.mission-editor__compiler::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: var(--bw) solid currentColor;
+}
+.mission-editor__compiler[data-status='ready'] {
+  color: var(--pass-on-plate);
+}
+.mission-editor__compiler[data-status='ready']::before,
+.mission-editor__compiler[data-status='failed']::before {
+  background-color: currentColor;
+}
+.mission-editor__compiler[data-status='failed'] {
+  color: var(--seal-light);
+}
+
+.mission-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* On the plate a sort's body is metal: brass under the face instead of ink, which the plate would hide. */
+.mission-editor .btn,
+.run-input .btn {
+  box-shadow: 0 var(--press-depth) 0 var(--brass);
+}
+.mission-editor .btn:active,
+.run-input .btn:active {
+  box-shadow: 0 0 0 var(--brass);
+}
+
+/* An aria-disabled run button looks like a disabled one (frames.css .btn[disabled]). */
+.mission-editor__actions .btn[aria-disabled='true'],
+.run-input__actions .btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  background-color: var(--paper-deep);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+
+.mission-editor__reasons {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+  border-bottom: 1px solid var(--plate-line);
+}
+.mission-editor__reasons p {
+  margin: 0;
+}
+
+/* The code fills a fixed height and scrolls inside, so the slips stay right under it. */
+.mission-editor .code-editor {
+  height: clamp(360px, 60vh, 720px);
+}
+
+/* 교정 쪽지: paper slips pinned to the plate under the code, a bar in the kind's colour down the side. */
+.proof-slips {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border-top: var(--bw) solid var(--plate-line);
+}
+
+.proof-slips__title {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.proof-slips__empty {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+}
+.proof-slips__empty[data-clear='true'] {
+  color: var(--pass-on-plate);
+}
+
+.proof-slips__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof-slip {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border-left: 6px solid var(--ink-soft);
+  box-shadow: 4px 4px 0 var(--ink-deep);
+}
+.proof-slip[data-severity='error'] {
+  border-left-color: var(--seal);
+}
+.proof-slip[data-severity='warning'] {
+  border-left-color: var(--ochre-text);
+}
+
+.proof-slip__where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+.proof-slip[data-severity='error'] .proof-slip__where {
+  color: var(--seal);
+}
+.proof-slip[data-severity='warning'] .proof-slip__where {
+  color: var(--ochre-text);
+}
+/* The mark: a square for an error, a triangle for a warning, a hollow square for a note. */
+.proof-slip__where::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: var(--bw) solid currentColor;
+}
+.proof-slip[data-severity='error'] .proof-slip__where::before {
+  background-color: currentColor;
+}
+.proof-slip[data-severity='warning'] .proof-slip__where::before {
+  width: 0;
+  height: 0;
+  border-width: 0 6px 10px;
+  border-color: transparent transparent currentColor;
+}
+
+.proof-slip__line {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.proof-slip__hint {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.proof-slip__message {
+  margin: 0;
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  color: var(--ink-soft);
+}
+.proof-slip__message code {
+  font: inherit;
+}
+
+/* The right column. */
+.mission-side {
+  grid-area: side;
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+/* My input: the field on the plate at the editor size, the run limits under it. */
+.plate.run-input {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.run-input__label {
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.run-input__field {
+  width: 100%;
+  min-height: calc(2 * var(--lh-editor) + 2 * var(--s-2));
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--plate-text);
+  background-color: var(--plate-2);
+  border: var(--bw) solid var(--plate-line);
+  resize: vertical;
+  scrollbar-color: var(--brass) var(--plate-2);
+}
+.run-input__field[aria-invalid='true'] {
+  border-color: var(--seal-light);
+}
+
+.run-input__problem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal-light);
+}
+.run-input__problem::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background-color: currentColor;
+}
+
+.run-input__notes {
+  display: grid;
+  gap: var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+}
+.run-input__notes p {
+  margin: 0;
+}
+
+.run-input__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: var(--press-depth);
+}
+
+/* The grading page. */
+.page.test-results {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.test-results__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.test-results__summary {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.test-results__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A test: a slip whose border and word say how it went. */
+.test-result {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2) var(--s-3);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+}
+.test-result[data-state='pass'] {
+  border-color: var(--verdigris);
+}
+.test-result[data-state='fail'] {
+  border-color: var(--seal);
+}
+.test-result[data-state='skip'] {
+  border-color: var(--ink-soft);
+  border-style: dashed;
+}
+
+.test-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.test-result__state {
+  padding: 0 var(--s-1);
+  border: var(--bw) solid currentColor;
+}
+.test-result[data-state='pass'] .test-result__state {
+  color: var(--verdigris);
+}
+.test-result[data-state='fail'] .test-result__state {
+  color: var(--seal);
+}
+.test-result[data-state='skip'] .test-result__state {
+  color: var(--ink-soft);
+}
+
+.test-result__stdin,
+.test-result__detail {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.test-result__stdin code {
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+}
+
+/* The diff: each differing line with where it starts to differ, expected over actual. */
+.test-diff {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.test-diff__row {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.test-diff__where {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.test-diff__lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px var(--s-2);
+  margin: 0;
+}
+.test-diff__lines dt {
+  font: 700 var(--fs-ui)/var(--lh-code) var(--font-ui);
+}
+.test-diff__lines dt:first-of-type {
+  color: var(--verdigris);
+}
+.test-diff__lines dt:last-of-type {
+  color: var(--seal);
+}
+.test-diff__lines dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.test-diff__text,
+.test-diff__none {
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  white-space: pre-wrap;
+}
+.test-diff__none {
+  color: var(--ink-soft);
+}
+
+/* The first different character, stamped as a seal-red cell; one character wide even when empty. */
+.test-diff__cell {
+  display: inline-block;
+  min-width: 1ch;
+  color: var(--paper-hi);
+  background-color: var(--seal);
+}
+
+/* The 무결 seal cell: an empty dashed square, stamped in seal red by a warning-free pass. */
+.mission-seal {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2);
+  border: var(--bw) dashed var(--ink-soft);
+}
+.mission-seal[data-stamped='true'] {
+  border-style: solid;
+  border-color: var(--seal);
+}
+
+.mission-seal__stamp {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  border: var(--bw) dashed var(--locked);
+}
+.mission-seal[data-stamped='true'] .mission-seal__stamp {
+  color: var(--paper-hi);
+  background-color: var(--seal);
+  border: 0;
+  box-shadow: inset 0 0 0 4px var(--seal), inset 0 0 0 6px var(--paper-hi);
+}
+/* Pressed down in three steps when this visit earns it (none when motion is reduced: 0ms). */
+.mission-seal__stamp[data-fresh='true'] {
+  animation: mission-stamp var(--dur-base) var(--ease-stamp) both;
+}
+
+@keyframes mission-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mission-seal__text {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+/* 미션 완료: an inked block with the title in gold leaf. Before a pass only its empty live region is there. */
+.mission-done {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+}
+.mission-done[data-shown='true'] {
+  padding: var(--s-3);
+  color: var(--paper-hi);
+  background-color: var(--ink);
+  border: var(--bw) solid var(--ink-deep);
+}
+.mission-done[data-shown='false'] {
+  margin-top: calc(-1 * var(--s-3));
+}
+.mission-done :focus-visible {
+  outline-color: var(--gold);
+}
+
+.mission-done__text {
+  display: grid;
+  gap: var(--s-1);
+}
+.mission-done__text p {
+  margin: 0;
+}
+
+.mission-done__title {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  color: var(--gold);
+}
+
+@media (max-width: 1023px) {
+  .mission {
+    grid-template-columns: 336px minmax(0, 1fr);
+    grid-template-areas:
+      'brief editor'
+      'side side';
+  }
+  .mission-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .page.test-results {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 719px) {
+  .mission {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'brief'
+      'editor'
+      'side';
+  }
+  .mission-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page.test-results {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

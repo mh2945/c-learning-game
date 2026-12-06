@@ -144,3 +144,10 @@
   font: var(--fs-code)/var(--lh-code) var(--font-code);
   color: var(--plate-muted);
 }
+
+/* Under a timeout: why nothing the program printed can be shown. */
+.run-output__note {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+}

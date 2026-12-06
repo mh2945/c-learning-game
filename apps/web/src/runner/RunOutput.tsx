@@ -1,5 +1,6 @@
 import type { Diagnostic, RunResponse, TestRunResult } from '@clg/core';
 import { useId } from 'react';
+import { isSkipped, outcomeText, TIMEOUT_OUTPUT_NOTE } from './results.ts';
 import './run-output.css';
 
 const RUN_TEXT = {
@@ -25,9 +26,9 @@ function compileFailureText(diagnostics: readonly Diagnostic[]): string {
     : `컴파일하지 못했습니다. 오류 ${errors}개를 고친 뒤 다시 실행하십시오.`;
 }
 
-// Task 9's outcomeText (runner/results.ts) takes over here and words timeout, output-limit and crash.
-function outcomeText(result: TestRunResult): string {
-  return result.outcome === 'ok' ? '정상 종료' : '정상적으로 끝나지 않았습니다.';
+/** A timeout that really ran (not one skipped after an earlier timeout): the runner dropped its output. */
+function lostOutput(result: TestRunResult | undefined): boolean {
+  return result !== undefined && result.outcome === 'timeout' && !isSkipped(result);
 }
 
 function Diagnostics({ diagnostics }: { diagnostics: readonly Diagnostic[] }) {
@@ -68,14 +69,20 @@ export interface RunOutputProps {
   error: string | null;
   /** A run is on its way: the plate says so and shows nothing older. */
   running?: boolean;
+  /**
+   * List a compile failure's diagnostics on the plate (the default). The mission screen turns this off:
+   * its proof slips under the editor list them already.
+   */
+  listDiagnostics?: boolean;
 }
 
 /**
  * The result plate of one run: its stdout (and stderr apart), or why it did not compile with every
- * diagnostic, the Korean explanation before the compiler's own words. One polite live region, always
- * mounted, carries the headline (running, finished, the compile failure, the error), never the output.
+ * diagnostic, the Korean explanation before the compiler's own words. A run that did not end normally
+ * says why (`outcomeText`). One polite live region, always mounted, carries the headline (running,
+ * finished, how the program stopped, the compile failure, the error), never the output.
  */
-export function RunOutput({ response, error, running = false }: RunOutputProps) {
+export function RunOutput({ response, error, running = false, listDiagnostics = true }: RunOutputProps) {
   const titleId = useId();
   const compiled = response?.compile.ok ?? false;
   const result = compiled ? response?.results[0] : undefined;
@@ -87,10 +94,14 @@ export function RunOutput({ response, error, running = false }: RunOutputProps) 
   } else if (error !== null) {
     status = error;
     failed = true;
+  } else if (response !== null && !compiled) {
+    failed = true;
+    status = compileFailureText(response.compile.diagnostics);
   } else if (response !== null) {
-    failed = !compiled;
-    status = compiled ? RUN_TEXT.finished : compileFailureText(response.compile.diagnostics);
+    failed = result !== undefined && result.outcome !== 'ok';
+    status = result !== undefined && failed ? outcomeText(result) : RUN_TEXT.finished;
   }
+  const shown = !running && error === null;
 
   return (
     <section className="plate run-output" aria-labelledby={titleId}>
@@ -98,18 +109,22 @@ export function RunOutput({ response, error, running = false }: RunOutputProps) 
         <span id={titleId} className="run-output__title">
           실행 결과
         </span>
-        {!running && result !== undefined && <span className="run-output__outcome">{outcomeText(result)}</span>}
+        {shown && result?.outcome === 'ok' && <span className="run-output__outcome">{outcomeText(result)}</span>}
       </p>
       <p className="run-output__status" aria-live="polite" data-failed={failed}>
         {status}
       </p>
-      {!running && response === null && error === null && <p className="run-output__idle">{RUN_TEXT.idle}</p>}
-      {!running && response !== null && error === null && !compiled && (
+      {shown && response === null && <p className="run-output__idle">{RUN_TEXT.idle}</p>}
+      {shown && response !== null && !compiled && listDiagnostics && (
         <Diagnostics diagnostics={response.compile.diagnostics} />
       )}
-      {!running && error === null && compiled && (
+      {shown && compiled && (
         <>
-          <Stream label={RUN_TEXT.stdout} text={result?.stdout ?? ''} />
+          {lostOutput(result) ? (
+            <p className="run-output__note">{TIMEOUT_OUTPUT_NOTE}</p>
+          ) : (
+            <Stream label={RUN_TEXT.stdout} text={result?.stdout ?? ''} />
+          )}
           {result !== undefined && result.stderr !== '' && <Stream label={RUN_TEXT.stderr} text={result.stderr} />}
         </>
       )}

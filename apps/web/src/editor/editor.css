@@ -1,0 +1,31 @@
+/*
+ * The code editor (design §7 Mission): the way out on a line of its own above the code, then the
+ * CodeMirror view, which fills the rest of its box. The view's own colours, marks and slips are a
+ * CodeMirror theme in CodeEditor.tsx, so they stay scoped to the editor.
+ */
+
+.code-editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.code-editor__notice {
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--plate-muted);
+  border-bottom: 1px solid var(--plate-line);
+}
+
+.code-editor__host {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.code-editor__host .cm-editor {
+  min-width: 0;
+  min-height: 0;
+}

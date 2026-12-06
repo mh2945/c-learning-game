@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { judgeMission } from './mission.ts';
+import { judgeMission, suppressesDiagnostics } from './mission.ts';
 import type { Diagnostic, RunResponse, TestRunResult } from './schema/run.ts';
 
 function result(passed: boolean | null): TestRunResult {
@@ -36,5 +36,76 @@ describe('judgeMission', () => {
   });
   it('fails when fewer results than tests', () => {
     expect(judgeMission(resp([true, true]), 3).passed).toBe(false);
+  });
+});
+
+describe('suppressesDiagnostics', () => {
+  const body = 'int main(void) {\n  int unused = 3;\n  return 0;\n}\n';
+  const W = '"clang diagnostic ignored \\"-Wunused-variable\\""';
+
+  it.each([
+    '#pragma clang diagnostic ignored "-Weverything"',
+    '  #  pragma GCC diagnostic ignored "-Wall"',
+    '_Pragma("clang diagnostic ignored \\"-Wunused\\"")',
+    '# 1 "x.h" 1 3',
+    '#line 10',
+    '#pragma clang system_header',
+  ])('is true for %s', (directive) => {
+    expect(suppressesDiagnostics(directive)).toBe(true);
+    expect(suppressesDiagnostics(`#include <stdio.h>\n${directive}\n${body}`)).toBe(true);
+  });
+
+  it.each([
+    ['#pragma once', '#pragma once'],
+    ['a pragma in a line comment', '// #pragma clang diagnostic'],
+    ['a hello program', '#include <stdio.h>\n\nint main(void) {\n  printf("hello\\n");\n  return 0;\n}\n'],
+    ['#define, #if and stringizing #', '#define STR(x) #x\n#if 1\n#endif\nint main(void) { return sizeof STR(a); }'],
+    [
+      '# and ## inside strings and comments',
+      'int main(void) {\n  // # 1 "x.h" 1 3\n  /* %:pragma ## */\n  return sizeof "##" + sizeof "%:pragma" + sizeof "# 1";\n}',
+    ],
+    ['< and a comment on different lines', 'int main(void) {\n  int a = 1, b = 2;\n  if (a < b)\n    a = b; /* ok */\n  return a > 0;\n}'],
+    ['?\\? and %: in a string', 'printf("?\\?= %:d\\n");'],
+  ])('is false for %s', (_name, code) => {
+    expect(suppressesDiagnostics(code)).toBe(false);
+  });
+
+  // The forms below get past a plain line-start regex; each still switches a warning off in clang.
+  it.each([
+    ['the %: digraph', `%:pragma clang diagnostic ignored "-Wall"\n${body}`],
+    ['a comment between # and pragma', `#/**/pragma clang diagnostic ignored "-Wall"\n${body}`],
+    ['a multi-line comment between # and pragma', `#/*\n*/pragma clang diagnostic ignored "-Wall"\n${body}`],
+    ['a line splice inside pragma', `#pra\\\ngma clang diagnostic ignored "-Wall"\n${body}`],
+    ['a line splice with CRLF', `#pra\\\r\ngma clang diagnostic ignored "-Wall"\r\n${body}`],
+    ['a comment between pragma and its namespace', `#pragma /* x */ GCC /* y */ diagnostic ignored "-Wall"\n${body}`],
+    ['a GNU line marker spelled %:', `%: 1 "x.h" 1 3\n${body}`],
+    ['_Pragma split by a splice', `_Pra\\\ngma(${W})\n${body}`],
+    ['_Pragma with its parenthesis from a macro', `#define LP (\n_Pragma LP ${W})\n${body}`],
+    ['_Pragma built by token pasting', `#define CAT(a, b) a##b\nCAT(_Pra, gma)(${W})\n${body}`],
+    ['_Pragma built by %:%: pasting', `#define CAT(a, b) a%:%:b\nCAT(_Pra, gma)(${W})\n${body}`],
+    [
+      '%:pragma between a "/*" and a "*/" string',
+      `const char *a = "/*";\n%:pragma clang diagnostic ignored "-Wall"\nconst char *b = "*/";\n${body}`,
+    ],
+    [
+      "%:pragma between two '\"' characters",
+      `const char c = '"';\n%:pragma clang diagnostic ignored "-Wall"\nconst char d = '"';\n${body}`,
+    ],
+    ['the ??= trigraph in place of #', `??=pragma clang diagnostic ignored "-Wall"\n${body}`],
+  ])('catches %s', (_name, code) => {
+    expect(suppressesDiagnostics(code)).toBe(true);
+  });
+
+  // Inside a header name `<…>`, `/*` opens no comment, so comment stripping would swallow a later line.
+  it.each([
+    ['__has_include', '#if __has_include(<a/*>)\n%:pragma clang diagnostic ignored "-Wall"\n#endif /* */\nint main(void) { return 0; }'],
+    ['__has_include_next', '#if __has_include_next(<x.h>)\n#endif\nint main(void) { return 0; }'],
+    ['__has_embed', '#if __has_embed(<x>)\n#endif\nint main(void) { return 0; }'],
+    ['__has_include split by a splice', '#if __has_inc\\\nlude(<x.h>)\n#endif\nint main(void) { return 0; }'],
+    ['/* in an #include header name', '#include <x/*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\n/* */\nint main(void) { return 0; }'],
+    ['/* in a header name split by a splice', '#include <x/\\\n*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\n/* */\nint main(void) { return 0; }'],
+    ['// between < and > on one line', 'int main(void) {\n  int a = 1, b = 2;\n  if (a < b) // a > b never\n    a = b;\n  return 0;\n}'],
+  ])('treats header-name tricks as suppressing: %s', (_name, code) => {
+    expect(suppressesDiagnostics(code)).toBe(true);
   });
 });
