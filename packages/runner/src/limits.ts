@@ -20,6 +20,9 @@ export function clangArgs(opt: OptLevel): string[] {
     ...(opt === 'O2' ? ['-O2', '-Werror'] : ['-O0']),
     `-Wl,--max-memory=${LIMITS.maxMemoryBytes}`,
     `-Wl,-z,stack-size=${LIMITS.stackSizeBytes}`,
+    // Lets the executor read the stack pointer after a trap to tell stack exhaustion from other
+    // out-of-bounds accesses (describeTrap).
+    '-Wl,--export=__stack_pointer',
     'main.c',
     '-o',
     'main.wasm',

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createWasi, OutputLimitExceeded, ProcExit } from './wasi.ts';
 
 const enc = new TextEncoder();
@@ -116,5 +116,109 @@ describe('createWasi', () => {
     const { wasi, bytes } = setup();
     expect(wasi.imports.random_get(500, 32)).toBe(0);
     expect(bytes().slice(500, 532).some((b) => b !== 0)).toBe(true);
+  });
+});
+
+const EFAULT = 21;
+
+describe('guest pointers and lengths', () => {
+  it('random_get rejects a range outside memory before touching anything', () => {
+    const { wasi, bytes } = setup();
+    const spy = vi.spyOn(crypto, 'getRandomValues');
+    try {
+      expect(wasi.imports.random_get(500, 0x7fffffff)).toBe(EFAULT);
+      // Guest i32 values arrive signed: 0xffffffff is -1.
+      expect(wasi.imports.random_get(500, -1)).toBe(EFAULT);
+      expect(wasi.imports.random_get(-16, 8)).toBe(EFAULT);
+      expect(wasi.imports.random_get(65_530, 7)).toBe(EFAULT);
+      expect(spy).not.toHaveBeenCalled();
+      expect(bytes().every((b) => b === 0)).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('random_get fills more than one 64 KiB chunk in place and nothing around it', () => {
+    const memory = new WebAssembly.Memory({ initial: 2 });
+    const wasi = createWasi({ stdin: new Uint8Array(), outputLimitBytes: 10 });
+    wasi.bindMemory(memory);
+    const bytes = new Uint8Array(memory.buffer);
+    expect(wasi.imports.random_get(10, 100_000)).toBe(0);
+    expect(bytes.subarray(90_000, 100_010).some((b) => b !== 0)).toBe(true);
+    expect(bytes.subarray(0, 10).every((b) => b === 0)).toBe(true);
+    expect(bytes.subarray(100_010).every((b) => b === 0)).toBe(true);
+    expect(wasi.imports.random_get(0, 131_072)).toBe(0);
+    expect(wasi.imports.random_get(1, 131_072)).toBe(EFAULT);
+  });
+
+  it('fd_write rejects an out-of-bounds iovec without counting any of it', () => {
+    const { wasi, view, writeIovecs } = setup('', 10);
+    writeIovecs(['ok']);
+    view().setUint32(8, 65_530, true);
+    view().setUint32(12, 100, true);
+    expect(wasi.imports.fd_write(1, 0, 2, 500)).toBe(EFAULT);
+    expect(wasi.stdoutBytes().length).toBe(0);
+    // The whole limit is still available.
+    const n = writeIovecs(['0123456789']);
+    expect(wasi.imports.fd_write(1, 0, n, 500)).toBe(0);
+    expect(dec.decode(wasi.stdoutBytes())).toBe('0123456789');
+  });
+
+  it('fd_write rejects iovec arrays and result pointers outside memory', () => {
+    const { wasi, writeIovecs } = setup();
+    const n = writeIovecs(['x']);
+    expect(wasi.imports.fd_write(1, -8, n, 500)).toBe(EFAULT);
+    expect(wasi.imports.fd_write(1, 0, 0x2000_0000, 500)).toBe(EFAULT);
+    expect(wasi.imports.fd_write(1, 0, n, 65_534)).toBe(EFAULT);
+    expect(wasi.imports.fd_write(1, 0, n, -4)).toBe(EFAULT);
+    expect(wasi.stdoutBytes().length).toBe(0);
+  });
+
+  it('fd_read rejects out-of-bounds buffers without consuming stdin', () => {
+    const { wasi, view, bytes } = setup('hello');
+    view().setUint32(0, 65_534, true);
+    view().setUint32(4, 3, true);
+    expect(wasi.imports.fd_read(0, 0, 1, 500)).toBe(EFAULT);
+    view().setUint32(0, 200, true);
+    expect(wasi.imports.fd_read(0, 0, 1, -4)).toBe(EFAULT);
+    expect(wasi.imports.fd_read(0, -8, 1, 500)).toBe(EFAULT);
+    expect(wasi.imports.fd_read(0, 0, 1, 500)).toBe(0);
+    expect(dec.decode(bytes().slice(200, 203))).toBe('hel');
+  });
+
+  it('other pointer arguments outside memory return EFAULT', () => {
+    const { wasi } = setup();
+    expect(wasi.imports.fd_fdstat_get(1, 65_530)).toBe(EFAULT);
+    expect(wasi.imports.args_sizes_get(-4, 0)).toBe(EFAULT);
+    expect(wasi.imports.args_sizes_get(0, 65_534)).toBe(EFAULT);
+    expect(wasi.imports.args_get(65_534, 0)).toBe(EFAULT);
+    expect(wasi.imports.args_get(0, 65_534)).toBe(EFAULT);
+    expect(wasi.imports.environ_sizes_get(65_534, 0)).toBe(EFAULT);
+    expect(wasi.imports.clock_time_get(0, 1n, 65_532)).toBe(EFAULT);
+  });
+
+  it.each([[10n], [1.5], [Number.NaN], [Number.POSITIVE_INFINITY], ['3']])(
+    'proc_exit turns the non-integer code %s into 1',
+    (code) => {
+      const { wasi } = setup();
+      try {
+        wasi.imports.proc_exit(code as unknown as number);
+        expect.unreachable();
+      } catch (e) {
+        expect(e).toBeInstanceOf(ProcExit);
+        expect((e as ProcExit).code).toBe(1);
+      }
+    },
+  );
+
+  it('a multibyte flood stops at exactly the limit in raw bytes', () => {
+    const { wasi, writeIovecs } = setup('', 65_536);
+    const n = writeIovecs(['가'.repeat(100)]);
+    let calls = 0;
+    expect(() => {
+      for (; calls < 1_000; calls++) wasi.imports.fd_write(1, 0, n, 500);
+    }).toThrow(OutputLimitExceeded);
+    expect(calls).toBe(218);
+    expect(wasi.stdoutBytes().length).toBe(65_536);
   });
 });

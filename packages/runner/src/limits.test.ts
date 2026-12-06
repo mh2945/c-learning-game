@@ -12,6 +12,7 @@ describe('clangArgs', () => {
       '-O0',
       '-Wl,--max-memory=67108864',
       '-Wl,-z,stack-size=1048576',
+      '-Wl,--export=__stack_pointer',
       'main.c',
       '-o',
       'main.wasm',

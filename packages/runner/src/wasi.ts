@@ -1,5 +1,6 @@
 const ESUCCESS = 0;
 const EBADF = 8;
+const EFAULT = 21;
 const ENOTCAPABLE = 76;
 const ESPIPE = 70;
 
@@ -48,6 +49,11 @@ export interface WasiSession {
 
 const isStdio = (fd: number): boolean => fd >= 0 && fd <= 2;
 
+const RANDOM_CHUNK_BYTES = 65_536; // crypto.getRandomValues fills at most 64 KiB per call
+
+// A non-integer exit code (a guest can import proc_exit with an i64 or f64 parameter) becomes 1.
+const exitCodeOf = (code: unknown): number => (typeof code === 'number' && Number.isInteger(code) ? code : 1);
+
 export function createWasi(opts: { stdin: Uint8Array; outputLimitBytes: number }): WasiSession {
   let memory: WebAssembly.Memory | undefined;
   let stdinPos = 0;
@@ -55,10 +61,26 @@ export function createWasi(opts: { stdin: Uint8Array; outputLimitBytes: number }
   const out: Record<1 | 2, Uint8Array[]> = { 1: [], 2: [] };
   const argv = new TextEncoder().encode('main\0');
 
-  const mem = (): { view: DataView; bytes: Uint8Array } => {
+  const mem = (): { view: DataView; bytes: Uint8Array<ArrayBuffer> } => {
     if (!memory) throw new Error('WASI memory is not bound');
     // Re-read the buffer on every call: memory.grow replaces it.
     return { view: new DataView(memory.buffer), bytes: new Uint8Array(memory.buffer) };
+  };
+
+  // Guest pointers and lengths arrive as signed i32, so read them as unsigned before comparing.
+  // Every range is checked before anything is read, written, or counted; a bad one gives EFAULT.
+  const fits = (bytes: Uint8Array, ptr: number, len: number): boolean => (ptr >>> 0) + (len >>> 0) <= bytes.length;
+
+  // Checks an iovec array ({ u32 ptr, u32 len } pairs) and every buffer it names. Returns the
+  // array's offset, or null if any of it is outside memory. Allocates nothing per entry.
+  const checkIovecs = (view: DataView, bytes: Uint8Array, iovs: number, iovsLen: number): number | null => {
+    const at = iovs >>> 0;
+    const count = iovsLen >>> 0;
+    if (at + count * 8 > bytes.length) return null; // count * 8 can pass 2^32, so not via fits()
+    for (let i = 0; i < count; i++) {
+      if (!fits(bytes, view.getUint32(at + i * 8, true), view.getUint32(at + i * 8 + 4, true))) return null;
+    }
+    return at;
   };
 
   const concat = (chunks: Uint8Array[]): Uint8Array => {
@@ -76,11 +98,13 @@ export function createWasi(opts: { stdin: Uint8Array; outputLimitBytes: number }
     fd_write(fd, iovs, iovsLen, nwrittenPtr) {
       if (fd !== 1 && fd !== 2) return EBADF;
       const { view, bytes } = mem();
+      const at = checkIovecs(view, bytes, iovs, iovsLen);
+      if (at === null || !fits(bytes, nwrittenPtr, 4)) return EFAULT;
       let written = 0;
       let exceeded = false;
-      for (let i = 0; i < iovsLen && !exceeded; i++) {
-        const ptr = view.getUint32(iovs + i * 8, true);
-        const len = view.getUint32(iovs + i * 8 + 4, true);
+      for (let i = 0; i < iovsLen >>> 0 && !exceeded; i++) {
+        const ptr = view.getUint32(at + i * 8, true);
+        const len = view.getUint32(at + i * 8 + 4, true);
         const room = opts.outputLimitBytes - outputTotal;
         const take = Math.min(len, room);
         if (take > 0) {
@@ -91,34 +115,38 @@ export function createWasi(opts: { stdin: Uint8Array; outputLimitBytes: number }
         if (take < len) exceeded = true;
       }
       if (exceeded) throw new OutputLimitExceeded();
-      view.setUint32(nwrittenPtr, written, true);
+      view.setUint32(nwrittenPtr >>> 0, written, true);
       return ESUCCESS;
     },
     fd_read(fd, iovs, iovsLen, nreadPtr) {
       if (fd !== 0) return EBADF;
       const { view, bytes } = mem();
+      const at = checkIovecs(view, bytes, iovs, iovsLen);
+      if (at === null || !fits(bytes, nreadPtr, 4)) return EFAULT;
       let read = 0;
-      for (let i = 0; i < iovsLen; i++) {
-        const ptr = view.getUint32(iovs + i * 8, true);
-        const len = view.getUint32(iovs + i * 8 + 4, true);
+      for (let i = 0; i < iovsLen >>> 0; i++) {
+        const ptr = view.getUint32(at + i * 8, true);
+        const len = view.getUint32(at + i * 8 + 4, true);
         const chunk = opts.stdin.subarray(stdinPos, stdinPos + len);
         bytes.set(chunk, ptr);
         stdinPos += chunk.length;
         read += chunk.length;
         if (chunk.length < len) break;
       }
-      view.setUint32(nreadPtr, read, true);
+      view.setUint32(nreadPtr >>> 0, read, true);
       return ESUCCESS;
     },
     fd_close: (fd) => (isStdio(fd) ? ESUCCESS : EBADF),
     fd_seek: (fd) => (isStdio(fd) ? ESPIPE : EBADF),
     fd_fdstat_get(fd, ptr) {
       if (!isStdio(fd)) return EBADF;
-      const { view } = mem();
-      view.setUint8(ptr, 2);
-      view.setUint16(ptr + 2, 0, true);
-      view.setBigUint64(ptr + 8, 0xffffffffffffffffn, true);
-      view.setBigUint64(ptr + 16, 0xffffffffffffffffn, true);
+      const { view, bytes } = mem();
+      if (!fits(bytes, ptr, 24)) return EFAULT;
+      const at = ptr >>> 0;
+      view.setUint8(at, 2);
+      view.setUint16(at + 2, 0, true);
+      view.setBigUint64(at + 8, 0xffffffffffffffffn, true);
+      view.setBigUint64(at + 16, 0xffffffffffffffffn, true);
       return ESUCCESS;
     },
     fd_fdstat_set_flags: (fd) => (isStdio(fd) ? ESUCCESS : EBADF),
@@ -126,37 +154,47 @@ export function createWasi(opts: { stdin: Uint8Array; outputLimitBytes: number }
     fd_prestat_dir_name: () => EBADF,
     path_open: () => ENOTCAPABLE,
     args_sizes_get(argcPtr, argvBufSizePtr) {
-      const { view } = mem();
-      view.setUint32(argcPtr, 1, true);
-      view.setUint32(argvBufSizePtr, argv.length, true);
+      const { view, bytes } = mem();
+      if (!fits(bytes, argcPtr, 4) || !fits(bytes, argvBufSizePtr, 4)) return EFAULT;
+      view.setUint32(argcPtr >>> 0, 1, true);
+      view.setUint32(argvBufSizePtr >>> 0, argv.length, true);
       return ESUCCESS;
     },
     args_get(argvPtr, argvBufPtr) {
       const { view, bytes } = mem();
-      view.setUint32(argvPtr, argvBufPtr, true);
-      bytes.set(argv, argvBufPtr);
+      if (!fits(bytes, argvPtr, 4) || !fits(bytes, argvBufPtr, argv.length)) return EFAULT;
+      view.setUint32(argvPtr >>> 0, argvBufPtr >>> 0, true);
+      bytes.set(argv, argvBufPtr >>> 0);
       return ESUCCESS;
     },
     environ_sizes_get(countPtr, bufSizePtr) {
-      const { view } = mem();
-      view.setUint32(countPtr, 0, true);
-      view.setUint32(bufSizePtr, 0, true);
+      const { view, bytes } = mem();
+      if (!fits(bytes, countPtr, 4) || !fits(bytes, bufSizePtr, 4)) return EFAULT;
+      view.setUint32(countPtr >>> 0, 0, true);
+      view.setUint32(bufSizePtr >>> 0, 0, true);
       return ESUCCESS;
     },
     environ_get: () => ESUCCESS,
     clock_time_get(_id, _precision, timePtr) {
-      mem().view.setBigUint64(timePtr, BigInt(Date.now()) * 1_000_000n, true);
+      const { view, bytes } = mem();
+      if (!fits(bytes, timePtr, 8)) return EFAULT;
+      view.setBigUint64(timePtr >>> 0, BigInt(Date.now()) * 1_000_000n, true);
       return ESUCCESS;
     },
     random_get(bufPtr, len) {
-      const random = new Uint8Array(len);
-      for (let at = 0; at < len; at += 65_536) crypto.getRandomValues(random.subarray(at, at + 65_536));
-      mem().bytes.set(random, bufPtr);
+      // Check first, then fill guest memory in place: no host buffer sized by the guest's len.
+      const { bytes } = mem();
+      if (!fits(bytes, bufPtr, len)) return EFAULT;
+      const start = bufPtr >>> 0;
+      const end = start + (len >>> 0);
+      for (let at = start; at < end; at += RANDOM_CHUNK_BYTES) {
+        crypto.getRandomValues(bytes.subarray(at, Math.min(at + RANDOM_CHUNK_BYTES, end)));
+      }
       return ESUCCESS;
     },
     sched_yield: () => ESUCCESS,
     proc_exit(code) {
-      throw new ProcExit(code);
+      throw new ProcExit(exitCodeOf(code));
     },
   };
 
