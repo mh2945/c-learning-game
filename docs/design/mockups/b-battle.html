@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B 비트 광맥: 보스전</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* Direction B: 비트 광맥. Same structure as the A battle, B tokens. */
+:root {
+  --deep: #17142A; --rock: #262240; --rock-hi: #3B3560; --rock-edge: #7068A8; --rock-shadow: #0E0C1A;
+  --text: #EEE9FF; --muted: #ABA3CC;
+  --crystal: #5EE6D3; --crystal-dim: #2C4F5A; --amber: #FFB547; --garnet: #FF6B85;
+  --hp-hero: #5EE6D3; --hp-boss: #FF6B85;
+  --syn-keyword: #9FB4FF; --syn-string: #5EE6D3; --syn-comment: #ABA3CC; --syn-number: #FFB547;
+  --font-ui: 'Galmuri11', monospace; --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace; --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
+  --fs-micro: 10px; --lh-micro: 12px; --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-body: 15px; --lh-body: 24px; --fs-h2: 24px; --lh-h2: 32px;
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px;
+  --bw: 2px;
+  --chamfer: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms; --dur-slow: 400ms; --dur-ceremony: 1200ms;
+  --z-raised: 10; --z-overlay: 20; --z-popover: 30; --z-toast: 40; --z-modal: 60; --z-curtain: 70; --z-mock: 90;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-ceremony: 0ms; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { font: var(--fs-ui)/var(--lh-ui) var(--font-ui); color: var(--text); background: var(--rock-shadow); -webkit-font-smoothing: none; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: var(--bw) solid var(--crystal); outline-offset: 2px; }
+h1, h2, h3, p, ol { margin: 0; }
+img.px { image-rendering: pixelated; display: block; }
+/* every panel is a chiselled slab, lit from the top left */
+.slip, .page { background: var(--rock); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge); clip-path: var(--chamfer); }
+.page { padding: var(--s-3); }
+.plate { position: relative; background: var(--deep); border: var(--bw) solid var(--rock-hi); padding: var(--s-2); color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); cursor: pointer; padding: var(--s-2) var(--s-3); min-height: 40px;
+  background: var(--rock-hi); color: var(--text); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge);
+  clip-path: var(--chamfer); font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui); transition: background var(--dur-quick) steps(2, end);
+}
+.btn:hover { background: #4A4378; }
+.btn:active { border-color: var(--rock-shadow) var(--rock-edge) var(--rock-edge) var(--rock-shadow); }
+.btn.primary { background: var(--crystal); color: var(--deep); border-color: #B4FFF0 #108088 #108088 #B4FFF0; }
+.btn.primary:hover { background: #7FF0E0; }
+.btn.seal { background: var(--amber); color: var(--deep); border-color: #FFE6A8 #A8680F #A8680F #FFE6A8; }
+.btn.seal:hover { background: #FFC872; }
+.btn[disabled] { cursor: not-allowed; background: var(--rock-shadow); color: var(--muted); border-style: dashed; border-color: var(--rock-edge); }
+.tag { display: inline-flex; padding: 0 var(--s-1); border: var(--bw) solid currentColor; font: var(--fs-micro)/var(--lh-micro) var(--font-micro); }
+.topbar { position: fixed; top: var(--s-3); left: var(--s-4); right: var(--s-4); height: 56px; display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-3); z-index: var(--z-raised); }
+.topbar h1 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.topbar .muted { color: var(--muted); }
+.spacer { flex: 1; }
+.arena { position: absolute; top: 96px; left: var(--s-4); right: var(--s-4); bottom: var(--s-3); display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: var(--s-4); }
+.left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-4); min-width: 0; }
+.stagebox { justify-self: center; }
+.screen { position: relative; }
+#cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.hud { position: absolute; top: var(--s-2); display: grid; gap: var(--s-1); padding: var(--s-1) var(--s-2); background: var(--rock); border: var(--bw) solid; border-color: var(--rock-edge) var(--rock-shadow) var(--rock-shadow) var(--rock-edge); clip-path: var(--chamfer); }
+.hud.hero { left: var(--s-2); }
+.hud.boss { right: var(--s-2); justify-items: end; }
+.hud .name { font-weight: 700; }
+.hud .row { display: flex; align-items: center; gap: var(--s-2); }
+.hud .num { color: var(--muted); min-width: 64px; }
+.gauge { display: flex; gap: 3px; padding: 2px; }
+.gauge i { width: 10px; height: 14px; background: var(--hp); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.hud.hero .gauge { --hp: var(--hp-hero); }
+.hud.boss .gauge { --hp: var(--hp-boss); }
+.gauge i.lost { background: var(--crystal-dim); }
+.gauge i.hit { animation: chunk var(--dur-slow) steps(4, end) forwards; }
+@keyframes chunk { 0%, 50% { background: #fff; } 100% { background: var(--crystal-dim); } }
+.drops { display: flex; gap: var(--s-1); }
+.fxlayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pop { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 700 24px/32px var(--font-ui); color: var(--text);
+  text-shadow: 2px 0 var(--rock-shadow), -2px 0 var(--rock-shadow), 0 2px var(--rock-shadow), 0 -2px var(--rock-shadow), 2px 2px var(--rock-shadow);
+  animation: pop var(--dur-ceremony) steps(12, end) forwards; }
+.pop.crit { color: var(--crystal); }
+.pop.miss { color: var(--muted); font-size: 12px; line-height: 16px; }
+.pop.fin { color: var(--amber); }
+@keyframes pop { 0% { transform: translate(-50%, -50%) scale(1.5); } 12% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%); } }
+.casting { position: absolute; left: 50%; bottom: var(--s-3); transform: translateX(-50%); display: none; align-items: center; gap: var(--s-2); background: var(--rock); border: var(--bw) solid var(--crystal); padding: var(--s-1) var(--s-3); }
+.casting.on { display: flex; }
+.casting .bar { display: flex; gap: 3px; }
+.casting .bar i { width: 8px; height: 12px; background: var(--crystal-dim); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); animation: tick 800ms steps(1, end) infinite; }
+.casting .bar i:nth-child(2) { animation-delay: 100ms; } .casting .bar i:nth-child(3) { animation-delay: 200ms; }
+.casting .bar i:nth-child(4) { animation-delay: 300ms; } .casting .bar i:nth-child(5) { animation-delay: 400ms; }
+@keyframes tick { 0% { background: var(--crystal); } 50% { background: var(--crystal-dim); } }
+.banner { position: absolute; right: var(--s-5); top: 50%; transform: translateY(-50%); display: none; z-index: var(--z-modal); width: 400px; color: var(--text); }
+.banner.on { display: block; animation: lit var(--dur-base) steps(2, end); }
+@keyframes lit { 0% { filter: brightness(2); } 100% { filter: none; } }
+.banner h2 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); margin-bottom: var(--s-2); color: var(--crystal); }
+.banner ul { margin: 0 0 var(--s-3); padding: 0; list-style: none; display: grid; gap: var(--s-1); font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.banner .lvl { color: var(--amber); font-weight: 700; }
+.log { min-height: 0; overflow: auto; }
+.log h2 { font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui); margin-bottom: var(--s-1); }
+.log ol { list-style: none; padding: 0; display: grid; gap: 2px; font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.log li span { color: var(--muted); margin-right: var(--s-2); font: var(--fs-ui)/var(--lh-body) var(--font-ui); }
+.log li:not(:first-child) { color: var(--muted); }
+.side { display: flex; flex-direction: column; gap: var(--s-3); overflow: auto; }
+.side section { display: flex; flex-direction: column; gap: var(--s-3); }
+.side h2 { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.side p { font: var(--fs-body)/var(--lh-body) var(--font-body); }
+.act { display: grid; gap: var(--s-1); justify-items: start; text-align: left; padding: var(--s-2) var(--s-3); width: 100%; }
+.act .big { font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui); }
+.act .meta { font-weight: 400; }
+.note { color: var(--muted); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.opts .btn { justify-content: flex-start; font: 700 var(--fs-body)/var(--lh-body) var(--font-ui); }
+.opts kbd { font: var(--fs-micro)/var(--lh-micro) var(--font-micro); border: var(--bw) solid currentColor; padding: 0 3px; }
+.explain { background: var(--deep); border: var(--bw) dashed var(--rock-edge); padding: var(--s-2) var(--s-3); }
+.code { font: var(--fs-ui)/var(--lh-ui-loose) var(--font-code); white-space: pre; overflow: auto; margin: 0; }
+.code .ln { color: var(--muted); display: inline-block; width: 2ch; margin-right: var(--s-2); text-align: right; }
+.k { color: var(--syn-keyword); } .s { color: var(--syn-string); } .n { color: var(--syn-number); } .c { color: var(--syn-comment); }
+.out { font: var(--fs-ui)/var(--lh-ui-loose) var(--font-code); white-space: pre; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.mock { position: fixed; right: 436px; bottom: 28px; z-index: var(--z-mock); background: #fff; color: #000; border: 1px dashed #000; padding: 8px; font: 12px/16px 'Galmuri11', monospace; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 340px; }
+.mock b, .mock label, .mock a { grid-column: 1 / -1; }
+.mock button { border: 1px solid #000; background: #f2f2f2; padding: 2px 6px; cursor: pointer; text-align: left; }
+.mock a { color: #000; }
+.embedded .mock { display: none; }
+</style>
+</head>
+<body>
+<header class="topbar slip">
+  <button class="btn" type="button">물러나기</button>
+  <h1>1장 보스 바이트 골렘</h1>
+  <span class="muted" id="turn">4턴</span>
+  <div class="spacer"></div>
+  <span class="muted">져도 진행도는 그대로 남습니다</span>
+</header>
+
+<main class="arena">
+  <div class="left">
+    <div class="plate stagebox">
+      <div class="screen" id="screen">
+        <canvas id="cv" width="320" height="180" role="img" aria-label="등불이 걸린 갱도. 왼쪽에 탐사자 씨앗, 오른쪽에 비트 수정 여덟 개를 몸에 박은 바위 거인 바이트 골렘이 마주 서 있습니다."></canvas>
+        <div class="hud hero" aria-label="씨앗 상태">
+          <div class="row"><span class="name">씨앗</span><span class="num" id="hero-num">체력 80 / 100</span></div>
+          <div class="gauge" id="hero-g" role="meter" aria-label="씨앗 체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"></div>
+          <div class="row"><span class="num">집중력</span><span class="drops" id="drops" role="meter" aria-label="집중력" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></span></div>
+        </div>
+        <div class="hud boss" aria-label="바이트 골렘 상태">
+          <div class="row"><span class="num" id="boss-num">체력 50 / 80</span><span class="name">바이트 골렘</span></div>
+          <div class="gauge" id="boss-g" role="meter" aria-label="바이트 골렘 체력" aria-valuemin="0" aria-valuemax="80" aria-valuenow="50"></div>
+        </div>
+        <div class="fxlayer" id="fxlayer" aria-hidden="true"></div>
+        <div class="casting" id="casting" role="status"><span class="bar"><i></i><i></i><i></i><i></i><i></i></span><span>시추 중: 코드를 컴파일하고 있습니다</span></div>
+        <div class="banner page" id="banner" role="dialog" aria-labelledby="win-h">
+          <h2 id="win-h">바이트 골렘을 해체했습니다</h2>
+          <ul>
+            <li>경험치 100</li>
+            <li>칭호 골렘 해체반</li>
+            <li>2장 변수가 열렸습니다</li>
+            <li class="lvl" id="lvl" hidden>레벨 4가 되었습니다</li>
+          </ul>
+          <button class="btn primary" type="button">월드맵으로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+    <section class="log page" aria-labelledby="log-h">
+      <h2 id="log-h">전투 기록</h2>
+      <ol id="log" aria-live="polite">
+        <li><span>3턴</span>정답입니다. 바이트 골렘에게 10만큼 피해를 주었습니다.</li>
+        <li><span>2턴</span>오답입니다. 바이트 골렘이 내리쳐 체력이 20 줄었습니다.</li>
+        <li><span>1턴</span>치명타입니다. 바이트 골렘에게 20만큼 피해를 주었습니다.</li>
+      </ol>
+    </section>
+  </div>
+
+  <aside class="side page" id="side">
+    <section data-phase="choose">
+      <h2>행동을 고르세요</h2>
+      <button class="btn act" type="button" id="do-attack"><span class="big">기본 공격</span><span class="meta">문제 하나를 바로 풉니다. 맞히면 피해 10, 집중력 1을 얻습니다.</span></button>
+      <button class="btn act seal" type="button" id="do-finisher"><span class="big">필살기</span><span class="meta" id="fin-meta">보스 전용 코드 미션입니다. 통과하면 피해 40. 집중력 2를 씁니다.</span></button>
+      <p class="note">문제를 틀리면 바이트 골렘이 반격합니다. 필살기 코드가 테스트를 통과하지 못해도 반격합니다.</p>
+    </section>
+    <section data-phase="answering" hidden>
+      <span class="tag" style="align-self:flex-start;color:var(--ochre-text)">진법 변환</span>
+      <h2>16진수 0x1F는 10진수로 얼마입니까?</h2>
+      <div class="opts" id="opts">
+        <button class="btn" type="button" data-ok="0"><kbd>1</kbd>15</button>
+        <button class="btn" type="button" data-ok="0"><kbd>2</kbd>25</button>
+        <button class="btn" type="button" data-ok="1"><kbd>3</kbd>31</button>
+        <button class="btn" type="button" data-ok="0"><kbd>4</kbd>32</button>
+      </div>
+      <p class="explain" id="explain" hidden>0x1F는 16이 1개, 15(F)가 1개이므로 16 + 15 = 31입니다.</p>
+    </section>
+    <section data-phase="finisher" hidden>
+      <span class="tag" style="align-self:flex-start;color:var(--seal)">필살기 미션</span>
+      <h2>무너진 표지판 두 줄 되살리기</h2>
+      <p>아래 두 줄이 그대로 찍히도록 코드를 완성하세요.</p>
+      <div class="plate"><div class="out">C는 위에서 아래로
+한 줄씩 실행됩니다</div></div>
+      <div class="plate"><pre class="code"><span class="ln">1</span><span class="k">#include</span> <span class="s">&lt;stdio.h&gt;</span>
+<span class="ln">2</span><span class="k">int</span> main(<span class="k">void</span>)
+<span class="ln">3</span>{
+<span class="ln">4</span>    printf(<span class="s">"C는 위에서 아래로\n"</span>);
+<span class="ln">5</span>    printf(<span class="s">"한 줄씩 실행됩니다\n"</span>);
+<span class="ln">6</span>    <span class="k">return</span> <span class="n">0</span>;
+<span class="ln">7</span>}</pre></div>
+      <div class="row2">
+        <button class="btn seal" type="button" id="do-cast">시전하기</button>
+        <button class="btn" type="button" id="do-cancel">시전 취소</button>
+      </div>
+      <p class="note">시전 취소를 누르면 쓴 집중력을 돌려받습니다.</p>
+    </section>
+    <section data-phase="over" hidden>
+      <h2>전투가 끝났습니다</h2>
+      <p>보상을 받았고 진행도에 저장했습니다. 이 장에서 약했던 개념은 내일 복습에 먼저 나옵니다.</p>
+      <button class="btn primary" type="button">월드맵으로 돌아가기</button>
+    </section>
+  </aside>
+</main>
+
+<aside class="mock" aria-label="목업 전용 제어">
+  <b>목업 전용: 연출 다시 보기</b>
+  <button type="button" data-run="hit">정답 타격</button>
+  <button type="button" data-run="crit">치명타</button>
+  <button type="button" data-run="miss">오답과 반격</button>
+  <button type="button" data-run="fin">필살기 적중</button>
+  <button type="button" data-run="fail">필살기 불발과 반격</button>
+  <button type="button" data-run="win">승리와 레벨업</button>
+  <button type="button" data-run="reset">처음 상태로</button>
+  <label><input type="checkbox" id="rm"> 움직임 줄이기 미리보기</label>
+  <a href="index.html">비교 페이지</a>
+</aside>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function tile(size, paint) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); paint(g, size); return c.toDataURL(); }
+function sprite(rows, pal) { return tile(Math.max(rows.length, rows[0].length), (g) => { rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } })); }); }
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- reduced motion: the OS setting, or the mockup checkbox ---------- */
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = mq.matches;
+const rmBox = document.getElementById('rm'); rmBox.checked = RM;
+rmBox.addEventListener('change', () => { RM = rmBox.checked; document.documentElement.style.setProperty('--dur-ceremony', RM ? '0ms' : '1200ms'); });
+
+/* ---------- game state (core BattleConfig defaults: boss 80, hit 10, crit x2, finisher 40, boss attack 20) ---------- */
+const S0 = { bossHp: 50, bossMax: 80, heroHp: 80, heroMax: 100, focus: 2, focusMax: 3, turn: 4 };
+let S = { ...S0 };
+const W = 320, H = 180, FLOOR = 150;
+const P = { ink: '#0E0C1A', deep: '#0E0C1A', paper: '#ABA3CC', paperHi: '#EEE9FF', paperDeep: '#ABA3CC', paperMid: '#8C86AA', paperLo: '#5A5288',
+  seal: '#C2304F', sealLight: '#FF6B85', gold: '#5EE6D3', goldHi: '#B4FFF0', brass: '#2C9C94', amber: '#FFB547', amberHi: '#FFE6A8',
+  skin: '#E8C39E', skinLo: '#C99A74', pants: '#2A2E3A', shirt: '#3F6E8C', shirtHi: '#5A8CAC', helmet: '#FFB547', helmetLo: '#C2862A',
+  wall: '#1C1934', wallLo: '#141126', rock: '#262240', rockHi: '#3B3560', edge: '#7068A8', stone: '#5A5288', stoneHi: '#7068A8', stoneLo: '#3B3560', stone2: '#4E4778',
+  wood: '#4A3428', woodHi: '#6B4C38', floor: '#221E3A', floorLo: '#1A1730', floorHi: '#3B3560', rail: '#8C86AA', dim: '#2C4F5A', ash: '#5A5288' };
+
+/* ---------- HUD ---------- */
+const dropRows = (full) => ['..k..', '.kgk.', 'kgggk', 'kgggk', '.kgk.', '..k..'].map((r) => full ? r : r.replace(/g/g, '.'));
+function renderHud(hitWho, lost) {
+  const gauge = (id, hp, max, seg, who) => {
+    const el = document.getElementById(id), n = max / seg; el.setAttribute('aria-valuenow', hp);
+    if (!el.children.length) for (let i = 0; i < n; i++) el.appendChild(document.createElement('i'));
+    [...el.children].forEach((c, i) => {
+      const filled = i < Math.ceil(hp / seg);
+      const justLost = hitWho === who && !filled && i < Math.ceil((hp + lost) / seg) && !RM;
+      c.className = justLost ? 'hit' : filled ? '' : 'lost';
+    });
+  };
+  gauge('hero-g', S.heroHp, S.heroMax, 10, 'hero'); gauge('boss-g', S.bossHp, S.bossMax, 10, 'boss');
+  document.getElementById('hero-num').textContent = `체력 ${S.heroHp} / ${S.heroMax}`;
+  document.getElementById('boss-num').textContent = `체력 ${S.bossHp} / ${S.bossMax}`;
+  const d = document.getElementById('drops'); d.setAttribute('aria-valuenow', S.focus);
+  d.innerHTML = Array.from({ length: S.focusMax }, (_, i) => `<img class="px" alt="" width="15" height="18" src="${sprite(dropRows(i < S.focus), { k: P.amber, g: P.amber })}">`).join('');
+  document.getElementById('turn').textContent = `${S.turn}턴`;
+  const fin = document.getElementById('do-finisher'), ok = S.focus >= 2;
+  fin.disabled = !ok;
+  document.getElementById('fin-meta').textContent = ok ? '보스 전용 코드 미션입니다. 통과하면 피해 40. 집중력 2를 씁니다.' : `집중력이 2 필요합니다. 지금은 ${S.focus}입니다.`;
+}
+function log(text) {
+  const li = document.createElement('li'); li.innerHTML = `<span>${S.turn}턴</span>${text}`;
+  const ol = document.getElementById('log'); ol.prepend(li); while (ol.children.length > 6) ol.lastChild.remove();
+}
+
+/* ---------- canvas + integer scaling ---------- */
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const screen = document.getElementById('screen'), fxlayer = document.getElementById('fxlayer');
+let SCALE = 3;
+function fit() {
+  const left = document.querySelector('.left'), availW = left.clientWidth - 24, availH = window.innerHeight - 96 - 160 - 48;
+  SCALE = Math.max(1, Math.floor(Math.min(availW / W, availH / H)));
+  cv.style.width = W * SCALE + 'px'; cv.style.height = H * SCALE + 'px';
+}
+new ResizeObserver(fit).observe(document.querySelector('.left')); fit();
+
+/* ---------- background, painted once ---------- */
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(function paintBg() {
+  const b = bg.getContext('2d'), R = rng(3), f = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
+  f(0, 0, W, H, P.rock);
+  for (let x = 0; x < W; x++) { const top = Math.round(16 + 6 * Math.sin(x / 23) + 3 * Math.sin(x / 7)); f(x, top, 1, FLOOR - top, P.wall); f(x, top, 1, 1, P.edge); }
+  for (let k = 0; k < 14; k++) { const x = 10 + R() * 300 | 0, top = Math.round(16 + 6 * Math.sin(x / 23) + 3 * Math.sin(x / 7)), len = 3 + R() * 8 | 0; for (let i = 0; i < len; i++) f(x - Math.floor((len - i) / 4), top + i, 1 + Math.floor((len - i) / 3), 1, P.rock); }
+  for (let y = 40; y < FLOOR; y += 11) for (let x = 0; x < W; x++) if ((x * 7 + y * 3) % 29 < 11) f(x, y + Math.round(Math.sin(x / 17 + y) * 2), 1, 1, P.wallLo);
+  // crystal veins in the back wall: bits, some lit, most dark
+  const vein = (vx, vy, n) => { for (let i = 0; i < n; i++) { const x = vx + i * 6, y = vy + Math.round(Math.sin(i * 1.7) * 3), on = R() < .35;
+    const c = on ? P.gold : P.dim; f(x + 1, y, 2, 1, c); f(x, y + 1, 4, 4, c); f(x + 1, y + 5, 2, 1, c); if (on) f(x + 1, y + 1, 1, 2, P.goldHi); } };
+  vein(72, 50, 6); vein(196, 40, 7); vein(250, 92, 4);
+  // timber frames holding up the roof
+  for (const x of [14, 300]) { f(x, 24, 6, FLOOR - 24, P.wood); f(x, 24, 2, FLOOR - 24, P.woodHi); }
+  f(8, 24, 304, 5, P.wood); f(8, 24, 304, 1, P.woodHi);
+  // lantern on the left frame
+  f(38, 29, 1, 14, P.rail); f(34, 43, 9, 8, P.amber); f(36, 45, 5, 4, P.amberHi); f(33, 42, 11, 1, P.woodHi);
+  // floor, rails and sleepers
+  f(0, FLOOR, W, H - FLOOR, P.floor); f(0, FLOOR, W, 1, P.floorHi);
+  for (let x = 0; x < W; x += 12) f(x, 165, 7, 3, P.wood);
+  f(0, 164, W, 1, P.rail); f(0, 170, W, 1, P.rail);
+  for (let i = 0; i < 40; i++) f(R() * W | 0, FLOOR + 2 + (R() * 26 | 0), 2, 1, P.floorLo);
+})();
+
+/* ---------- tiny pixel helpers ---------- */
+function outline(ctx, w, h, col) {
+  const id = ctx.getImageData(0, 0, w, h), d = id.data, o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] === 0) {
+    const on = (xx, yy) => xx >= 0 && yy >= 0 && xx < w && yy < h && d[(yy * w + xx) * 4 + 3] > 0;
+    if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) o[y * w + x] = 1;
+  }
+  ctx.fillStyle = col; for (let i = 0; i < o.length; i++) if (o[i]) ctx.fillRect(i % w, i / w | 0, 1, 1);
+}
+function ell(ctx, cx, cy, rx, ry, col, rim, lo, hi) {
+  for (let y = -ry; y <= ry; y++) {
+    const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y / ry) ** 2)));
+    ctx.fillStyle = y > ry * .5 && lo ? lo : y < -ry * .6 && hi ? hi : col;
+    ctx.fillRect(cx - half, cy + y, half * 2 + 1, 1);
+    if (rim) { ctx.fillStyle = rim; ctx.fillRect(cx + half, cy + y, 1, 1); }
+  }
+}
+function line(ctx, x0, y0, x1, y1, col) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = n ? i / n : 0; ctx.fillRect(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u), 1, 1); } }
+function disc(ctx, cx, cy, r, col, a) { ctx.globalAlpha = a; ctx.fillStyle = col; for (let y = -r; y <= r; y++) { const h = Math.floor(Math.sqrt(r * r - y * y)); ctx.fillRect(Math.round(cx - h), Math.round(cy + y), h * 2 + 1, 1); } ctx.globalAlpha = 1; }
+function ring(ctx, cx, cy, rx, ry, col, step = 1, phase = 0) { ctx.fillStyle = col; const n = Math.max(12, Math.round(rx * 3)); for (let i = 0; i < n; i += step) { const a = i / n * Math.PI * 2 + phase; ctx.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); } }
+const DIG = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', '-': '000000111000000', '+': '000010111010000' };
+function num(ctx, str, x, y, s, col, out) {
+  const w = str.length * 4 * s - s; let ox = Math.round(x - w / 2);
+  for (const pass of [0, 1]) { let cx = ox;
+    for (const ch of str) { const m = DIG[ch]; for (let i = 0; i < 15; i++) if (m[i] === '1') {
+      const px = cx + (i % 3) * s, py = Math.round(y) + (i / 3 | 0) * s;
+      if (pass === 0) { ctx.fillStyle = out; ctx.fillRect(px - 1, py - 1, s + 2, s + 2); } else { ctx.fillStyle = col; ctx.fillRect(px, py, s, s); } }
+      cx += 4 * s; } }
+}
+
+/* ---------- actors, drawn into small offscreen canvases with an automatic outline ---------- */
+const hero = { x: 92, dx: 0, pose: 'idle', flash: 0, tint: 0 };
+const boss = { x: 234, dx: 0, flash: 0, tint: 0, gone: false, dissolve: null };
+const hc = document.createElement('canvas'); hc.width = 56; hc.height = 60; const hx = hc.getContext('2d', { willReadFrequently: true });
+const bc = document.createElement('canvas'); bc.width = 120; bc.height = 84; const bx = bc.getContext('2d', { willReadFrequently: true });
+function finishSprite(ctx, w, h, a) {
+  outline(ctx, w, h, P.deep);
+  ctx.globalCompositeOperation = 'source-atop';
+  if (a.flash > 0 && !RM) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  else if (a.tint > 0) { ctx.fillStyle = `rgba(255,96,80,${.55 * a.tint})`; ctx.fillRect(0, 0, w, h); }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function drawHeroSprite(t) {
+  const c = hx; c.clearRect(0, 0, 56, 60);
+  const o = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(28 + x, 56 + y, w, h); };
+  const p = hero.pose, L = p === 'windup' || p === 'hurt' ? -2 : p === 'strike' ? 2 : 0;
+  const B = p === 'idle' && !RM ? Math.round((Math.sin(t * 3) + 1) / 2) : 0;
+  if (p === 'strike') { o(-7, -10, 3, 9, P.pants); o(3, -10, 3, 9, P.pants); o(-8, -2, 4, 2, P.ink); o(4, -2, 4, 2, P.ink); }
+  else { o(-5, -10, 3, 9, P.pants); o(1, -10, 3, 9, P.pants); o(-5, -2, 4, 2, P.ink); o(1, -2, 4, 2, P.ink); }
+  o(-8 + L, -21 + B, 2, 8, P.shirt);
+  o(-6 + L, -22 + B, 11, 13, P.shirt); o(-6 + L, -22 + B, 11, 1, P.shirtHi);
+  o(-5 + L, -16 + B, 9, 8, P.pants); o(-4 + L, -20 + B, 1, 4, P.pants); o(2 + L, -20 + B, 1, 4, P.pants);
+  o(-5 + L, -31 + B, 10, 9, P.skin); o(-5 + L, -23 + B, 10, 1, P.skinLo);
+  o(-6 + L, -35 + B, 12, 5, P.helmet); o(-7 + L, -31 + B, 14, 1, P.helmetLo); o(4 + L, -34 + B, 2, 3, P.amberHi);
+  o(0 + L, -27 + B, 1, 2, P.ink); o(3 + L, -27 + B, 1, 2, P.ink);
+  const pick = (hx0, hy0, ang) => { for (let i = 0; i < 12; i++) o(hx0 + Math.round(Math.cos(ang) * i), hy0 + Math.round(Math.sin(ang) * i), 1, 1, P.woodHi);
+    const ex = hx0 + Math.round(Math.cos(ang) * 12), ey = hy0 + Math.round(Math.sin(ang) * 12), px = Math.round(-Math.sin(ang) * 4), py = Math.round(Math.cos(ang) * 4);
+    for (let k = -1; k <= 1; k++) o(ex + px * k, ey + py * k, 2, 2, P.rail); };
+  if (p === 'strike') { o(4 + L, -20 + B, 9, 2, P.shirt); o(13 + L, -20 + B, 2, 2, P.skin); pick(14 + L, -19 + B, -.2); }
+  else if (p === 'windup') { o(-10 + L, -24 + B, 2, 6, P.shirt); o(-11 + L, -26 + B, 2, 2, P.skin); pick(-10 + L, -25 + B, -2.2); }
+  else if (p === 'cast') { o(4 + L, -35 + B, 2, 14, P.shirt); o(4 + L, -37 + B, 2, 2, P.skin); }
+  else if (p === 'hurt') { o(5 + L, -21 + B, 2, 7, P.shirt); o(5 + L, -14 + B, 2, 2, P.skin); }
+  else { o(5 + L, -21 + B, 2, 8, P.shirt); o(5 + L, -13 + B, 2, 2, P.skin); pick(6 + L, -12 + B, -1.2); }
+  finishSprite(c, 56, 60, hero);
+}
+function drawBossSprite(t) {
+  const c = bx; c.clearRect(0, 0, 120, 84);
+  const OX = 60, OY = 80, bob = RM ? 0 : Math.round(Math.sin(t * 2) * 1), lit = Math.ceil(S.bossHp / 10);
+  const o = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(OX + x, OY + y, w, h); };
+  const block = (x, y, w, h, col) => { o(x, y, w, h, col); o(x, y, w, 1, P.stoneHi); o(x, y, 1, h, P.stoneHi); o(x, y + h - 1, w, 1, P.stoneLo); };
+  block(-16, -14, 10, 14, P.stone2); block(6, -14, 10, 14, P.stone2);
+  block(14, -50 + bob, 9, 26, P.stone2); block(13, -26 + bob, 11, 9, P.stone);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) {
+    const x = -14 + k * 14, y = -52 + r * 10 + bob, idx = r * 2 + k, on = idx >= 8 - lit;
+    block(x, y, 13, 10, (r + k) % 2 ? P.stone : P.stone2);
+    o(x + 5, y + 2, 3, 1, on ? P.gold : P.dim); o(x + 4, y + 3, 5, 4, on ? P.gold : P.dim); o(x + 5, y + 7, 3, 1, on ? P.gold : P.dim);
+    if (on) o(x + 5, y + 3, 1, 2, P.goldHi);
+  }
+  block(-9, -66 + bob, 18, 13, P.stone); o(-6, -61 + bob, 9, 2, P.sealLight); o(-6, -61 + bob, 2, 1, '#fff');
+  block(-26, -50 + bob, 10, 24, P.stone); block(-29, -28 + bob, 14, 11, P.stone2);
+  finishSprite(c, 120, 84, boss);
+}
+/* ---------- the little effect runtime: game clock, hit-stop, shake, tweens, particles, lights ---------- */
+let clock = 0, freeze = 0, shakeT = 0, shake0 = 1, amp = 0, impact = 0, busy = false;
+const timers = [], tweens = [], effects = [], parts = [], lights = [];
+const at = (d, fn) => timers.push({ t: clock + d, fn });
+const ease = { out: (u) => 1 - (1 - u) ** 3, in: (u) => u * u * u, lin: (u) => u };
+function tween(o, k, to, dur, e = 'out') { const from = o[k]; tweens.push({ o, k, from, to, t: 0, dur: Math.max(dur, 1e-4), e }); }
+function hitStop(stop, shk, a) { freeze = Math.max(freeze, stop); if (!RM) { shakeT = shake0 = shk; amp = a; } }
+function light(x, y, r, rgb, k, life) { lights.push({ x, y, r, rgb, k, life, age: 0 }); }
+function spark(x, y, vx, vy, life, c1, c2, gr = 260) { parts.push({ kind: 'spark', x, y, vx, vy, life, age: 0, c1, c2, gr }); }
+function chip(x, y, vx, vy, c) { parts.push({ kind: 'chip', x, y, vx, vy, life: .9, age: 0, c1: c, gr: 520 }); }
+function puff(x, y, r0, r1, life, c, a = .5, vy = -10) { parts.push({ kind: 'puff', x, y, vx: 0, vy, r0, r1, life, age: 0, c1: c, a }); }
+function mote(x, y, vx, vy, life, c) { parts.push({ kind: 'mote', x, y, vx, vy, life, age: 0, c1: c, gr: 0 }); }
+const R = rng(42);
+
+// pixelfx impacts/hit-spark, recoloured: a lopsided cross flare along the blow, then a cone of sparks
+function fxHitSpark(x, y) {
+  const e = { t: 0, dur: .5 };
+  for (let i = 0; i < 12; i++) { const a = (R() - .5) * 1.4, sp = 70 + R() * 120; spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 40, .25 + R() * .3, P.goldHi, P.gold); }
+  for (let i = 0; i < 4; i++) chip(x, y, 20 + R() * 50, -60 - R() * 60, P.ink);
+  light(x, y, 30, [94, 230, 211], .9, .35);
+  e.draw = (c) => { const u = e.t / .18; if (u > 1) return; const L = Math.round(16 * (1 - u)), S = Math.round(6 * (1 - u));
+    const col = u < .3 ? '#fff' : u < .6 ? P.goldHi : P.gold;
+    c.fillStyle = col; c.fillRect(x - S, y, L + S, 1); c.fillRect(x, y - S, 1, S * 2 + 1); c.fillRect(x - 1, y - 1, 3, 3); };
+  return e;
+}
+// pixelfx impacts/crit-hit: a jagged starburst that overshoots, a ring breaking outward, more sparks
+function fxCrit(x, y) {
+  const e = { t: 0, dur: .9 };
+  for (let i = 0; i < 22; i++) { const a = R() * Math.PI * 2, sp = 80 + R() * 160; spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 30, .3 + R() * .4, '#fff', P.sealLight); }
+  for (let i = 0; i < 7; i++) chip(x, y, (R() - .3) * 120, -80 - R() * 80, R() < .5 ? P.ink : P.seal);
+  light(x, y, 54, [255, 107, 133], 1, .5);
+  e.draw = (c) => { const u = e.t / .35; if (u < 1) {
+      const sc = u < .15 ? 1.25 : 1 - (u - .15) * .9, col = u < .12 ? '#fff' : u < .4 ? P.gold : P.sealLight;
+      c.fillStyle = col;
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + .2, r = (k % 2 ? 7 : 17) * sc; line(c, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, col); }
+      c.fillStyle = '#fff'; c.fillRect(x - 2, y - 2, 5, 5); }
+    const v = e.t / .45; if (v < 1) ring(c, x, y, 6 + 26 * ease.out(v), 6 + 22 * ease.out(v), v < .5 ? P.gold : P.seal, 2); };
+  return e;
+}
+// pixelfx ui/damage-number: punches out white for a frame, arcs up, lands with a hop, fades
+function fxNumber(x, y, str, col, s) {
+  const e = { t: 0, dur: 1.05 };
+  e.draw = (c) => { const u = Math.min(1, e.t / .35), yy = RM ? y : y - 14 * ease.out(u) + (e.t > .35 && e.t < .45 ? 2 : 0);
+    if (e.t > .8 && Math.floor(e.t * 30) % 2) return;
+    num(c, str, x, yy, s, e.t < .06 && !RM ? '#fff' : col, P.deep); };
+  return e;
+}
+// pixelfx impacts/shield-block, recoloured as a stone facet: the golem's crystal-studded slab catches the blow, chips fly back
+function fxBlock(x, y) {
+  const e = { t: 0, dur: .7 };
+  for (let i = 0; i < 8; i++) spark(x - 4, y, -40 - R() * 80, -60 - R() * 60, .3 + R() * .2, P.goldHi, P.gold);
+  for (let i = 0; i < 4; i++) chip(x - 4, y, -30 - R() * 60, -50 - R() * 60, P.stone);
+  light(x, y, 22, [94, 230, 211], .6, .3);
+  e.draw = (c) => { if (e.t > .55 && Math.floor(e.t * 30) % 2) return; const hot = e.t < .05 && !RM;
+    // a hexagonal facet, flat-topped, lit edge on the top left
+    const rows = [6, 8, 10, 10, 10, 10, 10, 10, 8, 6];
+    rows.forEach((w, k) => { const yy = y - 15 + k * 3; c.fillStyle = P.deep; c.fillRect(x - 1 - w / 2, yy - 1, w + 2, 5);
+      c.fillStyle = hot ? '#fff' : k < 2 ? P.stoneHi : P.stone; c.fillRect(x - w / 2, yy, w, 3); });
+    c.fillStyle = hot ? '#fff' : P.gold; c.fillRect(x - 2, y - 5, 4, 6); c.fillStyle = P.goldHi; c.fillRect(x - 2, y - 5, 1, 3); };
+  return e;
+}
+function fxClaw(x, y) {
+  // pixelfx impacts/blunt-hit: a white-hot lumpy blob that cools, wedges jab out, a squashed ring of dust
+  const e = { t: 0, dur: .9 };
+  for (let i = 0; i < 6; i++) puff(x + (R() - .5) * 10, y + 8, 2, 6 + R() * 4, .6, P.ash, .5, -6);
+  for (let i = 0; i < 6; i++) chip(x, y, -40 - R() * 80, -60 - R() * 80, P.stone);
+  light(x, y, 26, [255, 181, 71], .8, .35);
+  e.draw = (c) => { const u = e.t / .3; if (u < 1) { const r = Math.round(7 * (1 - u * .6)); disc(c, x, y, r, u < .3 ? '#fff' : P.amberHi, 1);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, l = 6 + 8 * (1 - u); line(c, x + Math.cos(a) * (r + 2), y + Math.sin(a) * (r + 2), x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l), P.amber); } }
+    const v = e.t / .6; if (v < 1) ring(c, x, y + 12, 6 + 16 * ease.out(v), 2 + 2 * ease.out(v), P.paperMid, 2); };
+  return e;
+}
+// pixelfx arcane/spell-charge + arcane/rune-circle, recoloured as loose type sorts gathering into a block
+let cast = null;
+function startCast(intensity) {
+  const e = { t: 0, dur: Infinity, intensity, stopping: false, fade: 1, motes: [], acc: 0 };
+  e.hand = () => ({ x: hero.x + hero.dx + 4, y: FLOOR - 38 });
+  e.update = (dt) => {
+    if (e.stopping) { e.fade -= dt / .3; if (e.fade <= 0) e.dur = 0; }
+    e.acc += dt * 26 * e.intensity * (e.stopping ? 0 : 1);
+    while (e.acc > 1) { e.acc--; e.motes.push({ a: R() * Math.PI * 2, r: 34 + R() * 26, va: (1.5 + R()) * (R() < .5 ? 1 : -1), vr: -(36 + R() * 40) * (.6 + e.intensity * .6), c: [P.brass, P.gold, P.paperDeep][R() * 3 | 0] }); }
+    for (const m of e.motes) { m.a += m.va * dt; m.r += m.vr * dt; }
+    e.motes = e.motes.filter((m) => m.r > 2);
+  };
+  e.fail = () => { const h = e.hand(); for (const m of e.motes) chip(h.x + Math.cos(m.a) * m.r, h.y + Math.sin(m.a) * m.r, Math.cos(m.a) * 50, -30, P.ash); e.motes = []; e.stopping = true; };
+  e.drawBack = (c) => { const fx = hero.x + hero.dx; c.globalAlpha = e.fade * (.5 + e.intensity * .5);
+    ring(c, fx, FLOOR + 1, 22, 5, P.gold, 2, RM ? 0 : e.t * .8); ring(c, fx, FLOOR + 1, 16, 3, P.brass, 3, RM ? 0 : -e.t * 1.2); c.globalAlpha = 1; };
+  e.draw = (c) => { const h = e.hand(); c.globalAlpha = e.fade;
+    for (const m of e.motes) { c.fillStyle = m.c; c.fillRect(Math.round(h.x + Math.cos(m.a) * m.r), Math.round(h.y + Math.sin(m.a) * m.r * .8), 2, 2); }
+    const pulse = RM ? 0 : (Math.sin(e.t * (6 + 8 * e.intensity)) + 1) / 2, s = Math.round(2 + 2 * e.intensity + pulse);
+    c.fillStyle = P.gold; c.fillRect(h.x - s, h.y - s, s * 2 + 1, s * 2 + 1); c.fillStyle = P.goldHi; c.fillRect(h.x - 1, h.y - 1, 3, 3);
+    c.globalAlpha = 1; };
+  e.light = () => { const h = e.hand(); return { x: h.x, y: h.y, r: 26 + 16 * e.intensity, rgb: [94, 230, 211], k: (.35 + .5 * e.intensity) * e.fade }; };
+  effects.push(e); cast = e; return e;
+}
+// pixelfx impacts/impact-frame (skipped under reduced motion) + holy/smite recoloured as a vermilion seal stamped from above
+function fxSealDrop(x, onHit) {
+  const e = { t: 0, dur: 1.1, hit: false }, D = .1;
+  e.update = () => { if (!e.hit && e.t >= D) { e.hit = true; onHit(); } };
+  e.draw = (c) => {
+    if (e.t < D) { const k = e.t / D; ring(c, x, FLOOR + 1, 18 * k + 4, 4, P.goldHi, 1); return; }
+    const u = (e.t - D) / .7; if (u > 1) return;
+    const w = Math.max(1, Math.round(8 * (1 - u))), R2 = rng(Math.floor(e.t * 30));
+    let px = x; for (let y = 0; y < FLOOR; y += 6) { const nx = x + Math.round((R2() - .5) * 8 * (1 - u)); line(c, px, y, nx, y + 6, '#fff'); px = nx; }
+    c.globalAlpha = .9 * (1 - u); c.fillStyle = P.gold; c.fillRect(x - w, 0, w * 2 + 1, FLOOR); c.fillStyle = P.goldHi; c.fillRect(x - Math.max(0, w - 3), 0, Math.max(1, (w - 3) * 2 + 1), FLOOR); c.globalAlpha = 1;
+  };
+  return e;
+}
+function fxShock(x) {
+  const e = { t: 0, dur: .8 };
+  for (let i = 0; i < 10; i++) { puff(x + (i < 5 ? -1 : 1) * (18 + R() * 20), FLOOR - 2, 3, 8 + R() * 5, .6 + R() * .4, P.ash, .45, -8); }
+  for (let i = 0; i < 10; i++) chip(x + (R() - .5) * 20, FLOOR - 4, (R() - .5) * 200, -100 - R() * 120, R() < .5 ? P.paperDeep : P.seal);
+  e.drawBack = (c) => { const u = e.t / .5; if (u < 1) ring(c, x, FLOOR + 1, 10 + 70 * ease.out(u), 3 + 6 * ease.out(u), u < .3 ? P.goldHi : P.gold, 1); };
+  e.draw = () => {};
+  return e;
+}
+// pixelfx spawn/disintegrate: the boss peels away from the head down into drifting motes
+function startDissolve() {
+  drawBossSprite(time);
+  const d = bx.getImageData(0, 0, 120, 84).data, px = [], ox = boss.x + boss.dx - 60, oy = FLOOR + 4 - 84;
+  for (let y = 0; y < 84; y++) for (let x = 0; x < 120; x++) { const i = (y * 120 + x) * 4; if (d[i + 3] > 0) px.push({ x: ox + x, y: oy + y, c: `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`, rel: (y / 84) * 1.3 + R() * .25, vx: (R() - .5) * 16, vy: -(16 + R() * 34) }); }
+  boss.dissolve = { t: 0, px }; boss.gone = true;
+  light(boss.x, FLOOR - 30, 70, [180, 255, 240], .7, 1.6);
+}
+// pixelfx ui/level-up: a pillar of gold light round the hero, rings climbing it, sparkles
+function fxLevelUp() {
+  const e = { t: 0, dur: 2.6 };
+  e.drawBack = (c) => { const fx = hero.x + hero.dx, u = e.t / 2.6, a = u < .1 ? u / .1 : 1 - Math.max(0, (u - .6) / .4);
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = .22 * a; c.fillStyle = P.amber; c.fillRect(fx - 10, 20, 21, FLOOR - 20);
+    c.globalAlpha = .3 * a; c.fillRect(fx - 4, 20, 9, FLOOR - 20); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
+  e.draw = (c) => { const fx = hero.x + hero.dx;
+    for (let k = 0; k < 3; k++) { const v = ((e.t - k * .35) / 1.2); if (v < 0 || v > 1) continue; ring(c, fx, FLOOR - v * 60, 14 - v * 4, 3, v < .5 ? P.amberHi : P.amber, 1); }
+    for (let k = 0; k < 8; k++) { const ph = (e.t * 1.6 + k / 8) % 1, sx = fx + Math.sin(k * 2.3) * 18, sy = FLOOR - 10 - ph * 70; if (ph > .8 || e.t > 2.2) continue;
+      c.fillStyle = P.amberHi; c.fillRect(sx, sy - 2, 1, 5); c.fillRect(sx - 2, sy, 5, 1); } };
+  light(hero.x, FLOOR - 30, 60, [255, 181, 71], .8, 2.2);
+  return e;
+}
+const addFx = (e) => { effects.push(e); return e; };
+
+/* ---------- DOM pops over the canvas (Korean text cannot come from pixelfx's ASCII fonts) ---------- */
+function pop(text, x, y, kind = '') {
+  const el = document.createElement('div'); el.className = 'pop ' + kind; el.textContent = text;
+  el.style.left = (x * SCALE) + 'px'; el.style.top = (y * SCALE) + 'px'; fxlayer.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+function hurtBoss(n, kindWho) { const before = S.bossHp; S.bossHp = Math.max(0, S.bossHp - n); renderHud('boss', before - S.bossHp); }
+function hurtHero(n) { const before = S.heroHp; S.heroHp = Math.max(0, S.heroHp - n); renderHud('hero', before - S.heroHp); }
+
+/* ---------- sequences: one per core BattleEvent ---------- */
+const HIT = { x: 206, y: 112 };
+function seqHit(crit) {
+  if (busy) return; busy = true; S.turn++;
+  hero.pose = 'windup'; const W1 = crit ? .25 : .15;
+  at(W1, () => { hero.pose = 'strike'; tween(hero, 'dx', RM ? 0 : 60, .08, 'in'); });
+  at(W1 + .08, () => {
+    if (crit) { addFx(fxCrit(HIT.x, HIT.y)); hitStop(.12, .2, 3); pop('치명타!', HIT.x, HIT.y - 40, 'crit'); }
+    else { addFx(fxHitSpark(HIT.x, HIT.y)); hitStop(.07, .14, 2); }
+    boss.flash = .05; boss.tint = 1; tween(boss, 'dx', RM ? 0 : 6, .05);
+    addFx(fxNumber(HIT.x + 8, HIT.y - 26, crit ? '-20' : '-10', crit ? P.gold : P.paperHi, crit ? 3 : 2));
+    S.focus = Math.min(S.focusMax, S.focus + 1); hurtBoss(crit ? 20 : 10);
+    log(crit ? '치명타입니다. 바이트 골렘에게 20만큼 피해를 주었습니다.' : '정답입니다. 바이트 골렘에게 10만큼 피해를 주었습니다.');
+  });
+  at(W1 + .4, () => { tween(hero, 'dx', 0, .25); tween(boss, 'dx', 0, .3); hero.pose = 'idle'; });
+  at(W1 + .9, () => { busy = false; if (S.bossHp <= 0) seqVictory(); });
+}
+function seqBossAttack(then) {
+  tween(boss, 'dx', RM ? 0 : 8, .18);
+  at(.22, () => tween(boss, 'dx', RM ? 0 : -78, .07, 'in'));
+  at(.29, () => {
+    addFx(fxClaw(hero.x + 10, FLOOR - 22)); hitStop(.07, .14, 2);
+    hero.pose = 'hurt'; hero.flash = .05; hero.tint = 1; tween(hero, 'dx', RM ? 0 : -5, .05);
+    addFx(fxNumber(hero.x, FLOOR - 52, '-20', P.sealLight, 2)); hurtHero(20);
+    log('바이트 골렘이 내리쳤습니다. 체력이 20 줄었습니다.');
+  });
+  at(.6, () => { tween(boss, 'dx', 0, .3); tween(hero, 'dx', 0, .3); });
+  at(.9, () => { hero.pose = 'idle'; then && then(); });
+}
+function seqMiss() {
+  if (busy) return; busy = true; S.turn++;
+  hero.pose = 'windup';
+  at(.15, () => { hero.pose = 'strike'; tween(hero, 'dx', RM ? 0 : 52, .08, 'in'); });
+  at(.23, () => { addFx(fxBlock(HIT.x - 12, HIT.y)); hitStop(.09, .12, 1); pop('막혔습니다', HIT.x - 12, HIT.y - 34, 'miss'); log('오답입니다. 공격이 바이트 골렘에게 막혔습니다.'); });
+  at(.6, () => { tween(hero, 'dx', 0, .25); hero.pose = 'idle'; });
+  at(.95, () => seqBossAttack(() => { busy = false; }));
+}
+function enterFinisher() {
+  if (S.focus < 2 || busy) return; S.focus -= 2; renderHud();
+  if (!cast || cast.dur === 0) startCast(.4); hero.pose = 'cast';
+  log('필살기를 준비합니다. 코드를 완성해 시전하면 컴파일합니다.'); showPhase('finisher');
+}
+function seqFinisher(pass) {
+  if (busy) return; busy = true; S.turn++;
+  if (!cast || cast.dur === 0) startCast(.4);
+  cast.intensity = 1; hero.pose = 'cast'; document.getElementById('casting').classList.add('on');
+  log('제출한 코드를 컴파일하고 있습니다.');
+  at(1.1, () => {
+    document.getElementById('casting').classList.remove('on');
+    if (pass) {
+      cast.stopping = true;
+      addFx(fxSealDrop(boss.x - 6, () => {
+        if (!RM) impact = .13;
+        hitStop(.14, .32, 3); addFx(fxShock(boss.x - 6)); boss.tint = 1; boss.flash = .05;
+        light(boss.x, FLOOR - 30, 80, [255, 107, 133], 1, .6);
+        addFx(fxNumber(boss.x - 6, FLOOR - 78, '-40', P.gold, 3)); pop('필살기 적중!', boss.x - 6, FLOOR - 100, 'fin');
+        hurtBoss(40); log('필살기가 적중했습니다. 바이트 골렘에게 40만큼 피해를 주었습니다.');
+      }));
+      at(.9, () => { hero.pose = 'idle'; showPhase('choose'); });
+      at(1.2, () => { busy = false; if (S.bossHp <= 0) seqVictory(); });
+    } else {
+      const h = cast.hand(); cast.fail();
+      for (let i = 0; i < 5; i++) puff(h.x + (R() - .5) * 8, h.y + (R() - .5) * 6, 2, 6 + R() * 4, .7, P.ash, .5, -14);
+      pop('불발', h.x, h.y - 18, 'miss'); log('필살기가 불발했습니다. 테스트 3개 중 2개를 통과했습니다.');
+      at(.5, () => { hero.pose = 'idle'; showPhase('choose'); });
+      at(.8, () => seqBossAttack(() => { busy = false; }));
+    }
+  });
+}
+function cancelCast() {
+  if (busy) return; if (cast) cast.stopping = true; hero.pose = 'idle';
+  S.focus = Math.min(S.focusMax, S.focus + 2); renderHud(); log('필살기를 취소했습니다. 집중력 2를 돌려받았습니다.'); showPhase('choose');
+}
+function seqVictory() {
+  busy = true; startDissolve(); log('바이트 골렘을 해체했습니다.'); showPhase('over');
+  at(1.7, () => { document.getElementById('banner').classList.add('on'); });
+  at(2.0, () => { addFx(fxLevelUp()); document.getElementById('lvl').hidden = false; busy = false; });
+}
+function reset() {
+  S = { ...S0 }; timers.length = tweens.length = effects.length = parts.length = lights.length = 0; cast = null; freeze = shakeT = impact = 0; busy = false;
+  Object.assign(hero, { dx: 0, pose: 'idle', flash: 0, tint: 0 }); Object.assign(boss, { dx: 0, flash: 0, tint: 0, gone: false, dissolve: null });
+  document.getElementById('banner').classList.remove('on'); document.getElementById('lvl').hidden = true; document.getElementById('casting').classList.remove('on');
+  document.querySelectorAll('#boss-g i, #hero-g i').forEach((i) => i.className = ''); renderHud(); showPhase('choose');
+}
+
+/* ---------- loop ---------- */
+let last = performance.now(), time = 0, PAUSED = false;
+function step(dt) {
+  clock += dt; time += dt;
+  const due = timers.filter((t) => t.t <= clock); for (const t of due) timers.splice(timers.indexOf(t), 1); due.sort((a, b) => a.t - b.t).forEach((t) => t.fn());
+  for (const tw of tweens) { tw.t += dt; tw.o[tw.k] = tw.from + (tw.to - tw.from) * ease[tw.e](Math.min(1, tw.t / tw.dur)); }
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].t >= tweens[i].dur) tweens.splice(i, 1);
+  for (const e of effects) { e.t += dt; e.update && e.update(dt); }
+  for (let i = effects.length - 1; i >= 0; i--) if (effects[i].t >= effects[i].dur) { if (effects[i] === cast) cast = null; effects.splice(i, 1); }
+  for (const p of parts) { p.age += dt; p.vy += (p.gr || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.kind === 'chip' && p.y >= FLOOR + 2) { p.y = FLOOR + 2; p.vy *= -.35; p.vx *= .6; } }
+  for (let i = parts.length - 1; i >= 0; i--) if (parts[i].age >= parts[i].life) parts.splice(i, 1);
+  for (const l of lights) l.age += dt; for (let i = lights.length - 1; i >= 0; i--) if (lights[i].age >= lights[i].life) lights.splice(i, 1);
+  for (const a of [hero, boss]) { a.flash = Math.max(0, a.flash - dt); a.tint = Math.max(0, a.tint - dt / .3); }
+  if (boss.dissolve) boss.dissolve.t += dt;
+}
+function drawParts(c) {
+  for (const p of parts) { const u = p.age / p.life;
+    if (p.kind === 'spark') { c.fillStyle = u < .4 ? p.c1 : p.c2; line(c, p.x, p.y, p.x - p.vx * .025, p.y - p.vy * .025, u < .4 ? p.c1 : p.c2); }
+    else if (p.kind === 'chip') { if (u > .7 && Math.floor(p.age * 30) % 2) continue; c.fillStyle = p.c1; c.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+    else if (p.kind === 'puff') disc(c, p.x, p.y, Math.round(p.r0 + (p.r1 - p.r0) * ease.out(u)), p.c1, p.a * (1 - u));
+    else if (p.kind === 'mote') { c.globalAlpha = 1 - u; c.fillStyle = p.c1; c.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); c.globalAlpha = 1; } }
+}
+function drawLights(c) {
+  c.globalCompositeOperation = 'lighter';
+  const all = lights.map((l) => ({ ...l, k: l.k * (1 - l.age / l.life) ** 2 }));
+  const flick = RM ? 1 : .92 + .08 * Math.sin(time * 7) * Math.sin(time * 3.1);
+  all.push({ x: 38, y: 47, r: 120, rgb: [255, 181, 71], k: .26 * flick }, { x: 88, y: 53, r: 30, rgb: [94, 230, 211], k: .25 }, { x: 214, y: 43, r: 34, rgb: [94, 230, 211], k: .25 });
+  if (cast) all.push(cast.light());
+  for (const l of all) { const gr = c.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+    gr.addColorStop(0, `rgba(${l.rgb},${.55 * l.k})`); gr.addColorStop(.4, `rgba(${l.rgb},${.18 * l.k})`); gr.addColorStop(1, `rgba(${l.rgb},0)`);
+    c.fillStyle = gr; c.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
+  c.globalCompositeOperation = 'source-over';
+}
+function render() {
+  let sx = 0, sy = 0;
+  if (shakeT > 0 && !RM) { const k = amp * (shakeT / shake0), f = Math.floor(shakeT * 60); sx = Math.round((f % 2 ? 1 : -1) * k); sy = Math.round(((f >> 1) % 2 ? 1 : -1) * k * .5); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = P.deep; g.fillRect(0, 0, W, H);
+  g.setTransform(1, 0, 0, 1, sx, sy); g.drawImage(bg, 0, 0);
+  g.globalAlpha = .45; g.fillStyle = P.deep; g.fillRect(hero.x + hero.dx - 9, FLOOR, 19, 2); if (!boss.gone) g.fillRect(boss.x + boss.dx - 40, FLOOR, 70, 2); g.globalAlpha = 1;
+  for (const e of effects) e.drawBack && e.drawBack(g);
+  if (!boss.gone) { drawBossSprite(time); g.drawImage(bc, Math.round(boss.x + boss.dx - 60), FLOOR + 4 - 84); }
+  else if (boss.dissolve) { const D = boss.dissolve;
+    for (const p of D.px) { const age = D.t - p.rel;
+      if (age < 0) { g.fillStyle = p.c; g.fillRect(p.x, p.y, 1, 1); }
+      else if (age < .9) { g.globalAlpha = 1 - age / .9; g.fillStyle = age < .1 ? P.paperHi : p.c; g.fillRect(Math.round(p.x + p.vx * age + Math.sin(age * 6 + p.x) * 1.5), Math.round(p.y + p.vy * age - 10 * age * age), 1, 1); g.globalAlpha = 1; } } }
+  drawHeroSprite(time); g.drawImage(hc, Math.round(hero.x + hero.dx - 28), FLOOR + 4 - 60);
+  for (const e of effects) e.draw && e.draw(g);
+  drawParts(g); drawLights(g);
+  if (impact > 0) { const white = impact > .065; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = white ? P.paperHi : P.deep; g.fillRect(0, 0, W, H);
+    const cx = boss.x - 6, cy = FLOOR - 36; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2 + (k % 3) * .05, r0 = 22 + (k % 4) * 5, r1 = 260;
+      line(g, cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, white ? P.deep : P.paperHi); } }
+}
+function advance(dt) {
+  if (shakeT > 0) shakeT -= dt; if (impact > 0) impact -= dt;
+  if (freeze > 0) freeze -= dt; else step(dt);
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!PAUSED) advance(dt);
+  render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- side panel flow ---------- */
+function showPhase(p) { document.querySelectorAll('#side section').forEach((s) => s.hidden = s.dataset.phase !== p); }
+document.getElementById('do-attack').addEventListener('click', () => { if (!busy) { showPhase('answering'); document.getElementById('explain').hidden = true; } });
+document.getElementById('do-finisher').addEventListener('click', enterFinisher);
+document.getElementById('do-cast').addEventListener('click', () => seqFinisher(true));
+document.getElementById('do-cancel').addEventListener('click', cancelCast);
+document.getElementById('opts').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b || busy) return;
+  document.getElementById('explain').hidden = false;
+  if (b.dataset.ok === '1') seqHit(false); else seqMiss();
+  setTimeout(() => showPhase('choose'), 1400);
+});
+document.addEventListener('keydown', (ev) => { const sec = document.querySelector('[data-phase="answering"]'); if (sec.hidden) return; const i = '1234'.indexOf(ev.key); if (i >= 0) document.querySelectorAll('#opts button')[i].click(); });
+function runDemo(r, now) {
+  if (r === 'reset') return reset();
+  if (busy) return;
+  const later = (fn) => now ? fn() : setTimeout(fn, 500);
+  if (r === 'hit') seqHit(false); else if (r === 'crit') seqHit(true); else if (r === 'miss') seqMiss();
+  else if (r === 'fin' || r === 'fail' || r === 'win') {
+    if (r === 'win') S.bossHp = Math.min(S.bossHp, 40);
+    if (!cast) { S.focus = Math.max(S.focus, 2) - 2; startCast(.4); }
+    renderHud(); hero.pose = 'cast'; showPhase('finisher'); later(() => seqFinisher(r !== 'fail'));
+  }
+}
+document.querySelectorAll('.mock [data-run]').forEach((b) => b.addEventListener('click', () => runDemo(b.dataset.run, false)));
+renderHud();
+// mockup-only review links: ?play=crit replays a moment on load; ?play=fin&scrub=1.3 freezes on that game time
+const qs = new URLSearchParams(location.search);
+if (qs.get('phase')) showPhase(qs.get('phase'));
+if (qs.get('rm') === '1') { rmBox.checked = true; rmBox.dispatchEvent(new Event('change')); }
+if (qs.get('play') && qs.get('scrub')) { PAUSED = true; runDemo(qs.get('play'), true); for (let t = 0; t < +qs.get('scrub'); t += 1 / 60) advance(1 / 60); }
+else if (qs.get('play')) setTimeout(() => runDemo(qs.get('play'), false), 600);
+</script>
+</body>
+</html>
