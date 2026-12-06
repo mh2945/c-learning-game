@@ -7,7 +7,12 @@ export interface StreakState {
   shields: 0 | 1;
 }
 
-export const INITIAL_STREAK: StreakState = { count: 0, best: 0, lastCompleted: null, shields: 0 };
+export const INITIAL_STREAK: Readonly<StreakState> = Object.freeze({
+  count: 0,
+  best: 0,
+  lastCompleted: null,
+  shields: 0,
+});
 
 /** Records a completed daily quest on `today`. */
 export function completeDay(s: StreakState, today: LocalDate): StreakState {

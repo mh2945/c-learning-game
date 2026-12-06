@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { startBattle, reduceBattle, DEFAULT_BATTLE_CONFIG, type BattleAction, type BattleEvent, type BattleState } from './battle.ts';
+import {
+  startBattle,
+  reduceBattle,
+  battleConfigFor,
+  DEFAULT_BATTLE_CONFIG,
+  type BattleAction,
+  type BattleEvent,
+  type BattleState,
+} from './battle.ts';
+import { makeBundle } from './test-fixtures.ts';
 
 const noCrit = { ...DEFAULT_BATTLE_CONFIG, critChance: 0 };
 const run = (s: BattleState, ...actions: BattleAction[]) => {
@@ -62,5 +71,20 @@ describe('battle', () => {
     const cfg = { ...DEFAULT_BATTLE_CONFIG, critChance: 0.5 };
     const acts: BattleAction[] = Array.from({ length: 6 }, () => [{ type: 'attack' as const }, { type: 'answer' as const, correct: true }]).flat();
     expect(run(startBattle(cfg, 7), ...acts).events).toEqual(run(startBattle(cfg, 7), ...acts).events);
+  });
+  it('DEFAULT_BATTLE_CONFIG is frozen and typed readonly', () => {
+    expect(Object.isFrozen(DEFAULT_BATTLE_CONFIG)).toBe(true);
+    // @ts-expect-error DEFAULT_BATTLE_CONFIG is Readonly<BattleConfig>
+    expect(() => { DEFAULT_BATTLE_CONFIG.bossHp = 1; }).toThrow(TypeError);
+    expect(startBattle(DEFAULT_BATTLE_CONFIG, 1)).toMatchObject({ bossHp: 80, playerHp: 100 });
+  });
+  it('battleConfigFor takes hp and attack from the boss', () => {
+    const boss = makeBundle().bosses['c01-boss']!;
+    const base = { ...DEFAULT_BATTLE_CONFIG, bossHp: 1, bossAttack: 1, playerHp: 50 };
+    expect(battleConfigFor(boss, base)).toEqual({ ...base, bossHp: 80, bossAttack: 20 });
+    const cfg = battleConfigFor({ ...boss, hp: 120, attack: 15 });
+    expect(cfg).toEqual({ ...DEFAULT_BATTLE_CONFIG, bossHp: 120, bossAttack: 15 });
+    expect(Object.isFrozen(cfg)).toBe(false);
+    expect(startBattle(cfg, 1)).toMatchObject({ bossHp: 120, playerHp: 100 });
   });
 });

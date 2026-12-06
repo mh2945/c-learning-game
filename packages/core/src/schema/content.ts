@@ -7,11 +7,12 @@ import {
   nodeIdSchema,
   templateIdSchema,
 } from './ids.ts';
-import { compareModeSchema } from './run.ts';
+import { RUN_LIMITS, compareModeSchema } from './run.ts';
 
+// Mission tests are sent to the runner as-is, so they share its wire limits.
 export const testCaseSchema = z.object({
-  stdin: z.string().default(''),
-  expected: z.string(),
+  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
+  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
   visible: z.boolean().default(false),
   mode: compareModeSchema.default('lenient'),
 });
@@ -23,9 +24,9 @@ export const missionSchema = z
     concepts: z.array(conceptIdSchema).min(1),
     title: z.string(),
     prompt: z.string(),
-    starter: z.string(),
+    starter: z.string().max(RUN_LIMITS.codeMaxChars),
     hints: z.array(z.string()),
-    tests: z.array(testCaseSchema).min(1),
+    tests: z.array(testCaseSchema).min(1).max(RUN_LIMITS.maxTests),
   })
   .superRefine((m, ctx) => {
     if (!m.tests.some((t) => t.visible)) {
@@ -39,7 +40,11 @@ export const missionSchema = z
 export type Mission = z.infer<typeof missionSchema>;
 
 const quizBase = { prompt: z.string(), explain: z.string() };
-const optionsSchema = z.array(z.string()).min(2).max(6);
+const optionsSchema = z
+  .array(z.string())
+  .min(2)
+  .max(6)
+  .refine((options) => new Set(options).size === options.length, { error: '보기는 모두 서로 달라야 합니다' });
 
 export const quizVariantSchema = z
   .discriminatedUnion('type', [
@@ -89,7 +94,7 @@ export const quizTemplateSchema = z
     id: templateIdSchema,
     type: z.enum(['mcq', 'predict-output', 'fill-blank', 'find-bug']),
     concepts: z.array(conceptIdSchema).min(1),
-    source: z.url().optional(),
+    source: z.url({ protocol: /^https$/, error: '출처(source)는 https:// URL이어야 합니다' }).optional(),
     variants: z.array(quizVariantSchema).min(1),
   })
   .superRefine((t, ctx) => {
@@ -125,7 +130,7 @@ export type MapNode = z.infer<typeof nodeSchema>;
 
 export const chapterSchema = z.object({
   id: chapterIdSchema,
-  order: z.number(),
+  order: z.number().int().nonnegative(),
   title: z.string(),
   concepts: z.array(z.object({ id: conceptIdSchema, name: z.string() })),
   nodes: z.array(nodeSchema),
@@ -135,8 +140,8 @@ export type Chapter = z.infer<typeof chapterSchema>;
 export const bossSchema = z.object({
   id: bossIdSchema,
   name: z.string(),
-  hp: z.number(),
-  attack: z.number(),
+  hp: z.number().int().positive(),
+  attack: z.number().int().positive(),
   templateIds: z.array(templateIdSchema),
   finisherMissionId: missionIdSchema,
   reward: z.object({ title: z.string().nullable(), cosmetic: z.string().nullable() }),

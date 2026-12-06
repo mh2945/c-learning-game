@@ -105,6 +105,7 @@ describe('save', () => {
     expect(a.progress.quizHistory).not.toBe(b.progress.quizHistory);
     expect(Object.isFrozen(a.progress.quizHistory)).toBe(false);
     expect(a.review.streak).not.toBe(b.review.streak);
+    expect(Object.isFrozen(a.review.streak)).toBe(false);
   });
   it('newSave rejects empty names with a RangeError and stores the trimmed name', () => {
     expect(() => newSave('', clock)).toThrow(RangeError);

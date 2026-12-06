@@ -27,3 +27,9 @@ it('displayStreak', () => {
   expect(displayStreak(s, '2026-12-08')).toBe(0);
   expect(displayStreak({ ...s, shields: 1 }, '2026-12-08')).toBe(5);
 });
+it('INITIAL_STREAK is frozen and typed readonly', () => {
+  expect(Object.isFrozen(INITIAL_STREAK)).toBe(true);
+  // @ts-expect-error INITIAL_STREAK is Readonly<StreakState>
+  expect(() => { INITIAL_STREAK.count = 5; }).toThrow(TypeError);
+  expect(completeDay(INITIAL_STREAK, '2026-12-06')).toMatchObject({ count: 1, best: 1 });
+});
