@@ -16,7 +16,7 @@
 - 상대 import는 `.ts` 확장자를 붙인다(`allowImportingTsExtensions`). Node 26이 빌드 없이 Worker 파일을 직접 실행해야 하기 때문이다. `enum`·`namespace`·parameter property 같은 타입 스트리핑 불가 문법을 쓰지 않는다.
 - `src/node/` 밖의 runner 코드는 Node 내장 모듈(`node:*`)과 `process`·`Buffer`를 쓰지 않는다(브라우저 Worker에서도 쓰므로). ESLint `no-restricted-imports`로 강제한다(Task 2).
 - core는 계속 의존성 0이다. core에 DOM·Node 타입을 들이지 않는다(AbortSignal은 구조적 타입으로 정의).
-- clang 인자(순서 그대로): `--target=wasm32-wasip1 -std=c11 -Wall -Wextra -fno-color-diagnostics`, 이어서 최적화 `-O0` 또는 `-O2 -Werror`, 이어서 `-Wl,--max-memory=67108864 -Wl,-z,stack-size=1048576 main.c -o main.wasm`.
+- clang 인자(순서 그대로): `--target=wasm32-wasip1 -std=c11 -Wall -Wextra -fno-color-diagnostics`, 이어서 최적화 `-O0` 또는 `-O2 -Werror`, 이어서 `-Wl,--max-memory=67108864 -Wl,-z,stack-size=1048576 -Wl,--export=__stack_pointer main.c -o main.wasm`. (`--export=__stack_pointer`는 최종 리뷰 fix wave의 결정 R4로 추가: 스택 소진과 다른 범위 밖 접근을 구별한다.)
 - 제한값: 컴파일 15000ms, 실행 2000ms(테스트 1개당), 출력 65536바이트(stdout+stderr 합계), 메모리 67108864바이트, 스택 1048576바이트.
 - 사용자 프로그램에는 파일 시스템(preopen 없음), 네트워크, 프로세스, 환경 변수가 없다. argv는 `["main"]` 하나다.
 - 사용자에게 보이는 문자열은 한국어 합니다체. 식별자는 영어.
@@ -115,7 +115,7 @@ scripts/check-node-load.mjs   (수정) runner Node 진입점도 확인
 
 설정 결정: runner `tsconfig.json`은 base를 확장하고 `"lib": ["ES2023", "DOM"]`, `"types": ["node"]`, `"allowImportingTsExtensions": true`를 둔다(WebAssembly·Worker 타입과 Node 타입이 둘 다 필요). `vitest.config.ts`는 `testTimeout: 60_000`. `eslint.config.js`에 `files: ['packages/runner/src/**/*.ts'], ignores: ['packages/runner/src/node/**']` 블록을 추가해 `no-restricted-imports`로 `node:*` 패턴을 막는다. `npm install`로 의존성을 설치하고 lock 파일을 커밋한다.
 
-WASI 함수와 반환값(errno: 성공 0, `EBADF` 8, `ENOSYS` 52, `ESPIPE` 70, `ENOTCAPABLE` 76):
+WASI 함수와 반환값(errno: 성공 0, `EBADF` 8, `EFAULT` 21, `ENOSYS` 52, `ESPIPE` 70, `ENOTCAPABLE` 76). fix wave: 모든 포인터·길이 인자는 부호 없는 값으로 읽고, 메모리 범위를 벗어나면 아무것도 읽거나 쓰거나 세지 않고 `EFAULT`를 돌려준다:
 
 | 함수 | 동작 |
 |---|---|
@@ -130,9 +130,9 @@ WASI 함수와 반환값(errno: 성공 0, `EBADF` 8, `ENOSYS` 52, `ESPIPE` 70, `
 | `args_sizes_get`/`args_get` | argv `["main"]` |
 | `environ_sizes_get`/`environ_get` | 0개 |
 | `clock_time_get(id, precision: bigint, ptr)` | `BigInt(Date.now()) * 1_000_000n`을 u64로 기록 |
-| `random_get(buf, len)` | `crypto.getRandomValues` |
+| `random_get(buf, len)` | 범위 검사 후 guest 메모리를 64KiB 조각씩 `crypto.getRandomValues`로 직접 채운다 |
 | `sched_yield` | 0 |
-| `proc_exit(code)` | `throw new ProcExit(code)` |
+| `proc_exit(code)` | `throw new ProcExit(code)`. fix wave: 정수가 아닌 code(BigInt·실수·NaN)는 1 |
 | 그 밖의 이름 | `imports`에 없다. execute(Task 4)가 ENOSYS 스텁으로 채운다 |
 
 - [ ] **Step 1: 실패하는 테스트 작성** — `limits.test.ts`: `clangArgs('O0')`가 위 순서의 배열과 같다. `clangArgs('O2')`는 `-O2`, `-Werror`를 포함하고 `-O0`은 없다.
@@ -214,11 +214,11 @@ WASI 함수와 반환값(errno: 성공 0, `EBADF` 8, `ENOSYS` 52, `ESPIPE` 70, `
 | 조건 | 사유 |
 |---|---|
 | `/memory access out of bounds/` | 메모리 접근 위반: 배열 범위를 벗어났거나 잘못된 포인터를 썼습니다. |
-| `/divide by zero\|remainder by zero/` | 0으로 나눔: 나누는 값이 0인지 확인하세요. |
+| `/divide by zero\|remainder by zero/` | 0으로 나눔: 나누는 값이 0인지 확인하십시오. |
 | `/integer overflow/` | 정수 오버플로: 나눗셈 결과가 int 범위를 넘었습니다. |
 | `/float unrepresentable/` | 변환 오류: 실수 값이 정수 범위를 넘었습니다. |
 | `/unreachable/` | 비정상 종료: abort()가 호출되었거나 실행이 도달하면 안 되는 곳에 도달했습니다. |
-| `RangeError` + `/call stack/i` | 스택 오버플로: 재귀 호출이 끝나는지 확인하세요. |
+| `RangeError` + `/call stack/i`, 또는 범위 밖 접근 트랩 + `__stack_pointer`(u32) > 1048576 (fix wave) | 스택 오버플로: 재귀 호출이 끝나는지, 지역 배열이 너무 크지 않은지 확인하십시오. |
 | 그 밖 | `알 수 없는 실행 오류: ${message}` |
 
 `executeWasm`: `WebAssembly.Module.imports(module)`를 훑는다. `wasi_snapshot_preview1` 함수는 세션에 있으면 그것을, 없으면 52를 반환하는 스텁을 쓴다. 다른 모듈 import가 있으면 crash(`알 수 없는 실행 오류: 지원하지 않는 import <module>.<name>`)로 돌려준다. `new WebAssembly.Instance`로 동기 생성하고 `memory` export를 `bindMemory`에 넘긴 뒤 `_start`를 호출한다.
@@ -226,7 +226,7 @@ WASI 함수와 반환값(errno: 성공 0, `EBADF` 8, `ENOSYS` 52, `ESPIPE` 70, `
 - `ProcExit` → ok, exitCode code(0이 아니어도 ok)
 - `OutputLimitExceeded` → output-limit, exitCode null
 - 그 밖의 예외 → crash, exitCode null, crashReason
-- stdout·stderr는 실행이 끝난 뒤 바이트 전체를 `new TextDecoder()`(fatal 아님)로 한 번에 디코딩한다.
+- stdout·stderr는 실행이 끝난 뒤 바이트 전체를 `new TextDecoder()`(fatal 아님)로 한 번에 디코딩한다. fix wave: output-limit이면 `{ stream: true }`로 디코딩하고 flush하지 않아, 한계에서 잘린 멀티바이트 문자는 U+FFFD 대신 버린다.
 
 - [ ] **Step 1: 실패하는 테스트 작성** — `trap.test.ts`: 위 표의 각 행(`new WebAssembly.RuntimeError('divide by zero')`, `'remainder by zero'`, `new RangeError('Maximum call stack size exceeded')` 등)과 문자열 예외.
   `execute.int.test.ts` (`compileC` → `new WebAssembly.Module(wasm)` → `executeWasm`):
