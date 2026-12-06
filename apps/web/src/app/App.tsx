@@ -1,12 +1,12 @@
+import { WorldMapScreen } from '../screens/map/WorldMapScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
 import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
-// Placeholder titles until Tasks 6–12 give each screen its own component.
-const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title'>, string> = {
-  map: '지도',
+// Placeholder titles until Tasks 7–12 give each screen its own component.
+const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title' | 'map'>, string> = {
   character: '캐릭터',
   review: '오늘의 복습',
   lesson: '레슨',
@@ -16,8 +16,9 @@ const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title'>, string> = {
 };
 
 function ScreenView({ screen }: { screen: Screen }) {
-  // Tasks 6–12 add one arm per screen.
+  // Tasks 7–12 add one arm per screen.
   if (screen.name === 'title') return <TitleScreen />;
+  if (screen.name === 'map') return <WorldMapScreen />;
   return <TopBar title={SCREEN_TITLES[screen.name]} />;
 }
 

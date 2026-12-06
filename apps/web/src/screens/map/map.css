@@ -1,0 +1,532 @@
+/*
+ * WorldMap (design §7): the chapters are the folds of a thread-bound book. The open chapter is a sewn
+ * page with its node graph; the others fold to a spine with the chapter's name set top to bottom.
+ * Nodes are type sorts: an open node stands raised and ready to press, a finished one is a flat seal
+ * impression, a locked one is an empty slot drawn in dashes. The detail page sits on the right.
+ * Two classes where a frame class (.page, .btn) is overridden: App, and so this file, loads before
+ * frames.css.
+ */
+
+.worldmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  align-items: start;
+  gap: var(--s-4);
+}
+
+/* The book: folds side by side under one unblurred shadow. */
+.map-book {
+  display: flex;
+  min-width: 0;
+  filter: drop-shadow(6px 6px 0 var(--cover-shade));
+}
+
+.map-fold {
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+}
+.map-fold + .map-fold {
+  border-left: 0;
+}
+
+/* The open chapter: a sewn page (the binding comes from .page). */
+.page.map-fold--open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+  box-shadow: none;
+}
+
+.map-chapter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+
+.map-chapter__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.map-chapter__progress {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* Every node done: a slip with a seal pressed on it. */
+.map-chapter__complete {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  justify-self: start;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--seal);
+}
+
+.map-chapter__stamp {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: var(--seal);
+  box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 4px var(--paper-hi);
+}
+
+/* Folded chapters: a narrow spine, the name read top to bottom. A spine is as tall as the open page
+   (its own text never makes the book taller); the note below the name wraps into more columns. */
+.map-fold--shut,
+.map-fold--locked {
+  flex: none;
+  width: 72px;
+  contain: size;
+  background-color: var(--paper-deep);
+  box-shadow: inset 6px 0 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.map-fold__heading {
+  height: 100%;
+  margin: 0;
+}
+
+/* A spine is a column of rows: the name, the padlock (locked only), and the note in the height left.
+   Grid, not flex: a grid row gives the vertical note a definite height to wrap in. */
+.map-fold__toggle,
+.map-fold--locked {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+}
+.map-fold--locked {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  color: var(--ink-soft);
+}
+
+.map-fold__toggle {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.map-fold__toggle:hover {
+  background-color: var(--paper);
+}
+.map-fold__toggle:focus-visible {
+  outline-offset: -6px;
+}
+
+.map-fold__title {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+/* Fills the last row, so it breaks into a second column only when it must. */
+.map-fold__note {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--ink-soft);
+}
+
+.map-fold__lock {
+  display: block;
+}
+
+/* The node graph: a grid of cells, the lines drawn underneath in one SVG. */
+.map-graph {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.map-graph__scroll {
+  overflow-x: auto;
+}
+
+.map-graph__grid {
+  position: relative;
+  display: grid;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.map-graph__lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.map-line {
+  fill: none;
+  stroke-width: 2;
+}
+.map-line--done {
+  stroke: var(--seal);
+  stroke-dasharray: 6 2;
+}
+.map-line--open {
+  stroke: var(--ink);
+}
+.map-line--locked {
+  stroke: var(--locked);
+  stroke-dasharray: 4 4;
+}
+
+.map-graph__hint {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* A node: the sort, its name and its kind and status. The sort's centre sits --sort-y below the
+   top of the cell (NodeGraph sets it), where the lines end. */
+.map-node {
+  --sort-size: 56px;
+  position: relative;
+  align-self: start;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: calc(100% - var(--s-3));
+  margin-top: calc(var(--sort-y) - var(--sort-size) / 2);
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.map-node[data-kind='boss'] {
+  --sort-size: 72px;
+}
+
+/* Open: a raised sort with 4px of body, which sinks when pressed. */
+.map-node__sort {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--sort-size);
+  height: var(--sort-size);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 0 var(--press-depth) 0 var(--ink);
+  transition:
+    transform var(--dur-snap) var(--ease-press),
+    box-shadow var(--dur-snap) var(--ease-press);
+}
+.map-node[data-status='open']:hover .map-node__sort {
+  background-color: color-mix(in srgb, var(--paper-hi) 40%, white);
+}
+.map-node[data-status='open']:active .map-node__sort {
+  transform: translateY(var(--press-depth));
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Done: pressed flat into a seal, framed like a seal's impression. */
+.map-node[data-status='done'] .map-node__sort {
+  color: var(--paper-hi);
+  background-color: var(--seal);
+  box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 4px var(--paper-hi);
+}
+.map-node[data-status='done']:hover .map-node__sort {
+  background-color: color-mix(in srgb, var(--seal) 92%, white);
+}
+
+/* Locked: an empty slot in dashes, with a padlock. */
+.map-node[data-status='locked'] .map-node__sort {
+  color: var(--locked);
+  background-color: var(--paper);
+  border: var(--bw) dashed var(--locked);
+  box-shadow: none;
+}
+
+.map-node__sort svg {
+  display: block;
+}
+
+/* Hung off the lower right corner, clear of the name below. */
+.map-node__sort .map-node__lock {
+  position: absolute;
+  right: -14px;
+  bottom: -4px;
+  padding: 2px;
+  color: var(--ink-soft);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--locked);
+  box-sizing: content-box;
+}
+
+/* Names and states lie on paper, so the lines pass behind them. */
+.map-node__name,
+.map-node__state {
+  padding: 0 var(--s-1);
+  background-color: var(--paper);
+}
+
+.map-node__name {
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+.map-node[data-status='locked'] .map-node__name {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+/* The node the detail shows: its name set in reverse, ink ground and paper letters. */
+.map-node[aria-current='true'] .map-node__name {
+  color: var(--paper-hi);
+  background-color: var(--ink);
+}
+
+.map-node__state {
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--ink-soft);
+}
+.map-node[data-status='done'] .map-node__state {
+  color: var(--seal);
+}
+
+/* "다음": a seal-red tag pinned above the sort. */
+.map-node__next {
+  position: absolute;
+  top: -28px;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
+  padding: 2px var(--s-1);
+  font: 700 var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--paper-hi);
+  background-color: var(--seal);
+  border: var(--bw) solid var(--ink);
+}
+.map-node__next::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 2px;
+  height: 8px;
+  margin: var(--bw) auto 0;
+  background-color: var(--ink);
+}
+
+/* Concept mastery along the foot of the page. */
+.map-mastery {
+  padding-top: var(--s-2);
+  border-top: var(--bw) dashed var(--ink-soft);
+}
+
+.map-mastery__title {
+  margin: 0 0 var(--s-2);
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.map-mastery__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-mastery__item {
+  display: grid;
+  gap: var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.map-mastery__name {
+  font-weight: 700;
+}
+
+.map-mastery__value {
+  color: var(--ink-soft);
+}
+
+.mastery-meter,
+.xp-meter {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--paper-deep);
+  border: var(--bw) solid var(--ink);
+}
+
+.mastery-meter i {
+  flex: 1;
+  height: 8px;
+}
+.mastery-meter i[data-lit='true'] {
+  background-color: var(--indigo);
+}
+
+/* The node detail page. */
+.page.map-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+}
+
+.map-detail__tag {
+  justify-self: start;
+  margin: 0;
+  padding: 0 var(--s-1);
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--ink);
+  border: var(--bw) solid currentColor;
+}
+.map-detail__tag[data-status='done'] {
+  color: var(--seal);
+}
+.map-detail__tag[data-status='locked'] {
+  color: var(--ink-soft);
+  border-style: dashed;
+}
+
+.map-detail__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.map-detail__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.map-detail__facts dt {
+  color: var(--ink-soft);
+}
+.map-detail__facts dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ochre-text);
+}
+
+.map-detail__preview {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.map-detail__preview figcaption {
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+/* Wrapped rather than scrolled, so the plate's corner wedges are not clipped. */
+.map-detail__preview pre {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  white-space: pre-wrap;
+}
+
+.map-detail__actions {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.map-detail__reason {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* The player strip in the top bar. */
+.player-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2) var(--s-4);
+}
+
+.player-strip__level {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.player-strip__level-number,
+.player-strip__streak {
+  font-weight: 700;
+}
+
+.player-strip__label,
+.player-strip__xp {
+  color: var(--ink-soft);
+}
+
+.xp-meter i {
+  width: 8px;
+  height: 8px;
+}
+.xp-meter i[data-lit='true'] {
+  background-color: var(--gold);
+  box-shadow: inset 0 -2px 0 var(--ochre-text);
+}
+
+.player-strip__streak {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+
+/* Narrower windows: the detail moves under the book (design §6.3), then the folds stack. */
+@media (max-width: 1023px) {
+  .worldmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 719px) {
+  .map-book {
+    flex-direction: column;
+  }
+  .map-fold + .map-fold {
+    border-top: 0;
+    border-left: var(--bw) solid var(--ink);
+  }
+  .map-fold--shut,
+  .map-fold--locked {
+    width: auto;
+    contain: none;
+    box-shadow: inset 0 6px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  /* Spines turn into one-line strips: the name, the padlock, then the note at the right. */
+  .map-fold--locked,
+  .map-fold__toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--s-2) var(--s-3);
+  }
+  .map-fold__title,
+  .map-fold__note {
+    writing-mode: horizontal-tb;
+  }
+  .map-fold__note {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,216 @@
+import { fixedClock, newSave, type SaveData } from '@clg/core';
+import { act, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { App } from '../../app/App.tsx';
+import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
+
+const C01_ALL = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
+const ALL_DONE = [...C01_ALL, 'c02-lesson-a'];
+const LOCKED_CHAPTER = '앞 장의 보스를 물리치면 열립니다';
+const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
+
+function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
+  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  return { ...save, progress: { ...save.progress, completedNodes, ...patch } };
+}
+
+function renderMap(save: SaveData = saveWith([])) {
+  return renderApp(<App />, { save, screen: { name: 'map' } });
+}
+
+const node = (name: string): HTMLElement => screen.getByRole('button', { name });
+const detail = (): HTMLElement => screen.getByRole('complementary', { name: '노드 상세' });
+const startButton = (): HTMLElement => within(detail()).getByRole('button', { name: '시작하기' });
+
+describe('WorldMapScreen', () => {
+  it('titles the screen and focuses the title', () => {
+    renderMap();
+    expect(screen.getByRole('heading', { level: 1, name: '지도' })).toHaveFocus();
+  });
+
+  it('offers only unlocked nodes', async () => {
+    const { user, store } = renderMap();
+    await user.click(node('출력 퀴즈, 퀴즈, 잠김'));
+    expect(within(detail()).getByRole('heading', { name: '출력 퀴즈' })).toBeInTheDocument();
+    expect(startButton()).toBeDisabled();
+    expect(within(detail()).getByText('먼저 끝낼 노드: 첫 출력')).toBeInTheDocument();
+    expect(startButton()).toHaveAccessibleDescription('먼저 끝낼 노드: 첫 출력');
+
+    await user.click(startButton());
+    expect(store.getState().screen).toEqual({ name: 'map' });
+  });
+
+  it('starts an open node on its own screen', async () => {
+    const { user, store } = renderMap();
+    await user.click(node('첫 출력, 레슨, 열림'));
+    expect(startButton()).toBeEnabled();
+    await user.click(startButton());
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+  });
+
+  it('names each node by title, kind and status', () => {
+    renderMap();
+    expect(node('첫 출력, 레슨, 열림')).toBeInTheDocument();
+    expect(node('출력 퀴즈, 퀴즈, 잠김')).toBeInTheDocument();
+    expect(node('첫 미션, 미션, 잠김')).toBeInTheDocument();
+    expect(node('글자좀 토벌, 보스, 잠김')).toBeInTheDocument();
+  });
+
+  it('calls a finished lesson done and opens the quiz after it', () => {
+    renderMap(saveWith(['c01-lesson-a']));
+    expect(node('첫 출력, 레슨, 완료')).toBeInTheDocument();
+    expect(node('출력 퀴즈, 퀴즈, 열림')).toBeInTheDocument();
+  });
+
+  it('marks the next node, and shows it in the detail until another is chosen', () => {
+    renderMap(saveWith(['c01-lesson-a']));
+    const next = node('출력 퀴즈, 퀴즈, 열림');
+    expect(within(next).getByText('다음')).toBeInTheDocument();
+    expect(next).toHaveAccessibleDescription('다음');
+    expect(screen.getAllByText('다음')).toHaveLength(1);
+    expect(next).toHaveAttribute('aria-current', 'true');
+    expect(within(detail()).getByRole('heading', { name: '출력 퀴즈' })).toBeInTheDocument();
+  });
+
+  it('moves focus along the lines with the arrow keys and selects with Enter', async () => {
+    const { user } = renderMap(saveWith(['c01-lesson-a']));
+    const lesson = node('첫 출력, 레슨, 완료');
+    const quiz = node('출력 퀴즈, 퀴즈, 열림');
+    expect(quiz).toHaveAttribute('tabindex', '0');
+    expect(lesson).toHaveAttribute('tabindex', '-1');
+
+    act(() => lesson.focus());
+    await user.keyboard('{ArrowRight}');
+    expect(quiz).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    const mission = node('첫 미션, 미션, 잠김');
+    expect(mission).toHaveFocus();
+    expect(mission).toHaveAttribute('tabindex', '0');
+    expect(quiz).toHaveAttribute('tabindex', '-1');
+    await user.keyboard('{ArrowUp}');
+    expect(mission).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(quiz).toHaveFocus();
+
+    await user.keyboard('{ArrowLeft}{Enter}');
+    expect(lesson).toHaveFocus();
+    expect(within(detail()).getByRole('heading', { name: '첫 출력' })).toBeInTheDocument();
+    expect(lesson).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('announces the detail through one live region that stays mounted', async () => {
+    const { user } = renderMap();
+    const region = detail();
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    await user.click(node('글자좀 토벌, 보스, 잠김'));
+    expect(detail()).toBe(region);
+    expect(region).toHaveTextContent('글자좀 토벌');
+  });
+
+  it('tells the reward of each kind and previews what a mission must print', async () => {
+    const { user } = renderMap(saveWith(['c01-lesson-a', 'c01-quiz-a']));
+    await user.click(node('출력 퀴즈, 퀴즈, 완료'));
+    expect(detail()).toHaveTextContent('정답 1개마다 경험치 10');
+
+    await user.click(node('첫 미션, 미션, 열림'));
+    expect(detail()).toHaveTextContent('경험치 30, 경고 없이 통과하면 5 더');
+    expect(within(detail()).getByText('찍어 내야 할 결과')).toBeInTheDocument();
+    expect(detail().querySelector('pre.plate')?.textContent).toBe('hi\n');
+
+    await user.click(node('글자좀 토벌, 보스, 잠김'));
+    expect(detail()).toHaveTextContent('경험치 100과 보상');
+    expect(detail().querySelector('pre')).toBeNull();
+  });
+
+  it("shows each concept's mastery as a meter with its rounded number", () => {
+    renderMap(saveWith([], { mastery: { 'c01.printf': 63.4 } }));
+    const printf = screen.getByRole('meter', { name: 'printf 출력 숙련도' });
+    expect(printf).toHaveAttribute('aria-valuemin', '0');
+    expect(printf).toHaveAttribute('aria-valuemax', '100');
+    expect(printf).toHaveAttribute('aria-valuenow', '63');
+    expect(screen.getByText('63 / 100')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: '주석 숙련도' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it("sets today's review quest when it opens", () => {
+    const { store } = renderMap();
+    expect(store.getState().save?.review.quest?.date).toBe('2026-12-06');
+  });
+
+  it("keeps the save as it is when today's quest is already set", () => {
+    const quested = saveWith([]);
+    const today = { ...quested, review: { ...quested.review, quest: { date: '2026-12-06', templateIds: [], answered: [] } } };
+    const { store } = renderMap(today);
+    expect(store.getState().save).toEqual(today);
+    expect(store.getState().saveStatus).toBe('saved');
+  });
+
+  it('counts the review questions left once a quiz is passed', async () => {
+    const { user, store } = renderMap(saveWith(['c01-lesson-a', 'c01-quiz-a']));
+    const review = screen.getByRole('button', { name: '오늘의 복습 (남은 4)' });
+    await user.click(review);
+    expect(store.getState().screen).toEqual({ name: 'review' });
+  });
+
+  it('leaves nothing to review on a new save', () => {
+    renderMap();
+    expect(screen.getByRole('button', { name: '오늘의 복습 (남은 0)' })).toBeInTheDocument();
+  });
+
+  it('shows the level, the experience meter and the streak, and opens the character', async () => {
+    const save = saveWith([]);
+    const { user, store } = renderMap({
+      ...save,
+      player: { ...save.player, totalXp: 60 },
+      review: { ...save.review, streak: { count: 3, best: 3, lastCompleted: '2026-12-05', shields: 0 } },
+    });
+    expect(screen.getByText('레벨 2')).toBeInTheDocument();
+    const xp = screen.getByRole('meter', { name: '경험치' });
+    expect(xp).toHaveAttribute('aria-valuemin', '0');
+    expect(xp).toHaveAttribute('aria-valuemax', '141');
+    expect(xp).toHaveAttribute('aria-valuenow', '10');
+    expect(screen.getByText('10 / 141')).toBeInTheDocument();
+    expect(screen.getByText('연속 학습 3일')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '캐릭터' }));
+    expect(store.getState().screen).toEqual({ name: 'character' });
+  });
+
+  it('folds a chapter whose nodes are all locked', () => {
+    renderMap();
+    const c02 = screen.getByRole('heading', { name: '2장 둘째 장' }).closest('section');
+    expect(c02).toHaveTextContent(LOCKED_CHAPTER);
+    expect(screen.queryByRole('button', { name: /^변수, / })).toBeNull();
+    expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
+  });
+
+  it('opens the chapter of the next node and folds the finished one, which opens on request', async () => {
+    const { user } = renderMap(saveWith(C01_ALL));
+    expect(screen.queryByText(LOCKED_CHAPTER)).toBeNull();
+    expect(node('변수, 레슨, 열림')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^첫 출력, / })).toBeNull();
+
+    const c01 = screen.getByRole('button', { name: /^1장 첫 장/ });
+    expect(c01).toHaveAttribute('aria-expanded', 'false');
+    await user.click(c01);
+    expect(node('첫 출력, 레슨, 완료')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '1장 첫 장' })).toHaveFocus();
+    expect(within(detail()).getByRole('heading', { name: '첫 출력' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^변수, / })).toBeNull();
+    expect(screen.getByRole('button', { name: /^2장 둘째 장/ })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('sends the player back to the title when there is no save', async () => {
+    const { user, store } = renderApp(<App />, { save: null, screen: { name: 'map' } });
+    expect(screen.getByText('불러온 세이브가 없습니다. 타이틀에서 새로 시작하거나 세이브를 가져오십시오.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '타이틀로' }));
+    expect(store.getState().screen).toEqual({ name: 'title' });
+  });
+
+  it('says every chapter is done once every node is', () => {
+    renderMap(saveWith(ALL_DONE));
+    expect(screen.getByText(ALL_CHAPTERS_DONE)).toBeInTheDocument();
+    expect(screen.queryByText(LOCKED_CHAPTER)).toBeNull();
+    expect(screen.queryByText('다음')).toBeNull();
+  });
+});
