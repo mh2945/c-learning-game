@@ -78,7 +78,7 @@ export const quizVariantSchema = z
     if (v.type === 'fill-blank' && v.code.split('____').length - 1 !== 1) {
       ctx.addIssue({ code: 'custom', path: ['code'], message: "코드에 '____'가 정확히 1번 있어야 합니다" });
     }
-    if (v.type === 'find-bug' && v.bugLine > v.code.split('\n').length) {
+    if (v.type === 'find-bug' && v.bugLine > v.code.replace(/\n+$/, '').split('\n').length) {
       ctx.addIssue({ code: 'custom', path: ['bugLine'], message: '버그 줄 번호가 코드 줄 수를 벗어났습니다' });
     }
   });
@@ -121,7 +121,7 @@ export const nodeSchema = z.discriminatedUnion('kind', [
   z.object({ ...nodeBase, kind: z.literal('mission'), missionId: missionIdSchema }),
   z.object({ ...nodeBase, kind: z.literal('boss'), bossId: bossIdSchema }),
 ]);
-export type Node = z.infer<typeof nodeSchema>;
+export type MapNode = z.infer<typeof nodeSchema>;
 
 export const chapterSchema = z.object({
   id: chapterIdSchema,
@@ -143,14 +143,28 @@ export const bossSchema = z.object({
 });
 export type Boss = z.infer<typeof bossSchema>;
 
-export const contentBundleSchema = z.object({
-  formatVersion: z.literal(1),
-  contentHash: z.string(),
-  chapters: z.array(chapterSchema),
-  templates: z.record(templateIdSchema, quizTemplateSchema),
-  missions: z.record(missionIdSchema, missionSchema),
-  bosses: z.record(bossIdSchema, bossSchema),
-});
+export const contentBundleSchema = z
+  .object({
+    formatVersion: z.literal(1),
+    contentHash: z.string(),
+    chapters: z.array(chapterSchema),
+    templates: z.record(templateIdSchema, quizTemplateSchema),
+    missions: z.record(missionIdSchema, missionSchema),
+    bosses: z.record(bossIdSchema, bossSchema),
+  })
+  .superRefine((b, ctx) => {
+    for (const recordName of ['templates', 'missions', 'bosses'] as const) {
+      for (const [key, value] of Object.entries(b[recordName])) {
+        if (key !== value.id) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [recordName, key, 'id'],
+            message: `키와 id가 다릅니다: ${key} ≠ ${value.id}`,
+          });
+        }
+      }
+    }
+  });
 export type ContentBundle = z.infer<typeof contentBundleSchema>;
 
 /** 번들 안의 끊어진 참조를 `"<참조하는 id> -> <없는 id>"` 형태로 반환한다. */

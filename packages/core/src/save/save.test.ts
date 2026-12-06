@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { newSave, serializeSave, parseSave, backupReminderDue, MAX_SAVE_CHARS } from './save.ts';
+import { playerNameSchema } from './schema.ts';
 import { fixedClock } from '../ports.ts';
 
 const clock = fixedClock('2026-12-06T09:00:00.000Z');
@@ -104,6 +105,34 @@ describe('save', () => {
     expect(a.progress.quizHistory).not.toBe(b.progress.quizHistory);
     expect(Object.isFrozen(a.progress.quizHistory)).toBe(false);
     expect(a.review.streak).not.toBe(b.review.streak);
+  });
+  it('newSave rejects empty names with a RangeError and stores the trimmed name', () => {
+    expect(() => newSave('', clock)).toThrow(RangeError);
+    expect(() => newSave('   ', clock)).toThrow(RangeError);
+    expect(() => newSave('', clock)).toThrow(playerNameSchema.safeParse('').error!.issues[0]!.message);
+    expect(newSave('  민호  ', clock).player.name).toBe('민호');
+  });
+  it('player names are limited to 20 code points, not UTF-16 units', () => {
+    const emoji20 = '😀'.repeat(20);
+    expect(playerNameSchema.safeParse(emoji20).success).toBe(true);
+    expect(playerNameSchema.safeParse(emoji20 + '😀').success).toBe(false);
+    expect(newSave(emoji20, clock).player.name).toBe(emoji20);
+    expect(() => newSave(emoji20 + '😀', clock)).toThrow(RangeError);
+    expect(parseSave(serializeSave(newSave(emoji20, clock))).ok).toBe(true);
+  });
+  it('a save from newSave always round-trips through parseSave', () => {
+    fc.assert(
+      fc.property(fc.string({ unit: 'binary', maxLength: 24 }), (name) => {
+        let s;
+        try {
+          s = newSave(name, clock);
+        } catch (e) {
+          return e instanceof RangeError;
+        }
+        const r = parseSave(serializeSave(s));
+        return r.ok && JSON.stringify(r.save) === JSON.stringify(s);
+      }),
+    );
   });
   it('backup reminder after 7 days', () => {
     const s = newSave('a', clock);

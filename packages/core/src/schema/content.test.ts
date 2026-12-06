@@ -28,6 +28,31 @@ describe('content schema', () => {
       variants: [{ type: 'find-bug', prompt: 'p', explain: 'e', code: 'a\nb', bugLine: 3, fixed: 'a\nc' }] };
     expect(quizTemplateSchema.safeParse(t).success).toBe(false);
   });
+  it('find-bug bugLine ignores trailing newlines in the code', () => {
+    const t = (bugLine: number) => ({ id: 'c01-q-fbug', type: 'find-bug', concepts: ['c01.printf'],
+      variants: [{ type: 'find-bug', prompt: 'p', explain: 'e', code: 'a\nb\n', bugLine, fixed: 'a\nc\n' }] });
+    expect(quizTemplateSchema.safeParse(t(3)).success).toBe(false);
+    expect(quizTemplateSchema.safeParse(t(2)).success).toBe(true);
+  });
+  it('record keys must equal the inner id', () => {
+    const b = makeBundle();
+    b.templates['c01-q-t1'] = { ...b.templates['c01-q-t1']!, id: 'c01-q-t9' };
+    const r = contentBundleSchema.safeParse(b);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues).toEqual([
+      expect.objectContaining({ path: ['templates', 'c01-q-t1', 'id'], message: '키와 id가 다릅니다: c01-q-t1 ≠ c01-q-t9' }),
+    ]);
+    const all = makeBundle();
+    all.templates['c01-q-t1'] = { ...all.templates['c01-q-t1']!, id: 'c01-q-t9' };
+    all.missions['c01-m-hello'] = { ...all.missions['c01-m-hello']!, id: 'c01-m-bye' };
+    all.bosses['c01-boss'] = { ...all.bosses['c01-boss']!, id: 'c02-boss' };
+    const paths = contentBundleSchema.safeParse(all).error?.issues.map((i) => i.path);
+    expect(paths).toEqual([
+      ['templates', 'c01-q-t1', 'id'],
+      ['missions', 'c01-m-hello', 'id'],
+      ['bosses', 'c01-boss', 'id'],
+    ]);
+  });
   it('variant type must match template type', () => {
     const t = { ...makeBundle().templates['c01-q-t1']!, type: 'mcq', source: 'https://x.example' };
     expect(quizTemplateSchema.safeParse(t).success).toBe(false);

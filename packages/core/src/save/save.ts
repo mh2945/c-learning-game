@@ -4,6 +4,7 @@ import {
   BACKUP_REMINDER_DAYS,
   MAX_SAVE_CHARS,
   SAVE_SCHEMA_VERSION,
+  playerNameSchema,
   saveSchema,
   type SaveData,
 } from './schema.ts';
@@ -19,11 +20,16 @@ export type ParseResult =
   | { ok: true; save: SaveData; migratedFrom: number | null }
   | { ok: false; error: string };
 
+/** Creates a fresh save. Throws `RangeError` (Korean message) if `name` is not a valid player name. */
 export function newSave(name: string, clock: Clock): SaveData {
+  const parsedName = playerNameSchema.safeParse(name);
+  if (!parsedName.success) {
+    throw new RangeError(parsedName.error.issues[0]?.message ?? '이름이 올바르지 않습니다');
+  }
   const nowIso = clock.now().toISOString();
   return {
     schemaVersion: SAVE_SCHEMA_VERSION,
-    player: { name, totalXp: 0, equippedTitle: null, titles: [], cosmetics: [] },
+    player: { name: parsedName.data, totalXp: 0, equippedTitle: null, titles: [], cosmetics: [] },
     progress: {
       completedNodes: [],
       mastery: {},

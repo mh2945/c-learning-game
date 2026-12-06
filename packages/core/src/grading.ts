@@ -1,4 +1,5 @@
-export type CompareMode = 'exact' | 'lenient' | 'tokens';
+export const COMPARE_MODES = ['exact', 'lenient', 'tokens'] as const;
+export type CompareMode = (typeof COMPARE_MODES)[number];
 
 export function normalizeOutput(text: string, mode: CompareMode): string {
   // `\r+\n` (not just `\r\n`) keeps normalization idempotent for inputs like `\r\r\n`.

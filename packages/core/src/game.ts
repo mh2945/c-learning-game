@@ -1,4 +1,4 @@
-import type { ContentBundle, Node } from './schema/content.ts';
+import type { ContentBundle, MapNode } from './schema/content.ts';
 import type { ConceptId, MissionId, NodeId, TemplateId } from './schema/ids.ts';
 import type { SaveData } from './save/schema.ts';
 import { XP, levelInfo, missionXp, updateMastery } from './progression.ts';
@@ -32,7 +32,7 @@ export interface ActionResult {
 const emptyReward = (): Reward => ({ xp: 0, levelsGained: [], completed: [], titles: [], cosmetics: [] });
 const unchanged = (save: SaveData): ActionResult => ({ save, reward: emptyReward() });
 
-function findNode(bundle: ContentBundle, id: NodeId): Node | undefined {
+function findNode(bundle: ContentBundle, id: NodeId): MapNode | undefined {
   return allNodes(bundle).find((n) => n.id === id);
 }
 

@@ -1,9 +1,9 @@
-import type { ContentBundle, Node } from './schema/content.ts';
+import type { ContentBundle, MapNode } from './schema/content.ts';
 import type { NodeId } from './schema/ids.ts';
 
 export type GraphNode = { id: NodeId; requires: readonly NodeId[] };
 
-export function allNodes(bundle: ContentBundle): Node[] {
+export function allNodes(bundle: ContentBundle): MapNode[] {
   return [...bundle.chapters]
     .sort((a, b) => a.order - b.order)
     .flatMap((chapter) => chapter.nodes);

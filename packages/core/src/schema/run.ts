@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COMPARE_MODES, type CompareMode } from '../grading.ts';
 
 export const RUN_LIMITS = {
   codeMaxChars: 32_000,
@@ -7,7 +8,17 @@ export const RUN_LIMITS = {
   maxTests: 20,
 } as const;
 
-export const compareModeSchema = z.enum(['exact', 'lenient', 'tokens']);
+export const compareModeSchema = z.enum(COMPARE_MODES);
+
+// Compile-time guard: the wire schema and the grading modes must stay the same set.
+type Assert<T extends true> = T;
+type _CompareModeInSync = Assert<
+  [z.infer<typeof compareModeSchema>] extends [CompareMode]
+    ? [CompareMode] extends [z.infer<typeof compareModeSchema>]
+      ? true
+      : false
+    : false
+>;
 
 const runTestSchema = z.strictObject({
   stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
