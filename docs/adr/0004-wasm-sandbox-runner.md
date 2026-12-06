@@ -29,6 +29,13 @@ ADR-0002대로 MSYS2 ucrt64 gcc 16.2를 설치하고 컴파일까지는 됐다. 
 - **런타임 오류의 한국어 변환**: `memory access out of bounds` → 메모리 접근 위반(배열 범위나 포인터 확인), `integer divide by zero` → 0으로 나눔, `unreachable` → 비정상 종료(abort 등), 스택 소진 → 스택 오버플로(재귀 확인).
 - **대비책**: 브라우저 통합(M4)이 막히면 같은 패키지를 감싼 얇은 Node HTTP 서버로 바꾼다. 이때는 ADR-0002의 보안 장치(Origin·Host 검사, JSON Content-Type 강제, 토큰)를 그대로 적용한다.
 
+### 구현 확인 (M2)
+
+- 링커 옵션은 `-Wl,--max-memory=67108864 -Wl,-z,stack-size=1048576`이다.
+- V8이 내는 트랩 메시지는 `divide by zero`/`remainder by zero`이고, 스택 소진은 `RangeError: Maximum call stack size exceeded`다. 다만 Worker 안에서는 V8 스택보다 선형 메모리 스택(1MiB)이 먼저 바닥나 `memory access out of bounds`로 보일 수 있다. 두 경우 모두 한국어 사유가 붙은 `crash`다.
+- `system`은 실행 시 실패가 아니라 링크 오류(`undefined symbol: system`)다. `fopen`은 NULL, `getenv`는 NULL, `argc`는 1이다.
+- 한 요청 안에서 첫 시간 초과가 나면 남은 테스트는 실행하지 않고 생략한다. 크래시는 남은 테스트를 막지 않는다.
+
 ## Alternatives Considered
 
 ### 스마트 앱 컨트롤 끄기 (ADR-0002 유지)
