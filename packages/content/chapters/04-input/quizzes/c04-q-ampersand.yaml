@@ -1,0 +1,48 @@
+id: c04-q-ampersand
+type: mcq
+concepts: [c04.address, c04.scanf]
+source: https://en.cppreference.com/w/c/io/fscanf
+variants:
+  - prompt: 다음 프로그램에서 `scanf`에 넘기는 `sheetCount` 앞에 `&`를 붙이는 까닭은 무엇입니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int sheetCount = 0;
+          scanf("%d", &sheetCount);
+          printf("종이 %d장\n", sheetCount);
+          return 0;
+      }
+    explain: |
+      `scanf`는 입력에서 읽은 값을 변수에 직접 써 넣어야 합니다. 그러려면 변수에 든 값이 아니라 변수가 메모리에 놓인 자리, 곧 주소를 알아야 합니다. `&`는 주소 연산자이고 `&sheetCount`는 `sheetCount`의 주소입니다. `&` 없이 `sheetCount`만 넘기면 그 안의 값 0이 복사되어 넘어갈 뿐이라 변수를 바꿀 수 없고, `scanf`가 그 값을 주소로 알고 쓰려 하므로 미정의 동작이 됩니다. `&`는 읽을 값의 종류와 상관없이 정수, 실수, 글자 모두에 붙이며, 화면 출력과도 관계가 없습니다.
+    options:
+      - 읽은 값을 써 넣을 수 있도록 `sheetCount`가 놓인 자리, 곧 주소를 알려 주기 위해서입니다
+      - '`sheetCount`의 값 0을 복사해 `scanf`에 넘기기 위해서입니다'
+      - 읽을 값이 정수라는 표시이고, 실수를 읽을 때는 붙이지 않습니다
+      - 읽은 값을 화면에 다시 찍으라는 뜻입니다
+    answer: 0
+  - prompt: 입력으로 `12`를 주고 다음 프로그램을 실행하면 어떻게 됩니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int plateCount = 0;
+          scanf("%d", plateCount);
+          printf("%d\n", plateCount);
+          return 0;
+      }
+    explain: |
+      `plateCount` 앞에 `&`가 없으므로 `scanf`에는 변수의 주소가 아니라 그 안의 값 0이 넘어갑니다. `scanf`는 넘어온 값을 읽은 수를 써 넣을 주소로 알고 쓰려 하는데, 0은 `plateCount`의 주소가 아니므로 미정의 동작입니다. 프로그램이 멈출 수도 있고 아무 일 없는 것처럼 보일 수도 있지만, 어떤 결과도 보장되지 않습니다. 이 게임의 컴파일러는 이 줄에 경고를 내므로 경고를 그냥 넘기지 마십시오. `scanf("%d", &plateCount);`로 고치면 12가 찍힙니다.
+    options:
+      - '`scanf`가 주소 대신 값 0을 받으므로 미정의 동작이고, 어떤 결과가 나올지 보장되지 않습니다'
+      - '`scanf`가 `plateCount`에 12를 넣으므로 언제나 12가 찍힙니다'
+      - '`scanf`가 `plateCount`를 바꾸지 못하므로 언제나 0이 찍힙니다'
+    answer: 0
+  - prompt: '`int copies = 5;`로 선언한 변수가 있습니다. `&copies`가 나타내는 것은 무엇입니까?'
+    explain: |
+      `&`는 주소 연산자입니다. 변수 앞에 붙이면 그 변수가 메모리에 놓인 자리, 곧 주소를 나타냅니다. 그래서 `&copies`는 값 5가 아니라 5가 들어 있는 자리입니다. `scanf("%d", &copies);`는 이 주소로 찾아가 읽은 값을 써 넣습니다. 값 5를 넘기는 것은 `&` 없이 `copies`만 쓸 때이고, 자료형 `int`는 선언에 적은 것일 뿐 `&copies`의 값이 아닙니다.
+    options:
+      - '`copies`가 메모리에 놓인 자리, 곧 `copies`의 주소입니다'
+      - '`copies`에 들어 있는 값 5입니다'
+      - '`copies`의 자료형인 `int`입니다'
+    answer: 0

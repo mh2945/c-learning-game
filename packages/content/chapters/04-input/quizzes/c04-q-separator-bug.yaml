@@ -1,0 +1,48 @@
+id: c04-q-separator-bug
+type: find-bug
+concepts: [c04.format]
+prompt: |
+  다음 프로그램은 한 줄에 공백으로 나뉘어 들어온 속지 수와 표지 수를 읽어 아래와 같이 출력해야 합니다. 그런데 표지 수가 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  입력:
+
+  ```text
+  {{input}}
+  ```
+
+  기대 출력:
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  서식 문자열의 `,`는 서식 지정자가 아니므로 입력에서 쉼표 한 글자와 맞아야 합니다. 그런데 입력은 두 수를 쉼표가 아니라 공백으로 나눴습니다. 첫째 `%d`가 속지 수({{a}})를 읽은 뒤 다음 글자인 공백이 `,`와 다르므로 `scanf`는 거기서 멈추고, `coverCount`는 초깃값 0으로 남습니다. 서식의 쉼표를 공백으로 바꿔 `"%d %d"`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int sheetCount = 0;
+      int coverCount = 0;
+      scanf("%d,%d", &sheetCount, &coverCount);
+      printf("속지 %d장, 표지 %d장\n", sheetCount, coverCount);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int sheetCount = 0;
+      int coverCount = 0;
+      scanf("%d %d", &sheetCount, &coverCount);
+      printf("속지 %d장, 표지 %d장\n", sheetCount, coverCount);
+      return 0;
+  }
+stdin: "{{a}} {{b}}\n"
+params:
+  a: { int: [20, 240] }
+  b: { int: [1, 4] }
+variants: 8

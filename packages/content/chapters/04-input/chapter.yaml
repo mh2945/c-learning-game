@@ -1,0 +1,36 @@
+id: c04
+order: 4
+title: 입력 받기
+draft: true
+concepts:
+  - id: c04.scanf
+    name: scanf로 입력 받기
+  - id: c04.format
+    name: 입력 서식
+  - id: c04.address
+    name: 주소 연산자 &
+nodes:
+  - id: c04-lesson-scanf
+    kind: lesson
+    title: scanf로 입력 받기
+    requires: [c03-boss-node]
+    file: lessons/01-scanf.md
+  - id: c04-quiz-scanf
+    kind: quiz
+    title: 입력 연습
+    requires: [c04-lesson-scanf]
+    templateIds:
+      - c04-q-ampersand
+      - c04-q-lf-vs-f
+      - c04-q-read-sum
+      - c04-q-read-order
+      - c04-q-read-double
+      - c04-q-separator-fill
+      - c04-q-wrong-target
+      - c04-q-separator-bug
+    setSize: 5
+  - id: c04-mission-order-total
+    kind: mission
+    title: 주문 합계
+    requires: [c04-quiz-scanf]
+    missionId: c04-m-order-total
