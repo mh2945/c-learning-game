@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { runRequestSchema, runResponseSchema, RUN_LIMITS } from './run';
-import { fixedClock } from '../ports';
+import { runRequestSchema, runResponseSchema, RUN_LIMITS } from './run.ts';
+import { fixedClock } from '../ports.ts';
 
 const CODE = 'int main(void){return 0;}';
 

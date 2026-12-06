@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { compareOutput, normalizeOutput, type CompareMode } from './grading';
+import { compareOutput, normalizeOutput, type CompareMode } from './grading.ts';
 
 describe('compareOutput', () => {
   it('exact: CRLF and final newlines are ignored', () => {

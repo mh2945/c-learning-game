@@ -1,6 +1,6 @@
-import type { ConceptId, TemplateId } from '../schema/ids';
-import type { LocalDate } from './dates';
-import { isDue, type ReviewCard } from './leitner';
+import type { ConceptId, TemplateId } from '../schema/ids.ts';
+import type { LocalDate } from './dates.ts';
+import { isDue, type ReviewCard } from './leitner.ts';
 
 export const DAILY_QUEST_MAX = 10;
 

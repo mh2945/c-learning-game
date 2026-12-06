@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { conceptIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids';
-import type { ReviewCard } from '../review/leitner';
-import type { StreakState } from '../review/streak';
-import type { QuizHistory } from '../quiz';
+import { conceptIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids.ts';
+import type { ReviewCard } from '../review/leitner.ts';
+import type { StreakState } from '../review/streak.ts';
+import type { QuizHistory } from '../quiz.ts';
 
 export const SAVE_SCHEMA_VERSION = 1;
 export const MAX_SAVE_CHARS = 1_000_000;
@@ -32,11 +32,22 @@ const quizHistorySchema = z.object({
   last: z.record(templateIdSchema, z.number().int()),
 });
 
+const NAME_MAX_CODE_POINTS = 20;
+
+/** Trimmed, then 1..20 Unicode code points (an emoji counts once, not as two UTF-16 units). */
+export const playerNameSchema = z
+  .string({ error: '이름은 문자열이어야 합니다' })
+  .trim()
+  .refine((s) => s.length > 0, { error: '이름을 입력해 주세요' })
+  .refine((s) => [...s].length <= NAME_MAX_CODE_POINTS, {
+    error: `이름은 ${NAME_MAX_CODE_POINTS}자 이하여야 합니다`,
+  });
+
 // Key order here must match the object literal built by newSave (round-trip compares JSON text).
 export const saveSchema = z.object({
   schemaVersion: z.literal(SAVE_SCHEMA_VERSION),
   player: z.object({
-    name: z.string().min(1).max(20),
+    name: playerNameSchema,
     totalXp: countSchema,
     equippedTitle: z.string().nullable(),
     titles: z.array(z.string()),

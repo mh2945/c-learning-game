@@ -1,4 +1,5 @@
-import { createRng } from './rng';
+import { createRng } from './rng.ts';
+import type { Boss } from './schema/content.ts';
 
 export interface BattleConfig {
   bossHp: number;
@@ -13,7 +14,7 @@ export interface BattleConfig {
   finisherDamage: number;
 }
 
-export const DEFAULT_BATTLE_CONFIG: BattleConfig = {
+export const DEFAULT_BATTLE_CONFIG: Readonly<BattleConfig> = Object.freeze({
   bossHp: 80,
   bossAttack: 20,
   playerHp: 100,
@@ -24,7 +25,12 @@ export const DEFAULT_BATTLE_CONFIG: BattleConfig = {
   focusMax: 3,
   finisherCost: 2,
   finisherDamage: 40,
-};
+});
+
+/** Battle config for a content boss: its hp and attack on top of `base`. */
+export function battleConfigFor(boss: Boss, base: Readonly<BattleConfig> = DEFAULT_BATTLE_CONFIG): BattleConfig {
+  return { ...base, bossHp: boss.hp, bossAttack: boss.attack };
+}
 
 export type BattlePhase = 'choose' | 'answering' | 'casting' | 'victory' | 'defeat';
 

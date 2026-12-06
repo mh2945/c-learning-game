@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { xpToNext, levelInfo, missionXp, updateMastery } from './progression';
+import { xpToNext, levelInfo, missionXp, updateMastery } from './progression.ts';
 
 describe('progression', () => {
   it('xpToNext follows round(50*L^1.5)', () => {

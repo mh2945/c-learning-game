@@ -14,7 +14,7 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test && node scripts/check-node-load.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

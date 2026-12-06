@@ -6,12 +6,13 @@ import {
   missionIdSchema,
   nodeIdSchema,
   templateIdSchema,
-} from './ids';
-import { compareModeSchema } from './run';
+} from './ids.ts';
+import { RUN_LIMITS, compareModeSchema } from './run.ts';
 
+// Mission tests are sent to the runner as-is, so they share its wire limits.
 export const testCaseSchema = z.object({
-  stdin: z.string().default(''),
-  expected: z.string(),
+  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
+  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
   visible: z.boolean().default(false),
   mode: compareModeSchema.default('lenient'),
 });
@@ -23,9 +24,9 @@ export const missionSchema = z
     concepts: z.array(conceptIdSchema).min(1),
     title: z.string(),
     prompt: z.string(),
-    starter: z.string(),
+    starter: z.string().max(RUN_LIMITS.codeMaxChars),
     hints: z.array(z.string()),
-    tests: z.array(testCaseSchema).min(1),
+    tests: z.array(testCaseSchema).min(1).max(RUN_LIMITS.maxTests),
   })
   .superRefine((m, ctx) => {
     if (!m.tests.some((t) => t.visible)) {
@@ -39,7 +40,11 @@ export const missionSchema = z
 export type Mission = z.infer<typeof missionSchema>;
 
 const quizBase = { prompt: z.string(), explain: z.string() };
-const optionsSchema = z.array(z.string()).min(2).max(6);
+const optionsSchema = z
+  .array(z.string())
+  .min(2)
+  .max(6)
+  .refine((options) => new Set(options).size === options.length, { error: '보기는 모두 서로 달라야 합니다' });
 
 export const quizVariantSchema = z
   .discriminatedUnion('type', [
@@ -78,7 +83,7 @@ export const quizVariantSchema = z
     if (v.type === 'fill-blank' && v.code.split('____').length - 1 !== 1) {
       ctx.addIssue({ code: 'custom', path: ['code'], message: "코드에 '____'가 정확히 1번 있어야 합니다" });
     }
-    if (v.type === 'find-bug' && v.bugLine > v.code.split('\n').length) {
+    if (v.type === 'find-bug' && v.bugLine > v.code.replace(/\n+$/, '').split('\n').length) {
       ctx.addIssue({ code: 'custom', path: ['bugLine'], message: '버그 줄 번호가 코드 줄 수를 벗어났습니다' });
     }
   });
@@ -89,7 +94,7 @@ export const quizTemplateSchema = z
     id: templateIdSchema,
     type: z.enum(['mcq', 'predict-output', 'fill-blank', 'find-bug']),
     concepts: z.array(conceptIdSchema).min(1),
-    source: z.url().optional(),
+    source: z.url({ protocol: /^https$/, error: '출처(source)는 https:// URL이어야 합니다' }).optional(),
     variants: z.array(quizVariantSchema).min(1),
   })
   .superRefine((t, ctx) => {
@@ -121,11 +126,11 @@ export const nodeSchema = z.discriminatedUnion('kind', [
   z.object({ ...nodeBase, kind: z.literal('mission'), missionId: missionIdSchema }),
   z.object({ ...nodeBase, kind: z.literal('boss'), bossId: bossIdSchema }),
 ]);
-export type Node = z.infer<typeof nodeSchema>;
+export type MapNode = z.infer<typeof nodeSchema>;
 
 export const chapterSchema = z.object({
   id: chapterIdSchema,
-  order: z.number(),
+  order: z.number().int().nonnegative(),
   title: z.string(),
   concepts: z.array(z.object({ id: conceptIdSchema, name: z.string() })),
   nodes: z.array(nodeSchema),
@@ -135,22 +140,36 @@ export type Chapter = z.infer<typeof chapterSchema>;
 export const bossSchema = z.object({
   id: bossIdSchema,
   name: z.string(),
-  hp: z.number(),
-  attack: z.number(),
+  hp: z.number().int().positive(),
+  attack: z.number().int().positive(),
   templateIds: z.array(templateIdSchema),
   finisherMissionId: missionIdSchema,
   reward: z.object({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
 });
 export type Boss = z.infer<typeof bossSchema>;
 
-export const contentBundleSchema = z.object({
-  formatVersion: z.literal(1),
-  contentHash: z.string(),
-  chapters: z.array(chapterSchema),
-  templates: z.record(templateIdSchema, quizTemplateSchema),
-  missions: z.record(missionIdSchema, missionSchema),
-  bosses: z.record(bossIdSchema, bossSchema),
-});
+export const contentBundleSchema = z
+  .object({
+    formatVersion: z.literal(1),
+    contentHash: z.string(),
+    chapters: z.array(chapterSchema),
+    templates: z.record(templateIdSchema, quizTemplateSchema),
+    missions: z.record(missionIdSchema, missionSchema),
+    bosses: z.record(bossIdSchema, bossSchema),
+  })
+  .superRefine((b, ctx) => {
+    for (const recordName of ['templates', 'missions', 'bosses'] as const) {
+      for (const [key, value] of Object.entries(b[recordName])) {
+        if (key !== value.id) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [recordName, key, 'id'],
+            message: `키와 id가 다릅니다: ${key} ≠ ${value.id}`,
+          });
+        }
+      }
+    }
+  });
 export type ContentBundle = z.infer<typeof contentBundleSchema>;
 
 /** 번들 안의 끊어진 참조를 `"<참조하는 id> -> <없는 id>"` 형태로 반환한다. */

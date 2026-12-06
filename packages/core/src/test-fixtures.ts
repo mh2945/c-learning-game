@@ -1,4 +1,4 @@
-import type { ContentBundle, QuizTemplate } from './schema/content';
+import type { ContentBundle, QuizTemplate } from './schema/content.ts';
 
 function predictTemplate(n: number, concept: string): QuizTemplate {
   return {

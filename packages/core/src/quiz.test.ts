@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createRng } from './rng';
-import { makeBundle } from './test-fixtures';
-import { pickVariant, buildQuizSet, recordSeen, gradeAnswer, scoreQuiz, makeItem, EMPTY_HISTORY } from './quiz';
+import { createRng } from './rng.ts';
+import { makeBundle } from './test-fixtures.ts';
+import { pickVariant, buildQuizSet, recordSeen, gradeAnswer, scoreQuiz, makeItem, EMPTY_HISTORY } from './quiz.ts';
 
 const b = makeBundle();
 const pool = ['c01-q-t1', 'c01-q-t2', 'c01-q-t3', 'c01-q-t4', 'c01-q-t5', 'c01-q-t6'];
