@@ -1,4 +1,4 @@
-import { compareOutput, runRequestSchema } from '@clg/core';
+import { compareOutput, runRequestSchema, runResponseSchema, testRunResultSchema } from '@clg/core';
 import type {
   AbortSignalLike,
   CodeRunner,
@@ -10,7 +10,7 @@ import type {
   TestRunResult,
 } from '@clg/core';
 import { LIMITS } from './limits.ts';
-import type { FromCompiler, FromExecutor, ToCompiler, ToExecutor, WorkerFactory, WorkerPort } from './protocol.ts';
+import type { ToCompiler, ToExecutor, WorkerFactory, WorkerPort } from './protocol.ts';
 
 // Overridable timeouts, typed as plain numbers: `typeof LIMITS` is `as const`, so its literal
 // types would accept only the default values.
@@ -20,11 +20,18 @@ const WARMUP_CODE = 'int main(void){return 0;}';
 const ABORT_MESSAGE = '실행이 취소되었습니다.';
 const DISPOSED_MESSAGE = '실행기가 종료되었습니다.';
 const EXEC_TIMEOUT_MESSAGE = '실행 시간 제한을 넘었습니다.';
+// Shown instead of the details of an environment failure, which can hold host paths.
+const INTERNAL_ERROR_MESSAGE = '내부 오류가 발생했습니다.';
 const TIMED_OUT = { outcome: 'timeout', stdout: '', stderr: '', exitCode: null } as const;
 
-type Outcome<Res> = { kind: 'reply'; msg: Res } | { kind: 'timeout' } | { kind: 'failed'; message: string };
+// A reply is `unknown` until checked: it crossed a thread boundary.
+type Outcome = { kind: 'reply'; msg: unknown } | { kind: 'timeout' } | { kind: 'failed'; message: string };
 type CompileResult = { compile: RunResponse['compile']; wasm: Uint8Array | null };
 type ExecOutcome = Omit<TestRunResult, 'passed'>;
+type Checked<T> = { ok: true; value: T } | { ok: false; detail: unknown };
+
+const execResultSchema = testRunResultSchema.omit({ passed: true });
+const compileOutputSchema = runResponseSchema.shape.compile;
 
 function abortError(): Error {
   const err = new Error(ABORT_MESSAGE);
@@ -32,35 +39,73 @@ function abortError(): Error {
   return err;
 }
 
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+// Environment failures go to the console in full; learners see INTERNAL_ERROR_MESSAGE.
+function logInternal(worker: string, detail: unknown): void {
+  console.error(`[@clg/runner] ${worker} worker failure:`, detail);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+// Not the expected reply: an `error` reply carries the worker's own description of the failure.
+function unexpected(msg: unknown): { ok: false; detail: unknown } {
+  return { ok: false, detail: isRecord(msg) && msg.type === 'error' ? msg.message : msg };
+}
+
+function checkCompiled(msg: unknown): Checked<CompileResult> {
+  if (!isRecord(msg) || msg.type !== 'compiled' || !isRecord(msg.output)) return unexpected(msg);
+  const output = compileOutputSchema.safeParse(msg.output);
+  if (!output.success) return { ok: false, detail: output.error };
+  const { ok, diagnostics } = output.data;
+  let wasm: Uint8Array | null = null;
+  if (ok) {
+    if (!(msg.output.wasm instanceof Uint8Array)) return { ok: false, detail: 'successful compile without wasm' };
+    wasm = msg.output.wasm;
+  }
+  // The caller measures the duration itself.
+  return { ok: true, value: { compile: { ok, diagnostics, durationMs: 0 }, wasm } };
+}
+
+function checkExecuted(msg: unknown): Checked<ExecOutcome> {
+  if (!isRecord(msg) || msg.type !== 'executed') return unexpected(msg);
+  const result = execResultSchema.safeParse(msg.result);
+  return result.success ? { ok: true, value: result.data } : { ok: false, detail: result.error };
 }
 
 // A lazily spawned worker and the requests waiting on it. Every request settles exactly once:
 // on its reply, its timeout, an abort (which kills the worker), or the worker being killed.
-class WorkerSlot<Req extends { id: number }, Res> {
+// A `failed` outcome's message is always fixed text, safe to show to learners.
+class WorkerSlot<Req extends { id: number }> {
+  readonly #name: string;
   readonly #spawn: () => WorkerPort;
-  readonly #pending = new Map<number, (outcome: Outcome<Res>) => void>();
+  readonly #pending = new Map<number, (outcome: Outcome) => void>();
   #port: WorkerPort | null = null;
   #closed = false;
 
-  constructor(spawn: () => WorkerPort) {
+  constructor(name: string, spawn: () => WorkerPort) {
+    this.#name = name;
     this.#spawn = spawn;
   }
 
   // Resolves with the reply, 'timeout' (the caller decides whether to kill), or 'failed'.
   // Rejects only with AbortError, after terminating this worker.
-  request(msg: Req, timeoutMs: number, signal?: AbortSignalLike): Promise<Outcome<Res>> {
+  request(msg: Req, timeoutMs: number, signal?: AbortSignalLike): Promise<Outcome> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(abortError());
+        return;
+      }
+      if (this.#closed) {
+        resolve({ kind: 'failed', message: DISPOSED_MESSAGE });
         return;
       }
       let port: WorkerPort;
       try {
         port = this.#ensurePort();
       } catch (err) {
-        resolve({ kind: 'failed', message: messageOf(err) });
+        logInternal(this.#name, err);
+        resolve({ kind: 'failed', message: INTERNAL_ERROR_MESSAGE });
         return;
       }
       const cleanup = (): void => {
@@ -68,7 +113,7 @@ class WorkerSlot<Req extends { id: number }, Res> {
         this.#pending.delete(msg.id);
         signal?.removeEventListener('abort', onAbort);
       };
-      const finish = (outcome: Outcome<Res>): void => {
+      const finish = (outcome: Outcome): void => {
         cleanup();
         resolve(outcome);
       };
@@ -83,7 +128,8 @@ class WorkerSlot<Req extends { id: number }, Res> {
       try {
         port.postMessage(msg);
       } catch (err) {
-        finish({ kind: 'failed', message: messageOf(err) });
+        logInternal(this.#name, err);
+        finish({ kind: 'failed', message: INTERNAL_ERROR_MESSAGE });
       }
     });
   }
@@ -102,19 +148,20 @@ class WorkerSlot<Req extends { id: number }, Res> {
   }
 
   #ensurePort(): WorkerPort {
-    if (this.#closed) throw new Error(DISPOSED_MESSAGE);
     if (this.#port !== null) return this.#port;
     const port = this.#spawn();
     this.#port = port;
     // Ignore events from a port that was already killed: its late error must not kill its replacement,
     // and (ids being unique) its late replies have no waiter left anyway.
     port.onMessage((raw) => {
-      const id = (raw as { id?: unknown } | null)?.id;
+      const id = isRecord(raw) ? raw.id : undefined;
       if (this.#port !== port || typeof id !== 'number') return;
-      this.#pending.get(id)?.({ kind: 'reply', msg: raw as Res });
+      this.#pending.get(id)?.({ kind: 'reply', msg: raw });
     });
     port.onError((err) => {
-      if (this.#port === port) this.kill(err.message);
+      if (this.#port !== port) return;
+      logInternal(this.#name, err);
+      this.kill(INTERNAL_ERROR_MESSAGE);
     });
     return port;
   }
@@ -141,16 +188,16 @@ function executorCrash(message: string, durationMs: number): ExecOutcome {
 // Implements CodeRunner on two workers: a reused compiler and an executor that is terminated
 // (and respawned on demand) whenever a user program overruns its time limit or a run is aborted.
 export class WasmCodeRunner implements CodeRunner {
-  readonly #compiler: WorkerSlot<ToCompiler, FromCompiler>;
-  readonly #executor: WorkerSlot<ToExecutor, FromExecutor>;
+  readonly #compiler: WorkerSlot<ToCompiler>;
+  readonly #executor: WorkerSlot<ToExecutor>;
   readonly #compileTimeoutMs: number;
   readonly #execTimeoutMs: number;
   #nextId = 1;
   #queue: Promise<unknown> = Promise.resolve();
 
   constructor(factory: WorkerFactory, limits: RunnerLimits = {}) {
-    this.#compiler = new WorkerSlot(() => factory.compiler());
-    this.#executor = new WorkerSlot(() => factory.executor());
+    this.#compiler = new WorkerSlot('compiler', () => factory.compiler());
+    this.#executor = new WorkerSlot('executor', () => factory.executor());
     this.#compileTimeoutMs = limits.compileTimeoutMs ?? LIMITS.compileTimeoutMs;
     this.#execTimeoutMs = limits.execTimeoutMs ?? LIMITS.execTimeoutMs;
   }
@@ -166,8 +213,13 @@ export class WasmCodeRunner implements CodeRunner {
   // kills the compiler, since a run may be using it.
   async health(): Promise<RunnerHealth> {
     const outcome = await this.#compiler.request({ type: 'version', id: this.#id() }, this.#compileTimeoutMs);
-    if (outcome.kind !== 'reply' || outcome.msg.type !== 'version') return { ok: false, compiler: null };
-    return { ok: true, compiler: outcome.msg.version };
+    if (outcome.kind !== 'reply') return { ok: false, compiler: null };
+    const { msg } = outcome;
+    if (isRecord(msg) && msg.type === 'version' && typeof msg.version === 'string') {
+      return { ok: true, compiler: msg.version };
+    }
+    logInternal('compiler', unexpected(msg).detail);
+    return { ok: false, compiler: null };
   }
 
   // Loads the compiler ahead of the first run. Failures are left for run() and health() to report.
@@ -227,13 +279,13 @@ export class WasmCodeRunner implements CodeRunner {
       return failedCompile(message, durationMs);
     }
     if (outcome.kind === 'failed') return failedCompile(`컴파일러 오류: ${outcome.message}`, durationMs);
-    const reply = outcome.msg;
-    if (reply.type !== 'compiled') {
-      const detail = reply.type === 'error' ? reply.message : '알 수 없는 응답입니다.';
-      return failedCompile(`컴파일러 오류: ${detail}`, durationMs);
+    const checked = checkCompiled(outcome.msg);
+    if (!checked.ok) {
+      logInternal('compiler', checked.detail);
+      return failedCompile(`컴파일러 오류: ${INTERNAL_ERROR_MESSAGE}`, durationMs);
     }
-    const { ok, wasm, diagnostics } = reply.output;
-    return { compile: { ok, diagnostics, durationMs }, wasm: ok ? wasm : null };
+    const { compile, wasm } = checked.value;
+    return { compile: { ...compile, durationMs }, wasm };
   }
 
   async #exec(wasm: Uint8Array, stdin: string, signal?: AbortSignalLike): Promise<ExecOutcome> {
@@ -249,9 +301,12 @@ export class WasmCodeRunner implements CodeRunner {
       return { ...TIMED_OUT, durationMs };
     }
     if (outcome.kind === 'failed') return executorCrash(outcome.message, durationMs);
-    const reply = outcome.msg;
-    if (reply.type === 'error') return executorCrash(reply.message, durationMs);
-    const { outcome: kind, stdout, stderr, exitCode, crashReason } = reply.result;
+    const checked = checkExecuted(outcome.msg);
+    if (!checked.ok) {
+      logInternal('executor', checked.detail);
+      return executorCrash(INTERNAL_ERROR_MESSAGE, durationMs);
+    }
+    const { outcome: kind, stdout, stderr, exitCode, crashReason } = checked.value;
     const result: ExecOutcome = { outcome: kind, stdout, stderr, exitCode, durationMs };
     if (crashReason !== undefined) result.crashReason = crashReason;
     return result;

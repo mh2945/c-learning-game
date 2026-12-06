@@ -3,6 +3,8 @@ import type { CompileOutput } from './compile.ts';
 import type { ExecResult } from './execute.ts';
 
 // Messages between WasmCodeRunner (main thread) and its two workers. `id` pairs a reply with its request.
+// The host checks every reply's shape before using it. An `error` reply's message is a detail for the
+// console only (it can hold host paths); learners see fixed text instead.
 
 export type ToCompiler =
   | { type: 'compile'; id: number; code: string; opt: OptLevel }
