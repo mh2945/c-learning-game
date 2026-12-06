@@ -36,6 +36,10 @@ function findNode(bundle: ContentBundle, id: NodeId): Node | undefined {
   return allNodes(bundle).find((n) => n.id === id);
 }
 
+function hasTemplate(bundle: ContentBundle, id: TemplateId): boolean {
+  return Object.hasOwn(bundle.templates, id);
+}
+
 function levelsBetween(oldXp: number, newXp: number): number[] {
   const from = levelInfo(oldXp).level;
   const to = levelInfo(newXp).level;
@@ -74,6 +78,13 @@ export function completeLesson(save: SaveData, ctx: GameContext, nodeId: NodeId)
   };
 }
 
+/**
+ * Grades a finished quiz set for a quiz node.
+ *
+ * Only the first answer per template counts, and only for templates that are both in the node and
+ * in the bundle. A set shorter than `min(setSize, usable templates)` is still recorded (history,
+ * mastery, review cards) but cannot pass.
+ */
 export function applyQuizResult(
   save: SaveData,
   ctx: GameContext,
@@ -81,11 +92,21 @@ export function applyQuizResult(
   answers: readonly { item: QuizItem; correct: boolean }[],
 ): ActionResult & { passed: boolean } {
   const node = findNode(ctx.bundle, nodeId);
-  const valid = answers.filter((a) => ctx.bundle.templates[a.item.templateId] !== undefined);
-  if (!node || node.kind !== 'quiz' || valid.length === 0) return { ...unchanged(save), passed: false };
+  if (!node || node.kind !== 'quiz') return { ...unchanged(save), passed: false };
+
+  const usable = new Set(node.templateIds.filter((id) => hasTemplate(ctx.bundle, id)));
+  const keptIds = new Set<TemplateId>();
+  const valid = answers.filter(({ item }) => {
+    if (!usable.has(item.templateId) || keptIds.has(item.templateId)) return false;
+    keptIds.add(item.templateId);
+    return true;
+  });
+  if (valid.length === 0) return { ...unchanged(save), passed: false };
 
   const today = toLocalDate(ctx.now);
-  const { correct, passed } = scoreQuiz(valid.map((a) => a.correct));
+  const required = Math.min(node.setSize, usable.size);
+  const score = scoreQuiz(valid.map((a) => a.correct));
+  const passed = valid.length >= required && score.passed;
 
   let mastery: Record<ConceptId, number> = { ...save.progress.mastery };
   const cards = { ...save.review.cards };
@@ -96,7 +117,7 @@ export function applyQuizResult(
   }
 
   const first = passed && !save.progress.completedNodes.includes(nodeId);
-  const xp = first ? XP.quizCorrect * correct : 0;
+  const xp = first ? XP.quizCorrect * score.correct : 0;
   const { player, levelsGained } = withXp(save, xp);
   const completedNodes = first ? [...save.progress.completedNodes, nodeId] : save.progress.completedNodes;
 
@@ -118,13 +139,19 @@ export function applyQuizResult(
   };
 }
 
-export function recordHintUsed(save: SaveData, missionId: MissionId): SaveData {
+/**
+ * Records that a mission's hints are revealed up to `step` (1-based: how many hints are now shown).
+ * Showing an already-revealed hint again never counts twice; the step is capped at the hint count.
+ */
+export function recordHintShown(save: SaveData, ctx: GameContext, missionId: MissionId, step: number): SaveData {
+  const mission = Object.hasOwn(ctx.bundle.missions, missionId) ? ctx.bundle.missions[missionId] : undefined;
+  if (!mission || !Number.isInteger(step) || step < 1) return save;
+  const shown = Math.min(step, mission.hints.length);
+  if (shown <= (save.progress.missionHints[missionId] ?? 0)) return save;
   return {
     ...save,
-    progress: {
-      ...save.progress,
-      missionHints: { ...save.progress.missionHints, [missionId]: (save.progress.missionHints[missionId] ?? 0) + 1 },
-    },
+    progress: { ...save.progress, missionHints: { ...save.progress.missionHints, [missionId]: shown } },
+    updatedAt: ctx.now.toISOString(),
   };
 }
 
@@ -139,13 +166,20 @@ export function applyMissionResult(
   const mission = ctx.bundle.missions[node.missionId];
   if (!mission) return unchanged(save);
 
-  const first = !save.progress.completedNodes.includes(nodeId);
-  const xp = first ? missionXp(save.progress.missionHints[node.missionId] ?? 0, result.clean) : 0;
+  const newlyClean = result.clean && !save.progress.cleanMissions.includes(node.missionId);
+  const cleanMissions = newlyClean ? [...save.progress.cleanMissions, node.missionId] : save.progress.cleanMissions;
+
+  // A repeat pass can only earn the clean mark: no xp, no mastery change.
+  if (save.progress.completedNodes.includes(nodeId)) {
+    if (!newlyClean) return unchanged(save);
+    return {
+      save: { ...save, progress: { ...save.progress, cleanMissions }, updatedAt: ctx.now.toISOString() },
+      reward: emptyReward(),
+    };
+  }
+
+  const xp = missionXp(save.progress.missionHints[node.missionId] ?? 0, result.clean);
   const { player, levelsGained } = withXp(save, xp);
-  const cleanMissions =
-    result.clean && !save.progress.cleanMissions.includes(node.missionId)
-      ? [...save.progress.cleanMissions, node.missionId]
-      : save.progress.cleanMissions;
 
   return {
     save: {
@@ -153,13 +187,13 @@ export function applyMissionResult(
       player,
       progress: {
         ...save.progress,
-        completedNodes: first ? [...save.progress.completedNodes, nodeId] : save.progress.completedNodes,
+        completedNodes: [...save.progress.completedNodes, nodeId],
         mastery: masteryAfter(save.progress.mastery, mission.concepts, true),
         cleanMissions,
       },
       updatedAt: ctx.now.toISOString(),
     },
-    reward: { ...emptyReward(), xp, levelsGained, completed: first ? [nodeId] : [] },
+    reward: { ...emptyReward(), xp, levelsGained, completed: [nodeId] },
   };
 }
 
@@ -226,15 +260,31 @@ export function ensureDailyQuest(save: SaveData, ctx: GameContext): SaveData {
   };
 }
 
+/** Records a boss-battle question: variant history and mastery only (no xp, no review card change). */
+export function recordPracticeAnswer(save: SaveData, ctx: GameContext, item: QuizItem, correct: boolean): SaveData {
+  const template = hasTemplate(ctx.bundle, item.templateId) ? ctx.bundle.templates[item.templateId] : undefined;
+  if (!template) return save;
+  return {
+    ...save,
+    progress: {
+      ...save.progress,
+      mastery: masteryAfter(save.progress.mastery, template.concepts, correct),
+      quizHistory: recordSeen(save.progress.quizHistory, [item]),
+    },
+    updatedAt: ctx.now.toISOString(),
+  };
+}
+
 export function applyReviewAnswer(
   save: SaveData,
   ctx: GameContext,
-  templateId: TemplateId,
+  item: QuizItem,
   correct: boolean,
 ): ActionResult & { questDone: boolean } {
   const today = toLocalDate(ctx.now);
   const quest = save.review.quest;
-  const template = ctx.bundle.templates[templateId];
+  const { templateId } = item;
+  const template = hasTemplate(ctx.bundle, templateId) ? ctx.bundle.templates[templateId] : undefined;
   if (
     !quest ||
     quest.date !== today ||
@@ -246,7 +296,8 @@ export function applyReviewAnswer(
   }
 
   const answered = [...quest.answered, templateId];
-  const questDone = quest.templateIds.every((t) => answered.includes(t));
+  // Templates removed from the content since the quest was built can never be answered; skip them.
+  const questDone = quest.templateIds.every((t) => !hasTemplate(ctx.bundle, t) || answered.includes(t));
   const xp = correct ? XP.review : 0;
   const { player, levelsGained } = withXp(save, xp);
 
@@ -254,7 +305,11 @@ export function applyReviewAnswer(
     save: {
       ...save,
       player,
-      progress: { ...save.progress, mastery: masteryAfter(save.progress.mastery, template.concepts, correct) },
+      progress: {
+        ...save.progress,
+        mastery: masteryAfter(save.progress.mastery, template.concepts, correct),
+        quizHistory: recordSeen(save.progress.quizHistory, [item]),
+      },
       review: {
         cards: {
           ...save.review.cards,

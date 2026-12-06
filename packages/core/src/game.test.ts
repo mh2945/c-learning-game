@@ -8,17 +8,20 @@ import {
   applyMissionResult,
   applyBossVictory,
   completeLesson,
-  recordHintUsed,
+  recordHintShown,
   ensureDailyQuest,
   applyReviewAnswer,
+  recordPracticeAnswer,
 } from './game.ts';
 
 const bundle = makeBundle();
 const now = new Date(2026, 11, 6, 10, 0, 0);
 const ctx = { bundle, now };
+const later = { bundle, now: new Date(2026, 11, 6, 11, 0, 0) };
 const fresh = () => newSave('a', fixedClock(now.toISOString()));
+const item = (templateId: string, variantIndex = 0): QuizItem => ({ templateId, variantIndex, optionOrder: null });
 const items = (ids: string[], correct: boolean[]): { item: QuizItem; correct: boolean }[] =>
-  ids.map((t, i) => ({ item: { templateId: t, variantIndex: 0, optionOrder: null }, correct: correct[i]! }));
+  ids.map((t, i) => ({ item: item(t), correct: correct[i]! }));
 const ids5 = ['c01-q-t1', 'c01-q-t2', 'c01-q-t3', 'c01-q-t4', 'c01-q-t5'];
 const all = [true, true, true, true, true];
 const empty = { xp: 0, levelsGained: [], completed: [], titles: [], cosmetics: [] };
@@ -49,7 +52,7 @@ describe('game actions', () => {
     expect(applyQuizResult(rich, ctx, 'c01-quiz-1', items(ids5, all)).reward.levelsGained).toEqual([2]);
   });
   it('mission xp respects hints and clean bonus; failure changes nothing', () => {
-    const hinted = recordHintUsed(fresh(), 'c01-m-hello');
+    const hinted = recordHintShown(fresh(), ctx, 'c01-m-hello', 1);
     expect(applyMissionResult(hinted, ctx, 'c01-mission-1', { passed: true, clean: true }).reward.xp).toBe(29);
     const s = fresh();
     expect(applyMissionResult(s, ctx, 'c01-mission-1', { passed: false, clean: false }).save).toBe(s);
@@ -74,7 +77,7 @@ describe('game actions', () => {
     let done = false;
     let xp = 0;
     for (const t of quest) {
-      const r = applyReviewAnswer(s, ctx, t, true);
+      const r = applyReviewAnswer(s, ctx, item(t), true);
       s = r.save;
       done = r.questDone;
       xp += r.reward.xp;
@@ -82,7 +85,7 @@ describe('game actions', () => {
     expect(done).toBe(true);
     expect(xp).toBe(5 * quest.length);
     expect(s.review.streak.count).toBe(1);
-    expect(applyReviewAnswer(s, ctx, quest[0]!, true).reward.xp).toBe(0);
+    expect(applyReviewAnswer(s, ctx, item(quest[0]!), true).reward.xp).toBe(0);
   });
   it('does not mutate the input save', () => {
     const s = fresh();
@@ -105,17 +108,33 @@ describe('game actions: rulings', () => {
     expect(completeLesson(s, ctx, 'c09-ghost').save).toBe(s);
     expect(completeLesson(s, ctx, 'c01-quiz-1').save).toBe(s);
   });
-  it('repeat mission pass updates mastery and clean list without xp or duplicates', () => {
+  it('a clean repeat pass after an unclean first pass only adds the clean mark', () => {
     const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: false });
     expect(first.reward.xp).toBe(30);
     expect(first.reward.completed).toEqual(['c01-mission-1']);
-    const again = applyMissionResult(first.save, ctx, 'c01-mission-1', { passed: true, clean: true });
+    expect(first.save.progress.cleanMissions).toEqual([]);
+    const again = applyMissionResult(first.save, later, 'c01-mission-1', { passed: true, clean: true });
     expect(again.reward).toEqual(empty);
     expect(again.save.progress.cleanMissions).toEqual(['c01-m-hello']);
-    expect(again.save.progress.mastery['c01.printf']!).toBeGreaterThan(first.save.progress.mastery['c01.printf']!);
+    expect(again.save.progress.mastery).toEqual(first.save.progress.mastery);
     expect(again.save.player.totalXp).toBe(first.save.player.totalXp);
+    expect(again.save.updatedAt).toBe(later.now.toISOString());
     const third = applyMissionResult(again.save, ctx, 'c01-mission-1', { passed: true, clean: true });
-    expect(third.save.progress.cleanMissions).toEqual(['c01-m-hello']);
+    expect(third.save).toBe(again.save);
+    expect(third.reward).toEqual(empty);
+  });
+  it('repeat mission passes give no xp and leave mastery where the first pass put it', () => {
+    const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: true });
+    const mastery = first.save.progress.mastery;
+    let s = first.save;
+    for (let i = 0; i < 10; i++) {
+      const r = applyMissionResult(s, later, 'c01-mission-1', { passed: true, clean: i % 2 === 0 });
+      expect(r.reward).toEqual(empty);
+      expect(r.save).toBe(s);
+      s = r.save;
+    }
+    expect(s.progress.mastery).toEqual(mastery);
+    expect(s.player.totalXp).toBe(first.save.player.totalXp);
   });
   it('repeat boss victory returns the same save; wrong kind is unknown', () => {
     const r = applyBossVictory(fresh(), ctx, 'c01-boss-node');
@@ -133,5 +152,128 @@ describe('game actions: rulings', () => {
     const unknown = applyQuizResult(s, ctx, 'c01-quiz-1', items(['c01-q-zzz'], [true]));
     expect(unknown.save).toBe(s);
     expect(unknown.passed).toBe(false);
+  });
+});
+
+describe('applyQuizResult: quiz set validation', () => {
+  it('one correct answer on the 5-question node does not pass, but is still recorded', () => {
+    const r = applyQuizResult(fresh(), ctx, 'c01-quiz-1', items(['c01-q-t1'], [true]));
+    expect(r.passed).toBe(false);
+    expect(r.reward).toEqual(empty);
+    expect(r.save.player.totalXp).toBe(0);
+    expect(r.save.progress.completedNodes).not.toContain('c01-quiz-1');
+    expect(r.save.progress.quizHistory.seen['c01-q-t1']).toEqual([0]);
+    expect(r.save.progress.mastery['c01.printf']).toBeGreaterThan(0);
+    expect(r.save.review.cards['c01-q-t1']).toMatchObject({ box: 2 });
+  });
+  it('answers to templates that are not in the node change nothing', () => {
+    const b = makeBundle();
+    const outside = ['c02-q-v1', 'c02-q-v2', 'c02-q-v3', 'c02-q-v4'];
+    for (const id of outside) b.templates[id] = { ...b.templates['c01-q-t1']!, id, concepts: ['c02.var'] };
+    const octx = { bundle: b, now };
+    const s = fresh();
+    const four = Array.from({ length: 4 }, () => 'c02-q-v1');
+    const same = applyQuizResult(s, octx, 'c01-quiz-1', items(four, [true, true, true, true]));
+    expect(same).toEqual({ save: s, reward: empty, passed: false });
+    expect(same.save).toBe(s);
+    const distinct = applyQuizResult(s, octx, 'c01-quiz-1', items(outside, [true, true, true, true]));
+    expect(distinct.save).toBe(s);
+    expect(distinct.passed).toBe(false);
+  });
+  it('duplicate answers to one template count once (the first answer is kept)', () => {
+    const r = applyQuizResult(
+      fresh(),
+      ctx,
+      'c01-quiz-1',
+      [{ item: item('c01-q-t1', 2), correct: false }, ...items(ids5, all)],
+    );
+    expect(r.passed).toBe(true);
+    expect(r.reward.xp).toBe(40);
+    expect(r.save.review.cards['c01-q-t1']?.box).toBe(1);
+    expect(r.save.progress.quizHistory.seen['c01-q-t1']).toEqual([2]);
+    const spam = applyQuizResult(fresh(), ctx, 'c01-quiz-1', items(Array.from({ length: 5 }, () => 'c01-q-t1'), all));
+    expect(spam.passed).toBe(false);
+    expect(spam.reward.xp).toBe(0);
+    expect(spam.save.progress.completedNodes).not.toContain('c01-quiz-1');
+  });
+  it('the required count shrinks to the node templates still in the bundle', () => {
+    const b = makeBundle();
+    for (const id of ['c01-q-t4', 'c01-q-t5', 'c01-q-t6']) delete b.templates[id];
+    const r = applyQuizResult(fresh(), { bundle: b, now }, 'c01-quiz-1', items(['c01-q-t1', 'c01-q-t2', 'c01-q-t3'], [true, true, true]));
+    expect(r.passed).toBe(true);
+    expect(r.reward.xp).toBe(30);
+  });
+});
+
+describe('variant recording in review and battle', () => {
+  it('a review answer records the shown variant in quizHistory', () => {
+    const played = applyQuizResult(fresh(), ctx, 'c01-quiz-1', items(ids5, all)).save;
+    const s = ensureDailyQuest(played, ctx);
+    expect(s.review.quest!.templateIds).toContain('c01-q-t1');
+    const r = applyReviewAnswer(s, later, item('c01-q-t1', 3), true);
+    expect(r.save.progress.quizHistory.seen['c01-q-t1']).toEqual([0, 3]);
+    expect(r.save.progress.quizHistory.last['c01-q-t1']).toBe(3);
+    expect(r.save.review.quest!.answered).toEqual(['c01-q-t1']);
+  });
+  it('recordPracticeAnswer records the variant and mastery, not xp or review cards', () => {
+    const played = applyQuizResult(fresh(), ctx, 'c01-quiz-1', items(ids5, all)).save;
+    const r = recordPracticeAnswer(played, later, item('c01-q-t4', 2), false);
+    expect(r.progress.quizHistory.seen['c01-q-t4']).toEqual([0, 2]);
+    expect(r.progress.quizHistory.last['c01-q-t4']).toBe(2);
+    expect(r.progress.mastery['c01.comment']!).toBeLessThan(played.progress.mastery['c01.comment']!);
+    expect(r.progress.mastery['c01.printf']).toBe(played.progress.mastery['c01.printf']);
+    expect(r.review).toEqual(played.review);
+    expect(r.player).toEqual(played.player);
+    expect(r.updatedAt).toBe(later.now.toISOString());
+    const right = recordPracticeAnswer(fresh(), ctx, item('c01-q-t4'), true);
+    expect(right.progress.mastery['c01.comment']).toBe(25);
+    expect(right.player.totalXp).toBe(0);
+    expect(right.review.cards).toEqual({});
+  });
+  it('recordPracticeAnswer ignores unknown templates', () => {
+    const s = fresh();
+    expect(recordPracticeAnswer(s, ctx, item('c01-q-zzz'), true)).toBe(s);
+  });
+});
+
+describe('hints are recorded by step', () => {
+  it('showing step 1 seven times still counts as one hint', () => {
+    let s = fresh();
+    for (let i = 0; i < 7; i++) s = recordHintShown(s, ctx, 'c01-m-hello', 1);
+    expect(s.progress.missionHints['c01-m-hello']).toBe(1);
+    expect(applyMissionResult(s, ctx, 'c01-mission-1', { passed: true, clean: true }).reward.xp).toBe(29);
+  });
+  it('the step is capped at the mission hint count', () => {
+    const s = recordHintShown(fresh(), ctx, 'c01-m-hello', 5);
+    expect(s.progress.missionHints['c01-m-hello']).toBe(2);
+    expect(applyMissionResult(s, ctx, 'c01-mission-1', { passed: true, clean: true }).reward.xp).toBe(23);
+  });
+  it('unknown missions, invalid steps and non-increases return the same save', () => {
+    const s = fresh();
+    expect(recordHintShown(s, ctx, 'c01-m-ghost', 1)).toBe(s);
+    expect(recordHintShown(s, ctx, 'c01-m-hello', 0)).toBe(s);
+    expect(recordHintShown(s, ctx, 'c01-m-hello', -1)).toBe(s);
+    expect(recordHintShown(s, ctx, 'c01-m-hello', 1.5)).toBe(s);
+    expect(recordHintShown(s, ctx, 'c01-m-hello', Number.NaN)).toBe(s);
+    const two = recordHintShown(s, later, 'c01-m-hello', 2);
+    expect(two.progress.missionHints['c01-m-hello']).toBe(2);
+    expect(two.updatedAt).toBe(later.now.toISOString());
+    expect(recordHintShown(two, ctx, 'c01-m-hello', 1)).toBe(two);
+    expect(recordHintShown(two, ctx, 'c01-m-hello', 2)).toBe(two);
+    expect(recordHintShown(two, ctx, 'c01-m-hello', 3)).toBe(two);
+  });
+});
+
+describe('daily quest and content changes', () => {
+  it('completes when a quest template was removed from the content the same day', () => {
+    const s0 = fresh();
+    const s = {
+      ...s0,
+      review: { ...s0.review, quest: { date: '2026-12-06', templateIds: ['c01-q-t1', 'c01-q-gone'], answered: [] } },
+    };
+    const r = applyReviewAnswer(s, ctx, item('c01-q-t1'), true);
+    expect(r.questDone).toBe(true);
+    expect(r.save.review.streak.count).toBe(s.review.streak.count + 1);
+    expect(applyReviewAnswer(s, ctx, item('c01-q-gone'), true).save).toBe(s);
   });
 });
