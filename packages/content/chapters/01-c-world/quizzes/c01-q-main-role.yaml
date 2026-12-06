@@ -31,7 +31,7 @@ variants:
           printf("B\n");
       }
     explain: |
-      `main`에서 `return`을 실행하면 `main`이 끝나고, 그와 함께 프로그램도 끝납니다. 그래서 `return 0;` 아래의 `printf("B\n");`은 실행되지 않고 `A`만 출력됩니다.
+      `return`이 실행되면 그 함수는 그 자리에서 곧바로 끝납니다. 그래서 `return 0;` 아래에 남은 `printf("B\n");`는 실행되지 않고 `A`만 출력됩니다. 끝난 함수가 `main`이므로 프로그램도 여기서 끝납니다.
     options:
       - A만 출력합니다
       - A와 B를 한 줄씩 출력합니다
