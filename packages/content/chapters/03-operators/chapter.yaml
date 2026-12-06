@@ -1,7 +1,6 @@
 id: c03
 order: 3
 title: 계산하기
-draft: true
 concepts:
   - id: c03.arith
     name: 산술 연산자
@@ -90,3 +89,8 @@ nodes:
     title: 공방 설정 비트
     requires: [c03-quiz-bits]
     missionId: c03-m-flags
+  - id: c03-boss-node
+    kind: boss
+    title: 주판알 도깨비
+    requires: [c03-mission-time-split, c03-mission-stock, c03-mission-flags]
+    bossId: c03-boss
