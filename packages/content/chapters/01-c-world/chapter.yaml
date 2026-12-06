@@ -1,7 +1,6 @@
 id: c01
 order: 1
 title: C의 세계로
-draft: true
 concepts:
   - id: c01.structure
     name: 프로그램 구조
@@ -9,6 +8,10 @@ concepts:
     name: printf 출력
   - id: c01.comment
     name: 주석
+  - id: c01.radix
+    name: 2진수와 16진수
+  - id: c01.bits
+    name: 비트와 바이트
 nodes:
   - id: c01-lesson-first-program
     kind: lesson
@@ -34,3 +37,32 @@ nodes:
     title: 자기소개 출력
     requires: [c01-quiz-print]
     missionId: c01-m-intro
+  - id: c01-lesson-numbers
+    kind: lesson
+    title: 수와 비트
+    requires: [c01-quiz-print]
+    file: lessons/02-numbers.md
+  - id: c01-quiz-numbers
+    kind: quiz
+    title: 진법과 비트 연습
+    requires: [c01-lesson-numbers]
+    templateIds:
+      - c01-q-bit-byte
+      - c01-q-binary-value
+      - c01-q-hex-to-dec
+      - c01-q-dec-to-hex
+      - c01-q-byte-range
+      - c01-q-radix-specifier
+      - c01-q-octal-literal
+      - c01-q-byte-bits
+    setSize: 5
+  - id: c01-mission-radix
+    kind: mission
+    title: 진법 출력
+    requires: [c01-quiz-numbers]
+    missionId: c01-m-radix
+  - id: c01-boss-node
+    kind: boss
+    title: 먹물 도깨비
+    requires: [c01-mission-intro, c01-mission-radix]
+    bossId: c01-boss

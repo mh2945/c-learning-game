@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RunRequest, RunResponse } from '@clg/core';
-import { cacheKey, isCacheable, openRunCache } from './cache.ts';
+import { clangArgs } from '@clg/runner';
+import { CACHE_VERSION, cacheKey, isCacheable, openRunCache, regrade, runnerFingerprint } from './cache.ts';
+import { HEADROOM_MS } from './jobs.ts';
 
 const okResp = (): RunResponse => ({
   compile: { ok: true, diagnostics: [], durationMs: 5 },
@@ -25,7 +27,35 @@ describe('cacheKey', () => {
   });
 
   it('key changes with compiler version', () => {
-    expect(cacheKey(req, 'a')).not.toBe(cacheKey(req, 'b'));
+    const fp = runnerFingerprint();
+    expect(cacheKey(req, { ...fp, compiler: 'a' })).not.toBe(cacheKey(req, { ...fp, compiler: 'b' }));
+  });
+
+  it('keys on the clang arguments of both levels, which carry the memory and stack limits', () => {
+    const fp = runnerFingerprint();
+    expect(fp.args).toEqual({ O0: clangArgs('O0'), O2: clangArgs('O2') });
+    expect(cacheKey(req)).toBe(cacheKey(req, fp));
+    expect(cacheKey(req, { ...fp, args: { ...fp.args, O0: [...fp.args.O0, '-Wl,-z,stack-size=1'] } })).not.toBe(cacheKey(req));
+    expect(cacheKey(req, { ...fp, args: { ...fp.args, O2: fp.args.O2.filter((a) => a !== '-Werror') } })).not.toBe(cacheKey(req));
+  });
+});
+
+describe('regrade', () => {
+  const run = (stdout: string, passed: boolean | null, outcome: 'ok' | 'crash' = 'ok') => ({
+    passed, stdout, stderr: '', exitCode: outcome === 'ok' ? 0 : null, outcome, durationMs: 1,
+  });
+
+  it('grades cached test results again with the request tests', () => {
+    const r: RunRequest = { code: 'c', tests: [{ stdin: '', expected: 'hi', mode: 'lenient' }, { stdin: '', expected: 'hi', mode: 'exact' }, { stdin: '', expected: 'hi', mode: 'lenient' }] };
+    const stale: RunResponse = { compile: okResp().compile, results: [run('hi \n', false), run('hi \n', true), run('hi', true, 'crash')] };
+    expect(regrade(r, stale).results.map((x) => x.passed)).toEqual([true, false, false]);
+  });
+
+  it('gives runs without tests passed: null and leaves the rest of the response alone', () => {
+    const stale: RunResponse = { compile: okResp().compile, results: [run('hi', true)] };
+    const out = regrade({ code: 'c' }, stale);
+    expect(out.results[0]).toEqual({ ...stale.results[0], passed: null });
+    expect(out.compile).toBe(stale.compile);
   });
 });
 
@@ -52,6 +82,20 @@ describe('isCacheable', () => {
     };
     expect(isCacheable(r)).toBe(true);
   });
+  it('rejects an executor failure but accepts a crash of the program', () => {
+    const r = okResp();
+    r.results[0] = { ...r.results[0]!, outcome: 'crash', exitCode: null, crashReason: '실행기 오류: 내부 오류가 발생했습니다.' };
+    expect(isCacheable(r)).toBe(false);
+    r.results[0] = { ...r.results[0], crashReason: '0으로 나누었습니다' };
+    expect(isCacheable(r)).toBe(true);
+  });
+  it('rejects a run slow enough to warn about, so the warning is measured again next time', () => {
+    const r = okResp();
+    r.results[0]!.durationMs = HEADROOM_MS + 1;
+    expect(isCacheable(r)).toBe(false);
+    r.results[0]!.durationMs = HEADROOM_MS;
+    expect(isCacheable(r)).toBe(true);
+  });
 });
 
 describe('openRunCache', () => {
@@ -68,7 +112,7 @@ describe('openRunCache', () => {
     const c = openRunCache(file);
     c.set('k', okResp());
     c.save();
-    expect(readFileSync(file, 'utf8')).toContain('"version": 1');
+    expect(readFileSync(file, 'utf8')).toContain(`"version": ${CACHE_VERSION}`);
     expect(openRunCache(file).get('k')).toEqual(okResp());
   });
 
@@ -80,13 +124,13 @@ describe('openRunCache', () => {
 
   it('ignores a different version', () => {
     const file = join(dir, 'c.json');
-    writeFileSync(file, JSON.stringify({ version: 2, entries: { k: okResp() } }));
+    writeFileSync(file, JSON.stringify({ version: CACHE_VERSION + 1, entries: { k: okResp() } }));
     expect(openRunCache(file).get('k')).toBeUndefined();
   });
 
   it('drops entries that fail the schema', () => {
     const file = join(dir, 'c.json');
-    writeFileSync(file, JSON.stringify({ version: 1, entries: { bad: { compile: 1 }, good: okResp() } }));
+    writeFileSync(file, JSON.stringify({ version: CACHE_VERSION, entries: { bad: { compile: 1 }, good: okResp() } }));
     const c = openRunCache(file);
     expect(c.get('bad')).toBeUndefined();
     expect(c.get('good')).toEqual(okResp());
@@ -94,7 +138,7 @@ describe('openRunCache', () => {
 
   it('save writes only entries used this session', () => {
     const file = join(dir, 'c.json');
-    writeFileSync(file, JSON.stringify({ version: 1, entries: { k1: okResp(), k2: okResp() } }));
+    writeFileSync(file, JSON.stringify({ version: CACHE_VERSION, entries: { k1: okResp(), k2: okResp() } }));
     const c = openRunCache(file);
     c.get('k1');
     c.save();

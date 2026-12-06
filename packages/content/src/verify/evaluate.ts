@@ -5,7 +5,8 @@ import { fillOutput } from '../expand/expand.ts';
 import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
 import { cCodeBlocks } from '../source/markdown.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
-import { HEADROOM_MS, fillBlank } from './jobs.ts';
+import { FORBIDDEN_MESSAGE, hasForbiddenDirective } from './forbidden.ts';
+import { HEADROOM_MS, fillBlank, unrunnableReason } from './jobs.ts';
 import { LIMITS } from '@clg/runner';
 
 export interface Evaluation {
@@ -16,8 +17,10 @@ export interface Evaluation {
 
 type Results = ReadonlyMap<string, RunResponse>;
 
-const PRAGMA = /#\s*pragma\b|_Pragma\s*\(/;
-const PRAGMA_MESSAGE = '#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다';
+/** 실행 결과를 보기 전에 거르는 코드 문제: 실행기가 받지 않는 크기(planJobs가 계획하지 않음), 금지된 지시문(P1). */
+function codeProblem(code: string): string | undefined {
+  return unrunnableReason(code) ?? (hasForbiddenDirective(code) ? FORBIDDEN_MESSAGE : undefined);
+}
 
 function need(results: Results, id: string): RunResponse {
   const r = results.get(id);
@@ -85,8 +88,9 @@ function evaluateTemplate(
       r2: need(results, `${prefix}/O2`),
     });
     const judged = (code: string, prefix: string): { stdout: string } | undefined => {
+      const problem = codeProblem(code);
+      if (problem !== undefined) return void error(where, problem);
       const { r0, r2 } = pair(prefix);
-      if (PRAGMA.test(code)) return void error(where, PRAGMA_MESSAGE);
       const b = baseline(r0, r2);
       if ('error' in b) return void error(where, b.error);
       return b;
@@ -107,6 +111,8 @@ function evaluateTemplate(
       if (b === undefined) return;
       for (let j = 0; j < v.options.length; j++) {
         if (j === v.answer) continue;
+        const problem = codeProblem(fillBlank(v.code, v.options[j] as string));
+        if (problem !== undefined) return void error(where, `오답 보기 ${j}번을 채운 코드: ${problem}`);
         if (sameOutput(need(results, `${prefix}/option${j}/O0`), b.stdout)) {
           return void error(where, `오답 보기 "${v.options[j]}"도 같은 출력을 냅니다`);
         }
@@ -121,7 +127,10 @@ function evaluateTemplate(
       });
     } else if (v.type === 'find-bug') {
       const prefix = `${t.id}#${i}`;
-      if (PRAGMA.test(v.fixed) || PRAGMA.test(v.code)) return void error(where, PRAGMA_MESSAGE);
+      const fixedProblem = codeProblem(v.fixed);
+      if (fixedProblem !== undefined) return void error(where, `수정본: ${fixedProblem}`);
+      const buggyProblem = codeProblem(v.code);
+      if (buggyProblem !== undefined) return void error(where, `버그 코드: ${buggyProblem}`);
       const a = v.code.split('\n');
       const f = v.fixed.split('\n');
       const diff = Array.from({ length: Math.max(a.length, f.length) }, (_, n) => n).filter((n) => a[n] !== f[n]);
@@ -168,32 +177,39 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     issues.push({ level, where: file, message });
   };
   const n = m.tests.length;
-  const s0 = need(results, `${m.id}/solution/O0`);
-  const s2 = need(results, `${m.id}/solution/O2`);
-  const st = need(results, `${m.id}/starter/O0`);
 
-  if (PRAGMA.test(m.solution)) {
-    push('error', PRAGMA_MESSAGE);
-  } else if (!judgeMission(s0, n).passed) {
-    if (!s0.compile.ok) {
-      push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
-    } else {
-      const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
-      push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'})`);
-    }
-  } else if (!judgeMission(s2, n).passed) {
-    push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
+  const solutionProblem = codeProblem(m.solution);
+  if (solutionProblem !== undefined) {
+    push('error', `모범답안: ${solutionProblem}`);
   } else {
-    s0.results.forEach((r, k) => {
-      if (r.durationMs > HEADROOM_MS) {
-        push('warning', `테스트 ${k} 실행에 ${Math.round(r.durationMs)}ms가 걸립니다(한계 ${LIMITS.execTimeoutMs}ms의 절반 초과)`);
+    const s0 = need(results, `${m.id}/solution/O0`);
+    const s2 = need(results, `${m.id}/solution/O2`);
+    if (!judgeMission(s0, n).passed) {
+      if (!s0.compile.ok) {
+        push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
+      } else {
+        const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
+        push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'})`);
       }
-    });
+    } else if (!judgeMission(s2, n).passed) {
+      push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
+    } else {
+      s0.results.forEach((r, k) => {
+        if (r.durationMs > HEADROOM_MS) {
+          push('warning', `테스트 ${k} 실행에 ${Math.round(r.durationMs)}ms가 걸립니다(한계 ${LIMITS.execTimeoutMs}ms의 절반 초과)`);
+        }
+      });
+    }
   }
 
-  if (PRAGMA.test(m.starter)) push('error', PRAGMA_MESSAGE);
-  else if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
-  else if (judgeMission(st, n).passed) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
+  const starterProblem = codeProblem(m.starter);
+  if (starterProblem !== undefined) {
+    push('error', `시작 코드: ${starterProblem}`);
+  } else {
+    const st = need(results, `${m.id}/starter/O0`);
+    if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
+    else if (judgeMission(st, n).passed) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
+  }
 
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
@@ -236,9 +252,10 @@ export function evaluate(
       const file = ch.lessonFiles[node.id] ?? ch.file;
       cCodeBlocks(node.body).forEach((block, k) => {
         const where = `${file} 코드 블록 ${k + 1} (${block.line}행)`;
+        const problem = codeProblem(block.code);
+        if (problem !== undefined) return void issues.push({ level: 'error', where, message: problem });
         const r0 = need(results, `${node.id}/block${k}/O0`);
         const r2 = need(results, `${node.id}/block${k}/O2`);
-        if (PRAGMA.test(block.code)) return void issues.push({ level: 'error', where, message: PRAGMA_MESSAGE });
         const b = baseline(r0, r2);
         if ('error' in b) issues.push({ level: 'error', where, message: b.error });
       });

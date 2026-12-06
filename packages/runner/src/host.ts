@@ -24,6 +24,8 @@ const DISPOSED_MESSAGE = '실행기가 종료되었습니다.';
 const EXEC_TIMEOUT_MESSAGE = '실행 시간 제한을 넘었습니다.';
 // Shown instead of the details of an environment failure, which can hold host paths.
 const INTERNAL_ERROR_MESSAGE = '내부 오류가 발생했습니다.';
+// Starts the crashReason of a run the executor itself failed (see executorCrash).
+const EXECUTOR_ERROR_PREFIX = '실행기 오류: ';
 const TIMED_OUT = { outcome: 'timeout', stdout: '', stderr: '', exitCode: null } as const;
 
 // A reply is `unknown` until checked: it crossed a thread boundary.
@@ -186,9 +188,18 @@ function executorCrash(message: string, durationMs: number): ExecOutcome {
     stdout: '',
     stderr: '',
     exitCode: null,
-    crashReason: `실행기 오류: ${message}`,
+    crashReason: `${EXECUTOR_ERROR_PREFIX}${message}`,
     durationMs,
   };
+}
+
+/**
+ * True when a result reports a failure of the executor itself (a worker that could not start, died,
+ * sent a bad reply, or was disposed) rather than of the program it ran. Such a result says nothing
+ * about the program, so callers must not store it as the program's outcome.
+ */
+export function isExecutorFailure(result: Pick<TestRunResult, 'outcome' | 'crashReason'>): boolean {
+  return result.outcome === 'crash' && result.crashReason?.startsWith(EXECUTOR_ERROR_PREFIX) === true;
 }
 
 // Implements CodeRunner on two workers: a reused compiler and an executor that is terminated

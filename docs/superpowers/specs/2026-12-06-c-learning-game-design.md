@@ -3,7 +3,7 @@
 - 작성일: 2026-12-06
 - 상태: 사용자 승인 (인터뷰 + 계획 승인), builder-check 반영 완료 (§13)
 - 관련 ADR: [0001 스택](../../adr/0001-web-react-canvas-monorepo.md), [0002 gcc 실행기](../../adr/0002-local-gcc-runner.md), [0003 저장 방식](../../adr/0003-localstorage-save.md), [0004 WebAssembly 실행기](../../adr/0004-wasm-sandbox-runner.md) (0002 대체)
-- 구현 계획: [M0+M1 기반·core](../plans/2026-12-06-m0-m1-foundation-core.md) (M2 실행기, M3 콘텐츠, M4 웹 계획은 앞 단계 완료 후 실제 인터페이스 기준으로 작성)
+- 구현 계획: [M0+M1 기반·core](../plans/2026-12-06-m0-m1-foundation-core.md), [M2 WebAssembly 실행기](../plans/2026-12-06-m2-wasm-runner.md), [M3 콘텐츠 파이프라인 + 1장](../plans/2026-12-06-m3-content.md) (M4 웹 계획은 앞 단계 완료 후 실제 인터페이스 기준으로 작성)
 
 ## 1. 의도와 이유
 
@@ -67,11 +67,12 @@ apps/web          Vite + React + TS (127.0.0.1:5173, strictPort)
 packages/runner   C → wasm 컴파일(clang WebAssembly)·샌드박스 실행. 브라우저 Web Worker와 Node 공용
 packages/core     순수 TS 게임 로직 (React·Node API 의존 없음)
 packages/content  챕터 YAML/Markdown → 빌드 시 JSON 번들 + zod 검증
-tools/            verify-content, verify-originality, PDF 목차 추출
+                  src/cli: 검증 CLI (verify:content, build:content, verify:originality)
+tools/.reference/ 참고 PDF에서 추출한 텍스트 캐시 (verify:originality 전용, gitignore)
 docs/             설계 문서, ADR, curriculum.md
 ```
 
-의존 방향: `web → core, content, runner` / `runner → core` (출력 비교 함수와 와이어 스키마 공유) / `content(검증 스크립트) → core, runner`. core는 어디에도 의존하지 않는다.
+의존 방향: `web → core, content, runner` / `runner → core` (출력 비교 함수와 와이어 스키마 공유) / `content(검증 CLI) → core, runner`. core는 어디에도 의존하지 않는다. 검증 CLI는 워크스페이스 안(`packages/content/src/cli/`)에 두어 typecheck·test·의존성 선언을 함께 받는다. PDF 목차 추출 도구는 M5로 미룬다.
 
 ### 5.1 core 모듈
 
@@ -215,6 +216,23 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 - 객관식 개념 문항에는 `options`, `answer`, `source`(cppreference 또는 C11 조항 링크, **필수**)를 둔다. 보기 순서는 실행할 때 섞는다.
 - 빈칸 채우기와 버그 찾기도 같은 템플릿 방식으로 쓸 수 있다.
 
+**정한 소스 형식 (M3)**
+
+- 파일 배치
+  - 템플릿과 미션은 파일 하나에 하나씩 둔다: `quizzes/<id>.yaml`, `missions/<id>.yaml`. 보스는 `boss.yaml` 하나다.
+  - 레슨 노드는 `chapter.yaml`에서 `file: lessons/<이름>.md`로 본문을 가리킨다.
+  - `chapter.yaml`에 `draft: true`가 있으면 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛴다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 여러 작업에 나눠 쓰는 장을 위한 것이고, 장을 완성하면 지운다.
+- 템플릿 언어
+  - 매개변수: `int: [min, max]` 또는 `pick: [...]`
+  - 자리표시자: `{{name}}`, `{{name:hex}}`, `{{name:bin}}`, `{{output}}`
+  - `constraints`는 직접 만든 안전한 식 평가기로 계산한다(C 정수 의미). `eval`이나 `new Function`은 쓰지 않는다. 콘텐츠 PR이 빌드 머신에서 JS를 실행할 수 없어야 하기 때문이다.
+  - 문항 종류별 필드: 객관식은 변형(`prompt`·`options`·`answer`)을 2개 이상 직접 쓴다. 빈칸 채우기는 `template`에 `____`를 정확히 1번 두고 `options`·`answer`를 둔다. 버그 찾기는 버그 코드 `template`과 수정본 `fixed`를 둔다.
+- 정답은 사람이 쓰지 않는다
+  - 출력 예측의 `expected`는 `-O0` 실행의 stdout이다.
+  - 빈칸 채우기의 목표 출력(`{{output}}`)은 정답 보기를 넣은 프로그램의 출력이다.
+  - 버그 찾기의 `bugLine`은 버그 코드와 수정본에서 유일하게 다른 줄이다.
+  - 사람이 쓰는 정답은 미션 테스트의 `expected`뿐이고, 모범답안이 이를 맞혀야 한다.
+
 ### 8.2 MVP 커리큘럼 (주제만, 본문은 새로 작성)
 
 | 장 | 개념 (예) |
@@ -230,14 +248,15 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 - 레슨 2~3개
 - 퀴즈 노드 2개 이상. 각 노드는 4~5문항 세트로, 문항 템플릿 8개 이상에서 뽑고 4종을 섞는다. 코드형 템플릿은 변형 6개 이상을 만든다.
 - 미션 2개 이상, 보스 1개
-- 개념마다 문항 템플릿 3개 이상 상세 매핑은 `docs/curriculum.md`에 쓴다.
+- 개념마다 문항 템플릿 3개 이상. 상세 매핑은 [`docs/curriculum.md`](../../curriculum.md)에 쓴다.
 
 ### 8.3 검증 (커밋 전 관문)
 
 - **`verify:content`**: 게임과 같은 core `grading` 함수로 판정한다.
-  - 미션: 모범답안은 모든 테스트를 통과하고, 시작 코드는 최소 1개에서 실패해야 한다.
-  - 버그 찾기: 버그 코드는 실패하고 수정본은 통과해야 한다. 빈칸 채우기: 정답은 통과하고 오답 보기는 최소 1개 실패해야 한다.
-  - 출력 예측: `-O0`과 `-O2 -Werror`로 각각 컴파일해 두 번 실행한다. 결과가 다르면 미정의 동작으로 보고 실패 처리한다. 3장 오버플로 문제는 unsigned나 명시적 캐스트만 쓴다.
+  - 미션: 모범답안은 모든 테스트를 통과해야 한다. 시작 코드는 컴파일돼야 하고(컴파일되지 않으면 미션 첫 화면부터 막힌다) 최소 1개 테스트에서 실패해야 한다.
+  - 버그 찾기: 버그 코드는 실패하고 수정본은 통과해야 한다. 빈칸 채우기: 정답은 통과하고 오답 보기는 **모두** 실패해야 한다. 정답이 둘인 문항은 "틀린 정답"(반목표)이기 때문이다.
+  - `-O0`과 `-O2 -Werror` 비교: 코드형 변형마다 기준 프로그램(출력 예측 코드, 빈칸 채우기 정답 프로그램, 버그 찾기 수정본)과 미션 모범답안, 레슨의 `c` 코드 블록을 두 수준으로 각각 컴파일해 실행한다. 오답 보기, 버그 코드, 시작 코드는 `-O0`으로만 실행한다. 결과가 다르면 미정의 동작으로 보고 실패 처리한다. `-O2 -Werror` 컴파일 실패(경고)도 오류다. 경고가 나는 예제는 학습용으로 부적절하다. 3장 오버플로 문제는 unsigned나 명시적 캐스트만 쓴다.
+  - 콘텐츠 코드에는 `#pragma`와 `_Pragma`를 쓸 수 없다. 경고·미정의 동작 검사(`-O2 -Werror`)를 끌 수 있기 때문이다. 같은 이유로 줄 표시 지시문(`#line`, `# 1 "x.h"`처럼 `#` 뒤에 숫자가 오는 GNU 줄 표시)과 토큰 붙이기 `##`(`_Pragma`를 조각으로 이어 만들 수 있다)도 쓸 수 없다. 원문과 함께, 줄 잇기(역슬래시+줄바꿈)를 없애고 주석과 문자열·문자 상수의 내용을 지우고 `%:` 표기를 `#`로 바꾼 사본도 검사하므로 `%:pragma`, `#/**/pragma`, 줄 잇기로 나눈 `#pra`+`gma`처럼 숨긴 지시문도 걸린다. 오답 보기를 채운 프로그램, 버그 코드, 시작 코드도 같은 검사를 받는다.
   - 템플릿 변형: 시드를 고정해 변형을 생성한다.
     - 각 변형에 위의 검사(정답 계산, `-O0`과 `-O2` 비교)를 모두 적용한다.
     - `constraints`를 만족하지 않는 조합은 버린다.
@@ -246,7 +265,11 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
   - 개념 문항(코드 없는 객관식): 컴파일로 검증할 수 없다. 대신 `source` 근거 링크가 없으면 실패 처리하고, 새로 추가된 문항은 PR 리뷰에서 `ecc:cpp-reviewer`가 근거와 대조한다.
   - 구조: 해금 그래프에 순환이 없고 모든 노드에 도달할 수 있어야 한다. 참조 ID가 모두 존재하고 개념별 복습 문항이 3개 이상이어야 한다.
   - 결과는 콘텐츠 해시로 캐싱하고 병렬로 실행한다.
-- **`verify:originality`**: 우리 콘텐츠와 책 텍스트(`pdftotext`로 추출, gitignore)를 공백을 정규화한 뒤 30자 창 단위로 비교해 겹치는 부분을 보고한다. 코드 관용구(`#include <stdio.h>` 등)는 제외한다.
+- **`verify:originality`**: 우리 콘텐츠와 책 텍스트(`pdftotext -enc UTF-8`로 추출해 `tools/.reference/`에 캐시, gitignore)를 정규화한 뒤 30자 창 단위로 비교해 겹치는 부분을 보고한다. 보고는 콘솔에만 내고 우리 텍스트의 일치 구간만 보여 준다.
+  - 정규화: NFKC + 소문자 + 공백 전부 제거. PDF 추출 텍스트는 띄어쓰기를 믿을 수 없기 때문이다.
+  - 코드 관용구 줄(`#include <stdio.h>` 등)은 지우지 않고 창이 넘지 못하는 경계로 바꾼다. 지우고 앞뒤를 이어 붙이면 없던 일치가 생기기 때문이다.
+  - PDF는 `--pdf` → 저장소 루트 → 메인 체크아웃 루트(`git rev-parse --git-common-dir`의 부모) 순서로 찾는다.
+  - 축소 모드: 쓸 수 있는 PDF가 하나도 없으면(파일 없음, `pdftotext` 없음, 추출 텍스트 10000자 미만) 경고하고 건너뛴다(exit 0). PDF가 없는 기여자의 클론에서도 다른 검사를 막지 않기 위해서다. `--require`를 주면 건너뛰거나 PDF 일부만 쓸 수 있을 때 exit 1이다. 콘텐츠 작업은 `--require`로 돌린다.
 
 ## 9. 저장 (ADR-0003)
 

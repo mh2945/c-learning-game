@@ -1,0 +1,27 @@
+id: c01-q-radix-specifier
+type: fill-blank
+concepts: [c01.radix, c01.printf]
+prompt: |
+  빈칸에 알맞은 것을 넣어 프로그램이 아래와 같이 출력하게 하려고 합니다. 빈칸에 알맞은 것은 무엇입니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `%d`는 10진수, `%x`는 16진수, `%o`는 8진수로 수를 찍습니다. 이 프로그램의 값을 `%d`로 찍으면 결과는 `{{a}}`, `%x`로 찍으면 `{{a:hex}}`입니다. `%o`로 찍으면 8마다 자리가 올라가는 8진수가 나옵니다. 세 결과가 모두 다르고, 목표 출력을 내는 것은 `{{good}}`입니다. 값 뒤의 `u`는 `%x`와 `%o`가 받는 부호 없는 정수라는 표시입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("____\n", {{a}}u);
+      return 0;
+  }
+params:
+  a: { int: [16, 127] }
+  good: { pick: ['%x', '%o'] }
+  bad: { pick: ['%x', '%o'] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', '%d']
+answer: 0
+variants: 8

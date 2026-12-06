@@ -106,6 +106,28 @@ describe('runJobs', () => {
     expect(out.results.size).toBe(5);
   });
 
+  it('grades a cached mission result again instead of trusting its stored passed flags', async () => {
+    const mission: RunRequest = { code: 'm', tests: [{ stdin: '', expected: 'hi', mode: 'lenient' }] };
+    const stored: RunResponse = { ...resp(), results: [{ ...resp().results[0]!, stdout: 'bye\n', passed: true }] };
+    const out = await runJobs([{ id: 'm', req: mission }], {
+      concurrency: 1,
+      cache: memCache({ [cacheKey(mission)]: stored }),
+      createRunner: () => new FakeRunner(async () => resp()),
+    });
+    expect(out.cached).toBe(1);
+    expect(out.results.get('m')?.results[0]?.passed).toBe(false);
+  });
+
+  it('does not cache executor failures', async () => {
+    const cache = memCache();
+    const broken: RunResponse = {
+      ...resp(),
+      results: [{ ...resp().results[0]!, outcome: 'crash', exitCode: null, crashReason: '실행기 오류: 내부 오류가 발생했습니다.' }],
+    };
+    await runJobs([{ id: 'x', req: req('x') }], { concurrency: 1, cache, createRunner: () => new FakeRunner(async () => broken) });
+    expect(cache.sets).toEqual([]);
+  });
+
   it('does not cache timeouts', async () => {
     const cache = memCache();
     await runJobs(
