@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { z } from 'zod';
 import { loadContent } from '../source/load.ts';
 import { formatIssues } from '../report.ts';
 import { collectTextUnits } from '../originality/units.ts';
@@ -11,6 +12,7 @@ const root = new URL('../../../../', import.meta.url);
 const rootPath = (rel: string): string => fileURLToPath(new URL(rel, root));
 
 function main(): number {
+  z.config(z.locales.ko());
   const { values } = parseArgs({
     options: {
       pdf: { type: 'string', multiple: true, default: [] },
