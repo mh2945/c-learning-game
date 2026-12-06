@@ -29,6 +29,18 @@ describe('createNodeRunner (real worker_threads + clang)', () => {
     expect(again.results).toMatchObject([{ outcome: 'ok', stdout: 'hello\n', exitCode: 0 }]);
   });
 
+  it('reports a misspelled main as a compile error instead of running it', async () => {
+    const res = await runner.run({
+      code: '#include <stdio.h>\nint mian(void){ puts("hello"); return 0; }\n',
+      tests: [{ stdin: '', expected: 'hello', mode: 'lenient' }],
+    });
+    expect(res.compile.ok).toBe(false);
+    expect(res.compile.diagnostics).toContainEqual(
+      expect.objectContaining({ message: 'undefined symbol: main', hint: expect.stringContaining('main 함수가 없습니다') }),
+    );
+    expect(res.results).toEqual([]);
+  });
+
   it('reports the bundled compiler version', async () => {
     await expect(runner.health()).resolves.toEqual({ ok: true, compiler: 'clang 22.0.0-git20695-13' });
   });

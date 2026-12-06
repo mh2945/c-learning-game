@@ -445,6 +445,7 @@ describe('worker replies are checked before use', () => {
     ['an unknown outcome', { outcome: 'pwned' }],
     ['a non-string stdout', { stdout: 42 }],
     ['a negative duration', { durationMs: -1 }],
+    ['stdout past the output limit', { stdout: 'x'.repeat(65_537) }],
   ])('maps an executor reply with %s to an executor error', async (_name, patch) => {
     f.onExec = (msg) => ({ type: 'executed', id: msg.id, result: { ...okResult, ...patch } }) as unknown as FromExecutor;
     const res = await runner.run({ code: CODE, tests: [testCase('hello')] });
@@ -486,6 +487,8 @@ describe('worker replies are checked before use', () => {
     ['diagnostics that are not a list', { diagnostics: 'oops' }],
     ['a diagnostic with an unknown severity', { diagnostics: [{ line: 1, column: 1, severity: 'fatal', message: 'x' }] }],
     ['a missing ok flag', { ok: undefined }],
+    ['more than 100 diagnostics', { diagnostics: Array(101).fill({ line: 1, column: 1, severity: 'warning', message: 'x' }) }],
+    ['a diagnostic message past 500 characters', { diagnostics: [{ line: 1, column: 1, severity: 'warning', message: 'x'.repeat(501) }] }],
   ])('maps a compiler reply with %s to a compiler error', async (_name, patch) => {
     f.onCompile = (msg) =>
       ({

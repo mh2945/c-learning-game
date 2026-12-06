@@ -6,6 +6,8 @@ export const LIMITS = {
   outputLimitBytes: 65_536,
   maxMemoryBytes: 67_108_864,
   stackSizeBytes: 1_048_576,
+  // Compiler stderr kept for parsing; the rest is dropped inside the compiler worker.
+  compileStderrMaxChars: 65_536,
 } as const;
 
 export const CLANG_PACKAGE_VERSION = '22.0.0-git20695-13';
