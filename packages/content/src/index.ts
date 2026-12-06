@@ -15,3 +15,5 @@ export {
 export type { BossSource, ChapterSource, MissionSource, NodeSource, ParamSpec, TemplateSource } from './source/schema.ts';
 export { cCodeBlocks, findRawHtml, proseLength } from './source/markdown.ts';
 export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
+export { loadContent } from './source/load.ts';
+export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
