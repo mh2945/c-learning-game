@@ -1,0 +1,25 @@
+id: c02-boss
+name: 빈 상자 귀신
+hp: 90
+attack: 20
+templateIds:
+  - c02-q-identifier
+  - c02-q-init-value
+  - c02-q-reassign
+  - c02-q-int-args
+  - c02-q-copy-value
+  - c02-q-arg-order
+  - c02-q-wrong-variable
+  - c02-q-redeclare
+  - c02-q-type-choice
+  - c02-q-specifier-match
+  - c02-q-char-code
+  - c02-q-precision
+  - c02-q-float-double
+  - c02-q-char-specifier
+  - c02-q-precision-bug
+  - c02-q-char-quote
+finisherMissionId: c02-m-boss-ledger
+reward:
+  title: 변수 상자지기
+  cosmetic: null

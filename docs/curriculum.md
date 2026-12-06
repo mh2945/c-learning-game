@@ -9,7 +9,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 장 | 제목 | 개념 | 상태 |
 |---|---|---|---|
 | 1 | C의 세계로 | 프로그램 구조, `printf`, 주석, 2진수·16진수, 비트·바이트 | M3 완성 |
-| 2 | 변수 | 선언·초기화, `int/char/float/double`, 서식 지정자 | M5 |
+| 2 | 변수 | 선언·초기화, `int/char/float/double`, 서식 지정자 | M5 완성 |
 | 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 |
 | 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 |
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 |
@@ -72,3 +72,60 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c01-m-boss-banner`(보스 전용, 어느 미션 노드도 쓰지 않는다): 주석 속에 갇힌 `printf` 한 줄을 꺼내고, `\\`·`\"`·`%%`로 역슬래시·큰따옴표·퍼센트 기호가 든 다섯 줄 현수막을 출력한다
 - 보상: 칭호 "첫 출력의 개척자", 외형 `cape-red`
+
+## 2장 변수 (`c02`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c02.declare` | 변수 선언과 초기화 |
+| `c02.int` | 정수형 int |
+| `c02.char` | 문자형 char |
+| `c02.real` | 실수형 float·double |
+| `c02.format` | 서식 지정자 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c01-boss-node<br/>1장 보스: 먹물 도깨비"] --> L1["c02-lesson-variables<br/>레슨: 변수 만들기"]
+  L1 --> Q1["c02-quiz-variables<br/>퀴즈: 변수 연습"]
+  Q1 --> M1["c02-mission-profile<br/>미션: 견습생 명부"]
+  Q1 --> L2["c02-lesson-types<br/>레슨: 자료형과 서식 지정자"]
+  L2 --> Q2["c02-quiz-types<br/>퀴즈: 자료형 연습"]
+  Q2 --> M2["c02-mission-receipt<br/>미션: 활자 주문서"]
+  M1 --> B["c02-boss-node<br/>보스: 빈 상자 귀신"]
+  M2 --> B
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c02-lesson-variables` | 레슨 | `c01-boss-node` | `lessons/01-variables.md`: 선언과 초기화, 변수 이름 규칙, 다시 대입하기, `int`와 `%d` |
+| `c02-quiz-variables` | 퀴즈 (5문항 세트) | `c02-lesson-variables` | 템플릿 8개: `c02-q-identifier`, `c02-q-init-value`, `c02-q-reassign`, `c02-q-int-args`, `c02-q-copy-value`, `c02-q-arg-order`, `c02-q-wrong-variable`, `c02-q-redeclare` |
+| `c02-mission-profile` | 미션 | `c02-quiz-variables` | `c02-m-profile`: `int` 변수 셋으로 견습생 명부를 찍고, 한 변수에 새 값을 대입해 다시 찍기 |
+| `c02-lesson-types` | 레슨 | `c02-quiz-variables` | `lessons/02-types.md`: `char`와 문자 코드, `float`·`double`, `%c`·`%f`·`%.Nf`·`%e`, 형에 맞는 서식 지정자 |
+| `c02-quiz-types` | 퀴즈 (5문항 세트) | `c02-lesson-types` | 템플릿 8개: `c02-q-type-choice`, `c02-q-specifier-match`, `c02-q-char-code`, `c02-q-precision`, `c02-q-float-double`, `c02-q-char-specifier`, `c02-q-precision-bug`, `c02-q-char-quote` |
+| `c02-mission-receipt` | 미션 | `c02-quiz-types` | `c02-m-receipt`: `char` 등급, `int` 수량, `double` 단가를 `%c`·`%d`·`%.2f`로 찍는 주문서 |
+| `c02-boss-node` | 보스 | `c02-mission-profile`, `c02-mission-receipt` | `c02-boss`: 아래 "보스" 참고 |
+
+두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다.
+
+### 개념 → 문항 템플릿 매핑
+
+템플릿 하나가 개념 여러 개를 가질 수 있으므로 같은 템플릿이 여러 줄에 나온다.
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c02.declare` | `c02-q-identifier` (객관식), `c02-q-init-value` (객관식), `c02-q-reassign` (출력 예측), `c02-q-copy-value` (출력 예측), `c02-q-wrong-variable` (버그 찾기), `c02-q-redeclare` (버그 찾기) | 6 | `c02-m-profile`, `c02-m-boss-ledger` |
+| `c02.int` | `c02-q-reassign` (출력 예측), `c02-q-int-args` (출력 예측), `c02-q-copy-value` (출력 예측), `c02-q-arg-order` (빈칸 채우기), `c02-q-wrong-variable` (버그 찾기) | 5 | `c02-m-profile`, `c02-m-boss-ledger` |
+| `c02.char` | `c02-q-type-choice` (객관식), `c02-q-char-code` (출력 예측), `c02-q-char-specifier` (빈칸 채우기), `c02-q-char-quote` (버그 찾기) | 4 | `c02-m-receipt`, `c02-m-boss-ledger` |
+| `c02.real` | `c02-q-type-choice` (객관식), `c02-q-precision` (출력 예측), `c02-q-float-double` (출력 예측), `c02-q-precision-bug` (버그 찾기) | 4 | `c02-m-receipt`, `c02-m-boss-ledger` |
+| `c02.format` | `c02-q-specifier-match` (객관식), `c02-q-char-code` (출력 예측), `c02-q-precision` (출력 예측), `c02-q-float-double` (출력 예측), `c02-q-char-specifier` (빈칸 채우기), `c02-q-precision-bug` (버그 찾기) | 6 | `c02-m-receipt`, `c02-m-boss-ledger` |
+
+### 보스
+
+- `c02-boss` 빈 상자 귀신: hp 90, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
+- 필살기 미션 `c02-m-boss-ledger`(보스 전용, 어느 미션 노드도 쓰지 않는다): 시작 코드에 남은 `int` 변수 옆에 `char`·`float`·`double` 변수를 다시 만들어 네 자료형을 모두 쓰고, `%d`·`%c`·`%.1f`·`%f`·`%e` 다섯 서식 지정자와 `%%`로 장부 다섯 줄을 출력한다
+- 보상: 칭호 "변수 상자지기"(외형 없음)
