@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { RUN_LIMITS } from '@clg/core';
 import type { Chapter, MissionId, RunResponse, TemplateId } from '@clg/core';
 import type { DraftVariant, ExpandedTemplate } from '../expand/expand.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { MissionSource } from '../source/schema.ts';
 import { evaluate } from './evaluate.ts';
+import { FORBIDDEN_MESSAGE } from './forbidden.ts';
 import { planJobs } from './jobs.ts';
+
+const MAX = RUN_LIMITS.codeMaxChars;
 
 const compile = { ok: true, diagnostics: [], durationMs: 1 };
 const res = (stdout: string, exitCode = 0, durationMs = 5) => ({
@@ -101,9 +105,16 @@ describe('predict-output', () => {
   it('rejects #pragma in the code', () => {
     const code = '#pragma clang diagnostic ignored "-Wall"\nint main(void){return 0;}';
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(code)]), () => ok('1\n'));
-    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+    expect(msgs(e)).toEqual([FORBIDDEN_MESSAGE]);
     expect(e.issues[0]?.where).toContain('변형 0 (a=5)');
     expect(e.templates[T('t-p')]).toBeUndefined();
+  });
+
+  it('reports empty and oversized code at its variant instead of running it', () => {
+    const big = 'x'.repeat(MAX + 1);
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(''), predict(big, 6)]), () => ok('1\n'));
+    expect(msgs(e)).toEqual(['코드가 비어 있습니다', `코드가 ${MAX}자를 넘습니다(${MAX + 1}자)`]);
+    expect(e.issues.map((i) => i.where)).toEqual(['t-p.yaml 변형 0 (a=5)', 't-p.yaml 변형 1 (a=6)']);
   });
 });
 
@@ -134,6 +145,29 @@ describe('fill-blank', () => {
     const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb(), fb()]), byId(ok('6\n')));
     expect(msgs(e, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
   });
+
+  it('rejects a pragma brought in by the answer option', () => {
+    const v = { ...fb(['%:pragma clang diagnostic ignored "-Wall"', '/* */']), code: '____\nint main(void){return 0;}' };
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [v]), byId(ok('6\n')));
+    expect(msgs(e)).toEqual([FORBIDDEN_MESSAGE]);
+    expect(e.templates[T('t-f')]).toBeUndefined();
+  });
+
+  it('rejects a pragma brought in by a wrong option', () => {
+    const v = { ...fb(['/* */', '#pragma once']), code: '____\nint main(void){return 0;}' };
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [v]), byId(ok('6\n')));
+    expect(msgs(e)).toEqual([`오답 보기 1번을 채운 코드: ${FORBIDDEN_MESSAGE}`]);
+  });
+
+  it('reports filled programs longer than the runner accepts at their variant', () => {
+    const code = `${'x'.repeat(MAX - 10)}____`;
+    const long = 'y'.repeat(20);
+    const wrong = run(emptyContent(), tpl('t-f', 'fill-blank', [{ ...fb(['1', long]), code }]), byId(ok('6\n')));
+    expect(msgs(wrong)).toEqual([`오답 보기 1번을 채운 코드: 코드가 ${MAX}자를 넘습니다(${MAX + 10}자)`]);
+    const answer = run(emptyContent(), tpl('t-f', 'fill-blank', [{ ...fb([long, '1']), code }]), byId(ok('6\n')));
+    expect(msgs(answer)).toEqual([`코드가 ${MAX}자를 넘습니다(${MAX + 10}자)`]);
+    expect(answer.issues[0]?.where).toBe('t-f.yaml 변형 0 (a=5)');
+  });
 });
 
 describe('find-bug', () => {
@@ -161,6 +195,15 @@ describe('find-bug', () => {
     const v = fx('a\nbad', 'a\ngood');
     expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(ok('3\n'))))[0]).toContain('같은 출력');
     expect(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(cfail('x'))).issues).toEqual([]);
+  });
+
+  it('rejects a pragma in the fixed program or in the buggy code', () => {
+    const inBoth = fx('%:pragma clang diagnostic ignored "-Wall"\nbad', '%:pragma clang diagnostic ignored "-Wall"\ngood');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [inBoth]), byId(ok('9\n'))))).toEqual([`수정본: ${FORBIDDEN_MESSAGE}`]);
+    const inFixed = fx('int a;\nbad', 'int a;\n#/**/pragma once');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [inFixed]), byId(ok('9\n'))))).toEqual([`수정본: ${FORBIDDEN_MESSAGE}`]);
+    const inBuggy = fx('#pra\\\ngma once\nbad', 'int a;\nint b;\ngood');
+    expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [inBuggy]), byId(ok('9\n'))))).toEqual([`버그 코드: ${FORBIDDEN_MESSAGE}`]);
   });
 });
 
@@ -226,8 +269,25 @@ describe('missions', () => {
 
   it('rejects _Pragma in the solution', () => {
     const e = run(mission('_Pragma("clang diagnostic ignored \\"-Wall\\"")'), {}, good);
-    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+    expect(msgs(e)).toEqual([`모범답안: ${FORBIDDEN_MESSAGE}`]);
     expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+
+  it('rejects a line marker in the starter', () => {
+    const c = mission();
+    const m = c.missions['c01-m-a' as MissionId] as Located<MissionSource>;
+    m.value = { ...m.value, starter: '# 1 "x.h" 1 3\nint main(void){return 0;}' };
+    const e = run(c, {}, good);
+    expect(msgs(e)).toEqual([`시작 코드: ${FORBIDDEN_MESSAGE}`]);
+    expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+
+  it('reports an empty starter or solution instead of running it', () => {
+    const c = mission('');
+    const m = c.missions['c01-m-a' as MissionId] as Located<MissionSource>;
+    m.value = { ...m.value, starter: '' };
+    const e = run(c, {}, good);
+    expect(msgs(e)).toEqual(['모범답안: 코드가 비어 있습니다', '시작 코드: 코드가 비어 있습니다']);
   });
 });
 
@@ -252,7 +312,22 @@ describe('lesson blocks', () => {
 
   it('rejects "#  pragma once" in a block', () => {
     const e = run(lesson('```c\n#  pragma once\nint a;\n```\n'), {}, () => ok('1'));
-    expect(msgs(e)).toEqual(['#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다']);
+    expect(msgs(e)).toEqual([FORBIDDEN_MESSAGE]);
+  });
+
+  it('rejects a pragma hidden by a line splice in a block', () => {
+    const e = run(lesson('```c\n#pra\\\ngma once\nint a;\n```\n'), {}, () => ok('1'));
+    expect(msgs(e)).toEqual([FORBIDDEN_MESSAGE]);
+    expect(e.issues[0]?.where).toBe('01-x/lessons/a.md 코드 블록 1 (1행)');
+  });
+
+  it('reports an empty or oversized block at its location instead of running it', () => {
+    const big = 'x'.repeat(MAX + 1);
+    const e = run(lesson(`\`\`\`c\n\`\`\`\n\n\`\`\`c\n${big}\n\`\`\`\n`), {}, () => ok('1'));
+    expect(e.issues).toEqual([
+      { level: 'error', where: '01-x/lessons/a.md 코드 블록 1 (1행)', message: '코드가 비어 있습니다' },
+      { level: 'error', where: '01-x/lessons/a.md 코드 블록 2 (4행)', message: `코드가 ${MAX}자를 넘습니다(${MAX + 1}자)` },
+    ]);
   });
 });
 

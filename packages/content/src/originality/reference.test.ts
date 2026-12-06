@@ -70,6 +70,31 @@ describe('loadReferenceText', () => {
     expect(readdirSync(cacheDir)).toEqual([]);
   });
 
+  it('never has a partial extraction at the cache path, so a killed run leaves nothing to trust', () => {
+    const { pdf, cacheDir } = setup();
+    const cachedDuringExtraction: string[][] = [];
+    const killed = (_pdf: string, out: string): void => {
+      writeFileSync(out, longText.slice(0, longText.length / 2));
+      cachedDuringExtraction.push(readdirSync(cacheDir).filter((f) => f.endsWith('.txt')));
+      throw Object.assign(new Error('Command failed: pdftotext'), { signal: 'SIGTERM' });
+    };
+    const result = loadReferenceText(pdf, { cacheDir, extract: killed });
+    expect('unavailable' in result && result.unavailable).toContain('텍스트 추출에 실패했습니다');
+    expect(cachedDuringExtraction).toEqual([[]]);
+    expect(readdirSync(cacheDir)).toEqual([]);
+
+    const extract = writer(longText);
+    expect(loadReferenceText(pdf, { cacheDir, extract })).toEqual({ text: longText });
+    expect(extract).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports an extractor that wrote nothing as a failed extraction', () => {
+    const { pdf, cacheDir } = setup();
+    const result = loadReferenceText(pdf, { cacheDir, extract: () => undefined });
+    expect(result).toEqual({ unavailable: '텍스트 추출에 실패했습니다: 결과 파일이 없습니다' });
+    expect(readdirSync(cacheDir)).toEqual([]);
+  });
+
   it('reports ENOENT from the extractor as pdftotext missing', () => {
     const { pdf, cacheDir } = setup();
     const extract = (): void => {

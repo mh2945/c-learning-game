@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { RUN_LIMITS } from '@clg/core';
 import type { Chapter, MissionId, TemplateId } from '@clg/core';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { MissionSource } from '../source/schema.ts';
-import { HEADROOM_MS, planJobs } from './jobs.ts';
+import { HEADROOM_MS, planJobs, unrunnableReason } from './jobs.ts';
 
 const tid = (s: string): TemplateId => s as TemplateId;
 
@@ -91,5 +92,32 @@ describe('planJobs', () => {
 
   it('uses half the exec limit as headroom', () => {
     expect(HEADROOM_MS).toBe(1000);
+  });
+
+  it('plans no run for code the runner would reject (empty or over RUN_LIMITS.codeMaxChars)', () => {
+    const content = contentFixture();
+    const chapter = content.chapters[0]!.chapter;
+    (chapter.nodes[0] as { body: string }).body = '```c\n```\n\n```c\nint x;\n```\n';
+    const m = content.missions['c01-m-a' as MissionId]!;
+    m.value = { ...m.value, starter: '' };
+    const expanded = expandedFixture();
+    const fill = expanded[tid('c01-q-f')]!.value.variants[0] as Extract<ExpandedTemplate['variants'][number], { type: 'fill-blank' }>;
+    fill.options = ['A', 'x'.repeat(RUN_LIMITS.codeMaxChars), 'C'];
+    const ids = planJobs(content, expanded).map((j) => j.id);
+    expect(ids).not.toContain('c01-lesson-a/block0/O0');
+    expect(ids).toContain('c01-lesson-a/block1/O0');
+    expect(ids).not.toContain('c01-m-a/starter/O0');
+    expect(ids).not.toContain('c01-q-f#0/option1/O0');
+    expect(ids).toContain('c01-q-f#0/option2/O0');
+  });
+});
+
+describe('unrunnableReason', () => {
+  it('names empty and oversized code and accepts the rest', () => {
+    expect(unrunnableReason('')).toBe('코드가 비어 있습니다');
+    expect(unrunnableReason('x'.repeat(RUN_LIMITS.codeMaxChars))).toBeUndefined();
+    expect(unrunnableReason('x'.repeat(RUN_LIMITS.codeMaxChars + 1))).toBe(
+      `코드가 ${RUN_LIMITS.codeMaxChars}자를 넘습니다(${RUN_LIMITS.codeMaxChars + 1}자)`,
+    );
   });
 });

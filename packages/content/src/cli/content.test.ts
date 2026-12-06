@@ -45,4 +45,12 @@ describe('content CLI', () => {
     const parsed = contentBundleSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
     expect(parsed.chapters).toEqual([]);
   });
+
+  it('says so when a failed build writes no bundle', () => {
+    const out = join(tmp, 'failed', 'b.json');
+    const r = run(['build', '--chapters', join(tmp, 'missing'), '--out', out]);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('번들을 쓰지 않았습니다');
+    expect(existsSync(out)).toBe(false);
+  });
 });

@@ -1,7 +1,7 @@
 import { runResponseSchema, type AbortSignalLike, type RunRequest } from '@clg/core';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { ExecResult } from './execute.ts';
-import { WasmCodeRunner } from './host.ts';
+import { WasmCodeRunner, isExecutorFailure } from './host.ts';
 import type {
   FromCompiler,
   FromExecutor,
@@ -386,6 +386,25 @@ describe('WasmCodeRunner', () => {
     expect(f.executors[0]?.terminateCalls).toBe(1);
     expect(consoleError).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ message: 'worker died' }));
     expect(consoleError).toHaveBeenCalledWith(expect.any(String), 'bad module');
+  });
+
+  it('marks executor failures so callers can tell them from crashes of the program', async () => {
+    f.onExec = (_msg, port) => {
+      void Promise.resolve().then(() => port.fail(new Error('worker died')));
+      return undefined;
+    };
+    const broken = await runner.run({ code: CODE });
+    f.onExec = (msg) => ({ type: 'error', id: msg.id, message: 'bad module' });
+    const refused = await runner.run({ code: CODE });
+    f.onExec = (msg) => executed(msg.id, { outcome: 'crash', exitCode: null, crashReason: '0으로 나누었습니다' });
+    const crashed = await runner.run({ code: CODE });
+    f.onExec = (msg) => executed(msg.id, { stdout: 'ok' });
+    const fine = await runner.run({ code: CODE });
+
+    expect(isExecutorFailure(broken.results[0]!)).toBe(true);
+    expect(isExecutorFailure(refused.results[0]!)).toBe(true);
+    expect(isExecutorFailure(crashed.results[0]!)).toBe(false);
+    expect(isExecutorFailure(fine.results[0]!)).toBe(false);
   });
 
   it('rejects an invalid request without starting a worker', async () => {

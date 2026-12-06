@@ -114,8 +114,9 @@ export const missionSourceSchema = z
     concepts: conceptIds,
     title: z.string(),
     prompt: z.string(),
-    starter: code,
-    solution: code,
+    // Blank code would be empty once load.ts strips its trailing newlines, and the runner rejects empty code.
+    starter: code.regex(/\S/, { error: '시작 코드가 비어 있습니다' }),
+    solution: code.regex(/\S/, { error: '모범답안이 비어 있습니다' }),
     hints: z
       .array(z.string())
       .min(1, { error: '힌트가 최소 1개 필요합니다' })

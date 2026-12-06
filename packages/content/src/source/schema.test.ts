@@ -42,7 +42,7 @@ const mission = {
   concepts: ['ch01.printf'],
   title: '인사',
   prompt: '출력하십시오.',
-  starter: '',
+  starter: 'int main(void){}',
   solution: 'int main(void){return 0;}',
   hints: ['힌트'],
   tests: [{ expected: 'x', visible: true }],
@@ -126,6 +126,16 @@ describe('missionSourceSchema', () => {
   });
   it('requires a visible test', () => {
     expect(ok(missionSourceSchema, { ...mission, tests: [{ expected: 'x' }] })).toBe(false);
+  });
+  it.each([
+    ['starter', '', '시작 코드가 비어 있습니다'],
+    ['starter', '\n\n', '시작 코드가 비어 있습니다'],
+    ['solution', '', '모범답안이 비어 있습니다'],
+    ['solution', '  \n', '모범답안이 비어 있습니다'],
+  ])('rejects an empty %s (%j) with a Korean message', (field, value, message) => {
+    const r = missionSourceSchema.safeParse({ ...mission, [field]: value });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([[field, message]]);
   });
 });
 

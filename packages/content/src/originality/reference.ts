@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { MIN_REFERENCE_CHARS, REFERENCE_PDF_NAMES, normalizeForOriginality } from './match.ts';
 
@@ -51,13 +51,18 @@ export function loadReferenceText(
   const cache = join(opts.cacheDir, `${hash}.txt`);
   if (!existsSync(cache)) {
     mkdirSync(opts.cacheDir, { recursive: true });
+    // Extract into a temporary file and move it into place only when the extractor succeeds: a run
+    // killed mid-extraction must not leave a partial text that every later run would trust.
+    const tmp = `${cache}.tmp-${process.pid}`;
     try {
-      (opts.extract ?? extractWithPdftotext)(pdf, cache);
+      (opts.extract ?? extractWithPdftotext)(pdf, tmp);
     } catch (e) {
-      rmSync(cache, { force: true });
+      rmSync(tmp, { force: true });
       if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { unavailable: 'pdftotext를 찾을 수 없습니다' };
       return { unavailable: `텍스트 추출에 실패했습니다: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}` };
     }
+    if (!existsSync(tmp)) return { unavailable: '텍스트 추출에 실패했습니다: 결과 파일이 없습니다' };
+    renameSync(tmp, cache);
   }
   const text = readFileSync(cache, 'utf8');
   if (normalizeForOriginality(text).length < MIN_REFERENCE_CHARS) {
