@@ -99,7 +99,7 @@ docs/             설계 문서, ADR, curriculum.md
   - 실행 제한은 2초이고, 넘으면 Worker를 종료한다. 출력이 64KB를 넘으면 실행을 끊는다(`output-limit`).
 - **결과 해석**
   - clang 진단 텍스트(`main.c:line:col: error|warning|note: message`)를 파싱한다. 자주 나오는 에러 약 20종에 한국어 해설을 붙인다.
-  - wasm 트랩을 한국어로 바꾼다: `memory access out of bounds` → 메모리 접근 위반, `integer divide by zero` → 0으로 나눔, `unreachable` → 비정상 종료, 스택 소진 → 스택 오버플로.
+  - wasm 트랩을 한국어로 바꾼다: `memory access out of bounds` → 메모리 접근 위반, `divide by zero`/`remainder by zero` → 0으로 나눔, `unreachable` → 비정상 종료, `RangeError: Maximum call stack size exceeded` → 스택 오버플로(Worker에서는 1MiB 스택이 먼저 바닥나 메모리 접근 위반으로 보일 수 있다). `system`은 링크 오류(`undefined symbol`)이고, 첫 시간 초과 뒤 남은 테스트는 생략한다.
   - 경고는 실패로 치지 않는다. 경고가 없으면 "클린 코드" 보너스 XP를 준다.
   - 테스트는 출력이 core `compareOutput`으로 일치하고 `outcome`이 `ok`일 때 통과다. 종료 코드는 크래시가 아니면 판정에 쓰지 않는다.
 - **보안 테스트**(Vitest): `fopen`/`system`이 실패하는지, 무한 루프가 2초 안팎에 끊기는지, 출력 폭주가 64KB에서 끊기는지, 거대한 메모리 할당이 상한에서 실패하는지 확인한다.
