@@ -1,2 +1,4 @@
 export { createRng, type Rng } from './rng';
 export { compareOutput, normalizeOutput, type CompareMode } from './grading';
+export * from './schema/ids';
+export * from './schema/content';
