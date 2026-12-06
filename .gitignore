@@ -1,0 +1,26 @@
+# 저작권 참고 자료 (커리큘럼 순서만 참고, 저장소에 포함하지 않음)
+*.pdf
+tools/.reference/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# 콘텐츠 검증 캐시
+.cache/
+
+# Playwright
+playwright-report/
+test-results/
+
+# 실행기 임시 파일
+.runner-tmp/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
