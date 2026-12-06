@@ -55,9 +55,20 @@ const TRIGRAPHS: Readonly<Record<string, string>> = {
   '??-': '~',
 };
 
-/** Translation phases 1 and 2: trigraphs replaced, then line splices (backslash + newline) removed. */
+/**
+ * Every line end as `\n`. Clang ends a line at `\n`, `\r\n`, a lone `\r` and `\n\r` alike (and splices
+ * a backslash before any of them), so the checks below, which know only `\n`, start from this.
+ */
+function unifyLineEnds(code: string): string {
+  return code.replace(/\r\n?|\n\r/g, '\n');
+}
+
+/**
+ * Translation phases 1 and 2 on `\n`-only text: trigraphs replaced, then line splices (backslash +
+ * newline) removed.
+ */
 function physicalToLogical(code: string): string {
-  return code.replace(/\?\?[=/'()!<>-]/g, (trigraph) => TRIGRAPHS[trigraph] as string).replace(/\\\r?\n/g, '');
+  return code.replace(/\?\?[=/'()!<>-]/g, (trigraph) => TRIGRAPHS[trigraph] as string).replace(/\\\n/g, '');
 }
 
 /**
@@ -104,19 +115,21 @@ function hasHeaderNameComment(code: string): boolean {
 
 /**
  * True when `code` may switch compiler warnings off, so a warning-free pass must not earn the clean
- * bonus. The directive, `_Pragma` and `__has_include` checks look at the original and at a normalized
- * copy (splices, comments and literals removed, `%:` and trigraphs mapped), so none of those can hide
- * them; token pasting is looked for in the normalized copy only. Comment marks inside `<…>` on a
- * directive line count too, since a header name can fool the comment stripping.
+ * bonus. Line ends are unified first (`\r\n`, a lone `\r` and `\n\r` become `\n`, as clang reads them).
+ * The directive, `_Pragma` and `__has_include` checks then look at that text and at a normalized copy
+ * (splices, comments and literals removed, `%:` and trigraphs mapped), so none of those can hide them;
+ * token pasting is looked for in the normalized copy only. Comment marks inside `<…>` on a directive
+ * line count too, since a header name can fool the comment stripping.
  */
 export function suppressesDiagnostics(code: string): boolean {
-  const normalized = normalizeForDirectives(code);
-  const either = (pattern: RegExp): boolean => pattern.test(code) || pattern.test(normalized);
+  const source = unifyLineEnds(code);
+  const normalized = normalizeForDirectives(source);
+  const either = (pattern: RegExp): boolean => pattern.test(source) || pattern.test(normalized);
   return (
     either(SUPPRESSING_DIRECTIVE) ||
     either(PRAGMA_OPERATOR) ||
     TOKEN_PASTE.test(normalized) ||
     either(HAS_INCLUDE) ||
-    hasHeaderNameComment(code)
+    hasHeaderNameComment(source)
   );
 }

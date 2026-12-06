@@ -66,6 +66,7 @@ describe('suppressesDiagnostics', () => {
     ],
     ['< and a comment on different lines', 'int main(void) {\n  int a = 1, b = 2;\n  if (a < b)\n    a = b; /* ok */\n  return a > 0;\n}'],
     ['?\\? and %: in a string', 'printf("?\\?= %:d\\n");'],
+    ['a hello program with CRLF line ends', '#include <stdio.h>\r\n\r\nint main(void) {\r\n  printf("hello\\n");\r\n  return 0;\r\n}\r\n'],
   ])('is false for %s', (_name, code) => {
     expect(suppressesDiagnostics(code)).toBe(false);
   });
@@ -92,6 +93,16 @@ describe('suppressesDiagnostics', () => {
       `const char c = '"';\n%:pragma clang diagnostic ignored "-Wall"\nconst char d = '"';\n${body}`,
     ],
     ['the ??= trigraph in place of #', `??=pragma clang diagnostic ignored "-Wall"\n${body}`],
+  ])('catches %s', (_name, code) => {
+    expect(suppressesDiagnostics(code)).toBe(true);
+  });
+
+  // Clang ends a line at a lone \r and at \n\r as well as at \n and \r\n, and splices \ before any of them.
+  it.each([
+    ['%:pragma after a // comment ended by a lone CR', '// x\r%:pragma clang diagnostic ignored "-Wall"\rint main(void){return 0;}'],
+    ['#/**/pragma after a // comment ended by a lone CR', '// x\r#/**/pragma clang diagnostic ignored "-Wall"\rint main(void){return 0;}'],
+    ['a splice of backslash and a lone CR', '#pra\\\rgma clang diagnostic ignored "-Wall"'],
+    ['a splice of backslash and LF CR', '#pra\\\n\rgma clang diagnostic ignored "-Wall"'],
   ])('catches %s', (_name, code) => {
     expect(suppressesDiagnostics(code)).toBe(true);
   });
