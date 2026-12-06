@@ -1,0 +1,66 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import type { MissionId, TemplateId } from '@clg/core';
+import { createNodeRunner } from '@clg/runner/node';
+import { buildContent } from './pipeline.ts';
+import { openRunCache } from './verify/cache.ts';
+
+const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+const tmp = mkdtempSync(join(tmpdir(), 'clg-pipeline-'));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+const base = { createRunner: createNodeRunner, concurrency: 2 };
+
+describe('buildContent (good fixture)', () => {
+  it('builds a clean bundle', async () => {
+    const r = await buildContent({ ...base, chaptersDir: fixture('good') });
+    expect(r.issues).toEqual([]);
+    expect(r.bundle).not.toBeNull();
+    expect(r.drafts).toEqual(['c01']);
+    const templates = r.bundle!.templates;
+
+    const double = templates['c01-q-double' as TemplateId]!;
+    expect(double.variants).toHaveLength(6);
+    for (const v of double.variants) {
+      if (v.type !== 'predict-output') throw new Error('type');
+      const a = Number(/(\d+) \* 2/.exec(v.code)![1]);
+      expect(v.expected).toBe(`${2 * a}\n`);
+    }
+
+    const plus = templates['c01-q-plus' as TemplateId]!;
+    for (const v of plus.variants) {
+      if (v.type !== 'find-bug') throw new Error('type');
+      expect(v.bugLine).toBe(4);
+    }
+
+    const spec = templates['c01-q-spec' as TemplateId]!;
+    for (const v of spec.variants) expect(v.prompt).not.toContain('{{output}}');
+
+    const mission = r.bundle!.missions['c01-m-a' as MissionId]!;
+    expect('solution' in mission).toBe(false);
+  });
+
+  it('is deterministic and cached on the second run', async () => {
+    const file = join(tmp, 'cache.json');
+    const first = await buildContent({ ...base, chaptersDir: fixture('good'), cache: openRunCache(file) });
+    const second = await buildContent({ ...base, chaptersDir: fixture('good'), cache: openRunCache(file) });
+    expect(first.stats.executed).toBeGreaterThan(0);
+    expect(second.stats.executed).toBe(0);
+    expect(second.bundle?.contentHash).toBe(first.bundle?.contentHash);
+  });
+});
+
+describe('buildContent (bad fixture)', () => {
+  it('reports every defect and yields no bundle', async () => {
+    const r = await buildContent({ ...base, chaptersDir: fixture('bad') });
+    expect(r.bundle).toBeNull();
+    const text = (needle: string) => r.issues.find((i) => i.message.includes(needle));
+    expect(text('미정의 동작')?.where).toContain('c01-q-ub');
+    expect(text('오답 보기 "%i"')).toBeDefined();
+    expect(text('한 줄만')).toBeDefined();
+    expect(text('시작 코드가 이미')).toBeDefined();
+  });
+});

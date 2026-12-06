@@ -1,0 +1,35 @@
+export type { ContentIssue } from './issues.ts';
+export {
+  MAX_CODE_VARIANTS,
+  MAX_HINTS,
+  MIN_CODE_VARIANTS,
+  MIN_MCQ_VARIANTS,
+  RESERVED_PARAM,
+  bossSourceSchema,
+  chapterSourceSchema,
+  missionSourceSchema,
+  nodeSourceSchema,
+  paramSpecSchema,
+  templateSourceSchema,
+} from './source/schema.ts';
+export type { BossSource, ChapterSource, MissionSource, NodeSource, ParamSpec, TemplateSource } from './source/schema.ts';
+export { cCodeBlocks, findRawHtml, proseLength } from './source/markdown.ts';
+export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
+export { loadContent } from './source/load.ts';
+export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
+export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
+export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
+export { HEADROOM_MS, planJobs } from './verify/jobs.ts';
+export type { RunJob } from './verify/jobs.ts';
+export { evaluate } from './verify/evaluate.ts';
+export type { Evaluation } from './verify/evaluate.ts';
+export { stableStringify } from './util/stable-json.ts';
+export { CACHE_VERSION, cacheKey, isCacheable, openRunCache } from './verify/cache.ts';
+export type { RunCache } from './verify/cache.ts';
+export { defaultConcurrency, runJobs } from './verify/pool.ts';
+export type { DisposableRunner, RunJobsOptions } from './verify/pool.ts';
+export { assembleBundle, computeContentHash } from './build/assemble.ts';
+export { CHAPTER_MINIMUMS, checkStructure } from './verify/structure.ts';
+export { buildContent } from './pipeline.ts';
+export type { BuildOptions, BuildResult } from './pipeline.ts';
+export { exitCodeFor, formatIssues } from './report.ts';

@@ -1,0 +1,22 @@
+id: c01-q-plus
+type: find-bug
+concepts: [c01.basics]
+prompt: 다음 프로그램은 {{output}}을 출력해야 합니다. 버그가 있는 줄을 찾으십시오.
+explain: 4번째 줄을 고치면 {{output}}이 출력됩니다.
+template: |
+  #include <stdio.h>
+  int main(void) {
+    /* 다음 수를 출력합니다 */
+    printf("%d\n", {{a}} - 1);
+    return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  int main(void) {
+    /* 다음 수를 출력합니다 */
+    printf("%d\n", {{a}} + 1);
+    return 0;
+  }
+params:
+  a: { int: [1, 50] }
+variants: 6

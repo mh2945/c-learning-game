@@ -1,0 +1,17 @@
+id: c01-q-same
+type: fill-blank
+concepts: [c01.basics]
+prompt: 정수를 십진수로 출력하려면 빈칸에 무엇을 써야 합니까?
+explain: "%d와 %i는 printf에서 같은 출력을 냅니다."
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+    printf("____\n", {{a}});
+    return 0;
+  }
+params:
+  a: { int: [1, 9] }
+options: ["%d", "%i"]
+answer: 0
+variants: 6

@@ -1,0 +1,172 @@
+import { z } from 'zod';
+import {
+  RUN_LIMITS,
+  bossIdSchema,
+  chapterIdSchema,
+  compareModeSchema,
+  conceptIdSchema,
+  missionIdSchema,
+  nodeIdSchema,
+  templateIdSchema,
+} from '@clg/core';
+
+export const MIN_CODE_VARIANTS = 6;
+export const MAX_CODE_VARIANTS = 12;
+export const MIN_MCQ_VARIANTS = 2;
+export const MAX_HINTS = 3;
+export const RESERVED_PARAM = 'output';
+
+const code = z.string().max(RUN_LIMITS.codeMaxChars);
+const conceptIds = z.array(conceptIdSchema).min(1);
+
+const optionsSchema = z
+  .array(z.string())
+  .min(2)
+  .max(6)
+  .refine((options) => new Set(options).size === options.length, { error: '보기는 모두 서로 달라야 합니다' });
+
+export const paramSpecSchema = z.union([
+  z
+    .strictObject({ int: z.tuple([z.number().int(), z.number().int()]) })
+    .refine((p) => p.int[0] <= p.int[1], { error: 'int 범위는 최솟값이 최댓값 이하여야 합니다' }),
+  z.strictObject({
+    pick: z.array(z.union([z.string(), z.number()])).min(2, { error: 'pick은 2개 이상이어야 합니다' }),
+  }),
+]);
+export type ParamSpec = z.infer<typeof paramSpecSchema>;
+
+const paramsSchema = z
+  .record(
+    z.string().regex(/^[a-z][a-z0-9_]*$/, { error: '매개변수 이름 형식이 올바르지 않습니다' }),
+    paramSpecSchema,
+  )
+  .refine((p) => Object.keys(p).length >= 1, { error: '매개변수가 최소 1개 필요합니다' })
+  .refine((p) => !Object.hasOwn(p, RESERVED_PARAM), {
+    error: `매개변수 이름 '${RESERVED_PARAM}'은 예약되어 있어 쓸 수 없습니다`,
+  });
+
+const codeTemplateFields = {
+  id: templateIdSchema,
+  concepts: conceptIds,
+  prompt: z.string(),
+  explain: z.string(),
+  template: code,
+  params: paramsSchema,
+  constraints: z.array(z.string().max(200)).default([]),
+  variants: z
+    .number()
+    .int()
+    .min(MIN_CODE_VARIANTS, { error: `변형은 최소 ${MIN_CODE_VARIANTS}개여야 합니다` })
+    .max(MAX_CODE_VARIANTS, { error: `변형은 최대 ${MAX_CODE_VARIANTS}개여야 합니다` }),
+};
+
+const mcqVariantSchema = z
+  .strictObject({
+    prompt: z.string(),
+    explain: z.string(),
+    code: code.optional(),
+    options: optionsSchema,
+    answer: z.number().int().min(0),
+  })
+  .refine((v) => v.answer < v.options.length, { path: ['answer'], error: '정답 인덱스가 보기 범위를 벗어났습니다' });
+
+export const templateSourceSchema = z
+  .discriminatedUnion('type', [
+    z.strictObject({
+      type: z.literal('mcq'),
+      id: templateIdSchema,
+      concepts: conceptIds,
+      source: z.url({ protocol: /^https$/, error: '출처(source)는 https:// URL이어야 합니다' }),
+      variants: z
+        .array(mcqVariantSchema)
+        .min(MIN_MCQ_VARIANTS, { error: `변형은 최소 ${MIN_MCQ_VARIANTS}개여야 합니다` }),
+    }),
+    z.strictObject({ type: z.literal('predict-output'), ...codeTemplateFields }),
+    z.strictObject({
+      type: z.literal('fill-blank'),
+      ...codeTemplateFields,
+      options: optionsSchema,
+      answer: z.number().int().min(0),
+    }),
+    z.strictObject({ type: z.literal('find-bug'), ...codeTemplateFields, fixed: code }),
+  ])
+  .superRefine((t, ctx) => {
+    if (t.type !== 'fill-blank') return;
+    if (t.template.split('____').length - 1 !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['template'], message: "template에 '____'가 정확히 1번 있어야 합니다" });
+    }
+    if (t.answer >= t.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['answer'], message: '정답 인덱스가 보기 범위를 벗어났습니다' });
+    }
+  });
+export type TemplateSource = z.infer<typeof templateSourceSchema>;
+
+const testSourceSchema = z.strictObject({
+  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
+  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
+  visible: z.boolean().default(false),
+  mode: compareModeSchema.default('lenient'),
+});
+
+export const missionSourceSchema = z
+  .strictObject({
+    id: missionIdSchema,
+    concepts: conceptIds,
+    title: z.string(),
+    prompt: z.string(),
+    starter: code,
+    solution: code,
+    hints: z
+      .array(z.string())
+      .min(1, { error: '힌트가 최소 1개 필요합니다' })
+      .max(MAX_HINTS, { error: `힌트는 최대 ${MAX_HINTS}개입니다` }),
+    tests: z.array(testSourceSchema).min(1).max(RUN_LIMITS.maxTests),
+  })
+  .superRefine((m, ctx) => {
+    if (!m.tests.some((t) => t.visible)) {
+      ctx.addIssue({ code: 'custom', path: ['tests'], message: '공개 테스트가 최소 1개 필요합니다' });
+    }
+  });
+export type MissionSource = z.infer<typeof missionSourceSchema>;
+
+export const bossSourceSchema = z.strictObject({
+  id: bossIdSchema,
+  name: z.string(),
+  hp: z.number().int().positive(),
+  attack: z.number().int().positive(),
+  templateIds: z.array(templateIdSchema),
+  finisherMissionId: missionIdSchema,
+  reward: z.strictObject({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
+});
+export type BossSource = z.infer<typeof bossSourceSchema>;
+
+const nodeBase = { id: nodeIdSchema, title: z.string(), requires: z.array(nodeIdSchema) };
+
+const nodeSourceSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...nodeBase,
+    kind: z.literal('lesson'),
+    file: z.string().regex(/^lessons\/[a-z0-9-]+\.md$/, { error: 'file은 lessons/<이름>.md 형식이어야 합니다' }),
+  }),
+  z.strictObject({
+    ...nodeBase,
+    kind: z.literal('quiz'),
+    templateIds: z.array(templateIdSchema).min(1),
+    setSize: z.union([z.literal(4), z.literal(5)]),
+  }),
+  z.strictObject({ ...nodeBase, kind: z.literal('mission'), missionId: missionIdSchema }),
+  z.strictObject({ ...nodeBase, kind: z.literal('boss'), bossId: bossIdSchema }),
+]);
+export type NodeSource = z.infer<typeof nodeSourceSchema>;
+
+export const chapterSourceSchema = z.strictObject({
+  id: chapterIdSchema,
+  order: z.number().int().nonnegative(),
+  title: z.string(),
+  draft: z.boolean().default(false),
+  concepts: z.array(z.strictObject({ id: conceptIdSchema, name: z.string() })).min(1),
+  nodes: z.array(nodeSourceSchema).min(1),
+});
+export type ChapterSource = z.infer<typeof chapterSourceSchema>;
+
+export { nodeSourceSchema };

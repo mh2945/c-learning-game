@@ -1,0 +1,248 @@
+import { compareOutput, judgeMission, normalizeOutput } from '@clg/core';
+import type { Mission, MissionId, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
+import type { ContentIssue } from '../issues.ts';
+import { fillOutput } from '../expand/expand.ts';
+import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
+import { cCodeBlocks } from '../source/markdown.ts';
+import type { LoadedContent, Located } from '../source/load.ts';
+import { HEADROOM_MS, fillBlank } from './jobs.ts';
+import { LIMITS } from '@clg/runner';
+
+export interface Evaluation {
+  templates: Record<TemplateId, QuizTemplate>;
+  missions: Record<MissionId, Mission>;
+  issues: ContentIssue[];
+}
+
+type Results = ReadonlyMap<string, RunResponse>;
+
+const PRAGMA = /#\s*pragma\b|_Pragma\s*\(/;
+const PRAGMA_MESSAGE = '#pragma와 _Pragma는 콘텐츠 코드에 쓸 수 없습니다';
+
+function need(results: Results, id: string): RunResponse {
+  const r = results.get(id);
+  if (r === undefined) throw new Error(`실행 결과가 없습니다: ${id}`);
+  return r;
+}
+
+function firstError(r: RunResponse): string {
+  return r.compile.diagnostics.find((d) => d.severity === 'error')?.message ?? '';
+}
+
+/** 프로그램 하나(O0·O2 쌍)의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지. */
+function baseline(r0: RunResponse, r2: RunResponse): { stdout: string } | { error: string } {
+  if (!r0.compile.ok) return { error: `컴파일되지 않습니다: ${firstError(r0)}` };
+  const a = r0.results[0];
+  if (a === undefined || a.outcome !== 'ok') {
+    const reason = a?.crashReason === undefined ? '' : ` (${a.crashReason})`;
+    return { error: `실행이 정상 종료되지 않았습니다: ${a?.outcome ?? 'none'}${reason}` };
+  }
+  if (!r2.compile.ok) return { error: '-O2 -Werror로 컴파일되지 않습니다(경고를 없애야 합니다)' };
+  const b = r2.results[0];
+  if (b === undefined || b.outcome !== a.outcome || b.stdout !== a.stdout || b.exitCode !== a.exitCode) {
+    return { error: '미정의 동작 의심: -O0과 -O2 결과가 다릅니다' };
+  }
+  return { stdout: a.stdout };
+}
+
+function sameOutput(r: RunResponse, expected: string): boolean {
+  const res = r.compile.ok ? r.results[0] : undefined;
+  return res !== undefined && res.outcome === 'ok' && compareOutput(res.stdout, expected, 'lenient');
+}
+
+function paramLabel(params: ParamValues): string {
+  return Object.entries(params)
+    .map(([k, v]) => `${k}=${v}`)
+    .join(', ');
+}
+
+function evaluateTemplate(
+  file: string,
+  t: ExpandedTemplate,
+  results: Results,
+  issues: ContentIssue[],
+): QuizTemplate | undefined {
+  const before = issues.length;
+  const error = (where: string, message: string): void => {
+    issues.push({ level: 'error', where, message });
+  };
+  const warn = (message: string): void => {
+    issues.push({ level: 'warning', where: file, message });
+  };
+  const base = { id: t.id, type: t.type, concepts: t.concepts, ...(t.source === undefined ? {} : { source: t.source }) };
+
+  if (t.type === 'mcq') {
+    return { ...base, variants: t.variants.map(({ type: _t, ...rest }) => ({ type: 'mcq', ...rest })) } as QuizTemplate;
+  }
+
+  const out: QuizVariant[] = [];
+  const expecteds: (string | undefined)[] = [];
+  t.variants.forEach((v, i) => {
+    const params = (v as Exclude<DraftVariant, { type: 'mcq' }>).params;
+    const where = `${file} 변형 ${i} (${paramLabel(params)})`;
+    const pair = (prefix: string): { r0: RunResponse; r2: RunResponse } => ({
+      r0: need(results, `${prefix}/O0`),
+      r2: need(results, `${prefix}/O2`),
+    });
+    const judged = (code: string, prefix: string): { stdout: string } | undefined => {
+      const { r0, r2 } = pair(prefix);
+      if (PRAGMA.test(code)) return void error(where, PRAGMA_MESSAGE);
+      const b = baseline(r0, r2);
+      if ('error' in b) return void error(where, b.error);
+      return b;
+    };
+
+    if (v.type === 'predict-output') {
+      const b = judged(v.code, `${t.id}#${i}`);
+      if (b === undefined) return void expecteds.push(undefined);
+      if (normalizeOutput(b.stdout, 'lenient') === '') {
+        expecteds.push(undefined);
+        return void error(where, '출력이 비어 있습니다');
+      }
+      expecteds.push(normalizeOutput(b.stdout, 'lenient'));
+      out.push({ type: 'predict-output', prompt: v.prompt, explain: fillOutput(v.explain, b.stdout), code: v.code, expected: b.stdout });
+    } else if (v.type === 'fill-blank') {
+      const prefix = `${t.id}#${i}`;
+      const b = judged(fillBlank(v.code, v.options[v.answer] as string), `${prefix}/answer`);
+      if (b === undefined) return;
+      for (let j = 0; j < v.options.length; j++) {
+        if (j === v.answer) continue;
+        if (sameOutput(need(results, `${prefix}/option${j}/O0`), b.stdout)) {
+          return void error(where, `오답 보기 "${v.options[j]}"도 같은 출력을 냅니다`);
+        }
+      }
+      out.push({
+        type: 'fill-blank',
+        prompt: fillOutput(v.prompt, b.stdout),
+        explain: fillOutput(v.explain, b.stdout),
+        code: v.code,
+        options: v.options,
+        answer: v.answer,
+      });
+    } else if (v.type === 'find-bug') {
+      const prefix = `${t.id}#${i}`;
+      if (PRAGMA.test(v.fixed) || PRAGMA.test(v.code)) return void error(where, PRAGMA_MESSAGE);
+      const a = v.code.split('\n');
+      const f = v.fixed.split('\n');
+      const diff = Array.from({ length: Math.max(a.length, f.length) }, (_, n) => n).filter((n) => a[n] !== f[n]);
+      if (a.length !== f.length || diff.length !== 1) {
+        return void error(where, `버그 코드와 수정본은 정확히 한 줄만 달라야 합니다(다른 줄 ${diff.length}개, 줄 수 ${a.length}/${f.length})`);
+      }
+      const b = judged(v.fixed, `${prefix}/fixed`);
+      if (b === undefined) return;
+      if (sameOutput(need(results, `${prefix}/buggy/O0`), b.stdout)) {
+        return void error(where, '버그 코드가 수정본과 같은 출력을 냅니다');
+      }
+      out.push({
+        type: 'find-bug',
+        prompt: fillOutput(v.prompt, b.stdout),
+        explain: fillOutput(v.explain, b.stdout),
+        code: v.code,
+        bugLine: (diff[0] as number) + 1,
+        fixed: v.fixed,
+      });
+    }
+  });
+
+  for (let i = 0; i < t.variants.length; i++) {
+    for (let j = i + 1; j < t.variants.length; j++) {
+      const a = t.variants[i] as DraftVariant;
+      const b = t.variants[j] as DraftVariant;
+      if (t.type === 'predict-output') {
+        if (expecteds[i] !== undefined && expecteds[i] === expecteds[j]) warn(`변형 ${i}와 ${j}의 정답이 같습니다`);
+      } else if (t.type === 'fill-blank' && a.type === 'fill-blank' && b.type === 'fill-blank') {
+        if (a.code === b.code && a.options[a.answer] === b.options[b.answer]) warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
+      } else if (a.type === 'find-bug' && b.type === 'find-bug' && a.code === b.code) {
+        warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
+      }
+    }
+  }
+
+  if (issues.slice(before).some((x) => x.level === 'error')) return undefined;
+  return { ...base, variants: out } as QuizTemplate;
+}
+
+function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['value'], results: Results, issues: ContentIssue[]): Mission | undefined {
+  const before = issues.length;
+  const push = (level: ContentIssue['level'], message: string): void => {
+    issues.push({ level, where: file, message });
+  };
+  const n = m.tests.length;
+  const s0 = need(results, `${m.id}/solution/O0`);
+  const s2 = need(results, `${m.id}/solution/O2`);
+  const st = need(results, `${m.id}/starter/O0`);
+
+  if (PRAGMA.test(m.solution)) {
+    push('error', PRAGMA_MESSAGE);
+  } else if (!judgeMission(s0, n).passed) {
+    if (!s0.compile.ok) {
+      push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
+    } else {
+      const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
+      push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'})`);
+    }
+  } else if (!judgeMission(s2, n).passed) {
+    push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
+  } else {
+    s0.results.forEach((r, k) => {
+      if (r.durationMs > HEADROOM_MS) {
+        push('warning', `테스트 ${k} 실행에 ${Math.round(r.durationMs)}ms가 걸립니다(한계 ${LIMITS.execTimeoutMs}ms의 절반 초과)`);
+      }
+    });
+  }
+
+  if (PRAGMA.test(m.starter)) push('error', PRAGMA_MESSAGE);
+  else if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
+  else if (judgeMission(st, n).passed) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (m.tests[i]?.stdin === m.tests[j]?.stdin) push('warning', `테스트 ${i}와 ${j}의 입력이 같습니다`);
+    }
+  }
+
+  if (issues.slice(before).some((x) => x.level === 'error')) return undefined;
+  return {
+    id: m.id,
+    concepts: m.concepts,
+    title: m.title,
+    prompt: m.prompt,
+    starter: m.starter,
+    hints: m.hints,
+    tests: m.tests.map(({ stdin, expected, visible, mode }) => ({ stdin, expected, visible, mode })),
+  };
+}
+
+export function evaluate(
+  content: LoadedContent,
+  expanded: Record<TemplateId, Located<ExpandedTemplate>>,
+  results: Results,
+): Evaluation {
+  const issues: ContentIssue[] = [];
+  const templates: Record<TemplateId, QuizTemplate> = {};
+  const missions: Record<MissionId, Mission> = {};
+
+  for (const [id, located] of Object.entries(expanded)) {
+    const t = evaluateTemplate(located.file, located.value, results, issues);
+    if (t !== undefined) templates[id as TemplateId] = t;
+  }
+  for (const [id, located] of Object.entries(content.missions)) {
+    const m = evaluateMission(located.file, located.value, results, issues);
+    if (m !== undefined) missions[id as MissionId] = m;
+  }
+  for (const ch of content.chapters) {
+    for (const node of ch.chapter.nodes) {
+      if (node.kind !== 'lesson') continue;
+      const file = ch.lessonFiles[node.id] ?? ch.file;
+      cCodeBlocks(node.body).forEach((block, k) => {
+        const where = `${file} 코드 블록 ${k + 1} (${block.line}행)`;
+        const r0 = need(results, `${node.id}/block${k}/O0`);
+        const r2 = need(results, `${node.id}/block${k}/O2`);
+        if (PRAGMA.test(block.code)) return void issues.push({ level: 'error', where, message: PRAGMA_MESSAGE });
+        const b = baseline(r0, r2);
+        if ('error' in b) issues.push({ level: 'error', where, message: b.error });
+      });
+    }
+  }
+  return { templates, missions, issues };
+}
