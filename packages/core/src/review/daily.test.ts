@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
-import { buildDailyQuest } from './daily';
-import type { ReviewCard } from './leitner';
+import { buildDailyQuest } from './daily.ts';
+import type { ReviewCard } from './leitner.ts';
 const T = '2026-12-06';
 const card = (n: number, due: string): ReviewCard => ({ templateId: `c01-q-t${n}`, box: 1, due });
 const elig = (n: number, concept: string) => ({ templateId: `c01-q-t${n}`, concepts: [concept] });

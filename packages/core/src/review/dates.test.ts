@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { toLocalDate, addDays, daysBetween } from './dates';
+import { toLocalDate, addDays, daysBetween } from './dates.ts';
 it('local date at midnight boundary', () => {
   expect(toLocalDate(new Date(2026, 11, 6, 23, 59, 59))).toBe('2026-12-06');
   expect(toLocalDate(new Date(2026, 11, 7, 0, 0, 0))).toBe('2026-12-07');

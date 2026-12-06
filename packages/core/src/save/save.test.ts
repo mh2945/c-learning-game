@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { newSave, serializeSave, parseSave, backupReminderDue, MAX_SAVE_CHARS } from './save';
-import { fixedClock } from '../ports';
+import { newSave, serializeSave, parseSave, backupReminderDue, MAX_SAVE_CHARS } from './save.ts';
+import { fixedClock } from '../ports.ts';
 
 const clock = fixedClock('2026-12-06T09:00:00.000Z');
 

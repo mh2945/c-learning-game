@@ -6,8 +6,8 @@ import {
   missionIdSchema,
   nodeIdSchema,
   templateIdSchema,
-} from './ids';
-import { compareModeSchema } from './run';
+} from './ids.ts';
+import { compareModeSchema } from './run.ts';
 
 export const testCaseSchema = z.object({
   stdin: z.string().default(''),

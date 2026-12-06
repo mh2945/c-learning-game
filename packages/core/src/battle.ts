@@ -1,4 +1,4 @@
-import { createRng } from './rng';
+import { createRng } from './rng.ts';
 
 export interface BattleConfig {
   bossHp: number;

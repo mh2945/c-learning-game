@@ -1,5 +1,5 @@
-import type { ContentBundle, Node } from './schema/content';
-import type { NodeId } from './schema/ids';
+import type { ContentBundle, Node } from './schema/content.ts';
+import type { NodeId } from './schema/ids.ts';
 
 export type GraphNode = { id: NodeId; requires: readonly NodeId[] };
 

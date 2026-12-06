@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { createRng } from './rng';
+import { createRng } from './rng.ts';
 
 describe('createRng', () => {
   it('same seed -> same sequence', () => {

@@ -1,7 +1,7 @@
-import type { Rng } from './rng';
-import { compareOutput } from './grading';
-import type { QuizTemplate, QuizVariant } from './schema/content';
-import type { TemplateId } from './schema/ids';
+import type { Rng } from './rng.ts';
+import { compareOutput } from './grading.ts';
+import type { QuizTemplate, QuizVariant } from './schema/content.ts';
+import type { TemplateId } from './schema/ids.ts';
 
 export const QUIZ_PASS_RATIO = 0.8;
 

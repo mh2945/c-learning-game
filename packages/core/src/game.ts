@@ -1,13 +1,13 @@
-import type { ContentBundle, Node } from './schema/content';
-import type { ConceptId, MissionId, NodeId, TemplateId } from './schema/ids';
-import type { SaveData } from './save/schema';
-import { XP, levelInfo, missionXp, updateMastery } from './progression';
-import { scheduleAnswer } from './review/leitner';
-import { buildDailyQuest } from './review/daily';
-import { completeDay } from './review/streak';
-import { toLocalDate } from './review/dates';
-import { recordSeen, scoreQuiz, type QuizItem } from './quiz';
-import { allNodes } from './unlock';
+import type { ContentBundle, Node } from './schema/content.ts';
+import type { ConceptId, MissionId, NodeId, TemplateId } from './schema/ids.ts';
+import type { SaveData } from './save/schema.ts';
+import { XP, levelInfo, missionXp, updateMastery } from './progression.ts';
+import { scheduleAnswer } from './review/leitner.ts';
+import { buildDailyQuest } from './review/daily.ts';
+import { completeDay } from './review/streak.ts';
+import { toLocalDate } from './review/dates.ts';
+import { recordSeen, scoreQuiz, type QuizItem } from './quiz.ts';
+import { allNodes } from './unlock.ts';
 
 export interface GameContext {
   bundle: ContentBundle;

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { makeBundle } from './test-fixtures';
-import { newSave } from './save/save';
-import { fixedClock } from './ports';
-import type { QuizItem } from './quiz';
+import { makeBundle } from './test-fixtures.ts';
+import { newSave } from './save/save.ts';
+import { fixedClock } from './ports.ts';
+import type { QuizItem } from './quiz.ts';
 import {
   applyQuizResult,
   applyMissionResult,
@@ -11,7 +11,7 @@ import {
   recordHintUsed,
   ensureDailyQuest,
   applyReviewAnswer,
-} from './game';
+} from './game.ts';
 
 const bundle = makeBundle();
 const now = new Date(2026, 11, 6, 10, 0, 0);

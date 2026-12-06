@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { startBattle, reduceBattle, DEFAULT_BATTLE_CONFIG, type BattleAction, type BattleEvent, type BattleState } from './battle';
+import { startBattle, reduceBattle, DEFAULT_BATTLE_CONFIG, type BattleAction, type BattleEvent, type BattleState } from './battle.ts';
 
 const noCrit = { ...DEFAULT_BATTLE_CONFIG, critChance: 0 };
 const run = (s: BattleState, ...actions: BattleAction[]) => {

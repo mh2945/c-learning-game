@@ -1,5 +1,5 @@
-import type { TemplateId } from '../schema/ids';
-import { addDays, type LocalDate } from './dates';
+import type { TemplateId } from '../schema/ids.ts';
+import { addDays, type LocalDate } from './dates.ts';
 
 export const LEITNER_INTERVALS = [1, 2, 4, 7, 14] as const;
 export type Box = 1 | 2 | 3 | 4 | 5;

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { contentBundleSchema, quizTemplateSchema, missionSchema, findMissingRefs } from './content';
-import { chapterIdSchema, conceptIdSchema } from './ids';
-import { makeBundle } from '../test-fixtures';
+import { contentBundleSchema, quizTemplateSchema, missionSchema, findMissingRefs } from './content.ts';
+import { chapterIdSchema, conceptIdSchema } from './ids.ts';
+import { makeBundle } from '../test-fixtures.ts';
 
 describe('content schema', () => {
   it('fixture bundle parses', () => {

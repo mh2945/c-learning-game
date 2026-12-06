@@ -1,4 +1,4 @@
-import { daysBetween, type LocalDate } from './dates';
+import { daysBetween, type LocalDate } from './dates.ts';
 
 export interface StreakState {
   count: number;

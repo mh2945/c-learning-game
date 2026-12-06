@@ -1,12 +1,12 @@
-import type { Clock } from '../ports';
-import { INITIAL_STREAK } from '../review/streak';
+import type { Clock } from '../ports.ts';
+import { INITIAL_STREAK } from '../review/streak.ts';
 import {
   BACKUP_REMINDER_DAYS,
   MAX_SAVE_CHARS,
   SAVE_SCHEMA_VERSION,
   saveSchema,
   type SaveData,
-} from './schema';
+} from './schema.ts';
 
 export { MAX_SAVE_CHARS, SAVE_SCHEMA_VERSION, BACKUP_REMINDER_DAYS };
 

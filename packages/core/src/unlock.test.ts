@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { allNodes, validateGraph, nodeStatus, openNodes } from './unlock';
-import { makeBundle } from './test-fixtures';
+import { allNodes, validateGraph, nodeStatus, openNodes } from './unlock.ts';
+import { makeBundle } from './test-fixtures.ts';
 
 const nodes = allNodes(makeBundle());
 

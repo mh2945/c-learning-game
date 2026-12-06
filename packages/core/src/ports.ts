@@ -1,5 +1,5 @@
-import type { MissionId } from './schema/ids';
-import type { RunRequest, RunResponse, RunnerHealth } from './schema/run';
+import type { MissionId } from './schema/ids.ts';
+import type { RunRequest, RunResponse, RunnerHealth } from './schema/run.ts';
 
 export interface CodeRunner {
   run(req: RunRequest): Promise<RunResponse>;

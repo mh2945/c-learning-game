@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { conceptIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids';
-import type { ReviewCard } from '../review/leitner';
-import type { StreakState } from '../review/streak';
-import type { QuizHistory } from '../quiz';
+import { conceptIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids.ts';
+import type { ReviewCard } from '../review/leitner.ts';
+import type { StreakState } from '../review/streak.ts';
+import type { QuizHistory } from '../quiz.ts';
 
 export const SAVE_SCHEMA_VERSION = 1;
 export const MAX_SAVE_CHARS = 1_000_000;

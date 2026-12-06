@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { completeDay, displayStreak, INITIAL_STREAK, type StreakState } from './streak';
+import { completeDay, displayStreak, INITIAL_STREAK, type StreakState } from './streak.ts';
 it('counts consecutive days, ignores same day', () => {
   const d1 = completeDay(INITIAL_STREAK, '2026-12-06');
   expect(d1).toMatchObject({ count: 1, best: 1, lastCompleted: '2026-12-06' });

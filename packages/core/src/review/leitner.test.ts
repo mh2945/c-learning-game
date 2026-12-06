@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import fc from 'fast-check';
-import { scheduleAnswer, LEITNER_INTERVALS, isDue, type Box } from './leitner';
+import { scheduleAnswer, LEITNER_INTERVALS, isDue, type Box } from './leitner.ts';
 const T = '2026-12-06';
 it('new card', () => {
   expect(scheduleAnswer(undefined, 'c01-q-a', false, T)).toEqual({ templateId: 'c01-q-a', box: 1, due: '2026-12-07' });
