@@ -4,7 +4,7 @@ import type { Chapter, MissionId, TemplateId } from '@clg/core';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { MissionSource } from '../source/schema.ts';
-import { HEADROOM_MS, planJobs, unrunnableReason } from './jobs.ts';
+import { HEADROOM_MS, jobId, planJobs, unrunnableReason } from './jobs.ts';
 
 const tid = (s: string): TemplateId => s as TemplateId;
 
@@ -109,6 +109,20 @@ describe('planJobs', () => {
     expect(ids).not.toContain('c01-m-a/starter/O0');
     expect(ids).not.toContain('c01-q-f#0/option1/O0');
     expect(ids).toContain('c01-q-f#0/option2/O0');
+  });
+});
+
+describe('jobId', () => {
+  it.each([
+    ['c01-q-p#0/O0', () => jobId.variant('c01-q-p', 0, 'code', 'O0')],
+    ['c01-q-f#0/answer/O2', () => jobId.variant('c01-q-f', 0, 'answer', 'O2')],
+    ['c01-q-f#0/option2/O0', () => jobId.variant('c01-q-f', 0, { option: 2 }, 'O0')],
+    ['c01-q-b#3/fixed/O2', () => jobId.variant('c01-q-b', 3, 'fixed', 'O2')],
+    ['c01-q-b#3/buggy/O0', () => jobId.variant('c01-q-b', 3, 'buggy', 'O0')],
+    ['c01-m-a/starter/O0', () => jobId.mission('c01-m-a', 'starter', 'O0')],
+    ['c01-lesson-a/block1/O2', () => jobId.lessonBlock('c01-lesson-a', 1, 'O2')],
+  ])('builds %s', (expected, build) => {
+    expect(build()).toBe(expected);
   });
 });
 

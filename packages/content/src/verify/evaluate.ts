@@ -1,12 +1,13 @@
 import { compareOutput, judgeMission, normalizeOutput } from '@clg/core';
-import type { Mission, MissionId, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
+import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
 import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
 import { cCodeBlocks } from '../source/markdown.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import { forbiddenReason } from './forbidden.ts';
-import { HEADROOM_MS, fillBlank, unrunnableReason } from './jobs.ts';
+import { HEADROOM_MS, fillBlank, jobId, unrunnableReason } from './jobs.ts';
+import type { JobProgram } from './jobs.ts';
 import { LIMITS } from '@clg/runner';
 
 export interface Evaluation {
@@ -89,21 +90,17 @@ function evaluateTemplate(
   t.variants.forEach((v, i) => {
     const params = (v as Exclude<DraftVariant, { type: 'mcq' }>).params;
     const where = `${file} 변형 ${i} (${paramLabel(params)})`;
-    const pair = (prefix: string): { r0: RunResponse; r2: RunResponse } => ({
-      r0: need(results, `${prefix}/O0`),
-      r2: need(results, `${prefix}/O2`),
-    });
-    const judged = (code: string, prefix: string): { stdout: string } | undefined => {
+    const result = (program: JobProgram, level: OptLevel): RunResponse => need(results, jobId.variant(t.id, i, program, level));
+    const judged = (code: string, program: JobProgram): { stdout: string } | undefined => {
       const problem = codeProblem(code);
       if (problem !== undefined) return void error(where, problem);
-      const { r0, r2 } = pair(prefix);
-      const b = baseline(r0, r2);
+      const b = baseline(result(program, 'O0'), result(program, 'O2'));
       if ('error' in b) return void error(where, b.error);
       return b;
     };
 
     if (v.type === 'predict-output') {
-      const b = judged(v.code, `${t.id}#${i}`);
+      const b = judged(v.code, 'code');
       if (b === undefined) return void expecteds.push(undefined);
       if (normalizeOutput(b.stdout, 'lenient') === '') {
         expecteds.push(undefined);
@@ -112,14 +109,13 @@ function evaluateTemplate(
       expecteds.push(normalizeOutput(b.stdout, 'lenient'));
       out.push({ type: 'predict-output', prompt: v.prompt, explain: fillOutput(v.explain, b.stdout), code: v.code, expected: b.stdout });
     } else if (v.type === 'fill-blank') {
-      const prefix = `${t.id}#${i}`;
-      const b = judged(fillBlank(v.code, v.options[v.answer] as string), `${prefix}/answer`);
+      const b = judged(fillBlank(v.code, v.options[v.answer] as string), 'answer');
       if (b === undefined) return;
       for (let j = 0; j < v.options.length; j++) {
         if (j === v.answer) continue;
         const problem = codeProblem(fillBlank(v.code, v.options[j] as string));
         if (problem !== undefined) return void error(where, `오답 보기 ${j}번을 채운 코드: ${problem}`);
-        if (sameOutput(need(results, `${prefix}/option${j}/O0`), b.stdout)) {
+        if (sameOutput(result({ option: j }, 'O0'), b.stdout)) {
           return void error(where, `오답 보기 "${v.options[j]}"도 같은 출력을 냅니다`);
         }
       }
@@ -132,7 +128,6 @@ function evaluateTemplate(
         answer: v.answer,
       });
     } else if (v.type === 'find-bug') {
-      const prefix = `${t.id}#${i}`;
       const fixedProblem = codeProblem(v.fixed);
       if (fixedProblem !== undefined) return void error(where, `수정본: ${fixedProblem}`);
       const buggyProblem = codeProblem(v.code);
@@ -143,9 +138,9 @@ function evaluateTemplate(
       if (a.length !== f.length || diff.length !== 1) {
         return void error(where, `버그 코드와 수정본은 정확히 한 줄만 달라야 합니다(다른 줄 ${diff.length}개, 줄 수 ${a.length}/${f.length})`);
       }
-      const b = judged(v.fixed, `${prefix}/fixed`);
+      const b = judged(v.fixed, 'fixed');
       if (b === undefined) return;
-      if (sameOutput(need(results, `${prefix}/buggy/O0`), b.stdout)) {
+      if (sameOutput(result('buggy', 'O0'), b.stdout)) {
         return void error(where, '버그 코드가 수정본과 같은 출력을 냅니다');
       }
       out.push({
@@ -188,8 +183,8 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   if (solutionProblem !== undefined) {
     push('error', `모범답안: ${solutionProblem}`);
   } else {
-    const s0 = need(results, `${m.id}/solution/O0`);
-    const s2 = need(results, `${m.id}/solution/O2`);
+    const s0 = need(results, jobId.mission(m.id, 'solution', 'O0'));
+    const s2 = need(results, jobId.mission(m.id, 'solution', 'O2'));
     if (!judgeMission(s0, n).passed) {
       if (!s0.compile.ok) {
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
@@ -212,7 +207,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   if (starterProblem !== undefined) {
     push('error', `시작 코드: ${starterProblem}`);
   } else {
-    const st = need(results, `${m.id}/starter/O0`);
+    const st = need(results, jobId.mission(m.id, 'starter', 'O0'));
     if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
     else if (judgeMission(st, n).passed) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
   }
@@ -260,8 +255,8 @@ export function evaluate(
         const where = `${file} 코드 블록 ${k + 1} (${block.line}행)`;
         const problem = codeProblem(block.code);
         if (problem !== undefined) return void issues.push({ level: 'error', where, message: problem });
-        const r0 = need(results, `${node.id}/block${k}/O0`);
-        const r2 = need(results, `${node.id}/block${k}/O2`);
+        const r0 = need(results, jobId.lessonBlock(node.id, k, 'O0'));
+        const r2 = need(results, jobId.lessonBlock(node.id, k, 'O2'));
         const b = baseline(r0, r2);
         if ('error' in b) issues.push({ level: 'error', where, message: b.error });
       });

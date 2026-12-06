@@ -19,7 +19,7 @@ export { loadContent } from './source/load.ts';
 export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
 export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
 export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
-export { HEADROOM_MS, planJobs, unrunnableReason } from './verify/jobs.ts';
+export { HEADROOM_MS, jobId, planJobs, unrunnableReason } from './verify/jobs.ts';
 export {
   ATTRIBUTE_MESSAGE,
   FORBIDDEN_MESSAGE,
@@ -29,7 +29,7 @@ export {
   hasForbiddenDirective,
   normalizeForDirectives,
 } from './verify/forbidden.ts';
-export type { RunJob } from './verify/jobs.ts';
+export type { JobProgram, RunJob } from './verify/jobs.ts';
 export { evaluate } from './verify/evaluate.ts';
 export type { Evaluation } from './verify/evaluate.ts';
 export { stableStringify } from './util/stable-json.ts';
