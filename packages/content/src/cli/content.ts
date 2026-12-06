@@ -57,11 +57,15 @@ async function main(): Promise<number> {
     `검증 결과: 오류 ${errors}개, 경고 ${warnings}개 (실행 ${result.stats.executed}건, 캐시 ${result.stats.cached}건)`,
   );
 
-  if (command === 'build' && result.bundle !== null) {
-    const out = values.out ?? rootPath('packages/content/dist/bundle.json');
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, stableStringify(result.bundle, 2) + '\n');
-    console.log(`번들을 썼습니다: ${out} (contentHash ${result.bundle.contentHash.slice(0, 12)})`);
+  if (command === 'build') {
+    if (result.bundle === null) {
+      console.log('번들을 쓰지 않았습니다(오류를 먼저 고치십시오)');
+    } else {
+      const out = values.out ?? rootPath('packages/content/dist/bundle.json');
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, stableStringify(result.bundle, 2) + '\n');
+      console.log(`번들을 썼습니다: ${out} (contentHash ${result.bundle.contentHash.slice(0, 12)})`);
+    }
   }
   return exitCodeFor(result.issues, values.strict);
 }

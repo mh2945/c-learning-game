@@ -1,27 +1,70 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { runResponseSchema, type RunRequest, type RunResponse } from '@clg/core';
-import { CLANG_PACKAGE_VERSION, LIMITS } from '@clg/runner';
+import { compareOutput, runResponseSchema, type RunRequest, type RunResponse } from '@clg/core';
+import { CLANG_PACKAGE_VERSION, LIMITS, clangArgs, isExecutorFailure } from '@clg/runner';
 import { stableStringify } from '../util/stable-json.ts';
+import { HEADROOM_MS } from './jobs.ts';
 
-export const CACHE_VERSION = 1;
+/**
+ * Cache file format version; files with another version are ignored. Bump it whenever the runner's
+ * execution semantics change in a way the key below does not capture (how a program is compiled,
+ * run or reported), and whenever the key's shape changes.
+ * 2: the key holds the clang arguments of both levels.
+ */
+export const CACHE_VERSION = 2;
 
-export function cacheKey(req: RunRequest, compiler: string = CLANG_PACKAGE_VERSION): string {
-  const text = stableStringify({
-    v: CACHE_VERSION,
-    compiler,
+/** Everything about the runner, besides the request, that decides a run's outcome. */
+export interface RunnerFingerprint {
+  compiler: string;
+  execTimeoutMs: number;
+  outputLimitBytes: number;
+  /** clangArgs per level: they carry -Werror, the memory limit and the stack size. */
+  args: { O0: string[]; O2: string[] };
+}
+
+export function runnerFingerprint(): RunnerFingerprint {
+  return {
+    compiler: CLANG_PACKAGE_VERSION,
     execTimeoutMs: LIMITS.execTimeoutMs,
     outputLimitBytes: LIMITS.outputLimitBytes,
-    req,
-  });
+    args: { O0: clangArgs('O0'), O2: clangArgs('O2') },
+  };
+}
+
+const CURRENT_RUNNER = runnerFingerprint();
+
+export function cacheKey(req: RunRequest, runner: RunnerFingerprint = CURRENT_RUNNER): string {
+  const text = stableStringify({ v: CACHE_VERSION, ...runner, req });
   return createHash('sha256').update(text).digest('hex');
 }
 
-/** Compiler-internal failures, timeouts and link errors depend on the machine, so they are not stored. */
+/**
+ * Only outcomes of the program itself are stored. Compiler-internal failures, timeouts and link errors
+ * depend on the machine; executor failures say nothing about the program; and a run slow enough to
+ * warn about must be timed again, or its warning would stay after the program got faster.
+ */
 export function isCacheable(resp: RunResponse): boolean {
-  if (resp.results.some((r) => r.outcome === 'timeout')) return false;
+  if (resp.results.some((r) => r.outcome === 'timeout' || isExecutorFailure(r) || r.durationMs > HEADROOM_MS)) {
+    return false;
+  }
   return resp.compile.ok || resp.compile.diagnostics.some((d) => d.line > 0);
+}
+
+/**
+ * A cached response's `passed` flags were graded when it was stored. Grade them again against the
+ * request's tests with today's compareOutput (as the runner does), so a grading change cannot hide
+ * behind the cache. Runs without tests get `passed: null`.
+ */
+export function regrade(req: RunRequest, resp: RunResponse): RunResponse {
+  return {
+    ...resp,
+    results: resp.results.map((r, k) => {
+      const test = req.tests?.[k];
+      const passed = test === undefined ? null : r.outcome === 'ok' && compareOutput(r.stdout, test.expected, test.mode);
+      return { ...r, passed };
+    }),
+  };
 }
 
 export interface RunCache {

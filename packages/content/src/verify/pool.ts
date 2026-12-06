@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os';
 import type { CodeRunner, RunResponse } from '@clg/core';
-import { cacheKey, isCacheable, type RunCache } from './cache.ts';
+import { cacheKey, isCacheable, regrade, type RunCache } from './cache.ts';
 import type { RunJob } from './jobs.ts';
 
 export interface DisposableRunner extends CodeRunner {
@@ -46,7 +46,7 @@ export async function runJobs(
     const hit = opts.cache?.get(key);
     if (hit) {
       cached++;
-      finish(ids, hit);
+      finish(ids, regrade(req, hit));
     } else {
       queue.push({ key, req, ids });
     }

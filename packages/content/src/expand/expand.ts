@@ -27,7 +27,7 @@ export function renderPlaceholders(text: string, vars: ParamValues, opts: { allo
       if (opts.allowOutput && fmt === undefined) return whole;
       throw new TemplateError('여기에서는 {{output}}을 쓸 수 없습니다');
     }
-    if (!Object.hasOwn(vars, name)) throw new TemplateError(`알 수 없는 자리표시자: ${name}`);
+    if (!Object.hasOwn(vars, name)) throw new TemplateError(`알 수 없는 자리표시자입니다: ${name}`);
     const value = vars[name] as number | string;
     if (fmt === undefined) return String(value);
     if (typeof value !== 'number') {
@@ -38,7 +38,7 @@ export function renderPlaceholders(text: string, vars: ParamValues, opts: { allo
   // {{output}}은 허용된 경우에만 남아 있으므로 검사 전에 가린다.
   const rest = opts.allowOutput ? out.replace(/\{\{\s*output\s*\}\}/g, '') : out;
   const left = LEFTOVER.exec(rest);
-  if (left) throw new TemplateError(`알 수 없는 자리표시자: ${left[0]}`);
+  if (left) throw new TemplateError(`알 수 없는 자리표시자입니다: ${left[0]}`);
   return out;
 }
 
@@ -102,9 +102,10 @@ function usedNames(texts: readonly string[]): Set<string> {
   return used;
 }
 
-function checkSize(label: string, code: string): void {
+/** subject는 조사까지 붙인 주어다(예: '코드가', '수정본이'). */
+function checkSize(subject: string, code: string): void {
   if (code.length > RUN_LIMITS.codeMaxChars) {
-    throw new TemplateError(`치환한 ${label}가 ${RUN_LIMITS.codeMaxChars}자를 넘습니다`);
+    throw new TemplateError(`치환한 ${subject} ${RUN_LIMITS.codeMaxChars}자를 넘습니다`);
   }
 }
 
@@ -122,7 +123,7 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
   const raw = [src.template, ...(src.type === 'find-bug' ? [src.fixed] : []), ...(src.type === 'fill-blank' ? src.options : [])];
   const used = usedNames(raw);
   for (const name of Object.keys(src.params)) {
-    if (!used.has(name)) throw new TemplateError(`쓰지 않는 매개변수: ${name}`);
+    if (!used.has(name)) throw new TemplateError(`쓰지 않는 매개변수입니다: ${name}`);
   }
   if (src.type === 'predict-output' && /\{\{\s*output\s*\}\}/.test(src.prompt)) {
     throw new TemplateError('predict-output의 prompt에는 {{output}}을 쓸 수 없습니다(정답이 드러납니다)');
@@ -134,7 +135,7 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
 
   const variants = draws.map((params): DraftVariant => {
     const code = sub(src.template, params);
-    checkSize('template', code);
+    checkSize('코드가', code);
     const prompt = subText(src.prompt, params);
     const explain = subText(src.explain, params);
     if (src.type === 'predict-output') return { type: 'predict-output', params, prompt, explain, code };
@@ -150,7 +151,7 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
       };
     }
     const fixed = sub(src.fixed, params);
-    checkSize('fixed', fixed);
+    checkSize('수정본이', fixed);
     return { type: 'find-bug', params, prompt, explain, code, fixed };
   });
   return { id: src.id, type: src.type, concepts: src.concepts, variants };

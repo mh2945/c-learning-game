@@ -22,7 +22,8 @@ describe('renderPlaceholders', () => {
   });
   it('rejects bad placeholders', () => {
     expect(() => renderPlaceholders('{{b}}', { a: 1 }, off)).toThrow(TemplateError);
-    expect(() => renderPlaceholders('{{b}}', { a: 1 }, off)).toThrow(/b/);
+    expect(() => renderPlaceholders('{{b}}', { a: 1 }, off)).toThrow('알 수 없는 자리표시자입니다: b');
+    expect(() => renderPlaceholders('{{ b c }}', { a: 1 }, off)).toThrow('알 수 없는 자리표시자입니다: {{ b c }}');
     expect(() => renderPlaceholders('{{a:oct}}', { a: 1 }, off)).toThrow(TemplateError);
     expect(() => renderPlaceholders('{{s:hex}}', { s: 'x' }, off)).toThrow(TemplateError);
     expect(() => renderPlaceholders('{{output}}', {}, off)).toThrow(TemplateError);
@@ -127,7 +128,7 @@ describe('expandAll', () => {
     expect(expanded).toEqual({});
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({ level: 'error', where: 'f/t-ok.yaml' });
-    expect(issues[0]!.message).toContain('쓰지 않는 매개변수: a');
+    expect(issues[0]!.message).toBe('쓰지 않는 매개변수입니다: a');
   });
 
   it('counts hex placeholders in options as use', () => {
@@ -143,7 +144,9 @@ describe('expandAll', () => {
 
   it('rejects oversized code', () => {
     const { issues } = expandAll(content({ 't-ok': code({ template: `${'x'.repeat(31998)}{{a:bin}}` }) }));
-    expect(issues).toHaveLength(1);
+    expect(issues.map((i) => i.message)).toEqual(['치환한 코드가 32000자를 넘습니다']);
+    const bug = code({ type: 'find-bug', template: 'int x = {{a}};', fixed: `${'x'.repeat(31998)}{{a:bin}}` });
+    expect(expandAll(content({ 't-ok': bug })).issues.map((i) => i.message)).toEqual(['치환한 수정본이 32000자를 넘습니다']);
   });
 
   it('passes mcq variants through', () => {
