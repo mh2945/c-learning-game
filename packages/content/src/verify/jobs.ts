@@ -64,28 +64,37 @@ export function planJobs(
   const add = (id: string, req: RunRequest): void => {
     if (unrunnableReason(req.code) === undefined) jobs.push({ id, req });
   };
+  /**
+   * 테스트 없이 한 번 실행하는 요청. 퀴즈 변형의 입력(`stdin`)이 있으면 넣고, 없으면 키를 두지 않는다
+   * (입력이 없는 콘텐츠의 캐시 키가 그대로 남는다).
+   */
+  const free = (code: string, optLevel: OptLevel, stdin: string | undefined): RunRequest =>
+    stdin === undefined ? { code, optLevel } : { code, stdin, optLevel };
   /** 같은 코드를 -O0과 -O2로 한 번씩 실행한다. `id`는 수준을 받아 job id를 만든다. */
-  const pair = (id: (level: OptLevel) => string, code: string): void => {
-    add(id('O0'), { code, optLevel: 'O0' });
-    add(id('O2'), { code, optLevel: 'O2' });
+  const pair = (id: (level: OptLevel) => string, code: string, stdin?: string): void => {
+    add(id('O0'), free(code, 'O0', stdin));
+    add(id('O2'), free(code, 'O2', stdin));
   };
-  const single = (id: string, code: string): void => {
-    add(id, { code, optLevel: 'O0' });
+  const single = (id: string, code: string, stdin?: string): void => {
+    add(id, free(code, 'O0', stdin));
   };
 
   for (const [tid, { value: t }] of Object.entries(expanded)) {
     t.variants.forEach((v, i) => {
+      if (v.type === 'mcq') return;
+      // 변형의 실행은 모두(코드, 정답, 오답 보기, 수정본, 버그 코드) 같은 입력을 받는다.
+      const { stdin } = v;
       const at = (program: JobProgram) => (level: OptLevel): string => jobId.variant(tid, i, program, level);
       if (v.type === 'predict-output') {
-        pair(at('code'), v.code);
+        pair(at('code'), v.code, stdin);
       } else if (v.type === 'fill-blank') {
-        pair(at('answer'), fillBlank(v.code, v.options[v.answer] as string));
+        pair(at('answer'), fillBlank(v.code, v.options[v.answer] as string), stdin);
         v.options.forEach((option, j) => {
-          if (j !== v.answer) single(jobId.variant(tid, i, { option: j }, 'O0'), fillBlank(v.code, option));
+          if (j !== v.answer) single(jobId.variant(tid, i, { option: j }, 'O0'), fillBlank(v.code, option), stdin);
         });
-      } else if (v.type === 'find-bug') {
-        pair(at('fixed'), v.fixed);
-        single(jobId.variant(tid, i, 'buggy', 'O0'), v.code);
+      } else {
+        pair(at('fixed'), v.fixed, stdin);
+        single(jobId.variant(tid, i, 'buggy', 'O0'), v.code, stdin);
       }
     });
   }

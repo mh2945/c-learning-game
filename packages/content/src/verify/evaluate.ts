@@ -107,6 +107,7 @@ function evaluateTemplate(
         return void error(where, '출력이 비어 있습니다');
       }
       expecteds.push(normalizeOutput(b.stdout, 'lenient'));
+      // 번들 변형에는 stdin을 넣지 않는다(D3). 입력은 prompt의 {{input}}으로 이미 보인다.
       out.push({ type: 'predict-output', prompt: v.prompt, explain: fillOutput(v.explain, b.stdout), code: v.code, expected: b.stdout });
     } else if (v.type === 'fill-blank') {
       const b = judged(fillBlank(v.code, v.options[v.answer] as string), 'answer');
@@ -154,6 +155,7 @@ function evaluateTemplate(
     }
   });
 
+  // 입력(stdin)이 다르면 코드가 같아도 다른 문항이다.
   for (let i = 0; i < t.variants.length; i++) {
     for (let j = i + 1; j < t.variants.length; j++) {
       const a = t.variants[i] as DraftVariant;
@@ -161,8 +163,10 @@ function evaluateTemplate(
       if (t.type === 'predict-output') {
         if (expecteds[i] !== undefined && expecteds[i] === expecteds[j]) warn(`변형 ${i}와 ${j}의 정답이 같습니다`);
       } else if (t.type === 'fill-blank' && a.type === 'fill-blank' && b.type === 'fill-blank') {
-        if (a.code === b.code && a.options[a.answer] === b.options[b.answer]) warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
-      } else if (a.type === 'find-bug' && b.type === 'find-bug' && a.code === b.code) {
+        if (a.code === b.code && a.options[a.answer] === b.options[b.answer] && a.stdin === b.stdin) {
+          warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
+        }
+      } else if (a.type === 'find-bug' && b.type === 'find-bug' && a.code === b.code && a.stdin === b.stdin) {
         warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
       }
     }

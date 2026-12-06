@@ -4,7 +4,7 @@ export {
   MAX_HINTS,
   MIN_CODE_VARIANTS,
   MIN_MCQ_VARIANTS,
-  RESERVED_PARAM,
+  RESERVED_PARAMS,
   bossSourceSchema,
   chapterSourceSchema,
   missionSourceSchema,
@@ -17,7 +17,16 @@ export { cCodeBlocks, findRawHtml, proseLength } from './source/markdown.ts';
 export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
 export { loadContent } from './source/load.ts';
 export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
-export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
+export {
+  TemplateError,
+  drawAssignments,
+  evalCondition,
+  expandAll,
+  fillInput,
+  fillOutput,
+  renderPlaceholders,
+  seedFor,
+} from './expand/expand.ts';
 export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
 export { HEADROOM_MS, jobId, planJobs, unrunnableReason } from './verify/jobs.ts';
 export {

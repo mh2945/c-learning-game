@@ -86,6 +86,28 @@ describe('planJobs', () => {
     expect(jobs[0]?.req).toEqual({ code: 'int main(void){return 0;}', optLevel: 'O0' });
   });
 
+  it('adds no stdin key to any request when no variant has stdin', () => {
+    expect(jobs.filter((j) => 'stdin' in j.req).map((j) => j.id)).toEqual([]);
+  });
+
+  it('stdin reaches every run of a variant', () => {
+    const expanded = expandedFixture();
+    delete expanded[tid('c01-q-m')];
+    for (const { value: t } of Object.values(expanded)) {
+      t.variants = t.variants.map((v) => ({ ...v, stdin: '5\n' }) as ExpandedTemplate['variants'][number]);
+    }
+    const empty: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
+    const planned = planJobs(empty, expanded);
+    expect(planned.map((j) => j.id)).toEqual([
+      'c01-q-p#0/O0', 'c01-q-p#0/O2',
+      'c01-q-f#0/answer/O0', 'c01-q-f#0/answer/O2', 'c01-q-f#0/option1/O0', 'c01-q-f#0/option2/O0',
+      'c01-q-b#0/fixed/O0', 'c01-q-b#0/fixed/O2', 'c01-q-b#0/buggy/O0',
+    ]);
+    for (const j of planned) expect(j.req.stdin, j.id).toBe('5\n');
+    expect(planned[0]?.req).toEqual({ code: 'int main(void){return 0;}', stdin: '5\n', optLevel: 'O0' });
+    expect(planned.find((j) => j.id === 'c01-q-f#0/option1/O0')?.req).toEqual({ code: 'x = B$&;', stdin: '5\n', optLevel: 'O0' });
+  });
+
   it('plans nothing for mcq templates', () => {
     expect(jobs.some((j) => j.id.startsWith('c01-q-m'))).toBe(false);
   });

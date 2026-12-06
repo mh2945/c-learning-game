@@ -42,6 +42,8 @@ const emptyContent = (): LoadedContent => ({ chapters: [], templates: {}, missio
 const predict = (code: string, a = 5): DraftVariant => ({
   type: 'predict-output', params: { a }, prompt: 'p', explain: '출력: {{output}}', code,
 });
+/** 코드형 변형에 치환한 입력을 붙인다. */
+const withStdin = (v: DraftVariant, stdin: string): DraftVariant => ({ ...(v as Exclude<DraftVariant, { type: 'mcq' }>), stdin });
 
 /** 계획된 job마다 fn(id)를 결과로 채워 평가한다. */
 function run(content: LoadedContent, expanded: Record<TemplateId, Located<ExpandedTemplate>>, fn: (id: string) => RunResponse) {
@@ -57,6 +59,14 @@ describe('predict-output', () => {
     expect(e.issues).toEqual([]);
     const v = e.templates[T('t-p')]?.variants[0];
     expect(v).toMatchObject({ expected: '42\n', explain: '출력: 42' });
+  });
+
+  it('keeps stdin out of the bundle variant', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [withStdin(predict('c'), '4\n')]), () => ok('12\n'));
+    expect(e.issues).toEqual([]);
+    const v = e.templates[T('t-p')]?.variants[0];
+    expect(v).toMatchObject({ expected: '12\n', explain: '출력: 12' });
+    expect(v !== undefined && 'stdin' in v).toBe(false);
   });
 
   it('flags -O0/-O2 differences and drops the template', () => {
@@ -154,6 +164,13 @@ describe('fill-blank', () => {
     expect(msgs(e, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
   });
 
+  it('does not call variants that differ only in stdin the same item', () => {
+    const e = run(emptyContent(), tpl('t-f', 'fill-blank', [withStdin(fb(), '1\n'), withStdin(fb(), '2\n')]), byId(ok('6\n')));
+    expect(msgs(e, 'warning')).toEqual([]);
+    const same = run(emptyContent(), tpl('t-f', 'fill-blank', [withStdin(fb(), '1\n'), withStdin(fb(), '1\n')]), byId(ok('6\n')));
+    expect(msgs(same, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
+  });
+
   it('rejects a pragma brought in by the answer option', () => {
     const v = { ...fb(['%:pragma clang diagnostic ignored "-Wall"', '/* */']), code: '____\nint main(void){return 0;}' };
     const e = run(emptyContent(), tpl('t-f', 'fill-blank', [v]), byId(ok('6\n')));
@@ -197,6 +214,14 @@ describe('find-bug', () => {
     expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [two]), byId(ok('9\n'))))[0]).toContain('한 줄만');
     const len = fx('a\nb', 'a\nb\nc');
     expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [len]), byId(ok('9\n'))))[0]).toContain('한 줄만');
+  });
+
+  it('compares stdin too when looking for the same item', () => {
+    const v = fx('a\nbad', 'a\ngood');
+    const differ = run(emptyContent(), tpl('t-b', 'find-bug', [withStdin(v, '1\n'), withStdin(v, '2\n')]), byId(ok('9\n')));
+    expect(msgs(differ, 'warning')).toEqual([]);
+    const same = run(emptyContent(), tpl('t-b', 'find-bug', [withStdin(v, '1\n'), withStdin(v, '1\n')]), byId(ok('9\n')));
+    expect(msgs(same, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
   });
 
   it('flags a buggy program with the same output, but accepts one that fails to compile', () => {

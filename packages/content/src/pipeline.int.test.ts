@@ -39,6 +39,17 @@ describe('buildContent (good fixture)', () => {
     const spec = templates['c01-q-spec' as TemplateId]!;
     for (const v of spec.variants) expect(v.prompt).not.toContain('{{output}}');
 
+    // The input appears only in the prompt; matching it to the output proves stdin reached the run.
+    const echo = templates['c01-q-echo' as TemplateId]!;
+    expect(echo.variants).toHaveLength(6);
+    for (const v of echo.variants) {
+      if (v.type !== 'predict-output') throw new Error('type');
+      expect(v.prompt).not.toContain('{{input}}');
+      expect('stdin' in v).toBe(false);
+      const a = Number(/```text\n(\d+)/.exec(v.prompt)![1]);
+      expect(v.expected).toBe(`${3 * a}\n`);
+    }
+
     const mission = r.bundle!.missions['c01-m-a' as MissionId]!;
     expect('solution' in mission).toBe(false);
   });
