@@ -1,8 +1,19 @@
 import type { MissionId } from './schema/ids.ts';
 import type { RunRequest, RunResponse, RunnerHealth } from './schema/run.ts';
 
+// Structural subset of AbortSignal so core needs no DOM or Node types.
+export interface AbortSignalLike {
+  readonly aborted: boolean;
+  addEventListener(type: 'abort', listener: () => void): void;
+  removeEventListener(type: 'abort', listener: () => void): void;
+}
+
+export interface RunOptions {
+  signal?: AbortSignalLike;
+}
+
 export interface CodeRunner {
-  run(req: RunRequest): Promise<RunResponse>;
+  run(req: RunRequest, opts?: RunOptions): Promise<RunResponse>;
   health(): Promise<RunnerHealth>;
 }
 
