@@ -28,3 +28,5 @@ export { CACHE_VERSION, cacheKey, isCacheable, openRunCache } from './verify/cac
 export type { RunCache } from './verify/cache.ts';
 export { defaultConcurrency, runJobs } from './verify/pool.ts';
 export type { DisposableRunner, RunJobsOptions } from './verify/pool.ts';
+export { assembleBundle, computeContentHash } from './build/assemble.ts';
+export { CHAPTER_MINIMUMS, checkStructure } from './verify/structure.ts';

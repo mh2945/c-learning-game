@@ -1,0 +1,196 @@
+import { allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
+import type { ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
+import type { ContentIssue } from '../issues.ts';
+import { findRawHtml, proseLength } from '../source/markdown.ts';
+
+export const CHAPTER_MINIMUMS = {
+  lessonsMin: 2,
+  lessonsMax: 3,
+  quizNodesMin: 2,
+  poolMin: 8,
+  missionNodesMin: 2,
+  bossNodes: 1,
+  reviewItemsPerConcept: 3,
+  lessonProseMax: 2000,
+} as const;
+
+const MIN_PREFIX = '§8.2 최소 구성: ';
+const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
+
+export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<ChapterId>): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const error = (where: string, message: string): void => {
+    issues.push({ level: 'error', where, message });
+  };
+  const warn = (where: string, message: string): void => {
+    issues.push({ level: 'warning', where, message });
+  };
+
+  // References.
+  for (const ref of findMissingRefs(bundle)) {
+    const [from = ''] = ref.split(' -> ');
+    error(from, `없는 ID를 참조합니다: ${ref}`);
+  }
+
+  // Unlock graph.
+  const nodes = allNodes(bundle);
+  const graph = validateGraph(nodes);
+  for (const id of graph.duplicates) error(id, '노드 ID가 중복됩니다');
+  for (const m of graph.missing) error(m.node, `해금 조건의 노드가 없습니다: ${m.ref}`);
+  for (const cycle of graph.cycles) {
+    error(cycle[0] ?? '', `해금 그래프에 순환이 있습니다: ${[...cycle, cycle[0]].join(' → ')}`);
+  }
+  const reached = new Set<NodeId>();
+  for (;;) {
+    const open = openNodes(nodes, reached).filter((id) => !reached.has(id));
+    if (open.length === 0) break;
+    for (const id of open) reached.add(id);
+  }
+  for (const n of nodes) if (!reached.has(n.id)) error(n.id, '도달할 수 없는 노드입니다');
+
+  const requiresOf = new Map<NodeId, NodeId[]>();
+  for (const n of nodes) requiresOf.set(n.id, [...(requiresOf.get(n.id) ?? []), ...n.requires]);
+  const ancestors = (start: NodeId): Set<NodeId> => {
+    const seen = new Set<NodeId>();
+    const stack = [...(requiresOf.get(start) ?? [])];
+    while (stack.length > 0) {
+      const id = stack.pop() as NodeId;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      stack.push(...(requiresOf.get(id) ?? []));
+    }
+    return seen;
+  };
+
+  // Usage sets across all chapters.
+  const quizNodes = nodes.filter((n): n is Extract<MapNode, { kind: 'quiz' }> => n.kind === 'quiz');
+  const quizTemplates = new Set(quizNodes.flatMap((n) => n.templateIds));
+  const bossTemplates = new Set(Object.values(bundle.bosses).flatMap((b) => b.templateIds));
+  const missionNodeIds = new Set(
+    nodes.flatMap((n) => (n.kind === 'mission' ? [n.missionId] : [])),
+  );
+
+  for (const chapter of bundle.chapters) {
+    const chapterQuizTemplates = new Set(
+      chapter.nodes.flatMap((n) => (n.kind === 'quiz' ? n.templateIds : [])),
+    );
+    const bossNodes = chapter.nodes.filter((n) => n.kind === 'boss');
+
+    // Boss must be preceded by every other node of the chapter.
+    for (const boss of bossNodes) {
+      const before = ancestors(boss.id);
+      for (const n of chapter.nodes) {
+        if (n.id !== boss.id && !before.has(n.id)) {
+          error(n.id, '보스 전에 끝내야 하는 노드로 연결되지 않았습니다');
+        }
+      }
+      if (boss.kind !== 'boss') continue;
+      const b = bundle.bosses[boss.bossId];
+      if (b === undefined) continue;
+      for (const t of b.templateIds) {
+        if (!chapterQuizTemplates.has(t)) {
+          error(`${b.id} templateIds`, `보스 문항이 이 챕터의 퀴즈 노드에 없습니다: ${t}`);
+        }
+      }
+      for (const n of chapter.nodes) {
+        if (n.kind === 'mission' && n.missionId === b.finisherMissionId) {
+          error(`${n.id} missionId`, '필살기 미션은 보스 전용이어야 합니다');
+        }
+      }
+    }
+
+    for (const n of chapter.nodes) {
+      if (n.kind === 'quiz' && new Set(n.templateIds).size < n.setSize) {
+        error(`${n.id} templateIds`, `고유 템플릿 수가 setSize(${n.setSize})보다 적습니다`);
+      }
+    }
+  }
+
+  // Review items per concept.
+  for (const chapter of bundle.chapters) {
+    for (const concept of chapter.concepts) {
+      let count = 0;
+      for (const id of Object.keys(bundle.templates).sort()) {
+        if (quizTemplates.has(id) && bundle.templates[id]?.concepts.includes(concept.id)) count++;
+      }
+      if (count < CHAPTER_MINIMUMS.reviewItemsPerConcept) {
+        error(
+          concept.id,
+          `복습 문항이 부족합니다: ${concept.id} (${count}개, 최소 ${CHAPTER_MINIMUMS.reviewItemsPerConcept}개)`,
+        );
+      }
+    }
+  }
+
+  // Orphans.
+  for (const id of Object.keys(bundle.templates).sort()) {
+    if (!quizTemplates.has(id) && !bossTemplates.has(id)) warn(id, '어느 퀴즈 노드나 보스도 쓰지 않는 템플릿입니다');
+  }
+  const finishers = new Set(Object.values(bundle.bosses).map((b) => b.finisherMissionId));
+  for (const id of Object.keys(bundle.missions).sort()) {
+    if (!missionNodeIds.has(id) && !finishers.has(id)) warn(id, '어느 미션 노드나 보스도 쓰지 않는 미션입니다');
+  }
+
+  // Raw HTML in markdown fields.
+  const html = (where: string, md: string): void => {
+    for (const hit of findRawHtml(md)) error(where, `${hit.line}행: HTML을 쓸 수 없습니다 (${hit.html})`);
+  };
+  for (const chapter of bundle.chapters) {
+    for (const n of chapter.nodes) if (n.kind === 'lesson') html(`${n.id} body`, n.body);
+  }
+  for (const id of Object.keys(bundle.missions).sort()) {
+    const m = bundle.missions[id];
+    if (m === undefined) continue;
+    html(`${id} prompt`, m.prompt);
+    m.hints.forEach((h, i) => html(`${id} hints.${i}`, h));
+  }
+  for (const id of Object.keys(bundle.templates).sort()) {
+    bundle.templates[id]?.variants.forEach((v, i) => {
+      html(`${id} variants.${i}.prompt`, v.prompt);
+      html(`${id} variants.${i}.explain`, v.explain);
+    });
+  }
+
+  // §8.2 minimums.
+  const M = CHAPTER_MINIMUMS;
+  for (const chapter of bundle.chapters) {
+    if (drafts.has(chapter.id)) continue;
+    const min = (where: string, message: string): void => error(where, MIN_PREFIX + message);
+    const lessons = chapter.nodes.filter((n) => n.kind === 'lesson');
+    if (lessons.length < M.lessonsMin) min(chapter.id, `레슨은 ${M.lessonsMin}개 이상이어야 합니다 (${lessons.length}개)`);
+    if (lessons.length > M.lessonsMax) {
+      warn(chapter.id, `${MIN_PREFIX}레슨은 ${M.lessonsMax}개 이하를 권장합니다 (${lessons.length}개)`);
+    }
+    for (const n of lessons) {
+      if (n.kind === 'lesson' && proseLength(n.body) > M.lessonProseMax) {
+        min(`${n.id} body`, `레슨 본문은 ${M.lessonProseMax}자 이하여야 합니다 (${proseLength(n.body)}자)`);
+      }
+    }
+    const quizzes = chapter.nodes.filter((n) => n.kind === 'quiz');
+    if (quizzes.length < M.quizNodesMin) {
+      min(chapter.id, `퀴즈 노드는 ${M.quizNodesMin}개 이상이어야 합니다 (${quizzes.length}개)`);
+    }
+    for (const n of quizzes) {
+      if (n.kind !== 'quiz') continue;
+      const unique = [...new Set(n.templateIds)];
+      if (unique.length < M.poolMin) {
+        min(`${n.id} templateIds`, `퀴즈 노드의 템플릿은 ${M.poolMin}개 이상이어야 합니다 (${unique.length}개)`);
+      }
+      const present = new Set(unique.map((id) => bundle.templates[id]?.type));
+      const lacking = TYPES.filter((t) => !present.has(t));
+      if (lacking.length > 0) {
+        min(`${n.id} templateIds`, `퀴즈 노드에 없는 문항 종류가 있습니다: ${lacking.join(', ')}`);
+      }
+    }
+    const missions = chapter.nodes.filter((n) => n.kind === 'mission');
+    if (missions.length < M.missionNodesMin) {
+      min(chapter.id, `미션 노드는 ${M.missionNodesMin}개 이상이어야 합니다 (${missions.length}개)`);
+    }
+    const bosses = chapter.nodes.filter((n) => n.kind === 'boss');
+    if (bosses.length !== M.bossNodes) {
+      min(chapter.id, `보스 노드는 정확히 ${M.bossNodes}개여야 합니다 (${bosses.length}개)`);
+    }
+  }
+
+  return issues;
+}
