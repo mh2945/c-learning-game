@@ -118,6 +118,9 @@ describe('checkStructure', () => {
     const e = errors(b);
     expect(has(e, '해금 그래프에 순환이 있습니다')).toBe(true);
     expect(e.some((i) => i.message.includes('→'))).toBe(true);
+    expect(
+      e.some((i) => i.where === 'c01-lesson-a requires' && i.message.startsWith('해금 그래프에 순환이 있습니다: c01-lesson-a → ')),
+    ).toBe(true);
     expect(has(e, '도달할 수 없는 노드입니다')).toBe(true);
   });
 
@@ -134,7 +137,21 @@ describe('checkStructure', () => {
     b.chapters[0]?.nodes.push({ id: 'c01-lesson-a', kind: 'lesson', title: '레슨', requires: [], body: '본문' });
     const e = errors(b);
     expect(has(e, '노드 ID가 중복됩니다')).toBe(true);
-    expect(has(e, '해금 조건의 노드가 없습니다')).toBe(true);
+    expect(
+      e.some((i) => i.where === 'c01-lesson-b requires' && i.message === '해금 조건의 노드가 없습니다: c01-nothing'),
+    ).toBe(true);
+    expect(e.some((i) => i.where === 'c01-lesson-a' && i.message === '노드 ID가 중복됩니다')).toBe(true);
+  });
+
+  it('reports an unreachable node at its requires field', () => {
+    const b = validBundle();
+    nodeOf(b, 'c01-mission-a').requires = ['c01-nothing'];
+    const e = errors(b);
+    expect(e.filter((i) => i.message === '도달할 수 없는 노드입니다').map((i) => i.where)).toEqual([
+      'c01-mission-a requires',
+      'c01-mission-b requires',
+      'c01-boss requires',
+    ]);
   });
 
   it('reports a node the boss does not require', () => {
@@ -142,7 +159,71 @@ describe('checkStructure', () => {
     nodeOf(b, 'c01-boss').requires = ['c01-quiz-b'];
     const e = errors(b);
     expect(has(e, '보스 전에 끝내야 하는 노드로 연결되지 않았습니다')).toBe(true);
-    expect(e.some((i) => i.where === 'c01-mission-b')).toBe(true);
+    expect(
+      e.some((i) => i.where === 'c01-mission-b requires' && i.message === '보스 전에 끝내야 하는 노드로 연결되지 않았습니다'),
+    ).toBe(true);
+  });
+
+  it('counts a boss ancestor reached through another chapter', () => {
+    const b = validBundle();
+    nodeOf(b, 'c01-boss').requires = ['c01-quiz-b', 'c02-lesson-a'];
+    b.chapters.push({
+      id: 'c02',
+      order: 2,
+      title: '2장',
+      concepts: [],
+      nodes: [{ id: 'c02-lesson-a', kind: 'lesson', title: '레슨', requires: ['c01-mission-b'], body: '본문' }],
+    });
+    expect(errors(b, new Set<ChapterId>(['c02']))).toEqual([]);
+  });
+
+  it('reports fewer than 2 quiz nodes', () => {
+    const b = validBundle();
+    b.chapters[0]!.nodes = b.chapters[0]!.nodes.filter((n) => n.id !== 'c01-quiz-b');
+    nodeOf(b, 'c01-boss').requires = ['c01-quiz-a', 'c01-mission-b'];
+    expect(errors(b).filter((i) => i.message.startsWith('§8.2'))).toEqual([
+      { level: 'error', where: 'c01', message: '§8.2 최소 구성: 퀴즈 노드는 2개 이상이어야 합니다 (1개)' },
+    ]);
+  });
+
+  it('reports fewer than 2 mission nodes', () => {
+    const b = validBundle();
+    b.chapters[0]!.nodes = b.chapters[0]!.nodes.filter((n) => n.id !== 'c01-mission-b');
+    nodeOf(b, 'c01-boss').requires = ['c01-quiz-b', 'c01-mission-a'];
+    expect(errors(b).filter((i) => i.message.startsWith('§8.2'))).toEqual([
+      { level: 'error', where: 'c01', message: '§8.2 최소 구성: 미션 노드는 2개 이상이어야 합니다 (1개)' },
+    ]);
+  });
+
+  it('reports a boss node count other than 1', () => {
+    const none0 = validBundle();
+    none0.chapters[0]!.nodes = none0.chapters[0]!.nodes.filter((n) => n.kind !== 'boss');
+    expect(errors(none0).filter((i) => i.message.startsWith('§8.2'))).toEqual([
+      { level: 'error', where: 'c01', message: '§8.2 최소 구성: 보스 노드는 정확히 1개여야 합니다 (0개)' },
+    ]);
+    const two = validBundle();
+    two.chapters[0]!.nodes.push({
+      id: 'c01-boss-2',
+      kind: 'boss',
+      title: '보스',
+      requires: ['c01-quiz-b', 'c01-mission-b'],
+      bossId: 'c01-boss',
+    });
+    expect(
+      errors(two).some((i) => i.where === 'c01' && i.message === '§8.2 최소 구성: 보스 노드는 정확히 1개여야 합니다 (2개)'),
+    ).toBe(true);
+  });
+
+  it('counts unique templates, not raw length, against the pool minimum', () => {
+    const b = validBundle();
+    const n = nodeOf(b, 'c01-quiz-a');
+    if (n.kind === 'quiz') n.templateIds = [...ids(0, 4), ...ids(0, 4)];
+    expect(n.kind === 'quiz' && n.templateIds.length).toBe(8);
+    expect(
+      errors(b).some(
+        (i) => i.where === 'c01-quiz-a templateIds' && i.message === '§8.2 최소 구성: 퀴즈 노드의 템플릿은 8개 이상이어야 합니다 (4개)',
+      ),
+    ).toBe(true);
   });
 
   it('reports too few review items for a concept', () => {
@@ -223,7 +304,15 @@ describe('checkStructure', () => {
 
     const noFindBug = validBundle();
     for (let i = 3; i < 8; i += 4) noFindBug.templates[`c01-q-t${i}`] = { ...template(1), id: `c01-q-t${i}` };
-    expect(has(errors(noFindBug), '§8.2 최소 구성: ')).toBe(true);
+    expect(
+      errors(noFindBug).filter((i) => i.where === 'c01-quiz-a templateIds' && i.message.startsWith('§8.2')),
+    ).toEqual([
+      {
+        level: 'error',
+        where: 'c01-quiz-a templateIds',
+        message: '§8.2 최소 구성: 퀴즈 노드에 없는 문항 종류가 있습니다: find-bug',
+      },
+    ]);
 
     const longLesson = validBundle();
     const n = nodeOf(longLesson, 'c01-lesson-a');

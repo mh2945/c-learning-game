@@ -36,9 +36,9 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   const nodes = allNodes(bundle);
   const graph = validateGraph(nodes);
   for (const id of graph.duplicates) error(id, '노드 ID가 중복됩니다');
-  for (const m of graph.missing) error(m.node, `해금 조건의 노드가 없습니다: ${m.ref}`);
+  for (const m of graph.missing) error(`${m.node} requires`, `해금 조건의 노드가 없습니다: ${m.ref}`);
   for (const cycle of graph.cycles) {
-    error(cycle[0] ?? '', `해금 그래프에 순환이 있습니다: ${[...cycle, cycle[0]].join(' → ')}`);
+    error(`${cycle[0] ?? ''} requires`, `해금 그래프에 순환이 있습니다: ${[...cycle, cycle[0]].join(' → ')}`);
   }
   const reached = new Set<NodeId>();
   for (;;) {
@@ -46,7 +46,7 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
     if (open.length === 0) break;
     for (const id of open) reached.add(id);
   }
-  for (const n of nodes) if (!reached.has(n.id)) error(n.id, '도달할 수 없는 노드입니다');
+  for (const n of nodes) if (!reached.has(n.id)) error(`${n.id} requires`, '도달할 수 없는 노드입니다');
 
   const requiresOf = new Map<NodeId, NodeId[]>();
   for (const n of nodes) requiresOf.set(n.id, [...(requiresOf.get(n.id) ?? []), ...n.requires]);
@@ -81,7 +81,7 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
       const before = ancestors(boss.id);
       for (const n of chapter.nodes) {
         if (n.id !== boss.id && !before.has(n.id)) {
-          error(n.id, '보스 전에 끝내야 하는 노드로 연결되지 않았습니다');
+          error(`${n.id} requires`, '보스 전에 끝내야 하는 노드로 연결되지 않았습니다');
         }
       }
       if (boss.kind !== 'boss') continue;
