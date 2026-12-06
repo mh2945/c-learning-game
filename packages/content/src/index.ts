@@ -23,3 +23,8 @@ export { HEADROOM_MS, planJobs } from './verify/jobs.ts';
 export type { RunJob } from './verify/jobs.ts';
 export { evaluate } from './verify/evaluate.ts';
 export type { Evaluation } from './verify/evaluate.ts';
+export { stableStringify } from './util/stable-json.ts';
+export { CACHE_VERSION, cacheKey, isCacheable, openRunCache } from './verify/cache.ts';
+export type { RunCache } from './verify/cache.ts';
+export { defaultConcurrency, runJobs } from './verify/pool.ts';
+export type { DisposableRunner, RunJobsOptions } from './verify/pool.ts';
