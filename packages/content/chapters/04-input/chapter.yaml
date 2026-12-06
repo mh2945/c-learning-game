@@ -1,7 +1,6 @@
 id: c04
 order: 4
 title: 입력 받기
-draft: true
 concepts:
   - id: c04.scanf
     name: scanf로 입력 받기
@@ -60,3 +59,8 @@ nodes:
     title: 등급 카드
     requires: [c04-quiz-buffer]
     missionId: c04-m-grade-card
+  - id: c04-boss-node
+    kind: boss
+    title: 개행 유령
+    requires: [c04-mission-order-total, c04-mission-grade-card]
+    bossId: c04-boss
