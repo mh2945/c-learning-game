@@ -100,6 +100,25 @@ describe('MissionScreen', () => {
     expect(screen.queryByRole('button', { name: /^힌트 보기/ })).toBeNull();
   });
 
+  it('announces each hint it opens in a live line that is there before the first one', async () => {
+    const { user } = renderMission();
+    const panel = screen.getByRole('region', { name: '힌트' });
+    const live = panel.querySelector('[aria-live="polite"]');
+    // Mounted, shown to assistive technology and empty before any hint, so its first change is heard.
+    expect(live).toBeInstanceOf(HTMLElement);
+    expect(live).toBeVisible();
+    expect(live).not.toHaveAttribute('aria-hidden');
+    expect(live).toBeEmptyDOMElement();
+    // The list is not a live region of its own: the line says what was opened.
+    expect(within(panel).getByRole('list')).not.toHaveAttribute('aria-live');
+
+    await user.click(button('힌트 보기 (1/2)'));
+    expect(live).toHaveTextContent('힌트 1번을 열었습니다.');
+    expect(button('힌트 보기 (2/2)')).toHaveFocus();
+    await user.click(button('힌트 보기 (2/2)'));
+    expect(live).toHaveTextContent('힌트 2번을 열었습니다.');
+  });
+
   it('grades a clean pass: +35, the seal, and the mission-complete plate', async () => {
     const runner = new FakeRunner();
     runner.respondWith(pass());
