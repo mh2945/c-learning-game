@@ -32,11 +32,14 @@ export const runRequestSchema = z
     code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
     tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
     stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
+    // Omitted means O0. O2 means `-O2 -Werror`.
+    optLevel: z.enum(['O0', 'O2']).optional(),
   })
   .refine((r) => !(r.tests !== undefined && r.stdin !== undefined), {
     message: 'tests와 stdin은 함께 보낼 수 없습니다',
   });
 export type RunRequest = z.infer<typeof runRequestSchema>;
+export type OptLevel = 'O0' | 'O2';
 
 export const diagnosticSchema = z.object({
   line: z.number().int(),
@@ -50,6 +53,7 @@ export type Diagnostic = z.infer<typeof diagnosticSchema>;
 export const testRunResultSchema = z.object({
   passed: z.boolean().nullable(),
   stdout: z.string(),
+  stderr: z.string(),
   exitCode: z.number().int().nullable(),
   outcome: z.enum(['ok', 'timeout', 'crash', 'output-limit']),
   crashReason: z.string().optional(),

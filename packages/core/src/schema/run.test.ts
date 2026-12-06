@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { runRequestSchema, runResponseSchema, RUN_LIMITS } from './run.ts';
+import { runRequestSchema, runResponseSchema, testRunResultSchema, RUN_LIMITS } from './run.ts';
 import { fixedClock } from '../ports.ts';
 
 const CODE = 'int main(void){return 0;}';
@@ -26,8 +26,21 @@ describe('run wire schema', () => {
   });
   it('response round-trips', () => {
     const resp = { compile: { ok: true, diagnostics: [], durationMs: 800 },
-      results: [{ passed: true, stdout: 'Hello', exitCode: 0, outcome: 'ok', durationMs: 12 }] };
+      results: [{ passed: true, stdout: 'Hello', exitCode: 0, outcome: 'ok', durationMs: 12, stderr: '' }] };
     expect(runResponseSchema.parse(resp)).toEqual(resp);
+  });
+});
+
+describe('run wire schema extensions', () => {
+  it('accepts optLevel O2, rejects O3, leaves it undefined when omitted', () => {
+    expect(runRequestSchema.parse({ code: CODE, optLevel: 'O2' }).optLevel).toBe('O2');
+    expect(runRequestSchema.safeParse({ code: CODE, optLevel: 'O3' }).success).toBe(false);
+    expect(runRequestSchema.parse({ code: CODE }).optLevel).toBeUndefined();
+  });
+  it('requires stderr on a test result', () => {
+    const base = { passed: true, stdout: '', exitCode: 0, outcome: 'ok', durationMs: 1 };
+    expect(testRunResultSchema.safeParse(base).success).toBe(false);
+    expect(testRunResultSchema.safeParse({ ...base, stderr: '' }).success).toBe(true);
   });
 });
 
