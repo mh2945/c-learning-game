@@ -83,9 +83,30 @@ function validBundle(): ContentBundle {
 }
 
 function nodeOf(b: ContentBundle, id: string): MapNode {
-  const n = b.chapters[0]?.nodes.find((x) => x.id === id);
+  const n = b.chapters.flatMap((c) => c.nodes).find((x) => x.id === id);
   if (n === undefined) throw new Error(id);
   return n;
+}
+
+/** validBundle()의 c01 장(개념, 템플릿, 미션, 보스, 노드)을 ID의 c01을 바꿔 복제해 더한다. */
+function addChapterCopy(b: ContentBundle, id: 'c02' | 'c03', order: number): void {
+  const rename = <T>(x: T): T => JSON.parse(JSON.stringify(x).replaceAll('c01', id)) as T;
+  const c01 = b.chapters.find((c) => c.id === 'c01');
+  if (c01 === undefined) throw new Error('c01');
+  b.chapters.push({ ...rename(c01), order, title: `${order}장` });
+  const own = <T>(rec: Record<string, T>): Record<string, T> =>
+    rename(Object.fromEntries(Object.entries(rec).filter(([k]) => k.startsWith('c01'))));
+  Object.assign(b.templates, own(b.templates));
+  Object.assign(b.missions, own(b.missions));
+  Object.assign(b.bosses, own(b.bosses));
+}
+
+/** c01 뒤에 c02를 둔다. c02의 시작 레슨은 c01의 보스 노드를 요구한다(D2). */
+function twoChapterBundle(): ContentBundle {
+  const b = validBundle();
+  addChapterCopy(b, 'c02', 2);
+  nodeOf(b, 'c02-lesson-a').requires = ['c01-boss'];
+  return b;
 }
 const none = new Set<ChapterId>();
 const errors = (b: ContentBundle, drafts: ReadonlySet<ChapterId> = none) =>
@@ -164,7 +185,7 @@ describe('checkStructure', () => {
     ).toBe(true);
   });
 
-  it('counts a boss ancestor reached through another chapter', () => {
+  it('rejects a first-chapter node that requires another chapter', () => {
     const b = validBundle();
     nodeOf(b, 'c01-boss').requires = ['c01-quiz-b', 'c02-lesson-a'];
     b.chapters.push({
@@ -174,7 +195,86 @@ describe('checkStructure', () => {
       concepts: [],
       nodes: [{ id: 'c02-lesson-a', kind: 'lesson', title: '레슨', requires: ['c01-mission-b'], body: '본문' }],
     });
-    expect(errors(b, new Set<ChapterId>(['c02']))).toEqual([]);
+    expect(errors(b, new Set<ChapterId>(['c02'])).filter((i) => i.where === 'c01-boss requires')).toEqual([
+      {
+        level: 'error',
+        where: 'c01-boss requires',
+        message: '다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: c02-lesson-a',
+      },
+    ]);
+  });
+
+  it('accepts a chapter that starts from the previous chapter boss', () => {
+    const b = twoChapterBundle();
+    expect(checkStructure(b, new Set<ChapterId>(['c02']))).toEqual([]);
+    expect(checkStructure(b, none)).toEqual([]);
+  });
+
+  it("requires the previous chapter's boss", () => {
+    const b = twoChapterBundle();
+    nodeOf(b, 'c02-lesson-a').requires = [];
+    expect(errors(b, new Set<ChapterId>(['c02']))).toEqual([
+      { level: 'error', where: 'c02-lesson-a requires', message: '앞 장의 보스 노드(c01-boss)를 해금 조건에 넣어야 합니다' },
+    ]);
+    expect(errors(b, new Set<ChapterId>(['c02']))[0]?.message).toContain('c01-boss');
+  });
+
+  it('rejects cross-chapter requires', () => {
+    const b = twoChapterBundle();
+    nodeOf(b, 'c02-quiz-a').requires = ['c02-lesson-b', 'c01-quiz-a'];
+    expect(errors(b)).toEqual([
+      {
+        level: 'error',
+        where: 'c02-quiz-a requires',
+        message: '다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: c01-quiz-a',
+      },
+    ]);
+
+    const back = twoChapterBundle();
+    nodeOf(back, 'c01-quiz-b').requires = ['c01-quiz-a', 'c02-lesson-b'];
+    const e = errors(back);
+    expect(has(e, '다른 장의 노드')).toBe(true);
+    expect(
+      e.some(
+        (i) => i.where === 'c01-quiz-b requires' && i.message === '다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: c02-lesson-b',
+      ),
+    ).toBe(true);
+  });
+
+  it('accepts only the boss of the chapter just before', () => {
+    const b = twoChapterBundle();
+    addChapterCopy(b, 'c03', 3);
+    nodeOf(b, 'c03-lesson-a').requires = ['c01-boss'];
+    expect(errors(b)).toEqual([
+      {
+        level: 'error',
+        where: 'c03-lesson-a requires',
+        message: '다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: c01-boss',
+      },
+      { level: 'error', where: 'c03-lesson-a requires', message: '앞 장의 보스 노드(c02-boss)를 해금 조건에 넣어야 합니다' },
+    ]);
+    nodeOf(b, 'c03-lesson-a').requires = ['c02-boss'];
+    expect(errors(b)).toEqual([]);
+  });
+
+  it('asks nothing of a start node when the previous chapter has no boss node', () => {
+    const b = twoChapterBundle();
+    b.chapters[0]!.nodes = b.chapters[0]!.nodes.filter((n) => n.kind !== 'boss');
+    nodeOf(b, 'c02-lesson-a').requires = [];
+    expect(errors(b, new Set<ChapterId>(['c01']))).toEqual([]);
+  });
+
+  it('leaves requires ids that name no node to the missing-node rule', () => {
+    const b = twoChapterBundle();
+    nodeOf(b, 'c02-lesson-b').requires = ['c02-lesson-a', 'c01-nothing'];
+    nodeOf(b, 'c02-quiz-a').requires = ['c02-nothing'];
+    const e = errors(b);
+    expect(has(e, '다른 장의 노드')).toBe(false);
+    expect(has(e, '앞 장의 보스 노드')).toBe(false);
+    expect(e.filter((i) => i.message.startsWith('해금 조건의 노드가 없습니다')).map((i) => i.where)).toEqual([
+      'c02-lesson-b requires',
+      'c02-quiz-a requires',
+    ]);
   });
 
   it('reports fewer than 2 quiz nodes', () => {
