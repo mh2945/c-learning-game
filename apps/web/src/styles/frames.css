@@ -1,0 +1,104 @@
+/* Frames from design §6.4: page, slip, plate, button. No rounded corners; shadows are unblurred offsets. */
+
+/* Focus: 2px indigo on paper, 2px gold on a plate, 2px out from the edge. */
+:focus-visible { outline: var(--bw) solid var(--indigo); outline-offset: 2px; }
+.plate :focus-visible { outline-color: var(--gold); }
+
+/* 한지 페이지, sewn along the left edge with five stitches of seal thread. */
+.page {
+  position: relative;
+  padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--bind-w) + var(--s-3));
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--cover-shade);
+}
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bind-w);
+  border-right: 1px solid var(--ink-soft);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--seal), var(--seal)) 7px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 8% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 29% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 50% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 71% / 12px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 92% / 12px 2px no-repeat,
+    var(--paper-deep);
+}
+
+/* A loose slip of paper: top bars, legends, small notes. */
+.slip {
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--cover-shade);
+}
+
+/* 조판대 판, for the canvas, editor, console and output samples only: brass rim, wedges on two corners. */
+.plate {
+  position: relative;
+  color: var(--plate-text);
+  background-color: var(--plate);
+  border: var(--bw) solid var(--brass);
+}
+.plate::before,
+.plate::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  background-color: var(--brass);
+  box-shadow: 0 0 0 2px var(--ink-deep);
+  pointer-events: none;
+}
+.plate::before { top: -6px; left: -6px; }
+.plate::after { right: -6px; bottom: -6px; }
+
+/* A type sort: 4px of body below the face; pressing sinks it flush. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: var(--s-2) var(--s-3);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 0 var(--press-depth) 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-snap) var(--ease-press),
+    box-shadow var(--dur-snap) var(--ease-press);
+}
+.btn:hover { background-color: color-mix(in srgb, var(--paper-hi) 40%, white); }
+.btn:active { transform: translateY(var(--press-depth)); box-shadow: 0 0 0 var(--ink); }
+
+/* The main action on a screen. */
+.btn--ink {
+  color: var(--paper-hi);
+  background-color: var(--ink);
+  box-shadow: 0 var(--press-depth) 0 var(--ink-deep);
+}
+.btn--ink:hover { background-color: color-mix(in srgb, var(--ink) 92%, white); }
+
+/* Submit and cast. */
+.btn--seal {
+  color: var(--paper-hi);
+  background-color: var(--seal);
+}
+.btn--seal:hover { background-color: color-mix(in srgb, var(--seal) 92%, white); }
+
+/* Last, so it beats every variant and state above. The reason goes next to the button as text. */
+.btn[disabled] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  background-color: var(--paper-deep);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}

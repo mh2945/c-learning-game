@@ -17,7 +17,9 @@
     "check": "npm run lint && npm run typecheck && npm test && node scripts/check-node-load.mjs && npm run verify:content && npm run verify:originality",
     "build:content": "node packages/content/src/cli/content.ts build",
     "verify:content": "node packages/content/src/cli/content.ts verify --strict",
-    "verify:originality": "node packages/content/src/cli/originality.ts"
+    "verify:originality": "node packages/content/src/cli/originality.ts",
+    "dev": "npm run build:content && npm run dev -w @clg/web",
+    "e2e": "npm run build:content && npm run e2e -w @clg/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
