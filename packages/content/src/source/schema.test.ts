@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bossSourceSchema,
+  chapterSourceSchema,
+  missionSourceSchema,
+  paramSpecSchema,
+  templateSourceSchema,
+} from './schema.ts';
+
+const code = '#include <stdio.h>\nint main(void){printf("%d\n", {{a}});return 0;}';
+const codeBase = {
+  concepts: ['ch01.printf'],
+  prompt: '출력은 무엇입니까?',
+  explain: '설명입니다.',
+  template: code,
+  params: { a: { int: [1, 9] } },
+  constraints: [],
+  variants: 6,
+};
+const predict = { id: 'ch01-q-predict', type: 'predict-output', ...codeBase };
+const fill = {
+  id: 'ch01-q-fill',
+  type: 'fill-blank',
+  ...codeBase,
+  template: 'int x = ____;',
+  options: ['1', '2'],
+  answer: 0,
+};
+const bug = { id: 'ch01-q-bug', type: 'find-bug', ...codeBase, fixed: 'int x = 1;' };
+const mcq = {
+  id: 'ch01-q-mcq',
+  type: 'mcq',
+  concepts: ['ch01.printf'],
+  source: 'https://example.com/doc',
+  variants: [
+    { prompt: 'p1', explain: 'e1', options: ['a', 'b'], answer: 0 },
+    { prompt: 'p2', explain: 'e2', options: ['a', 'b', 'c'], answer: 2, code: 'int x;' },
+  ],
+};
+const mission = {
+  id: 'ch01-m-hello',
+  concepts: ['ch01.printf'],
+  title: '인사',
+  prompt: '출력하십시오.',
+  starter: '',
+  solution: 'int main(void){return 0;}',
+  hints: ['힌트'],
+  tests: [{ expected: 'x', visible: true }],
+};
+const boss = {
+  id: 'ch01-boss',
+  name: '보스',
+  hp: 10,
+  attack: 1,
+  templateIds: ['ch01-q-predict'],
+  finisherMissionId: 'ch01-m-hello',
+  reward: { title: null, cosmetic: null },
+};
+const chapter = {
+  id: 'ch01',
+  order: 1,
+  title: '1장',
+  concepts: [{ id: 'ch01.printf', name: 'printf' }],
+  nodes: [
+    { id: 'ch01-intro', kind: 'lesson', title: '소개', requires: [], file: 'lessons/intro.md' },
+    { id: 'ch01-quiz', kind: 'quiz', title: '퀴즈', requires: ['ch01-intro'], templateIds: ['ch01-q-mcq'], setSize: 4 },
+  ],
+};
+
+const ok = (s: { safeParse: (v: unknown) => { success: boolean } }, v: unknown): boolean =>
+  s.safeParse(v).success;
+
+describe('templateSourceSchema', () => {
+  it.each([predict, fill, bug, mcq])('accepts $type sample', (t) => {
+    expect(ok(templateSourceSchema, t)).toBe(true);
+  });
+  it('rejects variants outside 6..12', () => {
+    expect(ok(templateSourceSchema, { ...predict, variants: 5 })).toBe(false);
+    expect(ok(templateSourceSchema, { ...predict, variants: 13 })).toBe(false);
+  });
+  it('rejects unknown keys', () => {
+    expect(ok(templateSourceSchema, { ...predict, contraints: [] })).toBe(false);
+  });
+  it('requires exactly one blank in fill-blank', () => {
+    expect(ok(templateSourceSchema, { ...fill, template: 'int x = 1;' })).toBe(false);
+    expect(ok(templateSourceSchema, { ...fill, template: '____ ____' })).toBe(false);
+  });
+  it('rejects fill-blank answer out of range', () => {
+    expect(ok(templateSourceSchema, { ...fill, answer: 2 })).toBe(false);
+  });
+  it('validates mcq source and variant count', () => {
+    const { source: _s, ...noSource } = mcq;
+    expect(ok(templateSourceSchema, noSource)).toBe(false);
+    expect(ok(templateSourceSchema, { ...mcq, source: 'http://example.com' })).toBe(false);
+    expect(ok(templateSourceSchema, { ...mcq, variants: [mcq.variants[0]] })).toBe(false);
+  });
+  it('rejects mcq answer out of range', () => {
+    expect(ok(templateSourceSchema, { ...mcq, variants: [mcq.variants[0], { ...mcq.variants[1], answer: 3 }] })).toBe(
+      false,
+    );
+  });
+  it('rejects reserved param name', () => {
+    expect(ok(templateSourceSchema, { ...predict, params: { output: { int: [1, 2] } } })).toBe(false);
+  });
+});
+
+describe('paramSpecSchema', () => {
+  it('rejects min > max and short pick', () => {
+    expect(ok(paramSpecSchema, { int: [5, 1] })).toBe(false);
+    expect(ok(paramSpecSchema, { pick: ['a'] })).toBe(false);
+    expect(ok(paramSpecSchema, { pick: ['a', 3] })).toBe(true);
+  });
+});
+
+describe('missionSourceSchema', () => {
+  it('accepts the sample and applies test defaults', () => {
+    const r = missionSourceSchema.parse(mission);
+    expect(r.tests[0]).toEqual({ stdin: '', expected: 'x', visible: true, mode: 'lenient' });
+  });
+  it('rejects numeric expected', () => {
+    expect(ok(missionSourceSchema, { ...mission, tests: [{ expected: 10, visible: true }] })).toBe(false);
+  });
+  it('rejects bad hint counts', () => {
+    expect(ok(missionSourceSchema, { ...mission, hints: [] })).toBe(false);
+    expect(ok(missionSourceSchema, { ...mission, hints: ['a', 'b', 'c', 'd'] })).toBe(false);
+  });
+  it('requires a visible test', () => {
+    expect(ok(missionSourceSchema, { ...mission, tests: [{ expected: 'x' }] })).toBe(false);
+  });
+});
+
+describe('bossSourceSchema', () => {
+  it('accepts the sample and rejects unknown keys', () => {
+    expect(ok(bossSourceSchema, boss)).toBe(true);
+    expect(ok(bossSourceSchema, { ...boss, hpp: 1 })).toBe(false);
+  });
+});
+
+describe('chapterSourceSchema', () => {
+  it('accepts the sample and defaults draft to false', () => {
+    expect(chapterSourceSchema.parse(chapter).draft).toBe(false);
+  });
+  it('rejects lesson body', () => {
+    const nodes = [{ ...chapter.nodes[0], body: 'x' }, chapter.nodes[1]];
+    expect(ok(chapterSourceSchema, { ...chapter, nodes })).toBe(false);
+  });
+  it('rejects a bad lesson file path', () => {
+    const nodes = [{ ...chapter.nodes[0], file: 'lessons/A.md' }, chapter.nodes[1]];
+    expect(ok(chapterSourceSchema, { ...chapter, nodes })).toBe(false);
+  });
+});
