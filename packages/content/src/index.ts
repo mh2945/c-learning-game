@@ -33,3 +33,20 @@ export { CHAPTER_MINIMUMS, checkStructure } from './verify/structure.ts';
 export { buildContent } from './pipeline.ts';
 export type { BuildOptions, BuildResult } from './pipeline.ts';
 export { exitCodeFor, formatIssues } from './report.ts';
+export {
+  IDIOM_LINE_PATTERNS,
+  MIN_REFERENCE_CHARS,
+  ORIGINALITY_WINDOW,
+  REFERENCE_PDF_NAMES,
+  findOverlaps,
+  normalizeForOriginality,
+} from './originality/match.ts';
+export type { Overlap, TextUnit } from './originality/match.ts';
+export { collectTextUnits } from './originality/units.ts';
+export {
+  extractWithPdftotext,
+  loadReferenceText,
+  mainCheckoutRoot,
+  resolveReferencePdfs,
+} from './originality/reference.ts';
+export { runOriginality } from './originality/run.ts';
