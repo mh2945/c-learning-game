@@ -71,9 +71,20 @@ describe('forbiddenReason', () => {
     ['__attribute__ split by a splice', '__attri\\\nbute__((noinline)) int f(void);'],
     ['[[gnu::cold]]', '[[gnu::cold]] int f(void);'],
     ['[ [ with a space between the brackets', '[ [clang::noinline]] int f(void);'],
+    // `<:` and `:>` are digraphs for `[` and `]`.
+    ['[[ spelled <:<:', '<:<:gnu::cold:>:> int f(void);'],
+    ['[[ spelled <: <: with a space between', '<: <:clang::minsize:>:> int f(void);'],
+    ['[[ spelled [<: (mixed)', '[<:clang::noinline:>] int f(void);'],
   ])('rejects attributes: %s', (_name, code) => {
     expect(forbiddenReason(code)).toBe(ATTRIBUTE_MESSAGE);
     expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it.each([
+    ['"<:<:" in a string literal', 'printf("<:<:\\n");'],
+    ['array subscripts spelled with digraphs', 'int a<:2:> = {0}; a<:0:> = 1;'],
+  ])('allows %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBeUndefined();
   });
 
   // In `#include <…>` the header name is lexed whole, so `/*` there opens no comment; the normalized
@@ -115,6 +126,10 @@ describe('forbiddenReason', () => {
 });
 
 describe('normalizeForDirectives', () => {
+  it('maps the <: and :> digraphs to [ and ] outside literals, left to right like the lexer', () => {
+    expect(normalizeForDirectives('a<:0:> "<:" %:>')).toBe('a[0] "" #>');
+  });
+
   it('removes splices, comments and literal contents, and maps %: to #', () => {
     expect(normalizeForDirectives('a\\\nb /* c */ d // e\n"f/*" \'g\' %:x')).toBe('ab   d  \n"" \'\' #x');
   });

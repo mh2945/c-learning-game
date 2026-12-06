@@ -28,7 +28,10 @@ const HAS_INCLUDE = /\b__has_(?:include_next|include|embed)\b/;
 const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
 /** `optnone` is matched as a substring on purpose, to catch `__optnone__`, `[[clang::optnone]]` and the word in a literal. */
 const ATTRIBUTE = /\b__attribute(?:__)?\b|\b__declspec\b|optnone/;
-/** Standard attributes `[[…]]`; the two brackets may be separate tokens (`[ [`). */
+/**
+ * Standard attributes `[[…]]`; the two brackets may be separate tokens (`[ [`). The digraph spelling
+ * `<:<:` is caught through the normalized copy, which maps `<:` to `[`.
+ */
 const STANDARD_ATTRIBUTE = /\[\s*\[/;
 
 export const FORBIDDEN_MESSAGE =
@@ -40,6 +43,9 @@ export const HEADER_NAME_COMMENT_MESSAGE =
   '콘텐츠 코드에서는 < > 안에 /* 나 //를 쓸 수 없습니다(헤더 이름 안의 주석 기호는 검사를 속일 수 있습니다)';
 export const ATTRIBUTE_MESSAGE = '콘텐츠 코드에는 속성(__attribute__, __declspec, [[…]], optnone)을 쓸 수 없습니다';
 
+/** Digraphs that can spell a banned construct: `%:` (`#`), and `<:` `:>` (`[` `]`, so `<:<:` is `[[`). */
+const DIGRAPHS: Readonly<Record<string, string>> = { '%:': '#', '<:': '[', ':>': ']' };
+
 /** Removes line splices (backslash + newline), as translation phase 2 does. */
 function joinSplices(code: string): string {
   return code.replace(/\\\r?\n/g, '');
@@ -48,7 +54,8 @@ function joinSplices(code: string): string {
 /**
  * A copy of `code` laid out the way the preprocessor sees directives: line splices (backslash +
  * newline) removed, comments replaced by a space (a newline if the comment spans lines), the
- * contents of string and character literals dropped, and the `%:` digraph mapped to `#`.
+ * contents of string and character literals dropped, and the digraphs `%:`, `<:`, `:>` mapped to
+ * `#`, `[`, `]`.
  * Literals end at their closing quote or at the end of the line, like the compiler's lexer.
  */
 export function normalizeForDirectives(code: string): string {
@@ -77,7 +84,8 @@ export function normalizeForDirectives(code: string): string {
       i++;
     }
   }
-  return out.replaceAll('%:', '#');
+  // One left-to-right pass, like the lexer: `%:>` is `%:` then `>`, not `%` then `:>`.
+  return out.replace(/%:|<:|:>/g, (digraph) => DIGRAPHS[digraph] as string);
 }
 
 /**
@@ -85,7 +93,7 @@ export function normalizeForDirectives(code: string): string {
  * first hit wins: `??` in the original; a pragma, line directive or token pasting; the
  * `__has_include` family; `/*` or `//` inside `<…>` in the splice-joined original; attributes.
  * The directive, `__has_include` and attribute checks look at both the original and the normalized
- * copy, so splices, comments and `%:` cannot hide them.
+ * copy, so splices, comments and digraphs cannot hide them.
  */
 export function forbiddenReason(code: string): string | undefined {
   if (TRIGRAPH.test(code)) return TRIGRAPH_MESSAGE;
