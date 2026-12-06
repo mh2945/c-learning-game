@@ -1,0 +1,27 @@
+import type { OptLevel } from '@clg/core';
+
+export const LIMITS = {
+  compileTimeoutMs: 15_000,
+  execTimeoutMs: 2_000,
+  outputLimitBytes: 65_536,
+  maxMemoryBytes: 67_108_864,
+  stackSizeBytes: 1_048_576,
+} as const;
+
+export const CLANG_PACKAGE_VERSION = '22.0.0-git20695-13';
+
+export function clangArgs(opt: OptLevel): string[] {
+  return [
+    '--target=wasm32-wasip1',
+    '-std=c11',
+    '-Wall',
+    '-Wextra',
+    '-fno-color-diagnostics',
+    ...(opt === 'O2' ? ['-O2', '-Werror'] : ['-O0']),
+    `-Wl,--max-memory=${LIMITS.maxMemoryBytes}`,
+    `-Wl,-z,stack-size=${LIMITS.stackSizeBytes}`,
+    'main.c',
+    '-o',
+    'main.wasm',
+  ];
+}
