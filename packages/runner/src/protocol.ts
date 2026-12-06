@@ -1,0 +1,34 @@
+import type { OptLevel } from '@clg/core';
+import type { CompileOutput } from './compile.ts';
+import type { ExecResult } from './execute.ts';
+
+// Messages between WasmCodeRunner (main thread) and its two workers. `id` pairs a reply with its request.
+
+export type ToCompiler =
+  | { type: 'compile'; id: number; code: string; opt: OptLevel }
+  | { type: 'version'; id: number };
+
+export type FromCompiler =
+  | { type: 'compiled'; id: number; output: CompileOutput }
+  | { type: 'version'; id: number; version: string }
+  | { type: 'error'; id: number; message: string };
+
+export type ToExecutor = { type: 'exec'; id: number; wasm: Uint8Array; stdin: string };
+
+export type FromExecutor =
+  | { type: 'executed'; id: number; result: ExecResult }
+  | { type: 'error'; id: number; message: string };
+
+// One worker, whatever the environment (worker_threads in Node, Web Worker in the browser).
+// An unexpected exit is reported through onError too; an exit caused by terminate() is not.
+export interface WorkerPort {
+  postMessage(msg: unknown): void;
+  onMessage(cb: (msg: unknown) => void): void;
+  onError(cb: (err: Error) => void): void;
+  terminate(): void;
+}
+
+export interface WorkerFactory {
+  compiler(): WorkerPort;
+  executor(): WorkerPort;
+}

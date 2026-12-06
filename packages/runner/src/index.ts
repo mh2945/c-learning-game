@@ -5,3 +5,7 @@ export * from './diagnostics.ts';
 export * from './compile.ts';
 export * from './trap.ts';
 export * from './execute.ts';
+export * from './protocol.ts';
+export * from './worker/compile-handler.ts';
+export * from './worker/exec-handler.ts';
+export * from './host.ts';

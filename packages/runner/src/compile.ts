@@ -21,6 +21,9 @@ function loadClang(): Promise<ClangModule> {
 export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
   const start = performance.now();
   const clang = await loadClang();
+  // The clang driver's first resource fetch ignores options.fetchProgress and logs download
+  // progress to the console (visible from workers), so fetch them quietly first. No-op once loaded.
+  await clang.commands.clang(undefined, {}, { fetchProgress: () => {} });
   const decoder = new TextDecoder();
   let stderr = '';
   const options = {
