@@ -1,0 +1,41 @@
+id: c02-q-identifier
+type: mcq
+concepts: [c02.declare]
+source: https://en.cppreference.com/w/c/language/identifier
+variants:
+  - prompt: 다음 가운데 변수 이름으로 쓸 수 있는 것은 무엇입니까?
+    explain: |
+      변수 이름은 영문자, 숫자, 밑줄(`_`)로 짓고 숫자로 시작할 수 없습니다. `inkLevel2`는 숫자가 맨 뒤에 있으므로 쓸 수 있습니다. `2inkLevel`은 숫자로 시작하고, `ink level`은 중간의 공백 때문에 두 낱말로 읽힙니다. `return`은 C가 미리 정해 둔 키워드라서 변수 이름으로 쓸 수 없습니다.
+    options:
+      - inkLevel2
+      - 2inkLevel
+      - ink level
+      - return
+    answer: 0
+  - prompt: 다음 가운데 변수 이름으로 쓸 수 없는 것은 무엇입니까?
+    explain: |
+      이름에는 `-`를 넣을 수 없습니다. 컴파일러는 `type-count`를 이름 하나가 아니라 `type`에서 `count`를 빼는 식으로 읽습니다. 여러 낱말을 이으려면 `typeCount`처럼 대문자로 낱말을 구분하거나 `type_count`처럼 밑줄을 씁니다. 대문자로만 지은 `TYPECOUNT`도 올바른 이름입니다.
+    options:
+      - type-count
+      - typeCount
+      - type_count
+      - TYPECOUNT
+    answer: 0
+  - prompt: 다음 프로그램은 무엇을 출력합니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int typeCount = 5;
+          int TypeCount = 9;
+          printf("%d %d\n", typeCount, TypeCount);
+          return 0;
+      }
+    explain: |
+      C는 이름의 대문자와 소문자를 구별합니다. `typeCount`와 `TypeCount`는 첫 글자가 달라 서로 다른 변수입니다. 그래서 같은 이름을 두 번 선언한 것이 아니며, 두 변수는 각자 자기 값을 가집니다. 출력은 `5 9`입니다. 다만 이렇게 대소문자만 다른 이름은 헷갈리기 쉬우므로 실제 코드에서는 피하는 편이 좋습니다.
+    options:
+      - 5 9
+      - 9 9
+      - 5 5
+      - 같은 이름을 두 번 선언해서 컴파일 오류가 납니다
+    answer: 0
