@@ -1,3 +1,5 @@
+import type { BossId } from '@clg/core';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette.
 
@@ -134,4 +136,81 @@ function overlay(base: readonly string[], top: readonly string[]): string[] {
 export function heroSprite(cosmetics: readonly string[]): { rows: string[]; pal: Record<string, string> } {
   if (cosmetics.includes('cape-red')) return { rows: overlay(HERO_ROWS, CAPE_ROWS), pal: { ...HERO_PAL, ...CAPE_PAL } };
   return { rows: [...HERO_ROWS], pal: { ...HERO_PAL } };
+}
+
+/**
+ * 글자좀, the chapter 1 boss: a silverfish with a body of paper that eats printed letters, rearing up
+ * and facing left at the hero, 40 x 38. Its body is overlapping paper plates from the tail (bottom right) to
+ * the head (top left), each with a dark fold on its tail side, bitten notches and a few ink strokes of the
+ * letters it ate; two antennae sweep back, three bristles trail from the tail, six legs reach the floor.
+ * A seal-red eye with a white glint and dark-red jaws. Lit from the top left. Drawn for this game.
+ */
+const GEULJAJOM_ROWS: readonly string[] = [
+  '.........aaaaa..........................',
+  '.....aaaa.....aaaa......................',
+  '....a.............aa....................',
+  '....a........aaa....a...................',
+  '...a.....aaaa...aa...aa.................',
+  '....a....a........aa...a................',
+  '....a.kka...........aa..................',
+  '....kawwakk...........a.................',
+  '...kwwwwwwwk...........a................',
+  '..kkWewwwwwwk..........a................',
+  '..kkEewwwwwwkk..........a...............',
+  '.kwwwwwwwwwwSpk.........................',
+  '.kwwwwwwwvwSSppk........................',
+  '..mwwwwwwwwSwpppk.......................',
+  '.mkmwwwwwwSSpppppk......................',
+  'k..msssssSSpvppppkk.....................',
+  '.km.kpSSSpppppppSddk....................',
+  '....kpppppppppppSddk....................',
+  '.....kpppppgggpkkdddk...................',
+  '.....kpppppppgSSvddSpk..................',
+  '......kssssssgSddddSppk.................',
+  '.......kdSSSSSdddddSpppk................',
+  '.......kdddddddgdddSvpSwk...............',
+  '........kddddddgddSpppSwdk..............',
+  '.........ksssssgggSpppSkddkk............',
+  '..........kssSSSSppgggSdvSSpk..........a',
+  '...........kpppppppgpgSdddSppkk.......a.',
+  '...........akssssssgggddgdSppSwk......a.',
+  '..........a..kssssSSSddgdgSppSwdkkk..a..',
+  '.........a....kaSSSdddddgSpgpgddSwpka...',
+  '........a.....a.ksssssssSppgggddSppSak..',
+  '.......a.....a...kksssSSppppSSddSppSdSaa',
+  '.......a....a.....akkksssssSSdddSppSdSk.',
+  '.......a....a....a....kkssSssssSpppddSk.',
+  '.......a....a....a.....akkkksskssSkska..',
+  '......a....a.....a.....a....ak.kka.k..a.',
+  '......a....a....a.....a.....a.....a....a',
+  '......a....a....a.....a.....a.....a.....',
+];
+
+/** 글자좀's colours: paper and its folds from the 한지 tokens, ink strokes, a seal-red eye and jaws. */
+const GEULJAJOM_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  W: '#FFFFFF', // the glint in the eye
+  w: '#F6F0E2', // paper, lit (한지 밝은 면)
+  p: '#EDE6D4', // paper (한지)
+  d: '#DCD2BA', // paper, shaded
+  s: '#B8AE95', // the underside
+  S: '#8F8672', // folds between the plates
+  g: '#4F5463', // ink strokes of eaten letters
+  v: '#A3A9B8', // silver scales (lead)
+  e: '#FF7A6B', // eye (밝은 인주)
+  E: '#A82A20', // eye, shaded (인주)
+  m: '#74201A', // jaws
+  a: '#9A9078', // antennae, bristles and legs
+};
+
+/** Each boss's drawing, by boss id. */
+export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
+  'c01-boss': { rows: GEULJAJOM_ROWS, pal: GEULJAJOM_PAL },
+};
+
+/** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 글자좀. */
+export function bossSprite(id: BossId): { rows: string[]; pal: Record<string, string> } {
+  const sprite = Object.hasOwn(BOSS_SPRITES, id) ? BOSS_SPRITES[id] : undefined;
+  const { rows, pal } = sprite ?? { rows: GEULJAJOM_ROWS, pal: GEULJAJOM_PAL };
+  return { rows: [...rows], pal: { ...pal } };
 }

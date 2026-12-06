@@ -2,6 +2,20 @@
 // VENDOR.md). The vendor files are never edited, so their types are declared here and nowhere else;
 // every other file imports pixelfx through this module.
 import * as core from '../vendor/pixelfx/core/index.js';
+import * as runeCircle from '../vendor/pixelfx/fx/arcane/rune-circle.js';
+import * as spellCharge from '../vendor/pixelfx/fx/arcane/spell-charge.js';
+import * as smite from '../vendor/pixelfx/fx/holy/smite.js';
+import * as critHit from '../vendor/pixelfx/fx/impacts/crit-hit.js';
+import * as hitSpark from '../vendor/pixelfx/fx/impacts/hit-spark.js';
+import * as impactFrame from '../vendor/pixelfx/fx/impacts/impact-frame.js';
+import * as shieldBlock from '../vendor/pixelfx/fx/impacts/shield-block.js';
+import * as clawSwipe from '../vendor/pixelfx/fx/melee/claw-swipe.js';
+import * as holySmite from '../vendor/pixelfx/fx/moves/holy-smite.js';
+import * as disintegrate from '../vendor/pixelfx/fx/spawn/disintegrate.js';
+import * as poof from '../vendor/pixelfx/fx/spawn/poof.js';
+import * as iris from '../vendor/pixelfx/fx/transitions/iris.js';
+import * as critNumber from '../vendor/pixelfx/fx/ui/crit-number.js';
+import * as damageNumber from '../vendor/pixelfx/fx/ui/damage-number.js';
 import * as levelUp from '../vendor/pixelfx/fx/ui/level-up.js';
 
 /**
@@ -86,4 +100,20 @@ export function actTimingHits(mod: FxModule): HitTiming[] | null {
 /** The vendored effect modules, by their pixelfx id. */
 export const FX_MODULES = {
   'ui/level-up': levelUp as unknown as FxModule,
+  'ui/damage-number': damageNumber as unknown as FxModule,
+  'ui/crit-number': critNumber as unknown as FxModule,
+  'impacts/hit-spark': hitSpark as unknown as FxModule,
+  'impacts/crit-hit': critHit as unknown as FxModule,
+  'impacts/shield-block': shieldBlock as unknown as FxModule,
+  'impacts/impact-frame': impactFrame as unknown as FxModule,
+  'melee/claw-swipe': clawSwipe as unknown as FxModule,
+  'arcane/spell-charge': spellCharge as unknown as FxModule,
+  'arcane/rune-circle': runeCircle as unknown as FxModule,
+  /** The whole move (raise both hands, bring the bolt down 118 px ahead); read for its act's hit-stops. */
+  'moves/holy-smite': holySmite as unknown as FxModule,
+  /** The bolt itself. The move above plays it through `chain`, which does not pass a palette on. */
+  'holy/smite': smite as unknown as FxModule,
+  'spawn/poof': poof as unknown as FxModule,
+  'spawn/disintegrate': disintegrate as unknown as FxModule,
+  'transitions/iris': iris as unknown as FxModule,
 } as const satisfies Record<string, FxModule>;

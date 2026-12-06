@@ -1,0 +1,83 @@
+import type { Diagnostic, Mission } from '@clg/core';
+import { useEffect, useId, useRef } from 'react';
+import { CodeEditor } from '../../editor/CodeEditor.tsx';
+import { MarkdownView } from '../../markdown/MarkdownView.tsx';
+import { ReasonButton } from './ActionPanel.tsx';
+
+const RUN_BUSY = '시전이 끝나면 다시 누를 수 있습니다.';
+
+export interface FinisherPanelProps {
+  mission: Mission;
+  code: string;
+  onCodeChange(code: string): void;
+  diagnostics: readonly Diagnostic[];
+  fontPx: 24 | 12;
+  /** Why it cannot be cast for want of a compiler, or null. */
+  compilerReason: string | null;
+  /** A cast is compiling and running. */
+  running: boolean;
+  /** Why the runner would refuse this code (too long), or null. */
+  codeProblem: string | null;
+  onCast(): void;
+  onCancel(): void;
+}
+
+/**
+ * The casting step (design §7 Battle): the boss's finisher mission on the side page, a small editor
+ * plate with 시전하기 (seal) and 시전 취소, and the note that a cancel gives the focus back. No hints:
+ * this is not the map's mission. While a cast runs, 시전하기 stays focusable but inert (R7h).
+ */
+export function FinisherPanel(props: FinisherPanelProps) {
+  const { mission, compilerReason, running, codeProblem } = props;
+  const titleId = useId();
+  const compilerId = useId();
+  const busyId = useId();
+  const problemId = useId();
+  const rootRef = useRef<HTMLElement>(null);
+
+  // The 필살기 button that opened this is gone: take the focus, so the prompt is read from the top.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (active === null || active === document.body) rootRef.current?.focus();
+  }, []);
+
+  const reasons = [
+    ...(compilerReason === null ? [] : [compilerId]),
+    ...(running ? [busyId] : []),
+    ...(codeProblem === null ? [] : [problemId]),
+  ];
+
+  return (
+    <section ref={rootRef} tabIndex={-1} className="battle-finisher" aria-labelledby={titleId}>
+      <h2 id={titleId} className="battle-side__title">
+        {mission.title}
+      </h2>
+      <div className="battle-finisher__prompt">
+        <MarkdownView source={mission.prompt} omitHeading={mission.title} />
+      </div>
+      <div className="plate battle-finisher__editor">
+        <CodeEditor
+          value={props.code}
+          onChange={props.onCodeChange}
+          diagnostics={props.diagnostics}
+          fontPx={props.fontPx}
+          label="main.c"
+        />
+      </div>
+      <div className="battle-finisher__actions">
+        <ReasonButton label="시전하기" className="btn btn--seal" reasons={reasons} onClick={props.onCast} />
+        <button type="button" className="btn" onClick={props.onCancel}>
+          시전 취소
+        </button>
+      </div>
+      {reasons.length > 0 && (
+        <div className="battle-actions__reasons">
+          {compilerReason !== null && <p id={compilerId}>{compilerReason}</p>}
+          {running && <p id={busyId}>{RUN_BUSY}</p>}
+          {codeProblem !== null && <p id={problemId}>{codeProblem}</p>}
+        </div>
+      )}
+      <p className="battle-actions__note">시전 취소를 누르면 쓴 집중력을 돌려받습니다.</p>
+    </section>
+  );
+}

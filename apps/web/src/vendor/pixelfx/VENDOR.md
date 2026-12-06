@@ -13,6 +13,14 @@
 | `LICENSE`, `NOTICE.md` | `LICENSE`, `NOTICE.md` |
 | `core/act.js`, `actor.js`, `chain.js`, `color.js`, `font.js`, `fx.js`, `index.js`, `math.js`, `painter.js`, `particles.js`, `poses.js`, `rig.js`, `scene.js`, `shapes.js`, `sim.js` | `src/core/` 같은 이름 (`index.js`가 모두 다시 내보낸다) |
 | `fx/ui/level-up.js`, `fx/ui/_lib.js` | `src/fx/ui/` 같은 이름 |
+| `fx/ui/damage-number.js`, `fx/ui/crit-number.js` | `src/fx/ui/` 같은 이름 (Task 11 보스전) |
+| `fx/impacts/hit-spark.js`, `crit-hit.js`, `shield-block.js`, `impact-frame.js`, `_lib.js` | `src/fx/impacts/` 같은 이름 (Task 11) |
+| `fx/melee/claw-swipe.js`, `_lib.js` | `src/fx/melee/` 같은 이름 (Task 11) |
+| `fx/arcane/spell-charge.js`, `rune-circle.js`, `_lib.js` | `src/fx/arcane/` 같은 이름 (Task 11) |
+| `fx/moves/holy-smite.js` | `src/fx/moves/holy-smite.js` (Task 11. `../holy/smite.js`를 import한다) |
+| `fx/holy/smite.js`, `_lib.js` | `src/fx/holy/` 같은 이름 (Task 11) |
+| `fx/spawn/poof.js`, `disintegrate.js`, `_lib.js` | `src/fx/spawn/` 같은 이름 (Task 11) |
+| `fx/transitions/iris.js`, `_lib.js` | `src/fx/transitions/` 같은 이름 (Task 11) |
 
 ## 규칙
 

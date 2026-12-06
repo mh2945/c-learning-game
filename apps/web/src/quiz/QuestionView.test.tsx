@@ -22,7 +22,10 @@ const PREDICT: QuizItem = { templateId: 'c01-q-predict', variantIndex: 0, option
 const FILL: QuizItem = { templateId: 'c01-q-fill', variantIndex: 1, optionOrder: [1, 0] };
 const BUG: QuizItem = { templateId: 'c01-q-bug', variantIndex: 0, optionOrder: null };
 
-function renderQuestion(item: QuizItem, opts: { nextLabel?: string; meta?: ReactNode; before?: ReactNode } = {}) {
+function renderQuestion(
+  item: QuizItem,
+  opts: { nextLabel?: string; meta?: ReactNode; before?: ReactNode; wrongText?: string } = {},
+) {
   const onAnswered = vi.fn();
   const onNext = vi.fn();
   const user = userEvent.setup();
@@ -36,6 +39,7 @@ function renderQuestion(item: QuizItem, opts: { nextLabel?: string; meta?: React
         onNext={onNext}
         nextLabel={opts.nextLabel}
         meta={opts.meta}
+        wrongText={opts.wrongText}
       />
     </>,
   );
@@ -109,6 +113,13 @@ describe('QuestionView', () => {
         'https://en.cppreference.com/w/c/io/fprintf',
       );
       expect(nextButton()).toHaveFocus();
+    });
+
+    it('says only what the caller gives for a wrong answer when nothing goes into the review', async () => {
+      const { user } = renderQuestion(MCQ, { wrongText: '오답입니다.' });
+      await user.click(option(1));
+      expect(verdict()).toHaveTextContent(/^×오답입니다\.$/);
+      expect(screen.queryByText(/복습에 넣었습니다/)).not.toBeInTheDocument();
     });
 
     it('grades another option as wrong, puts it in review and shows the answer', async () => {
