@@ -1,5 +1,5 @@
-import type { AbortSignalLike, RunRequest } from '@clg/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { runResponseSchema, type AbortSignalLike, type RunRequest } from '@clg/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { ExecResult } from './execute.ts';
 import { WasmCodeRunner } from './host.ts';
 import type {
@@ -107,11 +107,17 @@ const flush = async (): Promise<void> => {
   await vi.advanceTimersByTimeAsync(0);
 };
 
+const INTERNAL_COMPILE = '컴파일러 오류: 내부 오류가 발생했습니다.';
+const INTERNAL_EXEC = '실행기 오류: 내부 오류가 발생했습니다.';
+const HOST_PATH = 'C:\\Users\\learner\\project\\node_modules\\@yowasp\\clang\\gen\\llvm.core.wasm';
+
 let f: FakeFactory;
 let runner: WasmCodeRunner;
+let consoleError: MockInstance<typeof console.error>;
 
 beforeEach(() => {
   vi.useFakeTimers();
+  consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   f = new FakeFactory();
   runner = new WasmCodeRunner(f);
 });
@@ -120,6 +126,7 @@ afterEach(() => {
   // Every reply, timeout, and abort path must clear its timer.
   expect(vi.getTimerCount()).toBe(0);
   runner.dispose();
+  consoleError.mockRestore();
   vi.useRealTimers();
 });
 
@@ -171,14 +178,13 @@ describe('WasmCodeRunner', () => {
     expect(f.executors).toHaveLength(0);
   });
 
-  it('reports a compiler error reply as a failed compile', async () => {
-    f.onCompile = (msg) => ({ type: 'error', id: msg.id, message: 'clang exploded' });
+  it('reports a compiler error reply as a failed compile and logs its detail', async () => {
+    f.onCompile = (msg) => ({ type: 'error', id: msg.id, message: `clang exploded at ${HOST_PATH}` });
     const res = await runner.run({ code: CODE });
     expect(res.compile.ok).toBe(false);
-    expect(res.compile.diagnostics).toEqual([
-      { line: 0, column: 0, severity: 'error', message: '컴파일러 오류: clang exploded' },
-    ]);
+    expect(res.compile.diagnostics).toEqual([{ line: 0, column: 0, severity: 'error', message: INTERNAL_COMPILE }]);
     expect(res.results).toEqual([]);
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), `clang exploded at ${HOST_PATH}`);
   });
 
   it('compile timeout: terminates the compiler and spawns a new one next time', async () => {
@@ -373,11 +379,13 @@ describe('WasmCodeRunner', () => {
     const res = await runner.run({ code: CODE, tests: [testCase('a'), testCase('b')] });
     const crash = { outcome: 'crash', stdout: '', stderr: '', exitCode: null, passed: false };
     expect(res.results).toEqual([
-      { ...crash, crashReason: '실행기 오류: worker died', durationMs: expect.any(Number) },
-      { ...crash, crashReason: '실행기 오류: bad module', durationMs: expect.any(Number) },
+      { ...crash, crashReason: INTERNAL_EXEC, durationMs: expect.any(Number) },
+      { ...crash, crashReason: INTERNAL_EXEC, durationMs: expect.any(Number) },
     ]);
     expect(f.executors).toHaveLength(2);
     expect(f.executors[0]?.terminateCalls).toBe(1);
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ message: 'worker died' }));
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), 'bad module');
   });
 
   it('rejects an invalid request without starting a worker', async () => {
@@ -418,5 +426,157 @@ describe('WasmCodeRunner', () => {
     runner.dispose();
     expect(f.compilers[0]?.terminateCalls).toBe(1);
     expect(f.executors[0]?.terminateCalls).toBe(1);
+  });
+
+  it('logs nothing on a normal run', async () => {
+    await runner.run({ code: CODE, tests: [testCase('hello')] });
+    await runner.health();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+});
+
+describe('worker replies are checked before use', () => {
+  const okResult = { outcome: 'ok', stdout: 'hello', stderr: '', exitCode: 0, durationMs: 1 };
+
+  it.each([
+    ['a BigInt exit code', { exitCode: 10n }],
+    ['a fractional exit code', { exitCode: 1.5 }],
+    ['a NaN exit code', { exitCode: Number.NaN }],
+    ['an unknown outcome', { outcome: 'pwned' }],
+    ['a non-string stdout', { stdout: 42 }],
+    ['a negative duration', { durationMs: -1 }],
+    ['stdout past the output limit', { stdout: 'x'.repeat(65_537) }],
+  ])('maps an executor reply with %s to an executor error', async (_name, patch) => {
+    f.onExec = (msg) => ({ type: 'executed', id: msg.id, result: { ...okResult, ...patch } }) as unknown as FromExecutor;
+    const res = await runner.run({ code: CODE, tests: [testCase('hello')] });
+    expect(res.results).toEqual([
+      {
+        passed: false,
+        outcome: 'crash',
+        stdout: '',
+        stderr: '',
+        exitCode: null,
+        crashReason: INTERNAL_EXEC,
+        durationMs: expect.any(Number),
+      },
+    ]);
+    expect(runResponseSchema.safeParse(res).success).toBe(true);
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no result', (id: number) => ({ type: 'executed', id })],
+    ['the wrong reply type', (id: number) => ({ type: 'compiled', id, output: { ok: true } })],
+  ])('maps an executor reply with %s to an executor error', async (_name, reply) => {
+    f.onExec = (msg) => reply(msg.id) as unknown as FromExecutor;
+    const res = await runner.run({ code: CODE });
+    expect(res.results).toMatchObject([{ passed: null, outcome: 'crash', crashReason: INTERNAL_EXEC }]);
+  });
+
+  it('drops unknown keys from an executor reply', async () => {
+    f.onExec = (msg) => ({ type: 'executed', id: msg.id, result: { ...okResult, extra: 'x' } }) as unknown as FromExecutor;
+    const res = await runner.run({ code: CODE });
+    expect(res.results).toEqual([
+      { passed: null, outcome: 'ok', stdout: 'hello', stderr: '', exitCode: 0, durationMs: expect.any(Number) },
+    ]);
+  });
+
+  it.each([
+    ['ok but no wasm', { ok: true, wasm: null }],
+    ['wasm that is not bytes', { ok: true, wasm: [0, 0x61, 0x73, 0x6d] }],
+    ['diagnostics that are not a list', { diagnostics: 'oops' }],
+    ['a diagnostic with an unknown severity', { diagnostics: [{ line: 1, column: 1, severity: 'fatal', message: 'x' }] }],
+    ['a missing ok flag', { ok: undefined }],
+    ['more than 100 diagnostics', { diagnostics: Array(101).fill({ line: 1, column: 1, severity: 'warning', message: 'x' }) }],
+    ['a diagnostic message past 500 characters', { diagnostics: [{ line: 1, column: 1, severity: 'warning', message: 'x'.repeat(501) }] }],
+  ])('maps a compiler reply with %s to a compiler error', async (_name, patch) => {
+    f.onCompile = (msg) =>
+      ({
+        type: 'compiled',
+        id: msg.id,
+        output: { ok: true, wasm: WASM, diagnostics: [], durationMs: 1, ...patch },
+      }) as unknown as FromCompiler;
+    const res = await runner.run({ code: CODE, tests: [testCase('a')] });
+    expect(res).toEqual({
+      compile: {
+        ok: false,
+        diagnostics: [{ line: 0, column: 0, severity: 'error', message: INTERNAL_COMPILE }],
+        durationMs: expect.any(Number),
+      },
+      results: [],
+    });
+    expect(f.executors).toHaveLength(0);
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it('maps a compiler reply of the wrong type to a compiler error', async () => {
+    f.onCompile = (msg) => ({ type: 'version', id: msg.id, version: 'clang x' });
+    const res = await runner.run({ code: CODE });
+    expect(res.compile.diagnostics).toEqual([{ line: 0, column: 0, severity: 'error', message: INTERNAL_COMPILE }]);
+  });
+
+  it('ignores wasm sent with a failed compile', async () => {
+    f.onCompile = (msg) => ({
+      type: 'compiled',
+      id: msg.id,
+      output: { ok: false, wasm: WASM, diagnostics: [{ line: 1, column: 1, severity: 'error', message: 'x' }], durationMs: 1 },
+    });
+    const res = await runner.run({ code: CODE });
+    expect(res.compile.ok).toBe(false);
+    expect(f.executors).toHaveLength(0);
+  });
+
+  it('health() reports not ok for an error reply or a malformed version', async () => {
+    f.onVersion = (msg) => ({ type: 'error', id: msg.id, message: `ENOENT ${HOST_PATH}` });
+    await expect(runner.health()).resolves.toEqual({ ok: false, compiler: null });
+    f.onVersion = (msg) => ({ type: 'version', id: msg.id, version: 42 }) as unknown as FromCompiler;
+    await expect(runner.health()).resolves.toEqual({ ok: false, compiler: null });
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), `ENOENT ${HOST_PATH}`);
+  });
+});
+
+describe('environment failures stay out of learner-visible text', () => {
+  it('a worker error event', async () => {
+    f.onExec = (_msg, port) => {
+      void Promise.resolve().then(() => port.fail(new Error(`Cannot find module ${HOST_PATH}`)));
+      return undefined;
+    };
+    const res = await runner.run({ code: CODE });
+    expect(res.results[0]?.crashReason).toBe(INTERNAL_EXEC);
+    expect(JSON.stringify(res)).not.toContain('Users');
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ message: `Cannot find module ${HOST_PATH}` }),
+    );
+  });
+
+  it('a worker that cannot be created', async () => {
+    runner.dispose();
+    runner = new WasmCodeRunner({
+      compiler: () => {
+        throw new Error(`Cannot find module ${HOST_PATH}`);
+      },
+      executor: () => f.executor(),
+    });
+    const res = await runner.run({ code: CODE });
+    expect(res.compile.diagnostics).toEqual([{ line: 0, column: 0, severity: 'error', message: INTERNAL_COMPILE }]);
+    expect(JSON.stringify(res)).not.toContain('Users');
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it('a request that cannot be posted', async () => {
+    f.onExec = () => {
+      throw new Error(`DataCloneError at ${HOST_PATH}`);
+    };
+    const res = await runner.run({ code: CODE });
+    expect(res.results[0]?.crashReason).toBe(INTERNAL_EXEC);
+    expect(JSON.stringify(res)).not.toContain('Users');
+  });
+
+  it('keeps the disposed message for a run after dispose()', async () => {
+    runner.dispose();
+    const res = await runner.run({ code: CODE });
+    expect(res.compile.diagnostics[0]?.message).toBe('컴파일러 오류: 실행기가 종료되었습니다.');
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });

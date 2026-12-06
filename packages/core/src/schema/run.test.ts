@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { runRequestSchema, runResponseSchema, testRunResultSchema, RUN_LIMITS } from './run.ts';
+import { diagnosticSchema, runRequestSchema, runResponseSchema, testRunResultSchema, RUN_LIMITS } from './run.ts';
 import { fixedClock } from '../ports.ts';
 
 const CODE = 'int main(void){return 0;}';
@@ -41,6 +41,33 @@ describe('run wire schema extensions', () => {
     const base = { passed: true, stdout: '', exitCode: 0, outcome: 'ok', durationMs: 1 };
     expect(testRunResultSchema.safeParse(base).success).toBe(false);
     expect(testRunResultSchema.safeParse({ ...base, stderr: '' }).success).toBe(true);
+  });
+});
+
+describe('run response caps', () => {
+  const diag = { line: 1, column: 1, severity: 'warning', message: 'x' } as const;
+  const response = (diagnostics: unknown[]) => ({ compile: { ok: true, diagnostics, durationMs: 1 }, results: [] });
+  const result = { passed: true, stdout: '', stderr: '', exitCode: 0, outcome: 'ok', durationMs: 1 };
+
+  it('allows at most 100 diagnostics', () => {
+    expect(RUN_LIMITS.maxDiagnostics).toBe(100);
+    expect(runResponseSchema.safeParse(response(Array(100).fill(diag))).success).toBe(true);
+    expect(runResponseSchema.safeParse(response(Array(101).fill(diag))).success).toBe(false);
+  });
+
+  it('allows diagnostic messages and hints of at most 500 characters', () => {
+    expect(RUN_LIMITS.diagnosticMaxChars).toBe(500);
+    expect(diagnosticSchema.safeParse({ ...diag, message: 'x'.repeat(500) }).success).toBe(true);
+    expect(diagnosticSchema.safeParse({ ...diag, message: 'x'.repeat(501) }).success).toBe(false);
+    expect(diagnosticSchema.safeParse({ ...diag, hint: 'x'.repeat(501) }).success).toBe(false);
+  });
+
+  it('allows stdout and stderr of at most 65,536 characters', () => {
+    expect(RUN_LIMITS.outputMaxChars).toBe(65_536);
+    const max = 'x'.repeat(65_536);
+    expect(testRunResultSchema.safeParse({ ...result, stdout: max, stderr: max }).success).toBe(true);
+    expect(testRunResultSchema.safeParse({ ...result, stdout: `${max}x` }).success).toBe(false);
+    expect(testRunResultSchema.safeParse({ ...result, stderr: `${max}x` }).success).toBe(false);
   });
 });
 

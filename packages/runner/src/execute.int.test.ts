@@ -63,6 +63,24 @@ describe('executeWasm (real clang)', () => {
     expect(r.crashReason?.startsWith('스택 오버플로')).toBe(true);
   });
 
+  it('explains a local array too big for the stack as stack overflow', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ int a[300000]; a[0] = 1; printf("%d\\n", a[0]); return 0; }\n');
+    expect(r.outcome).toBe('crash');
+    expect(r.crashReason?.startsWith('스택 오버플로')).toBe(true);
+  });
+
+  it('keeps output printed before a crash', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ printf("before\\n"); volatile int z = 0; return 5 / z; }\n');
+    expect(r).toMatchObject({ outcome: 'crash', stdout: 'before\n' });
+  });
+
+  it('stubs an import name inherited from Object.prototype with ENOSYS', async () => {
+    const r = await run(
+      '#include <stdio.h>\n__attribute__((import_module("wasi_snapshot_preview1"), import_name("toString"))) int host_to_string(void);\nint main(void){ printf("%d\\n", host_to_string()); return 0; }\n',
+    );
+    expect(r).toMatchObject({ outcome: 'ok', stdout: '52\n' });
+  });
+
   it('caps malloc at the memory limit', async () => {
     const r = await run('#include <stdio.h>\n#include <stdlib.h>\nint main(void){ void *p = malloc(100u*1024u*1024u); puts(p ? "ok" : "null"); return 0; }\n');
     expect(r.stdout).toBe('null\n');
@@ -83,5 +101,12 @@ describe('executeWasm (real clang)', () => {
     expect(r.outcome).toBe('output-limit');
     expect(r.exitCode).toBeNull();
     expect(r.stdout.length).toBe(65536);
+  });
+
+  it('drops a multibyte character cut by the output limit instead of decoding it as U+FFFD', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ for(;;) fputs("가", stdout); }\n');
+    expect(r.outcome).toBe('output-limit');
+    // 65,536 = 3 x 21,845 + 1: the last kept byte starts a '가' that the limit cut off.
+    expect(r.stdout).toBe('가'.repeat(21_845));
   });
 });

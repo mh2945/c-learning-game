@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hintFor } from './hints.ts';
-import { parseDiagnostics } from './diagnostics.ts';
+import { diagnostic, parseDiagnostics } from './diagnostics.ts';
 
 describe('parseDiagnostics', () => {
   it('parses an error and drops snippet, caret and summary lines', () => {
@@ -56,6 +56,48 @@ describe('parseDiagnostics', () => {
     expect(out[0]).toBeDefined();
     expect('hint' in (out[0] as object)).toBe(false);
   });
+
+  it('keeps at most 100 diagnostics', () => {
+    const stderr = Array.from({ length: 101 }, (_, i) => `main.c:${i + 1}:1: warning: x [-W#pragma-messages]`).join('\n');
+    const out = parseDiagnostics(stderr, true);
+    expect(out).toHaveLength(100);
+    expect(out[99]?.line).toBe(100);
+  });
+
+  it('keeps an error that comes after the first 100 diagnostics of a failed compile', () => {
+    const warnings = Array.from({ length: 150 }, (_, i) => `main.c:${i + 1}:1: warning: x [-W#pragma-messages]`);
+    const stderr = [...warnings, "main.c:200:3: error: expected ';' after expression", '1 error generated.'].join('\n');
+    const out = parseDiagnostics(stderr, false);
+    expect(out).toHaveLength(100);
+    expect(out.filter((d) => d.severity === 'error')).toEqual([
+      expect.objectContaining({ line: 200, column: 3, message: "expected ';' after expression" }),
+    ]);
+  });
+
+  it('cuts each message to 500 characters', () => {
+    const long = 'y'.repeat(600);
+    const out = parseDiagnostics(`main.c:1:1: warning: ${long}\nwasm-ld: error: undefined symbol: ${long}\n`, false);
+    expect(out.map((d) => d.message.length)).toEqual([500, 500]);
+    expect(parseDiagnostics(`\n${long}\n`, false)[0]?.message.length).toBe(500);
+  });
+
+  it('does not cut a message inside a surrogate pair', () => {
+    const message = `${'y'.repeat(499)}😀`;
+    const out = parseDiagnostics(`main.c:1:1: warning: ${message}\n`, true);
+    expect(out[0]?.message).toBe('y'.repeat(499));
+  });
+});
+
+describe('diagnostic', () => {
+  it('builds a diagnostic with its hint', () => {
+    expect(diagnostic(0, 0, 'error', 'undefined symbol: main')).toEqual({
+      line: 0,
+      column: 0,
+      severity: 'error',
+      message: 'undefined symbol: main',
+      hint: hintFor('undefined symbol: main'),
+    });
+  });
 });
 
 describe('hintFor', () => {
@@ -69,5 +111,65 @@ describe('hintFor', () => {
 
   it('returns undefined for unknown messages', () => {
     expect(hintFor('zzz nothing')).toBeUndefined();
+  });
+
+  // Messages below are copied from clang 22 / wasm-ld output for the programs in the comments.
+  it('explains an undefined symbol as either a declared-but-undefined function or one the environment lacks', () => {
+    // int add(int, int); int main(void){ return add(1, 2); }
+    const hint = hintFor('undefined symbol: add');
+    expect(hint).toMatch(/정의/);
+    expect(hint).toMatch(/system/);
+  });
+
+  it('asks to check the spelling and the header for an undeclared function', () => {
+    // prinft("hi\n");
+    const hint = hintFor(
+      "call to undeclared function 'prinft'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+    );
+    expect(hint).toMatch(/철자/);
+    expect(hint).toMatch(/prinft/);
+    expect(hint).toMatch(/헤더/);
+  });
+
+  it('asks to check the spelling and the header for an undeclared identifier', () => {
+    const hint = hintFor("use of undeclared identifier 'cnt'");
+    expect(hint).toMatch(/철자/);
+    expect(hint).toMatch(/헤더/);
+  });
+
+  it("explains 'main' must return 'int'", () => {
+    // void main(void){ }
+    expect(hintFor("'main' must return 'int'")).toMatch(/int main/);
+  });
+
+  it.each([
+    "format specifies type 'int *' but the argument has type 'int' [-Wformat]",
+    "format specifies type 'float *' but the argument has type 'double' [-Wformat]",
+    "format specifies type 'double *' but the argument has type 'double' [-Wformat]",
+  ])('suggests & for scanf when a pointer is expected: %s', (message) => {
+    expect(hintFor(message)).toMatch(/&/);
+  });
+
+  it.each([
+    // printf("%s", n) and scanf("%c", c) read the same, so no & advice for char *.
+    "format specifies type 'char *' but the argument has type 'int' [-Wformat]",
+    "format specifies type 'int' but the argument has type 'char *' [-Wformat]",
+  ])('keeps the general format hint without & advice: %s', (message) => {
+    expect(hintFor(message)).toBe('printf나 scanf의 서식 지정자와 인자의 자료형이 맞지 않습니다.');
+  });
+
+  it('writes each new or changed hint as one 합니다체 sentence', () => {
+    const messages = [
+      'undefined symbol: add',
+      "call to undeclared function 'prinft'; ISO C99 and later do not support implicit function declarations",
+      "use of undeclared identifier 'cnt'",
+      "'main' must return 'int'",
+      "format specifies type 'int *' but the argument has type 'int' [-Wformat]",
+    ];
+    for (const message of messages) {
+      const hint = hintFor(message) ?? '';
+      expect(hint).toMatch(/(니다|십시오)\.$/);
+      expect(hint.match(/\.(\s|$)/g)).toHaveLength(1);
+    }
   });
 });

@@ -6,6 +6,11 @@ export const RUN_LIMITS = {
   stdinMaxChars: 16_000,
   expectedMaxChars: 16_000,
   maxTests: 20,
+  // Response side: the runner stops a program at 64 KiB of output (decoded text has at most as many
+  // characters as bytes) and caps compiler diagnostics before they leave its worker.
+  outputMaxChars: 65_536,
+  maxDiagnostics: 100,
+  diagnosticMaxChars: 500,
 } as const;
 
 export const compareModeSchema = z.enum(COMPARE_MODES);
@@ -45,15 +50,15 @@ export const diagnosticSchema = z.object({
   line: z.number().int(),
   column: z.number().int(),
   severity: z.enum(['error', 'warning', 'note']),
-  message: z.string(),
-  hint: z.string().optional(),
+  message: z.string().max(RUN_LIMITS.diagnosticMaxChars),
+  hint: z.string().max(RUN_LIMITS.diagnosticMaxChars).optional(),
 });
 export type Diagnostic = z.infer<typeof diagnosticSchema>;
 
 export const testRunResultSchema = z.object({
   passed: z.boolean().nullable(),
-  stdout: z.string(),
-  stderr: z.string(),
+  stdout: z.string().max(RUN_LIMITS.outputMaxChars),
+  stderr: z.string().max(RUN_LIMITS.outputMaxChars),
   exitCode: z.number().int().nullable(),
   outcome: z.enum(['ok', 'timeout', 'crash', 'output-limit']),
   crashReason: z.string().optional(),
@@ -64,7 +69,7 @@ export type TestRunResult = z.infer<typeof testRunResultSchema>;
 export const runResponseSchema = z.object({
   compile: z.object({
     ok: z.boolean(),
-    diagnostics: z.array(diagnosticSchema),
+    diagnostics: z.array(diagnosticSchema).max(RUN_LIMITS.maxDiagnostics),
     durationMs: z.number().nonnegative(),
   }),
   results: z.array(testRunResultSchema),

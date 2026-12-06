@@ -65,8 +65,19 @@ describe('runner sandbox security (real worker + clang)', () => {
     const code = 'int f(int n){ volatile char b[64]; b[0]=(char)n; return f(n+1)+b[0]; }\nint main(void){ return f(0); }\n';
     const r = await runOnce(code);
     expect(r.outcome).toBe('crash');
-    // In a worker the 1 MiB linear stack can run out before V8 raises RangeError, which reads as an out-of-bounds trap.
-    expect(r.crashReason).toMatch(/^(스택 오버플로|메모리 접근 위반)/);
+    expect(r.crashReason).toMatch(/^스택 오버플로/);
+  });
+
+  it('explains a local array too big for the stack as stack overflow', async () => {
+    const r = await runOnce(prog('int a[300000]; a[0] = 1; printf("%d\\n", a[0]);'));
+    expect(r.outcome).toBe('crash');
+    expect(r.crashReason).toMatch(/^스택 오버플로/);
+  });
+
+  it('keeps output printed before a crash', async () => {
+    const r = await runOnce(prog('printf("before\\n"); volatile int z = 0; printf("%d", 5 / z);'));
+    expect(r).toMatchObject({ outcome: 'crash', stdout: 'before\n' });
+    expect(r.crashReason).toMatch(/^0으로 나눔/);
   });
 
   it('times out an infinite loop within bounds, then recovers', async () => {
