@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { compileC } from './compile.ts';
+import { executeWasm } from './execute.ts';
+
+async function run(code: string, stdin = '') {
+  const c = await compileC(code, 'O0');
+  if (!c.wasm) throw new Error(`compile failed: ${JSON.stringify(c.diagnostics)}`);
+  return executeWasm(new WebAssembly.Module(c.wasm as BufferSource), stdin);
+}
+
+describe('executeWasm (real clang)', () => {
+  it('runs hello world', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ puts("hello"); return 0; }\n');
+    expect(r).toMatchObject({ outcome: 'ok', stdout: 'hello\n', exitCode: 0 });
+  });
+
+  it('decodes UTF-8 output', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ printf("안녕 %d\\n", 3); return 0; }\n');
+    expect(r.stdout).toBe('안녕 3\n');
+  });
+
+  const scan = '#include <stdio.h>\nint main(void){ int n; if (scanf("%d", &n) == 1) printf("got %d\\n", n); else puts("eof"); return 0; }\n';
+  it('reads stdin with scanf', async () => {
+    expect((await run(scan, '7\n')).stdout).toBe('got 7\n');
+  });
+  it('gives scanf EOF on empty stdin', async () => {
+    expect((await run(scan, '')).stdout).toBe('eof\n');
+  });
+
+  it('separates stderr', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ fprintf(stderr, "e"); return 0; }\n');
+    expect(r).toMatchObject({ outcome: 'ok', stderr: 'e', stdout: '' });
+  });
+
+  it('reports exit(3) as ok with exit code', async () => {
+    const r = await run('#include <stdlib.h>\nint main(void){ exit(3); }\n');
+    expect(r).toMatchObject({ outcome: 'ok', exitCode: 3 });
+  });
+
+  it('explains divide by zero and modulo by zero', async () => {
+    const d = await run('int main(void){ volatile int z = 0; return 5 / z; }\n');
+    expect(d.outcome).toBe('crash');
+    expect(d.exitCode).toBeNull();
+    expect(d.crashReason?.startsWith('0으로 나눔')).toBe(true);
+    const m = await run('int main(void){ volatile int z = 0; return 5 % z; }\n');
+    expect(m.crashReason?.startsWith('0으로 나눔')).toBe(true);
+  });
+
+  it('explains out-of-bounds writes', async () => {
+    const r = await run('int main(void){ *(volatile int*)0x7ffffff0 = 1; return 0; }\n');
+    expect(r.outcome).toBe('crash');
+    expect(r.crashReason?.startsWith('메모리 접근 위반')).toBe(true);
+  });
+
+  it('explains abort()', async () => {
+    const r = await run('#include <stdlib.h>\nint main(void){ abort(); }\n');
+    expect(r.crashReason?.startsWith('비정상 종료')).toBe(true);
+  });
+
+  it('explains infinite recursion', async () => {
+    const r = await run('int f(int n){ volatile char buf[64]; buf[0]=(char)n; return f(n+1)+buf[0]; }\nint main(void){ return f(0); }\n');
+    expect(r.outcome).toBe('crash');
+    expect(r.crashReason?.startsWith('스택 오버플로')).toBe(true);
+  });
+
+  it('caps malloc at the memory limit', async () => {
+    const r = await run('#include <stdio.h>\n#include <stdlib.h>\nint main(void){ void *p = malloc(100u*1024u*1024u); puts(p ? "ok" : "null"); return 0; }\n');
+    expect(r.stdout).toBe('null\n');
+  });
+
+  it('has no file system', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ FILE *f = fopen("/etc/passwd","r"); puts(f ? "ok" : "null"); return 0; }\n');
+    expect(r.stdout).toBe('null\n');
+  });
+
+  it('has no environment', async () => {
+    const r = await run('#include <stdio.h>\n#include <stdlib.h>\nint main(void){ puts(getenv("PATH") ? "ok" : "null"); return 0; }\n');
+    expect(r.stdout).toBe('null\n');
+  });
+
+  it('stops an output flood at the limit', async () => {
+    const r = await run('#include <stdio.h>\nint main(void){ for(;;) putchar(\'a\'); }\n');
+    expect(r.outcome).toBe('output-limit');
+    expect(r.exitCode).toBeNull();
+    expect(r.stdout.length).toBe(65536);
+  });
+});
