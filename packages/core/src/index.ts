@@ -10,3 +10,4 @@ export * from './review/dates';
 export * from './review/leitner';
 export * from './review/streak';
 export * from './review/daily';
+export * from './quiz';
