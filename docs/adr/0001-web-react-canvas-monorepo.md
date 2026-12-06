@@ -15,7 +15,7 @@ npm workspaces 모노레포로 구성한다.
 | 패키지 | 내용 |
 |---|---|
 | `apps/web` | Vite + React + TS. 학습 UI는 DOM, 전투·연출은 `<canvas>` + pixelfx |
-| `apps/runner` | Node 로컬 실행기 (ADR-0002) |
+| ~~`apps/runner`~~ → `packages/runner` | ~~Node 로컬 실행기 (ADR-0002)~~ → 브라우저·Node 공용 WebAssembly 실행 패키지 (ADR-0004) |
 | `packages/core` | 순수 TS 게임 로직 |
 | `packages/content` | 데이터 기반 콘텐츠 |
 

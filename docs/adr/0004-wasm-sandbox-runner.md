@@ -1,0 +1,71 @@
+# ADR-0004: 코드 실행은 WebAssembly 샌드박스로 (ADR-0002 대체)
+
+**Date**: 2026-12-06
+**Status**: accepted (ADR-0002를 대체)
+**Deciders**: 사용자 ("WebAssembly 실행기" 선택), Claude (브라우저 안에서 실행하는 구조와 세부 설계)
+
+## Context
+
+ADR-0002대로 MSYS2 ucrt64 gcc 16.2를 설치하고 컴파일까지는 됐다. 그런데 gcc가 만든 exe를 실행하자 Windows가 막았다: `An Application Control policy has blocked this file`. 이 PC는 스마트 앱 컨트롤이 켜져 있어(`VerifiedAndReputablePolicyState = 1`) 서명 없는 새 실행 파일을 모두 차단한다. 제출할 때마다 새 exe가 생기는 방식은 이 PC에서 동작할 수 없다.
+
+사용자에게 세 가지 안(WebAssembly 실행기, gcc 진단 + WASM 실행, 스마트 앱 컨트롤 끄기)을 보여줬고, 사용자는 WebAssembly 실행기를 골랐다.
+
+사용자 승인 후 확인한 결과(`@yowasp/clang` 22.0.0-git20695-13, Node 26):
+- 첫 컴파일 770ms(컴파일러 104MB 로딩 포함), 이후 컴파일 50~80ms
+- `printf("안녕 %d\n")` 출력이 UTF-8로 그대로 나온다. 입력이 비어 있으면 `scanf`가 EOF를 받는다(무한 대기 없음).
+- 진단은 `main.c:2:27: error: expected ';' ...` 형식이고, 경고(`-Wunused-variable`)도 나온다.
+
+## Decision
+
+- **컴파일러**: `@yowasp/clang`(LLVM/Clang을 WebAssembly로 빌드한 npm 패키지)을 정확한 버전으로 고정한다. 대상은 `wasm32-wasip1`이고 플래그는 `-std=c11 -Wall -Wextra -O0 -fno-color-diagnostics`다. 메모리 상한(약 64MB)은 링커 옵션으로 건다(정확한 옵션은 구현할 때 확인).
+- **실행**: 사용자 프로그램(wasm)은 직접 만든 최소 WASI preview1 구현 위에서 돌린다.
+  - stdout·stderr는 메모리 버퍼로 받고 64KB를 넘으면 중단한다. stdin은 미리 넣은 문자열을 읽고 끝나면 EOF다.
+  - 파일 시스템, 네트워크, 프로세스 기능은 제공하지 않는다. `system("...")`이나 `fopen`은 실패한다.
+- **격리와 시간 제한**: 컴파일과 실행은 Worker(브라우저 Web Worker / Node worker_threads) 안에서 한다. 실행이 2초를 넘으면 Worker를 종료한다.
+- **위치**: 환경에 의존하지 않는 패키지 `packages/runner` 하나로 만든다. 컴파일, 실행, 진단 파싱, 한국어 해설이 여기 있다.
+  - 게임(웹)은 이 패키지를 **브라우저의 Web Worker에서** 쓴다. 로컬 HTTP 실행기 서버는 두지 않는다.
+  - Node는 같은 패키지를 `verify:content`와 테스트에 쓴다.
+- **인터페이스**: core의 `CodeRunner`, `RunRequest`, `RunResponse`는 그대로 쓴다.
+- **런타임 오류의 한국어 변환**: `memory access out of bounds` → 메모리 접근 위반(배열 범위나 포인터 확인), `integer divide by zero` → 0으로 나눔, `unreachable` → 비정상 종료(abort 등), 스택 소진 → 스택 오버플로(재귀 확인).
+- **대비책**: 브라우저 통합(M4)이 막히면 같은 패키지를 감싼 얇은 Node HTTP 서버로 바꾼다. 이때는 ADR-0002의 보안 장치(Origin·Host 검사, JSON Content-Type 강제, 토큰)를 그대로 적용한다.
+
+## Alternatives Considered
+
+### 스마트 앱 컨트롤 끄기 (ADR-0002 유지)
+- **장점**: 원래 설계 그대로 실제 gcc를 쓴다.
+- **단점**: PC 전체의 보호 수준이 낮아진다. Windows 버전에 따라 다시 켜려면 초기화가 필요하다. 입문자 PC에도 같은 문제가 생긴다.
+- **기각 이유**: 사용자가 선택하지 않았다.
+
+### gcc 진단(`-fsyntax-only`) + WASM 실행
+- **장점**: 에러 문구가 실제 gcc다.
+- **단점**: 컴파일러를 두 개 써서 느려지고, 둘의 판단이 어긋날 수 있다. 브라우저 안에서 실행할 수 없어 서버가 필요하다.
+- **기각 이유**: 사용자가 선택하지 않았다. clang 진단도 실제 컴파일러 메시지라서 학습 가치가 같다.
+
+### WSL의 Linux gcc
+- **기각 이유**: 설치돼 있지 않다. 관리자 권한과 재부팅이 필요하고, 입문자 배포에 너무 무겁다.
+
+### Node HTTP 서버에서 WASM 실행
+- **장점**: Node에서 개발하고 테스트하기 쉽다.
+- **단점**: 로컬 서버라는 공격 표면과 "실행기 꺼짐" 상태가 그대로 남는다.
+- **기각 이유**: 브라우저 안에서 실행하면 두 문제가 모두 사라진다. 대비책으로만 남긴다.
+
+## Consequences
+
+### Positive
+- Windows 설정을 바꿀 필요가 없다. 입문자 PC에서도 Node와 브라우저만 있으면 된다.
+- 사용자 코드가 파일, 네트워크, 프로세스에 접근할 수 없다. 로컬 서버가 없으므로 "외부 웹사이트가 내 PC에서 코드를 실행"하는 위험(반목표)이 구조적으로 사라진다.
+- "실행기가 꺼져 있음" 상태가 없다. 개발 서버는 Vite 하나뿐이다.
+- 처음 한 번 이후에는 컴파일이 빠르다(50~80ms).
+- `verify:content`가 게임과 **같은 컴파일러와 같은 실행 환경**으로 정답을 계산한다.
+
+### Negative
+- 에러 문구가 gcc가 아니라 clang이다. 한국어 해설 표를 clang 메시지 기준으로 만든다.
+- 의존성이 약 104MB다. 브라우저에서 처음 로딩할 때 몇 초가 걸린다(이후 캐시). 로딩 중 상태를 UI에 보여준다.
+- wasm32에서는 포인터와 `size_t`가 4바이트다(`long`은 Windows와 같은 4바이트). 1~6장 콘텐츠는 포인터 크기에 의존하지 않게 쓴다. 7장 이후 포인터 단원에서 다시 확인한다.
+- LLVM 스냅샷 빌드(`-git`)라서 버전을 정확히 고정하고, 올릴 때는 `verify:content` 전체를 다시 돌린다.
+- 이미 설치한 MSYS2 gcc는 쓰지 않는다. 지워도 된다.
+
+### Risks
+- **Vite에서 큰 wasm 자산 로딩**: 의존성 사전 번들링(`optimizeDeps`)에서 제외하고 `new URL(..., import.meta.url)` 로딩이 그대로 동작하는지 M4 첫 작업에서 확인한다.
+- **브라우저 탭 메모리**: 컴파일러가 수백 MB를 쓸 수 있다. 컴파일러 Worker를 하나만 띄워 재사용한다.
+- **무한 출력**: 최소 WASI 구현에서 바이트 수를 세다가 64KB에서 실행을 끊는다.
