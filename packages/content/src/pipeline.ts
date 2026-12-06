@@ -1,0 +1,57 @@
+import type { ChapterId, ContentBundle } from '@clg/core';
+import { expandAll } from './expand/expand.ts';
+import type { ContentIssue } from './issues.ts';
+import { assembleBundle } from './build/assemble.ts';
+import { loadContent } from './source/load.ts';
+import { evaluate } from './verify/evaluate.ts';
+import { planJobs } from './verify/jobs.ts';
+import { runJobs } from './verify/pool.ts';
+import type { DisposableRunner } from './verify/pool.ts';
+import type { RunCache } from './verify/cache.ts';
+import { checkStructure } from './verify/structure.ts';
+
+export interface BuildOptions {
+  chaptersDir: string;
+  createRunner: () => DisposableRunner;
+  concurrency: number;
+  cache?: RunCache;
+  onProgress?: (done: number, total: number) => void;
+}
+
+export interface BuildResult {
+  bundle: ContentBundle | null;
+  issues: ContentIssue[];
+  drafts: ChapterId[];
+  stats: { jobs: number; executed: number; cached: number };
+}
+
+export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
+  const { content, issues: loadIssues } = loadContent(opts.chaptersDir);
+  const drafts = content.chapters.filter((c) => c.draft).map((c) => c.chapter.id);
+  if (loadIssues.some((i) => i.level === 'error')) {
+    return { bundle: null, issues: loadIssues, drafts, stats: { jobs: 0, executed: 0, cached: 0 } };
+  }
+
+  const { expanded, issues: expandIssues } = expandAll(content);
+  const jobs = planJobs(content, expanded);
+  const { results, executed, cached } = await runJobs(jobs, {
+    createRunner: opts.createRunner,
+    concurrency: opts.concurrency,
+    ...(opts.cache === undefined ? {} : { cache: opts.cache }),
+    ...(opts.onProgress === undefined ? {} : { onProgress: opts.onProgress }),
+  });
+  opts.cache?.save();
+
+  const evaluation = evaluate(content, expanded, results);
+  const assembled = assembleBundle(content, evaluation);
+  const issues = [...loadIssues, ...expandIssues, ...evaluation.issues, ...assembled.issues];
+  if (assembled.bundle !== null) issues.push(...checkStructure(assembled.bundle, new Set(drafts)));
+
+  const failed = issues.some((i) => i.level === 'error');
+  return {
+    bundle: failed ? null : assembled.bundle,
+    issues,
+    drafts,
+    stats: { jobs: jobs.length, executed, cached },
+  };
+}

@@ -1,0 +1,24 @@
+id: c01
+order: 1
+title: 시험용 미니 챕터
+draft: true
+concepts:
+  - id: c01.basics
+    name: 기본 출력
+nodes:
+  - id: c01-intro
+    kind: lesson
+    title: 첫 프로그램
+    requires: []
+    file: lessons/a.md
+  - id: c01-quiz
+    kind: quiz
+    title: 기본 퀴즈
+    requires: [c01-intro]
+    templateIds: [c01-q-double, c01-q-spec, c01-q-plus, c01-q-concept]
+    setSize: 4
+  - id: c01-mission
+    kind: mission
+    title: 인사하기
+    requires: [c01-quiz]
+    missionId: c01-m-a
