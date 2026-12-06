@@ -353,8 +353,22 @@ describe('createGameStore: dispose', () => {
     const write = vi.spyOn(saves, 'save');
     store.update((s) => setReducedMotion(s, 'off'));
     window.dispatchEvent(new Event('pagehide'));
+    vi.advanceTimersByTime(1000);
+    store.flush();
     expect(write).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'on' } });
     saves.emitExternalChange();
     expect(store.getState().staleTab).toBe(false);
+  });
+
+  it('neither backs up nor writes for a new game after dispose', () => {
+    const { store, saves } = setup({ raw: '{x' });
+    store.dispose();
+    store.newGame('a');
+    vi.advanceTimersByTime(1000);
+    store.flush();
+    expect(saves.backups).toEqual([]);
+    expect(saves.raw).toBe('{x');
   });
 });

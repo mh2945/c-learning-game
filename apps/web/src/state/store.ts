@@ -51,7 +51,7 @@ export interface GameStore {
   dismissLevelUp(): void;
   /** Writes a scheduled save now. */
   flush(): void;
-  /** Writes anything pending, then stops listening to the page and to other tabs. */
+  /** Writes anything pending, then stops listening to the page and to other tabs and never writes again. */
   dispose(): void;
 }
 
@@ -98,7 +98,10 @@ export function createGameStore(deps: {
 
   const context = (): GameContext => ({ bundle, now: clock.now() });
 
-  const canWrite = (): boolean => !state.staleTab && state.saveStatus !== 'unavailable';
+  // Set by dispose() after its last flush; every timer, backup and write is gated through canWrite.
+  let disposed = false;
+
+  const canWrite = (): boolean => !disposed && !state.staleTab && state.saveStatus !== 'unavailable';
 
   const cancelWrite = (): void => {
     if (timer !== null) clearTimeout(timer);
@@ -214,6 +217,7 @@ export function createGameStore(deps: {
     flush,
     dispose() {
       flush();
+      disposed = true;
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       stopExternal();
