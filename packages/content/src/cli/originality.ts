@@ -18,6 +18,7 @@ function main(): number {
       pdf: { type: 'string', multiple: true, default: [] },
       require: { type: 'boolean', default: false },
       chapters: { type: 'string' },
+      'cache-dir': { type: 'string' },
     },
   });
   const { content, issues } = loadContent(values.chapters ?? rootPath('packages/content/chapters'));
@@ -34,7 +35,7 @@ function main(): number {
     mainRoot: mainCheckoutRoot(repoRoot),
     exists: existsSync,
   });
-  const cacheDir = rootPath('tools/.reference/');
+  const cacheDir = values['cache-dir'] ?? rootPath('tools/.reference/');
   const result = runOriginality({
     units: collectTextUnits(content),
     pdfs,
