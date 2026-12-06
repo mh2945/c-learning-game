@@ -104,8 +104,31 @@ describe('suppressesDiagnostics', () => {
     ['__has_include split by a splice', '#if __has_inc\\\nlude(<x.h>)\n#endif\nint main(void) { return 0; }'],
     ['/* in an #include header name', '#include <x/*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\n/* */\nint main(void) { return 0; }'],
     ['/* in a header name split by a splice', '#include <x/\\\n*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\n/* */\nint main(void) { return 0; }'],
-    ['// between < and > on one line', 'int main(void) {\n  int a = 1, b = 2;\n  if (a < b) // a > b never\n    a = b;\n  return 0;\n}'],
+    ['/* in an #include with the pragma after it', '#include <x/*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\nint main(void) { return 0; }'],
+    ['// in a %:include header name', '%:include <a//b>\nint main(void) { return 0; }'],
+    ['/* in a header name of a directive split by a splice', '#inc\\\nlude <x/*/y>\nint main(void) { return 0; }'],
+    ['/* in a __has_include header name alone', '#if __has_include(<a/*>)'],
+    [
+      'a comment before the # of the directive',
+      '/**/#include <x/*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\nint main(void) { return 0; }',
+    ],
+    [
+      'a directive after a comment that began on an earlier line',
+      '/* a\n b */ #include <x/*/../../stdio.h>\n%:pragma clang diagnostic ignored "-Wall"\nint main(void) { return 0; }',
+    ],
   ])('treats header-name tricks as suppressing: %s', (_name, code) => {
     expect(suppressesDiagnostics(code)).toBe(true);
+  });
+
+  // A header name exists only on a directive line, so `<`, a comment and `>` elsewhere are ordinary code.
+  it.each([
+    [
+      '// a -> b after a comparison',
+      '#include <stdio.h>\n\nint main(void) {\n  int a = 1, b = 2, x = 0;\n  if (a < b) x = 1; // a -> b\n  printf("%d\\n", x);\n  return 0;\n}\n',
+    ],
+    ['/* a > b */ after a comparison', 'int main(void) { return 1 < 2 /* a > b */; }'],
+    ['// between < and > on one line', 'int main(void) {\n  int a = 1, b = 2;\n  if (a < b) // a > b never\n    a = b;\n  return 0;\n}'],
+  ])('keeps the clean bonus for comments between < and > outside directives: %s', (_name, code) => {
+    expect(suppressesDiagnostics(code)).toBe(false);
   });
 });

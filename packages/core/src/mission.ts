@@ -28,8 +28,19 @@ const PRAGMA_OPERATOR = /\b_Pragma\b/;
 const TOKEN_PASTE = /##/;
 /** Inside a header name `<…>`, `/*` opens no comment, but the normalized copy would treat it as one. */
 const HAS_INCLUDE = /\b__has_(?:include_next|include|embed)\b/;
-/** The same trick through `#include <…>`: `/*` or `//` between `<` and `>` on one (splice-joined) line. */
+/**
+ * The same trick through `#include <…>`: `/*` or `//` between `<` and `>` on one (splice-joined) line.
+ * Checked on directive lines only (`DIRECTIVE_LINE`): a header name exists only there (`#include`,
+ * `#include_next`, `#import`, `#embed`, `#if __has_include(…)`), and elsewhere `a < b // a -> b` is
+ * ordinary code with an ordinary comment, which must keep the clean bonus.
+ */
 const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
+/**
+ * A directive line of the splice-joined text: `#` or `%:` (a `??=` is already `#`) after optional
+ * whitespace and comments. A line that ends a comment begun on an earlier line counts from its `*\/`,
+ * since that comment is whitespace too and the `#` after it can still start a directive.
+ */
+const DIRECTIVE_LINE = /(?:^|\*\/)(?:[ \t\f\v]|\/\*.*?\*\/)*(?:#|%:)/;
 
 /** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
 const TRIGRAPHS: Readonly<Record<string, string>> = {
@@ -84,12 +95,19 @@ function normalizeForDirectives(code: string): string {
   return out.replaceAll('%:', '#');
 }
 
+/** A directive line (after phases 1 and 2) whose header name holds `/*` or `//`. */
+function hasHeaderNameComment(code: string): boolean {
+  return physicalToLogical(code)
+    .split('\n')
+    .some((line) => DIRECTIVE_LINE.test(line) && HEADER_NAME_COMMENT.test(line));
+}
+
 /**
  * True when `code` may switch compiler warnings off, so a warning-free pass must not earn the clean
  * bonus. The directive, `_Pragma` and `__has_include` checks look at the original and at a normalized
  * copy (splices, comments and literals removed, `%:` and trigraphs mapped), so none of those can hide
- * them; token pasting is looked for in the normalized copy only. Comment marks inside `<…>` count too,
- * since a header name can fool the comment stripping.
+ * them; token pasting is looked for in the normalized copy only. Comment marks inside `<…>` on a
+ * directive line count too, since a header name can fool the comment stripping.
  */
 export function suppressesDiagnostics(code: string): boolean {
   const normalized = normalizeForDirectives(code);
@@ -99,6 +117,6 @@ export function suppressesDiagnostics(code: string): boolean {
     either(PRAGMA_OPERATOR) ||
     TOKEN_PASTE.test(normalized) ||
     either(HAS_INCLUDE) ||
-    HEADER_NAME_COMMENT.test(physicalToLogical(code))
+    hasHeaderNameComment(code)
   );
 }
