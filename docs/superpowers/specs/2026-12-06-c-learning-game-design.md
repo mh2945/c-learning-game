@@ -3,6 +3,7 @@
 - 작성일: 2026-12-06
 - 상태: 사용자 승인 (인터뷰 + 계획 승인), builder-check 반영 완료 (§13)
 - 관련 ADR: [0001 스택](../../adr/0001-web-react-canvas-monorepo.md), [0002 gcc 실행기](../../adr/0002-local-gcc-runner.md), [0003 저장 방식](../../adr/0003-localstorage-save.md)
+- 구현 계획: [M0+M1 기반·core](../plans/2026-12-06-m0-m1-foundation-core.md) (M2 실행기, M3 콘텐츠, M4 웹 계획은 앞 단계 완료 후 실제 인터페이스 기준으로 작성)
 
 ## 1. 의도와 이유
 
