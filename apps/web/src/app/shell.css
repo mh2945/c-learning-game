@@ -1,0 +1,109 @@
+/* App shell: the page frame, top-of-page alerts, the top bar, the modal dialog and the settings form. */
+
+/* 화면 바깥 가장자리 여백은 24px (design §7). */
+.app {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4);
+}
+
+.app__screen {
+  display: grid;
+  gap: var(--s-4);
+}
+
+/* Error alerts: paper on seal (6.13:1), with a square mark so the state is not told by colour alone. */
+.app-alert {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--paper-hi);
+  background-color: var(--seal);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--cover-shade);
+}
+
+/* 상단 슬립: back, screen title, the screen's own items, settings. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+}
+
+.topbar__title {
+  flex: 1;
+  margin: 0;
+  font: 700 var(--fs-h1)/var(--lh-h1) var(--font-body);
+}
+
+.topbar__slot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background-color: color-mix(in srgb, var(--ink-deep) 60%, transparent);
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+}
+
+.modal__title {
+  margin: 0 0 var(--s-3);
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.settings {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.settings fieldset {
+  width: 100%;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: var(--bw) solid var(--ink-soft);
+}
+
+.settings legend {
+  padding: 0 var(--s-1);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+/* Each choice is a 40px target. */
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.settings input[type='radio'] {
+  accent-color: var(--ink);
+}
+
+.settings fieldset:disabled label {
+  color: var(--ink-soft);
+}
+
+.settings__note {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}

@@ -1,0 +1,360 @@
+import {
+  fixedClock,
+  newSave,
+  parseSave,
+  serializeSave,
+  type ActionResult,
+  type Clock,
+  type SaveData,
+} from '@clg/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeTestBundle } from '../test/fixture-bundle.ts';
+import { MemorySaves } from '../test/memory-saves.ts';
+import { setReducedMotion } from './save-actions.ts';
+import { createGameStore, type GameStore } from './store.ts';
+
+const T1 = '2026-12-06T09:00:00.000Z';
+const T2 = '2026-12-06T09:05:00.000Z';
+const clock = fixedClock(T1);
+
+const stores: GameStore[] = [];
+
+function setup(opts: { raw?: string | null; available?: boolean; clock?: Clock } = {}): {
+  store: GameStore;
+  saves: MemorySaves;
+} {
+  const saves = new MemorySaves(opts.raw ?? null);
+  if (opts.available === false) saves.available = false;
+  const store = createGameStore({ bundle: makeTestBundle(), clock: opts.clock ?? clock, saves });
+  stores.push(store);
+  return { store, saves };
+}
+
+function saveWith(completedNodes: string[] = []): SaveData {
+  const save = newSave('견습생', clock);
+  return { ...save, progress: { ...save.progress, completedNodes } };
+}
+
+const stored = (saves: MemorySaves): unknown => (saves.raw === null ? null : JSON.parse(saves.raw));
+
+const toggleMotion = (s: SaveData): SaveData =>
+  setReducedMotion(s, s.settings.reducedMotion === 'on' ? 'off' : 'on');
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  for (const store of stores.splice(0)) store.dispose();
+});
+
+describe('createGameStore: start', () => {
+  it('starts on the title screen without a save', () => {
+    const { store } = setup();
+    expect(store.getState()).toEqual({
+      save: null,
+      screen: { name: 'title' },
+      storedSaveError: null,
+      staleTab: false,
+      saveStatus: 'saved',
+      levelUp: null,
+    });
+  });
+
+  it('loads a stored save, still on the title screen', () => {
+    const save = saveWith(['c01-lesson-a']);
+    const { store } = setup({ raw: serializeSave(save) });
+    expect(store.getState().save).toEqual(save);
+    expect(store.getState().screen).toEqual({ name: 'title' });
+  });
+
+  it('keeps the reason a stored save could not be read', () => {
+    const { store } = setup({ raw: 'not json' });
+    expect(store.getState().save).toBeNull();
+    expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
+  });
+
+  it('reports storage it cannot use and never tries to write', () => {
+    const { store, saves } = setup({ available: false });
+    const write = vi.spyOn(saves, 'save');
+    expect(store.getState().saveStatus).toBe('unavailable');
+    store.newGame('견습생');
+    vi.advanceTimersByTime(1000);
+    store.flush();
+    expect(write).not.toHaveBeenCalled();
+    expect(store.getState().saveStatus).toBe('unavailable');
+    expect(store.getState().save?.player.name).toBe('견습생');
+  });
+
+  it('gives actions the bundle and the clock time', () => {
+    const { store } = setup();
+    const ctx = store.context();
+    expect(ctx.now.toISOString()).toBe(T1);
+    expect(ctx.bundle.chapters.map((c) => c.id)).toEqual(['c01', 'c02']);
+  });
+});
+
+describe('createGameStore: new game and autosave', () => {
+  it('creates a save and writes it 300ms later', () => {
+    const { store, saves } = setup();
+    store.newGame('견습생');
+    const save = store.getState().save;
+    expect(save?.player.name).toBe('견습생');
+    expect(store.getState().saveStatus).toBe('pending');
+    vi.advanceTimersByTime(299);
+    expect(saves.raw).toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(saves.raw).not.toBeNull();
+    expect(parseSave(saves.raw ?? '')).toEqual({ ok: true, save, migratedFrom: null });
+    expect(store.getState().saveStatus).toBe('saved');
+  });
+
+  it('rejects a blank name with RangeError and changes nothing', () => {
+    const { store, saves } = setup();
+    const before = store.getState();
+    expect(() => store.newGame('   ')).toThrow(RangeError);
+    vi.advanceTimersByTime(1000);
+    expect(store.getState()).toBe(before);
+    expect(saves.raw).toBeNull();
+  });
+
+  it('stamps updatedAt on persist', () => {
+    let now = T1;
+    const movingClock: Clock = { now: () => new Date(now) };
+    const { store, saves } = setup({ raw: serializeSave(newSave('견습생', movingClock)), clock: movingClock });
+    now = T2;
+    store.update((s) => setReducedMotion(s, 'on'));
+    vi.advanceTimersByTime(300);
+    expect(stored(saves)).toMatchObject({ updatedAt: T2, settings: { reducedMotion: 'on' } });
+    expect(store.getState().save?.updatedAt).toBe(T1);
+  });
+
+  it('writes two changes within 300ms once, with the later one', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const write = vi.spyOn(saves, 'save');
+    store.update((s) => setReducedMotion(s, 'on'));
+    vi.advanceTimersByTime(100);
+    store.update((s) => setReducedMotion(s, 'off'));
+    vi.advanceTimersByTime(1000);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'off' } });
+  });
+
+  it('writes nothing when an update returns the same save', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const write = vi.spyOn(saves, 'save');
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const save = store.getState().save;
+    expect(store.update((s) => s)).toBe(save);
+    vi.advanceTimersByTime(1000);
+    expect(write).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.getState().saveStatus).toBe('saved');
+  });
+
+  it('writes at once on flush() and on pagehide', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    store.update((s) => setReducedMotion(s, 'on'));
+    store.flush();
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'on' } });
+    store.update((s) => setReducedMotion(s, 'off'));
+    window.dispatchEvent(new Event('pagehide'));
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'off' } });
+    expect(store.getState().saveStatus).toBe('saved');
+  });
+
+  it('writes at once when the page is hidden, not when it shows again', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    store.update((s) => setReducedMotion(s, 'on'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'system' } });
+    visibility.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'on' } });
+  });
+
+  it('reports a failed write and keeps playing', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    saves.failNextSave(new DOMException('', 'QuotaExceededError'));
+    store.update((s) => setReducedMotion(s, 'on'));
+    vi.advanceTimersByTime(300);
+    expect(store.getState().saveStatus).toBe('error');
+    expect(store.getState().save?.settings.reducedMotion).toBe('on');
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'system' } });
+
+    // The failure stays reported until a write succeeds, then the next change is written.
+    store.update((s) => setReducedMotion(s, 'off'));
+    expect(store.getState().saveStatus).toBe('error');
+    vi.advanceTimersByTime(300);
+    expect(store.getState().saveStatus).toBe('saved');
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'off' } });
+  });
+
+  it('stops autosaving when another tab writes the save', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const write = vi.spyOn(saves, 'save');
+    store.update(toggleMotion);
+    saves.emitExternalChange();
+    expect(store.getState().staleTab).toBe(true);
+    vi.advanceTimersByTime(1000);
+    store.update(toggleMotion);
+    store.flush();
+    window.dispatchEvent(new Event('pagehide'));
+    vi.advanceTimersByTime(1000);
+    expect(write).not.toHaveBeenCalled();
+    // Play goes on in memory: system -> on -> off.
+    expect(store.getState().save?.settings.reducedMotion).toBe('off');
+  });
+});
+
+describe('createGameStore: unreadable stored save', () => {
+  it('backs up an unreadable save before a new game', () => {
+    const { store, saves } = setup({ raw: '{x' });
+    expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
+    store.newGame('a');
+    expect(saves.backups).toEqual(['{x']);
+    expect(saves.raw).toBe('{x');
+    expect(store.getState().storedSaveError).toBeNull();
+    vi.advanceTimersByTime(300);
+    expect(stored(saves)).toMatchObject({ player: { name: 'a' } });
+
+    store.newGame('b');
+    vi.advanceTimersByTime(300);
+    expect(saves.backups).toEqual(['{x']);
+  });
+
+  it('backs up an unreadable save before an import', () => {
+    const { store, saves } = setup({ raw: '{x' });
+    const imported = saveWith(['c01-lesson-a']);
+    store.replaceSave(imported);
+    expect(saves.backups).toEqual(['{x']);
+    expect(store.getState().save).toBe(imported);
+    expect(store.getState().storedSaveError).toBeNull();
+    vi.advanceTimersByTime(300);
+    expect(stored(saves)).toMatchObject({ progress: { completedNodes: ['c01-lesson-a'] } });
+  });
+
+  it('backs up nothing when the new name is rejected', () => {
+    const { store, saves } = setup({ raw: '{x' });
+    expect(() => store.newGame('   ')).toThrow(RangeError);
+    expect(saves.backups).toEqual([]);
+    expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
+  });
+
+  it('never overwrites an unreadable save it could not back up', () => {
+    const { store, saves } = setup({ raw: '{x' });
+    vi.spyOn(saves, 'backup').mockImplementation(() => {
+      throw new DOMException('', 'QuotaExceededError');
+    });
+    store.newGame('a');
+    vi.advanceTimersByTime(300);
+    store.flush();
+    expect(saves.raw).toBe('{x');
+    expect(store.getState().saveStatus).toBe('error');
+    expect(store.getState().save?.player.name).toBe('a');
+  });
+
+  it('replaces a readable save without a backup', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    store.replaceSave(saveWith(['c01-lesson-a']));
+    vi.advanceTimersByTime(300);
+    expect(saves.backups).toEqual([]);
+  });
+});
+
+describe('createGameStore: navigation', () => {
+  it('opens only nodes that are open or done, on the screen for their kind', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    expect(store.openNode('c01-quiz-a')).toBe(false);
+    expect(store.getState().screen).toEqual({ name: 'title' });
+    expect(store.openNode('c09-nope')).toBe(false);
+    expect(store.openNode('c01-lesson-a')).toBe(true);
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+  });
+
+  it('maps each node kind to its screen', () => {
+    const done = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
+    const { store } = setup({ raw: serializeSave(saveWith(done)) });
+    expect(store.openNode('c01-boss-node')).toBe(true);
+    expect(store.getState().screen).toEqual({ name: 'battle', nodeId: 'c01-boss-node' });
+    store.openNode('c01-quiz-a');
+    expect(store.getState().screen).toEqual({ name: 'quiz', nodeId: 'c01-quiz-a' });
+    store.openNode('c01-mission-a');
+    expect(store.getState().screen).toEqual({ name: 'mission', nodeId: 'c01-mission-a' });
+  });
+
+  it('opens nothing without a save', () => {
+    const { store } = setup();
+    expect(store.openNode('c01-lesson-a')).toBe(false);
+  });
+
+  it('goes to any screen and tells subscribers', () => {
+    const { store } = setup();
+    const listener = vi.fn();
+    const stop = store.subscribe(listener);
+    store.go({ name: 'map' });
+    expect(store.getState().screen).toEqual({ name: 'map' });
+    expect(listener).toHaveBeenCalledTimes(1);
+    stop();
+    store.go({ name: 'review' });
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createGameStore: actions', () => {
+  const levelling = (save: SaveData): ActionResult => ({
+    save: { ...save, player: { ...save.player, totalXp: 300 } },
+    reward: { xp: 300, levelsGained: [2, 3], completed: [], titles: [], cosmetics: [] },
+  });
+
+  it('celebrates the highest new level until dismissed', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    const result = store.apply(levelling);
+    expect(result?.reward.levelsGained).toEqual([2, 3]);
+    expect(store.getState().levelUp).toBe(3);
+    expect(store.getState().save?.player.totalXp).toBe(300);
+    store.dismissLevelUp();
+    expect(store.getState().levelUp).toBeNull();
+  });
+
+  it('passes the save and context to an action and keeps an unchanged save unwritten', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const write = vi.spyOn(saves, 'save');
+    const before = store.getState().save;
+    const result = store.apply((save, ctx) => {
+      expect(save).toBe(before);
+      expect(ctx.now.toISOString()).toBe(T1);
+      return { save, reward: { xp: 0, levelsGained: [], completed: [], titles: [], cosmetics: [] } };
+    });
+    expect(result?.save).toBe(before);
+    vi.advanceTimersByTime(1000);
+    expect(write).not.toHaveBeenCalled();
+    expect(store.getState().levelUp).toBeNull();
+  });
+
+  it('does nothing without a save', () => {
+    const { store } = setup();
+    const action = vi.fn(levelling);
+    expect(store.apply(action)).toBeNull();
+    expect(store.update((s) => s)).toBeNull();
+    expect(action).not.toHaveBeenCalled();
+  });
+});
+
+describe('createGameStore: dispose', () => {
+  it('writes what is pending and stops listening to the page and other tabs', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    store.update((s) => setReducedMotion(s, 'on'));
+    store.dispose();
+    expect(stored(saves)).toMatchObject({ settings: { reducedMotion: 'on' } });
+
+    const write = vi.spyOn(saves, 'save');
+    store.update((s) => setReducedMotion(s, 'off'));
+    window.dispatchEvent(new Event('pagehide'));
+    expect(write).not.toHaveBeenCalled();
+    saves.emitExternalChange();
+    expect(store.getState().staleTab).toBe(false);
+  });
+});
