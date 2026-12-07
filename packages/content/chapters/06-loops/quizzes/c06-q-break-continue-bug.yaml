@@ -1,0 +1,53 @@
+id: c06-q-break-continue-bug
+type: find-bug
+concepts: [c06.break-continue]
+prompt: |
+  다음 프로그램은 활자를 1번부터 {{n}}번까지 차례로 살피며, 번호가 {{k}}의 배수인 불량 활자는 건너뛰고 나머지를 상자에 담아야 합니다. 다 살피고 나면 담은 개수와 마지막으로 살핀 번호를 출력합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  불량 활자를 만나면 `break`가 실행되어, 그 활자 하나만 건너뛰는 것이 아니라 반복 전체를 끝내 버립니다. 그래서 처음 만난 {{k}}의 배수에서 멈추고, 그 뒤의 번호는 살피지도 담지도 않습니다. 이번 바퀴의 남은 문장만 건너뛰고 다음 번호로 가려면 `continue`를 써야 합니다. 이 반복문은 번호를 키우는 `typeNo++`가 몸통 맨 앞에 있어 `continue`가 그 문장을 건너뛰지 않으므로, 반복은 {{n}}번까지 살피고 끝납니다. 그 줄을 `continue;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int typeNo = 0;
+      int packed = 0;
+      while (typeNo < {{n}}) {
+          typeNo++;
+          if (typeNo % {{k}} == 0) {
+              break;
+          }
+          packed++;
+      }
+      printf("담은 활자 %d개, 마지막 번호 %d\n", packed, typeNo);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int typeNo = 0;
+      int packed = 0;
+      while (typeNo < {{n}}) {
+          typeNo++;
+          if (typeNo % {{k}} == 0) {
+              continue;
+          }
+          packed++;
+      }
+      printf("담은 활자 %d개, 마지막 번호 %d\n", packed, typeNo);
+      return 0;
+  }
+# typeNo++가 몸통 맨 앞이라 두 프로그램 모두 바퀴마다 typeNo가 1씩 커진다. 수정본은 n바퀴(많아야 20바퀴),
+# 버그 코드는 k바퀴에서 끝난다. n > k라 버그 코드의 마지막 번호 k가 수정본의 n과 다르다.
+params:
+  n: { int: [10, 20] }
+  k: { pick: [3, 4, 5, 6] }
+variants: 8
