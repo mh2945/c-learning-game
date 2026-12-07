@@ -111,12 +111,13 @@ docs/             설계 문서, ADR, curriculum.md
 |---|---|
 | Title | 새 게임, 이어하기, 세이브 내보내기·가져오기. 컴파일러를 처음 불러오는 동안 "컴파일러 준비 중" 상태를 보여준다(불러오기 실패 시 코딩 미션만 잠그고 나머지는 동작) |
 | WorldMap | 픽셀 타일 배경 위에 챕터 노드를 둔다. 각 챕터 안에는 레슨, 퀴즈, 미션, 보스 노드가 있다. 잠김·열림·완료 상태를 표시한다 |
-| Lesson | Markdown을 렌더링한다(raw HTML 금지). 짧은 설명 + 예제 + "직접 실행해 보기" |
+| Lesson | Markdown을 렌더링한다(raw HTML 금지). 짧은 설명 + 예제 + "직접 실행해 보기". 컴파일러가 없으면 실행 버튼만 잠근다(미리 계산한 출력 없음) |
 | Quiz | 4종: 객관식, 출력 예측, 빈칸 채우기, 버그 찾기 |
 | Mission | CodeMirror 6(`lang-cpp`)을 쓴다. 컴파일러 진단을 lint 마커로 표시한다. "내 입력으로 실행" 입력란과 제출 버튼을 두고, 테스트 결과는 공개 테스트와 숨김 테스트로 나눠 보여준다 |
 | Battle | 320×180 캔버스와 pixelfx(§7)를 쓴다 |
 | Character | 레벨, XP, 개념별 숙련도 스탯, 외형·칭호 |
 | DailyReview | 오늘의 복습 문항과 스트릭 |
+| Settings | 편집기 글자 크기, 움직임 줄이기 |
 
 글꼴은 Galmuri(OFL 한글 픽셀 폰트)를 쓴다.
 
@@ -300,7 +301,7 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 | runner | Vitest 통합(실제 clang WebAssembly, Node worker_threads) | hello, 무한 루프, 입력 없는 scanf, 출력 폭주, 컴파일 에러, 크래시(메모리 접근·0 나눔·스택), 한글 출력, `system("...")`·`fopen` 실패, 메모리 상한. 시간 초과가 정해진 범위 안에서 동작하는지 확인한다 |
 | content | 스키마 테스트 + `verify:content` + `verify:originality` | 커밋 전에 모두 통과해야 한다 |
 | web | React Testing Library + 가짜 `CodeRunner` | 화면별 상호작용. pixelfx는 마운트·언마운트 생명주기만 확인한다 |
-| E2E | Playwright (webServer가 Vite를 띄움) | 골든 패스(새 게임 → 레슨 → 퀴즈 → 미션 → 레벨업 → 보스 → 새로고침 후 유지 → 다음 날 복습, `page.clock` 사용), 컴파일러 로딩 실패 시나리오 |
+| E2E | Playwright (webServer가 Vite를 띄움). 시스템 Edge(`channel: 'msedge'`), 움직임 줄이기 컨텍스트 | 골든 패스(새 게임 → 레슨 → 퀴즈 → 미션 → 레벨업 → 보스 → 새로고침 후 유지 → 다음 날 복습, `page.clock` 사용), 컴파일러 로드 실패·변조 시나리오 |
 | 실제 플레이 | claude-in-chrome | 화면, 연출, 한글 폰트, 콘솔 에러 |
 
 ## 11. 마일스톤

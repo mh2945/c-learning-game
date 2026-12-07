@@ -6,7 +6,6 @@ type DebugWindow = { __clg: { runner: CodeRunner } };
 
 // The five files the clang loader fetches; a Vite content hash may follow the name.
 const CLANG_ASSET = /\/(llvm\.core[234]?|llvm-resources)(?:-[\w-]+)?\.(wasm|tar)(?:[?#]|$)/;
-const SMALLEST_CLANG_ASSET = /\/llvm\.core4(?:-[\w-]+)?\.wasm(?:[?#]|$)/;
 
 test('loads with its own fonts and no outside requests', async ({ page, context, baseURL }) => {
   const urls: string[] = [];
@@ -45,23 +44,12 @@ test('compiles and runs C in a browser worker', async ({ page, context, baseURL 
   context.on('request', (request) => {
     if (request.resourceType() === 'fetch' && CLANG_ASSET.test(request.url())) assetUrls.push(request.url());
   });
-
-  // Probe for Task 13: does context.route see a fetch() made inside the compile worker?
-  const routedTypes: string[] = [];
-  await context.route(SMALLEST_CLANG_ASSET, async (route) => {
-    routedTypes.push(route.request().resourceType());
-    await route.continue();
-  });
+  const workerUrls: string[] = [];
+  page.on('worker', (worker) => workerUrls.push(worker.url()));
 
   await page.goto('/');
 
   const health = await page.evaluate(() => (window as unknown as DebugWindow).__clg.runner.health());
-
-  // Reported, not asserted: Task 13 picks its tamper mechanism from this.
-  const probe = `${routedTypes.includes('fetch') ? 'yes' : 'no'} (routed: ${routedTypes.join(', ') || 'none'})`;
-  test.info().annotations.push({ type: 'route-sees-worker-fetch', description: probe });
-  console.log(`[probe] context.route saw the compile worker's fetch of llvm.core4.wasm: ${probe}`);
-
   expect(health.ok).toBe(true);
   expect(health.compiler).toMatch(/^clang /);
 
@@ -82,4 +70,8 @@ test('compiles and runs C in a browser worker', async ({ page, context, baseURL 
   expect(assetUrls).toHaveLength(5);
   expect(new Set(assetUrls.map((url) => CLANG_ASSET.exec(url)?.slice(1, 3).join('.'))).size).toBe(5);
   for (const url of assetUrls) expect(url.startsWith(`${baseURL}/`), url).toBe(true);
+  // The compile and execute workers' own scripts come from the app's origin as well.
+  expect(workerUrls.some((url) => /compile-worker/.test(url)), workerUrls.join('\n')).toBe(true);
+  expect(workerUrls.some((url) => /exec-worker/.test(url)), workerUrls.join('\n')).toBe(true);
+  for (const url of workerUrls) expect(url.startsWith(`${baseURL}/`), url).toBe(true);
 });
