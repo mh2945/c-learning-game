@@ -1,0 +1,32 @@
+id: c06-q-continue-skip
+type: predict-output
+concepts: [c06.break-continue, c06.for]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `for`문은 `typeNo`를 1부터 {{n}}까지 바꾸며 돕니다. `typeNo`가 {{k}}의 배수인 바퀴에서는 `continue`가 몸통의 남은 문장, 곧 찍기와 더하기를 건너뜁니다. `for`문에서 `continue`는 증감식 `typeNo++`로 가므로 반복은 끝나지 않고 다음 번호로 이어집니다. 그래서 {{k}}의 배수만 빠진 번호가 찍히고, 그 번호들의 합이 `total`에 모입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int total = 0;
+      printf("담은 활자:");
+      for (int typeNo = 1; typeNo <= {{n}}; typeNo++) {
+          if (typeNo % {{k}} == 0) {
+              continue;
+          }
+          printf(" %d", typeNo);
+          total += typeNo;
+      }
+      printf("\n번호의 합: %d\n", total);
+      return 0;
+  }
+params:
+  n: { int: [8, 13] }
+  k: { pick: [2, 3, 4] }
+# n이 k의 배수가 아니면 마지막 번호 n이 찍혀, n이 다른 변형은 찍히는 번호가 늘 다르다(C4). 합은 많아야 1 + 2 + ... + 13 = 91이다.
+constraints: ['n % k != 0']
+variants: 8

@@ -9,6 +9,10 @@ concepts:
     name: do-while문
   - id: c06.for
     name: for문
+  - id: c06.break-continue
+    name: break와 continue
+  - id: c06.nested
+    name: 중첩 반복
 nodes:
   - id: c06-lesson-loops
     kind: lesson
@@ -34,3 +38,27 @@ nodes:
     title: 0이 나올 때까지
     requires: [c06-quiz-loops]
     missionId: c06-m-sum-until-zero
+  - id: c06-lesson-control
+    kind: lesson
+    title: 반복 다루기
+    requires: [c06-quiz-loops]
+    file: lessons/02-control.md
+  - id: c06-quiz-control
+    kind: quiz
+    title: 반복 제어 연습
+    requires: [c06-lesson-control]
+    templateIds:
+      - c06-q-break-scope
+      - c06-q-loop-choice
+      - c06-q-break-first
+      - c06-q-continue-skip
+      - c06-q-nested-grid
+      - c06-q-nested-bound-fill
+      - c06-q-break-continue-bug
+      - c06-q-inner-start-bug
+    setSize: 5
+  - id: c06-mission-type-tray
+    kind: mission
+    title: 활자 판 찍기
+    requires: [c06-quiz-control]
+    missionId: c06-m-type-tray
