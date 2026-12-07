@@ -1,0 +1,68 @@
+id: c03-m-boss-checksum
+concepts: [c03.arith, c03.int-div, c03.assign, c03.bitwise, c03.precedence]
+title: 활자 검사합
+prompt: |
+  주판알 도깨비가 활자 상자 다섯 개의 번호를 셈판 위에서 뒤섞으려 합니다. 상자 번호로 검사값을 계산해 두면 번호가 하나라도 바뀌었을 때 알아챌 수 있습니다. 아래와 똑같은 다섯 줄을 출력하십시오.
+
+  ```text
+  활자 번호: 58 127 21 196 46
+  합: 448 (0x1c0)
+  평균: 89, 나머지: 3
+  XOR 검사합: 186 (0xba)
+  봉인 값: 47808 (0xbac0)
+  ```
+
+  - 시작 코드는 다섯 번호를 `unsigned int` 변수에 담고 첫째 줄을 찍습니다.
+  - 합은 다섯 번호를 더한 값입니다. 평균과 나머지는 합을 5로 나눈 몫과 나머지입니다.
+  - XOR 검사합은 0에서 시작해 다섯 번호를 차례로 `^`로 겹친 값입니다.
+  - 봉인 값은 XOR 검사합을 왼쪽으로 8칸 민 값과, 합의 아래 8비트(합과 `0xffu`를 `&`한 값)를 `|`로 합친 값입니다. 한 식에 연산자를 섞을 때는 괄호로 묶으십시오.
+  - 괄호 안의 수는 `0x` 뒤에 `%x`로 찍은 16진수이고, 나머지 수는 `%u`로 찍은 10진수입니다.
+  - 결과 값을 직접 적지 말고 변수와 연산자로 계산하십시오. 각 줄이 끝날 때마다 줄을 바꿉니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int boxA = 58u;
+      unsigned int boxB = 127u;
+      unsigned int boxC = 21u;
+      unsigned int boxD = 196u;
+      unsigned int boxE = 46u;
+      printf("활자 번호: %u %u %u %u %u\n",
+             boxA, boxB, boxC, boxD, boxE);
+      // 도깨비가 셈판을 뒤섞기 전에 검사값을 계산하십시오.
+      // 여기에 코드를 작성하십시오
+
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int boxA = 58u;
+      unsigned int boxB = 127u;
+      unsigned int boxC = 21u;
+      unsigned int boxD = 196u;
+      unsigned int boxE = 46u;
+      printf("활자 번호: %u %u %u %u %u\n",
+             boxA, boxB, boxC, boxD, boxE);
+      unsigned int sum = boxA + boxB + boxC + boxD + boxE;
+      printf("합: %u (0x%x)\n", sum, sum);
+      printf("평균: %u, 나머지: %u\n", sum / 5u, sum % 5u);
+      unsigned int check = 0u;
+      check ^= boxA;
+      check ^= boxB;
+      check ^= boxC;
+      check ^= boxD;
+      check ^= boxE;
+      printf("XOR 검사합: %u (0x%x)\n", check, check);
+      unsigned int seal = (check << 8) | (sum & 0xffu);
+      printf("봉인 값: %u (0x%x)\n", seal, seal);
+      return 0;
+  }
+hints:
+  - '합, 평균, 나머지는 모두 `unsigned int`로 계산합니다. 5로 나눈 몫은 `/`, 나머지는 `%`로 구하고, `unsigned int` 값은 10진수면 `%u`, 16진수면 `%x`로 찍습니다.'
+  - 'XOR 검사합을 담을 변수를 `0u`로 초기화한 다음, 복합 대입 `^=`로 번호를 하나씩 겹치십시오. `^`는 순서를 바꿔 겹쳐도 결과가 같습니다.'
+  - '봉인 값의 두 부분을 따로 생각하십시오. 앞부분은 `<<`로 8칸 민 값이고, 뒷부분은 `0xffu`와 `&`해서 아래 8비트만 남긴 값입니다. 괄호 없이 써도 우선순위로는 같은 순서로 묶이지만, `&`를 `|` 안에 섞으면 컴파일러가 경고를 냅니다. 두 부분을 각각 괄호로 감싼 뒤 `|`로 합치십시오.'
+tests:
+  - expected: "활자 번호: 58 127 21 196 46\n합: 448 (0x1c0)\n평균: 89, 나머지: 3\nXOR 검사합: 186 (0xba)\n봉인 값: 47808 (0xbac0)\n"
+    visible: true

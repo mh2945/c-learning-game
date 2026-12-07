@@ -1,0 +1,31 @@
+id: c02-q-arg-order
+type: fill-blank
+concepts: [c02.int]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `%d`가 둘이면 쉼표 뒤의 값이 왼쪽부터 하나씩 들어갑니다. 그러니 목표 출력의 첫 수와 둘째 수가 각각 어느 변수의 값인지 보고 그 순서대로 적어야 합니다. `paperWidth`의 값은 {{w}}, `paperHeight`의 값은 {{h}}이므로 답은 `{{good}}`입니다. 순서를 거꾸로 적으면 두 수가 자리를 바꿔 찍히고, 같은 변수를 두 번 적으면 같은 수가 두 번 찍힙니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int paperWidth = {{w}};
+      int paperHeight = {{h}};
+      printf("%d x %d\n", ____);
+      return 0;
+  }
+params:
+  w: { int: [100, 400] }
+  h: { int: [100, 400] }
+  good: { pick: ['paperWidth, paperHeight', 'paperHeight, paperWidth'] }
+  bad: { pick: ['paperWidth, paperHeight', 'paperHeight, paperWidth'] }
+constraints:
+  - w != h
+  - good != bad
+options: ['{{good}}', '{{bad}}', 'paperWidth, paperWidth', 'paperHeight, paperHeight']
+answer: 0
+variants: 8

@@ -1,0 +1,36 @@
+id: c04-q-separator-fill
+type: fill-blank
+concepts: [c04.format]
+prompt: |
+  다음 입력을 받아 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  입력:
+
+  ```text
+  {{input}}
+  ```
+
+  출력:
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  서식 문자열에 적은 글자 가운데 서식 지정자도 공백도 아닌 것은 입력의 다음 글자와 똑같아야 합니다. 입력은 `{{h}}:{{m}}`이므로 두 `%d` 사이에는 `:`를 적어야 합니다. `-`나 `/`를 적으면 첫째 `%d`가 시({{h}})를 읽은 뒤 다음 글자 `:`가 서식의 글자와 달라 `scanf`가 거기서 멈춥니다. 그러면 `minute`는 초깃값 0으로 남아 `{{h}}시 0분`이 찍힙니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int hour = 0;
+      int minute = 0;
+      scanf("%d____%d", &hour, &minute);
+      printf("%d시 %d분\n", hour, minute);
+      return 0;
+  }
+stdin: "{{h}}:{{m}}\n"
+params:
+  h: { int: [6, 22] }
+  m: { int: [10, 59] }
+options: [':', '-', '/']
+answer: 0
+variants: 8

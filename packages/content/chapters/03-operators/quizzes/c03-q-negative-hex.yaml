@@ -1,0 +1,27 @@
+id: c03-q-negative-hex
+type: predict-output
+concepts: [c03.twos-complement]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까? 이 게임의 컴파일러에서 `unsigned int`는 32비트입니다.
+explain: |
+  음수를 `unsigned int`로 바꾸면 C는 2³²를 더해 0 이상의 값을 만듭니다. 그래서 `whole`은 2³² - {{a}}입니다. `unsigned char`로 바꾸면 0~255 안에 들어오도록 256을 더하므로 `low`는 256 - {{a}}입니다. 2의 보수를 쓰는 이 게임의 컴파일러에서는 이 두 값이 -{{a}}의 비트 32개와 그 가운데 아래 8비트를 그대로 읽은 값과 같습니다.
+
+  16진수로 계산하려면 {{a}}의 16진수 값 `{{a:hex}}`에서 출발합니다. `100`(256)에서 이 값을 빼면 아래 두 자리가 나옵니다. 32비트 값은 그 앞을 `f`로 채운 여덟 자리입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int debt = -{{a}};
+      unsigned int whole = (unsigned int)debt;
+      unsigned int low = (unsigned char)debt;
+      printf("%x\n", whole);
+      printf("%x\n", low);
+      return 0;
+  }
+params:
+  a: { int: [2, 120] }
+variants: 8

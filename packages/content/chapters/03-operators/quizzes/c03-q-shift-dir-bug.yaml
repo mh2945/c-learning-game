@@ -1,0 +1,59 @@
+id: c03-q-shift-dir-bug
+type: find-bug
+concepts: [c03.bitwise]
+prompt: |
+  다음 프로그램은 설정값에서 비트 세 개를 차례로 켜고 결과를 아래와 같이 16진수로 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  n번 비트를 켜려면 `1u`를 왼쪽으로 n칸 밀어 그 비트만 1인 마스크를 만들고, `|=`로 합칩니다. 한 줄은 이 둘 가운데 하나가 틀렸습니다.
+
+  - `>>`로 밀면 `1u`의 하나뿐인 1 비트가 밀려나 마스크가 0이 되므로 아무 비트도 켜지지 않습니다.
+  - `&=`를 쓰면 마스크에서 1인 비트만 남기고 나머지를 모두 끕니다. 그 비트는 아직 꺼져 있었으므로 설정값 전체가 0이 됩니다.
+
+  그 줄을 `|=`와 `<<`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int settings = 0x{{s:hex}}u;
+      settings {{o1}} 1u {{d1}} {{n1}};
+      settings {{o2}} 1u {{d2}} {{n2}};
+      settings {{o3}} 1u {{d3}} {{n3}};
+      printf("%x\n", settings);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int settings = 0x{{s:hex}}u;
+      settings |= 1u << {{n1}};
+      settings |= 1u << {{n2}};
+      settings |= 1u << {{n3}};
+      printf("%x\n", settings);
+      return 0;
+  }
+params:
+  s: { int: [1, 15] }
+  n1: { int: [4, 15] }
+  o1: { pick: ['|=', '&='] }
+  d1: { pick: ['<<', '>>'] }
+  n2: { int: [4, 15] }
+  o2: { pick: ['|=', '&='] }
+  d2: { pick: ['<<', '>>'] }
+  n3: { int: [4, 15] }
+  o3: { pick: ['|=', '&='] }
+  d3: { pick: ['<<', '>>'] }
+constraints:
+  - n1 != n2
+  - n1 != n3
+  - n2 != n3
+  - (o1 != '|=') + (d1 != '<<') + (o2 != '|=') + (d2 != '<<') + (o3 != '|=') + (d3 != '<<') == 1
+variants: 8

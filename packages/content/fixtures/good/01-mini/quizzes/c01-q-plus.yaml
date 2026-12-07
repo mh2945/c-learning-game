@@ -1,8 +1,8 @@
 id: c01-q-plus
 type: find-bug
 concepts: [c01.basics]
-prompt: 다음 프로그램은 {{output}}을 출력해야 합니다. 버그가 있는 줄을 찾으십시오.
-explain: 4번째 줄을 고치면 {{output}}이 출력됩니다.
+prompt: 다음 프로그램의 출력은 {{output}}이어야 합니다. 버그가 있는 줄을 찾으십시오.
+explain: 4번째 줄을 고치면 출력이 {{output}}입니다.
 template: |
   #include <stdio.h>
   int main(void) {

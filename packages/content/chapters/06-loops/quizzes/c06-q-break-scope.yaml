@@ -1,0 +1,63 @@
+id: c06-q-break-scope
+type: mcq
+concepts: [c06.break-continue, c06.nested]
+source: https://en.cppreference.com/w/c/language/break
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int count = 0;
+          for (int row = 0; row < 3; row++) {
+              for (int col = 0; col < 5; col++) {
+                  if (col == 2) {
+                      break;
+                  }
+                  count++;
+              }
+          }
+          printf("%d\n", count);
+          return 0;
+      }
+    explain: |
+      `break`는 자신을 둘러싼 가장 안쪽 반복문 하나만 끝냅니다. 여기서는 `col`의 `for`입니다. 안쪽 반복은 `col`이 0과 1일 때 `count`를 키우고, `col`이 2가 되면 `break`로 끝납니다. 바깥 반복은 끝나지 않으므로 `row`가 0, 1, 2일 때 세 번 모두 안쪽 반복을 처음부터 다시 돌고, 그때마다 `count`가 2씩 커져 6이 찍힙니다. `break`가 두 반복을 함께 끝냈다면 2가, `continue`처럼 한 바퀴만 건너뛰었다면 12가 찍혔을 것입니다.
+    options:
+      - '6'
+      - '2'
+      - '12'
+      - '15'
+    answer: 0
+  - prompt: 중첩된 반복문의 안쪽 반복문 몸통에서 `break`를 실행하면 어떻게 됩니까?
+    explain: |
+      `break`는 자신을 둘러싼 가장 안쪽의 `for`, `while`, `do-while` 하나만 끝내고, 그 반복문 바로 다음 문장으로 갑니다. 안쪽 반복문 다음 문장은 바깥 반복문의 몸통 안에 있으므로 바깥 반복은 그대로 이어집니다. `break` 하나로 여러 겹의 반복문을 한꺼번에 빠져나올 수는 없습니다. 이번 바퀴의 나머지만 건너뛰는 것은 `continue`입니다.
+    options:
+      - 안쪽 반복문만 끝나고, 바깥 반복문의 몸통에서 안쪽 반복문 다음 문장으로 이어집니다
+      - 안쪽과 바깥 반복문이 한꺼번에 모두 끝납니다
+      - 바깥 반복문만 끝나고 안쪽 반복문은 계속됩니다
+      - 안쪽 반복문의 이번 바퀴만 건너뛰고 다음 바퀴로 갑니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int shelf = 1; shelf <= 2; shelf++) {
+              for (int slot = 1; slot <= 3; slot++) {
+                  if (slot == 2) {
+                      break;
+                  }
+                  printf("%d-%d\n", shelf, slot);
+              }
+              printf("%d번 선반 끝\n", shelf);
+          }
+          return 0;
+      }
+    explain: |
+      안쪽 반복은 `slot`이 1일 때 `1-1`을 찍고, `slot`이 2가 되면 `break`로 끝납니다. `break`는 가장 안쪽 반복문인 `slot`의 `for`만 끝내므로, 바깥 몸통의 다음 문장이 `1번 선반 끝`을 찍습니다. 바깥 반복은 이어져 `shelf`가 2일 때 같은 일이 되풀이되어 `2-1`과 `2번 선반 끝`이 찍힙니다. 그래서 네 줄이 찍히고, `slot`이 3인 바퀴는 어느 선반에서도 실행되지 않습니다.
+    options:
+      - '`1-1`, `1번 선반 끝`, `2-1`, `2번 선반 끝`이 차례로 찍힙니다'
+      - '`1-1`만 찍힙니다'
+      - '`1-1`과 `1번 선반 끝`만 찍힙니다'
+      - '`1-1`, `1-3`, `1번 선반 끝`, `2-1`, `2-3`, `2번 선반 끝`이 차례로 찍힙니다'
+    answer: 0

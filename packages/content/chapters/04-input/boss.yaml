@@ -1,0 +1,25 @@
+id: c04-boss
+name: 개행 유령
+hp: 110
+attack: 20
+templateIds:
+  - c04-q-ampersand
+  - c04-q-lf-vs-f
+  - c04-q-read-sum
+  - c04-q-read-order
+  - c04-q-read-double
+  - c04-q-separator-fill
+  - c04-q-wrong-target
+  - c04-q-separator-bug
+  - c04-q-whitespace-skip
+  - c04-q-return-value
+  - c04-q-char-leftover
+  - c04-q-space-percent-c
+  - c04-q-scanf-count
+  - c04-q-space-fill
+  - c04-q-leftover-bug
+  - c04-q-missing-spec-bug
+finisherMissionId: c04-m-boss-ticket
+reward:
+  title: 버퍼 청소부
+  cosmetic: null

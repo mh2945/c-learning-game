@@ -1,0 +1,39 @@
+id: c06-q-nested-bound-fill
+type: fill-blank
+concepts: [c06.nested, c06.for]
+prompt: |
+  프로그램이 아래와 같은 모양을 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  바깥 반복은 `row`를 1부터 `height`까지 바꾸며 한 줄씩 맡고, 안쪽 반복은 그 줄에 `{{c}}` 문자를 빈칸의 값만큼 찍습니다. `height`는 {{h}}입니다. 빈칸이 `row`이면 첫 줄에 1개를 찍고 줄마다 하나씩 늘어나는 삼각형이 됩니다. 빈칸이 `height`이면 줄마다 {{h}}개씩 찍는 정사각형이 됩니다. 빈칸이 `row + 1`이면 첫 줄에 2개를 찍고 줄마다 하나씩 늘어나는 삼각형이 됩니다. 세 모양이 모두 다르므로 목표 출력의 첫 줄 길이와 줄마다 늘어나는지를 보면 답은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int height = {{h}};
+      for (int row = 1; row <= height; row++) {
+          for (int col = 1; col <= ____; col++) {
+              printf("{{c}}");
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+params:
+  h: { int: [3, 5] }
+  c: { pick: ['*', '#'] }
+  good: { pick: ['row', 'height', 'row + 1'] }
+  bad1: { pick: ['row', 'height', 'row + 1'] }
+  bad2: { pick: ['row', 'height', 'row + 1'] }
+# 세 보기 모두 안쪽 반복이 많아야 h + 1 = 6바퀴, 바깥 반복이 h바퀴로 끝난다. h >= 3이라 세 모양이 모두 다르다.
+# 오답 두 개는 순서를 하나로 고정해 같은 문항이 두 번 뽑히지 않게 한다('row' 0, 'height' 1, 'row + 1' 2).
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'height') + 2 * (bad1 == 'row + 1') < (bad2 == 'height') + 2 * (bad2 == 'row + 1')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

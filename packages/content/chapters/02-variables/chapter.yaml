@@ -1,0 +1,68 @@
+id: c02
+order: 2
+title: 변수
+concepts:
+  - id: c02.declare
+    name: 변수 선언과 초기화
+  - id: c02.int
+    name: 정수형 int
+  - id: c02.char
+    name: 문자형 char
+  - id: c02.real
+    name: 실수형 float·double
+  - id: c02.format
+    name: 서식 지정자
+nodes:
+  - id: c02-lesson-variables
+    kind: lesson
+    title: 변수 만들기
+    requires: [c01-boss-node]
+    file: lessons/01-variables.md
+  - id: c02-quiz-variables
+    kind: quiz
+    title: 변수 연습
+    requires: [c02-lesson-variables]
+    templateIds:
+      - c02-q-identifier
+      - c02-q-init-value
+      - c02-q-reassign
+      - c02-q-int-args
+      - c02-q-copy-value
+      - c02-q-arg-order
+      - c02-q-wrong-variable
+      - c02-q-redeclare
+    setSize: 5
+  - id: c02-mission-profile
+    kind: mission
+    title: 견습생 명부
+    requires: [c02-quiz-variables]
+    missionId: c02-m-profile
+  - id: c02-lesson-types
+    kind: lesson
+    title: 자료형과 서식 지정자
+    requires: [c02-quiz-variables]
+    file: lessons/02-types.md
+  - id: c02-quiz-types
+    kind: quiz
+    title: 자료형 연습
+    requires: [c02-lesson-types]
+    templateIds:
+      - c02-q-type-choice
+      - c02-q-specifier-match
+      - c02-q-char-code
+      - c02-q-precision
+      - c02-q-float-double
+      - c02-q-char-specifier
+      - c02-q-precision-bug
+      - c02-q-char-quote
+    setSize: 5
+  - id: c02-mission-receipt
+    kind: mission
+    title: 활자 주문서
+    requires: [c02-quiz-types]
+    missionId: c02-m-receipt
+  - id: c02-boss-node
+    kind: boss
+    title: 빈 상자 귀신
+    requires: [c02-mission-profile, c02-mission-receipt]
+    bossId: c02-boss

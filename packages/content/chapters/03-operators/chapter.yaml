@@ -1,0 +1,96 @@
+id: c03
+order: 3
+title: 계산하기
+concepts:
+  - id: c03.arith
+    name: 산술 연산자
+  - id: c03.int-div
+    name: 정수 나눗셈과 나머지
+  - id: c03.precedence
+    name: 우선순위와 결합 방향
+  - id: c03.assign
+    name: 대입과 복합 대입
+  - id: c03.incdec
+    name: 증감 연산자
+  - id: c03.bitwise
+    name: 비트 연산자
+  - id: c03.twos-complement
+    name: 2의 보수
+nodes:
+  - id: c03-lesson-arith
+    kind: lesson
+    title: 산술 연산
+    requires: [c02-boss-node]
+    file: lessons/01-arith.md
+  - id: c03-quiz-arith
+    kind: quiz
+    title: 산술 연습
+    requires: [c03-lesson-arith]
+    templateIds:
+      - c03-q-mod-sign
+      - c03-q-precedence-rule
+      - c03-q-int-division
+      - c03-q-mixed-division
+      - c03-q-precedence-eval
+      - c03-q-paren-fill
+      - c03-q-split-bug
+      - c03-q-int-avg-bug
+    setSize: 5
+  - id: c03-mission-time-split
+    kind: mission
+    title: 작업 시간 나누기
+    requires: [c03-quiz-arith]
+    missionId: c03-m-time-split
+  - id: c03-lesson-assign
+    kind: lesson
+    title: 대입과 증감
+    requires: [c03-quiz-arith]
+    file: lessons/02-assign.md
+  - id: c03-quiz-assign
+    kind: quiz
+    title: 대입 연습
+    requires: [c03-lesson-assign]
+    templateIds:
+      - c03-q-incdec-meaning
+      - c03-q-unsequenced
+      - c03-q-compound
+      - c03-q-postfix-print
+      - c03-q-assign-chain
+      - c03-q-compound-fill
+      - c03-q-postfix-bug
+      - c03-q-plus-assign-bug
+    setSize: 5
+  - id: c03-mission-stock
+    kind: mission
+    title: 활자 재고
+    requires: [c03-quiz-assign]
+    missionId: c03-m-stock
+  - id: c03-lesson-bits
+    kind: lesson
+    title: 비트와 2의 보수
+    requires: [c03-quiz-assign]
+    file: lessons/03-bits.md
+  - id: c03-quiz-bits
+    kind: quiz
+    title: 비트 연습
+    requires: [c03-lesson-bits]
+    templateIds:
+      - c03-q-twos-negate
+      - c03-q-shift-meaning
+      - c03-q-bit-and-or
+      - c03-q-shift-value
+      - c03-q-negative-hex
+      - c03-q-mask-fill
+      - c03-q-byte-wrap-bug
+      - c03-q-shift-dir-bug
+    setSize: 5
+  - id: c03-mission-flags
+    kind: mission
+    title: 공방 설정 비트
+    requires: [c03-quiz-bits]
+    missionId: c03-m-flags
+  - id: c03-boss-node
+    kind: boss
+    title: 주판알 도깨비
+    requires: [c03-mission-time-split, c03-mission-stock, c03-mission-flags]
+    bossId: c03-boss

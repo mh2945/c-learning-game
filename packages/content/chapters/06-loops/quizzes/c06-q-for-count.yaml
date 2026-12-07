@@ -1,0 +1,31 @@
+id: c06-q-for-count
+type: predict-output
+concepts: [c06.for]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  초기식 `int page = {{a}}`에서 `page`의 처음 값이 정해지고, 조건식 `page < {{b}}`의 값이 참인 동안 몸통이 `page`를 찍고 `count`를 1 키웁니다. 몸통 뒤에는 증감식 `page += {{s}}`에 따라 `page`가 {{s}}씩 커집니다. `page`가 {{b}} 이상이 되면 조건식이 거짓이라 반복이 끝납니다. `<`이므로 `page`가 {{b}}에 딱 닿아도 그 값은 찍지 않습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int count = 0;
+      printf("찍은 쪽:");
+      for (int page = {{a}}; page < {{b}}; page += {{s}}) {
+          printf(" %d", page);
+          count++;
+      }
+      printf("\n모두 %d쪽\n", count);
+      return 0;
+  }
+# 반복은 많아야 (16 - 1) / 3 = 5바퀴다.
+params:
+  a: { int: [1, 4] }
+  b: { int: [10, 16] }
+  s: { pick: [3, 4, 5] }
+# page가 b에 정확히 닿게 한다. b가 두 배수 사이에 있으면 b가 달라도 같은 값들이 찍혀 정답이 겹친다(C4).
+constraints: ['(b - a) % s == 0']
+variants: 8

@@ -1,0 +1,64 @@
+id: c04-m-order-total
+concepts: [c04.scanf, c04.format, c04.address]
+title: 주문 합계
+prompt: |
+  공방에 활자 주문이 들어왔습니다. 주문마다 활자 수량과 한 벌의 단가가 다르므로, 두 값을 입력으로 받아 합계를 계산하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  12 3.5
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  수량: 12벌
+  단가: 3.50냥
+  합계: 42.00냥
+  ```
+
+  - 입력은 수량(정수)과 단가(실수) 순서이고, 두 값은 공백이나 개행으로 나뉘어 있습니다. 채점할 때는 다른 값도 넣어 봅니다.
+  - 시작 코드에는 세 변수와 세 줄을 찍는 `printf`가 이미 있습니다. 그 위에 수량을 `quantity`에, 단가를 `unitPrice`에 읽고, 수량과 단가를 곱한 합계를 `total`에 넣으십시오.
+  - 단가와 합계는 `%.2f`로 소수 둘째 자리까지 찍습니다.
+  - 입력 안내 문구를 출력하지 않습니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      int quantity = 0;
+      double unitPrice = 0.0;
+      double total = 0.0;
+      // 여기에 코드를 작성하십시오
+
+      printf("수량: %d벌\n", quantity);
+      printf("단가: %.2f냥\n", unitPrice);
+      printf("합계: %.2f냥\n", total);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      int quantity = 0;
+      double unitPrice = 0.0;
+      double total = 0.0;
+      scanf("%d %lf", &quantity, &unitPrice);
+      total = quantity * unitPrice;
+      printf("수량: %d벌\n", quantity);
+      printf("단가: %.2f냥\n", unitPrice);
+      printf("합계: %.2f냥\n", total);
+      return 0;
+  }
+hints:
+  - '수량은 `int`이므로 `%d`로, 단가는 `double`이므로 `%lf`로 읽습니다. `scanf` 한 번으로 두 값을 함께 읽을 수 있습니다.'
+  - '`scanf`에는 변수의 값이 아니라 주소를 넘깁니다. 변수 이름 앞에 `&`를 붙이고, 서식 지정자와 같은 순서로 적으십시오.'
+  - '합계는 값을 다 읽은 다음에 계산해야 합니다. `scanf` 다음 줄에서 `total`에 두 변수를 곱한 값을 대입하십시오. `int`와 `double`을 곱하면 결과는 `double`입니다.'
+tests:
+  - stdin: "12 3.5\n"
+    expected: "수량: 12벌\n단가: 3.50냥\n합계: 42.00냥\n"
+    visible: true
+  - stdin: "7 1250.25\n"
+    expected: "수량: 7벌\n단가: 1250.25냥\n합계: 8751.75냥\n"
+  - stdin: "3 0.333\n"
+    expected: "수량: 3벌\n단가: 0.33냥\n합계: 1.00냥\n"
+  - stdin: "  40\n  2.04\n"
+    expected: "수량: 40벌\n단가: 2.04냥\n합계: 81.60냥\n"

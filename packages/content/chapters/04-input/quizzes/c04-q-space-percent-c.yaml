@@ -1,0 +1,31 @@
+id: c04-q-space-percent-c
+type: predict-output
+concepts: [c04.buffer]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까? 둘째 줄은 빈 줄이고, 셋째 줄은 공백 두 칸 뒤에 글자가 있습니다.
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  `%d`는 첫째 줄의 수를 읽고 개행 앞에서 멈추므로, 입력 버퍼에는 첫째 줄 끝의 개행, 빈 줄의 개행, 공백 두 칸, 글자, 마지막 개행이 차례로 남습니다. 둘째 `scanf`의 서식 `" %c"`에서 `%c` 앞의 공백은 이런 공백 문자를 개수와 상관없이 모두 건너뜁니다. 그래서 `%c`는 처음 나오는 글자를 `grade`에 넣습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int qty = 0;
+      char grade = 'x';
+      scanf("%d", &qty);
+      scanf(" %c", &grade);
+      printf("%c등급 %d개\n", grade, qty);
+      return 0;
+  }
+stdin: "{{a}}\n\n  {{c}}\n"
+params:
+  a: { int: [5, 60] }
+  c: { pick: ['A', 'B', 'C', 'D', 'S'] }
+variants: 8

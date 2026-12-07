@@ -1,0 +1,55 @@
+id: c04-q-leftover-bug
+type: find-bug
+concepts: [c04.buffer]
+prompt: |
+  다음 프로그램은 세 줄로 들어온 쪽수, 제본 방식 글자, 부수를 읽어 아래와 같이 출력해야 합니다. 그런데 제본 글자와 부수가 다르게 찍힙니다. 제본 글자를 잘못 읽는 줄을 찾으십시오.
+
+  입력:
+
+  ```text
+  {{input}}
+  ```
+
+  기대 출력:
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  쪽수를 읽은 `%d`는 첫째 줄 끝의 개행 앞에서 멈추므로 그 개행이 입력 버퍼에 남습니다. 다음 줄의 `"%c"`는 공백 문자를 건너뛰지 않아 제본 글자 대신 이 개행을 `binding`에 넣습니다. 그러면 버퍼 맨 앞에 제본 글자가 남아, 부수를 읽는 `%d`가 그 글자에서 실패하고 `copies`도 0으로 남습니다. 쪽수를 읽는 줄은 쪽수를 제대로 읽었고, 뒤의 개행을 남기는 것은 `%d`의 정상 동작입니다. 문제는 `%c`가 공백 문자를 건너뛰지 않는다는 데 있으므로, 고칠 곳은 제본 글자를 읽는 줄입니다. 그 줄을 `scanf(" %c", &binding);`로 고쳐 개행을 먼저 건너뛰게 하면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int pages = 0;
+      char binding = 'x';
+      int copies = 0;
+      scanf("%d", &pages);
+      scanf("%c", &binding);
+      scanf("%d", &copies);
+      printf("%d쪽, %c제본, %d부\n", pages, binding, copies);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int pages = 0;
+      char binding = 'x';
+      int copies = 0;
+      scanf("%d", &pages);
+      scanf(" %c", &binding);
+      scanf("%d", &copies);
+      printf("%d쪽, %c제본, %d부\n", pages, binding, copies);
+      return 0;
+  }
+stdin: "{{a}}\n{{c}}\n{{k}}\n"
+params:
+  a: { int: [16, 320] }
+  c: { pick: ['A', 'B', 'H', 'S'] }
+  k: { int: [2, 50] }
+variants: 8
