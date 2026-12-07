@@ -1,7 +1,7 @@
 import { fixedClock, newSave, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, compileFailure, okResponse, runResult } from '../../test/fake-runner.ts';
@@ -142,6 +142,26 @@ describe('MissionScreen', () => {
     expect(done()).toHaveTextContent('보스까지 남은 노드: 0개');
     expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument();
     expect(within(grading()).getByText('숨김 테스트 1개 중 1개 통과')).toBeInTheDocument();
+  });
+
+  // From 720 to 1599px the grading page sits under the editor, below the fold of a 1280×800 window.
+  it('brings the grading page into view after a graded submit, but not after a compile failure', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const runner = new FakeRunner();
+    runner.respondWith(compileFailure([{ line: 3, column: 11, severity: 'error', message: 'x', hint: 'y' }]));
+    const { user } = await renderReady({ runner });
+
+    // A compile failure is read on the proof slips under the code, so the page stays where it is.
+    await user.click(button(SUBMIT));
+    await waitFor(() => expect(within(slips()).getByText('y')).toBeInTheDocument());
+    expect(scrolled).not.toHaveBeenCalled();
+
+    runner.respondWith(okResponse(['ho\n', 'hi\n'], { passed: [false, true] }));
+    await user.click(button(SUBMIT));
+    await waitFor(() => expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument());
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled.mock.contexts[0]).toBe(grading());
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' });
   });
 
   it('takes 20% off the base XP for each hint shown', async () => {

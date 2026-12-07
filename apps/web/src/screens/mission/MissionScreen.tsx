@@ -192,6 +192,14 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
     };
   }, []);
 
+  // Below 1600px the grading page sits under the editor, often below the fold: bring a graded submission
+  // into view (instantly, which also suits reduced motion). A compile failure is read on the proof slips
+  // under the code, so the page stays put for it.
+  const gradingRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (graded?.response.compile.ok === true) gradingRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [graded]);
+
   const onCodeChange = useCallback(
     (next: string) => {
       setCode(next);
@@ -330,6 +338,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
           />
           <RunOutput response={output} error={run.state.error} running={running} listDiagnostics={false} />
           <TestResults
+            ref={gradingRef}
             tests={mission.tests}
             response={graded?.response ?? null}
             running={running && run.state.kind === 'submit'}
