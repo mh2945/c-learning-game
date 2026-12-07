@@ -99,6 +99,34 @@ async function compilerReady(): Promise<void> {
   await waitFor(() => expect(screen.queryByText(NO_COMPILER)).not.toBeInTheDocument());
 }
 
+/**
+ * With motion on (every blow locks the actions for its effects): two right answers, then the finisher
+ * with a passing cast in hand. The cast is left to the test, under fake timeouts.
+ */
+async function readyToWinWithMotion(runner: FakeRunner) {
+  const rendered = renderBattle({ runner, save: readySave({ totalXp: 100, motion: true }) });
+  const { user, bundle } = rendered;
+  await compilerReady();
+  for (let i = 0; i < 2; i++) {
+    await waitFor(() => expect(button(ATTACK)).not.toHaveAttribute('aria-disabled'));
+    await attack(user, bundle, true);
+  }
+  await waitFor(() => expect(button(FINISHER)).not.toHaveAttribute('aria-disabled'));
+  await user.click(button(FINISHER));
+  runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
+  return rendered;
+}
+
+/** Casts with fake timeouts (the effects' lock is one), letting the run's promises settle on a real one. */
+async function castUnderFakeTimeouts(): Promise<void> {
+  const realTimeout = globalThis.setTimeout;
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  await act(async () => {
+    button(CAST).click();
+    await new Promise((resolve) => realTimeout(resolve, 0));
+  });
+}
+
 describe('BattleScreen', () => {
   it('builds the battle from battleConfigFor(boss)', () => {
     renderBattle();
@@ -226,6 +254,47 @@ describe('BattleScreen', () => {
     expect(store.getState().screen).toEqual({ name: 'map' });
   });
 
+  it('saves the win at once but holds the level-up dialog until the boss has fallen, when motion is on', async () => {
+    const runner = new FakeRunner();
+    const { user, store } = await readyToWinWithMotion(runner);
+    try {
+      await castUnderFakeTimeouts();
+      // The win is in the save from the victory event on...
+      expect(within(log()).getByText('전투에서 이겼습니다.')).toBeInTheDocument();
+      expect(save(store).progress.completedNodes).toContain('c01-boss-node');
+      expect(save(store).player.totalXp).toBe(200);
+      // ...but the finisher (1400 ms) and the boss's fall (1700 ms) play first, with no dialog over them.
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: '전투에서 이겼습니다.' })).not.toBeInTheDocument();
+      // The lock ends: the banner and the dialog come together.
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(screen.getByRole('region', { name: '전투에서 이겼습니다.' })).toBeInTheDocument();
+      const dialog = screen.getByRole('dialog', { name: '레벨이 올랐습니다. 이제 레벨 3입니다.' });
+      expect(within(dialog).getByRole('button', { name: '계속하기' })).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
+    await user.click(screen.getByRole('button', { name: '계속하기' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button('지도로')).toHaveFocus();
+  });
+
+  it('shows a held level-up on the map when the learner leaves during the victory effects', async () => {
+    const runner = new FakeRunner();
+    const { store } = await readyToWinWithMotion(runner);
+    try {
+      await castUnderFakeTimeouts();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      act(() => button('물러나기').click());
+      expect(store.getState().screen).toEqual({ name: 'map' });
+      expect(screen.getByRole('dialog', { name: '레벨이 올랐습니다. 이제 레벨 3입니다.' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('focuses "지도로" as soon as the victory shows when there is no level-up', async () => {
     const runner = new FakeRunner();
     // Level 2 with nothing toward level 3 (141 needed): the boss's 100 does not raise it.
@@ -290,6 +359,45 @@ describe('BattleScreen', () => {
     });
     await screen.findByRole('region', { name: '전투에서 이겼습니다.' });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('says so when a cast could not run, and lets it be cast again', async () => {
+    const runner = new FakeRunner();
+    const { user, bundle } = renderBattle({ runner });
+    await compilerReady();
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    vi.spyOn(runner, 'run').mockRejectedValueOnce(new Error('worker gone'));
+    await user.click(button(CAST));
+
+    const error = await screen.findByText('실행하지 못했습니다. 다시 시도하십시오.');
+    // Announced from a live line that was there before the error.
+    expect(error).toHaveAttribute('aria-live', 'polite');
+    expect(button(CAST)).not.toHaveAttribute('aria-disabled');
+    expect(button(CAST)).toHaveFocus();
+    // The cast neither hit nor missed: still casting, nothing logged, the boss untouched.
+    expect(screen.getByRole('textbox', { name: 'main.c' })).toBeInTheDocument();
+    expect(within(log()).queryByText(/불발/)).not.toBeInTheDocument();
+    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
+
+    runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
+    await user.click(button(CAST));
+    await screen.findByRole('region', { name: '전투에서 이겼습니다.' });
+    expect(screen.queryByText('실행하지 못했습니다. 다시 시도하십시오.')).not.toBeInTheDocument();
+  });
+
+  it('widens the step page for the finisher while it is cast, and only then (T11-r3)', async () => {
+    const { user, bundle } = renderBattle();
+    await compilerReady();
+    const layout = document.querySelector('.battle');
+    expect(layout).toHaveAttribute('data-phase', 'choose');
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    expect(layout).toHaveAttribute('data-phase', 'casting');
+    await user.click(button(CANCEL));
+    expect(layout).toHaveAttribute('data-phase', 'choose');
   });
 
   it('gives the focus back when the cast is cancelled, and forgets a run in flight', async () => {

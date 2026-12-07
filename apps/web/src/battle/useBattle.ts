@@ -18,7 +18,7 @@ import {
   type Reward,
   type Rng,
 } from '@clg/core';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/GameProvider.tsx';
 import { newSeed } from '../util/seed.ts';
 
@@ -44,6 +44,16 @@ export interface BattleApi {
   lastEvents: BattleEvent[];
   /** What this battle's win paid: null before a win, and null for a boss beaten before. */
   reward: Reward | null;
+  /** Lets a level-up held back by the win show (`holdLevelUpOnWin`). Also done on a restart and on leaving. */
+  releaseLevelUp(): void;
+}
+
+export interface BattleOptions {
+  /**
+   * Hold the level-up dialog back from the win until `releaseLevelUp` (the screen plays the boss's fall
+   * first). Taken in the action itself, before the win is applied, so the dialog never shows early.
+   */
+  holdLevelUpOnWin: boolean;
 }
 
 interface Fight {
@@ -111,12 +121,13 @@ function logLine(event: BattleEvent, boss: Boss, summary: string): string | null
  * A basic attack asks one of the boss's questions (least-seen templates and unseen variants first) and
  * is judged the moment it is answered; the answer is recorded as practice (history and mastery only, no
  * experience and no review card). A win records `applyBossVictory` at once, so leaving during the
- * victory effects loses nothing; a level gained there opens the level-up dialog.
+ * victory effects loses nothing; a level gained there opens the level-up dialog, held back until
+ * `releaseLevelUp` with `holdLevelUpOnWin` (released anyway when the screen goes).
  *
  * The fight lives in a ref as well as in state, so two actions in one tick see each other and the save
  * is written from the action itself, never from inside a state updater.
  */
-export function useBattle(nodeId: NodeId): BattleApi {
+export function useBattle(nodeId: NodeId, { holdLevelUpOnWin }: BattleOptions): BattleApi {
   const store = useGameStore();
   const boss = useMemo(() => bossOf(store.context().bundle, nodeId), [store, nodeId]);
   const [fight, setFight] = useState(() => newFight(boss));
@@ -127,6 +138,16 @@ export function useBattle(nodeId: NodeId): BattleApi {
     setFight(next);
   }, []);
 
+  // The release of the level-up hold a win took, until it is released.
+  const levelUpHold = useRef<(() => void) | null>(null);
+  const releaseLevelUp = useCallback((): void => {
+    const release = levelUpHold.current;
+    levelUpHold.current = null;
+    release?.();
+  }, []);
+  // Leaving mid-victory: the dialog shows on the next screen rather than being lost.
+  useEffect(() => releaseLevelUp, [releaseLevelUp]);
+
   /** Runs `action` through the reducer; records a win; logs and keeps the events. An ignored action does nothing. */
   const step = useCallback(
     (action: BattleAction, extra: { summary?: string; question?: BattleQuestion | null } = {}): void => {
@@ -135,6 +156,8 @@ export function useBattle(nodeId: NodeId): BattleApi {
       if (events.length === 0) return;
       let reward = before.reward;
       if (events.some((e) => e.type === 'victory')) {
+        // Before the apply: the store tells App of a new level at once, before any effect of the screen.
+        if (holdLevelUpOnWin && levelUpHold.current === null) levelUpHold.current = store.holdLevelUp();
         const result = store.apply((s, c) => applyBossVictory(s, c, nodeId));
         reward = result !== null && result.reward.completed.includes(nodeId) ? result.reward : null;
       }
@@ -148,7 +171,7 @@ export function useBattle(nodeId: NodeId): BattleApi {
         reward,
       });
     },
-    [store, nodeId, boss, commit],
+    [store, nodeId, boss, commit, holdLevelUpOnWin],
   );
 
   const attack = useCallback((): void => {
@@ -189,8 +212,9 @@ export function useBattle(nodeId: NodeId): BattleApi {
   }, [step]);
 
   const restart = useCallback((): void => {
+    releaseLevelUp();
     commit(newFight(boss));
-  }, [boss, commit]);
+  }, [boss, commit, releaseLevelUp]);
 
   return {
     state: fight.state,
@@ -205,5 +229,6 @@ export function useBattle(nodeId: NodeId): BattleApi {
     restart,
     lastEvents: fight.lastEvents,
     reward: fight.reward,
+    releaseLevelUp,
   };
 }

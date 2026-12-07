@@ -112,9 +112,10 @@ interface Word {
 
 function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const store = useGameStore();
-  const battle = useBattle(node.id);
-  const { state, boss, lastEvents } = battle;
   const reducedMotion = useReducedMotion();
+  // With motion on, the win's level-up waits for the boss's fall (released with the lock, below).
+  const battle = useBattle(node.id, { holdLevelUpOnWin: !reducedMotion });
+  const { state, boss, lastEvents, releaseLevelUp } = battle;
   const [prefs] = usePrefs();
   const playerName = useGame((s) => s.save?.player.name) ?? '';
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
@@ -241,6 +242,11 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     const id = window.setTimeout(() => setLockOver(events), lockMs);
     return () => window.clearTimeout(id);
   }, [lastEvents, lockMs]);
+  // The same timer lets a held level-up show: after the commit that mounts the victory banner, so the
+  // dialog opens over the banner and hands focus to its "지도로" when it closes.
+  useEffect(() => {
+    if (!locked) releaseLevelUp();
+  }, [locked, releaseLevelUp]);
 
   // --- Actions ---------------------------------------------------------------------------------
   const running = run.state.status === 'running';
@@ -308,14 +314,15 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   } else if (state.phase === 'casting') {
     panel = (
       <FinisherPanel
-          mission={mission}
-          code={code}
-          onCodeChange={setCode}
-          diagnostics={missed?.compile.diagnostics ?? []}
-          fontPx={prefs.editorFontPx}
-          compilerReason={runDisabledReason(compiler)}
-          running={running}
-          codeProblem={codeProblem}
+        mission={mission}
+        code={code}
+        onCodeChange={setCode}
+        diagnostics={missed?.compile.diagnostics ?? []}
+        fontPx={prefs.editorFontPx}
+        compilerReason={runDisabledReason(compiler)}
+        running={running}
+        codeProblem={codeProblem}
+        runError={run.state.error}
         onCast={() => void cast()}
         onCancel={cancelCast}
       />
@@ -342,7 +349,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       <TopBar title={node.title} onBack={{ label: '물러나기', onClick: toMap }}>
         <p className="battle-promise">져도 진행도는 그대로 남습니다.</p>
       </TopBar>
-      <div className="battle">
+      {/* data-phase: while casting, the step page widens for the finisher's editor (battle.css). */}
+      <div className="battle" data-phase={state.phase}>
         <div className="battle__main">
           <div className="plate battle-stage">
             <div className="battle-stage__screen">

@@ -2,7 +2,8 @@
  * Battle (design §7): at the left the 조판대 plate with the 320 x 180 stage, whole-number scaled and
  * pixelated, its numbers (HUD), words and the compiling notice in the DOM over it, and the battle log on
  * a sewn page under it; at the right, 384px wide, the page that holds the step in hand (the actions, a
- * question, the finisher mission, the result). At 1023px and below it is one column: stage, step, log.
+ * question, the finisher mission, the result). While the finisher is cast that page widens for its
+ * editor. At 1023px and below it is one column: stage, step, log.
  * Two classes where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads
  * before frames.css.
  */
@@ -25,6 +26,27 @@
   display: grid;
   gap: var(--s-4);
   min-width: 0;
+}
+
+/* Casting (T11-r3): the code is the work now, so the step page takes the room. 820px holds 56 columns of
+   24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the
+   plate's border and the page's padding and binding (56px): 815px, and a little to spare. The stage
+   keeps the rest, at least 372px, where the canvas still shows whole (at 1x) with both HUD plates; it
+   grows back the moment the cast ends, in time for the blow. */
+@media (min-width: 1024px) {
+  .battle[data-phase='casting'] {
+    grid-template-columns: minmax(372px, 1fr) minmax(0, 820px);
+  }
+  /* The HUD plates move closer to the corners, so they keep a gap over the small stage. */
+  .battle[data-phase='casting'] .battle-hud {
+    top: var(--s-1);
+  }
+  .battle[data-phase='casting'] .battle-hud--hero {
+    left: var(--s-1);
+  }
+  .battle[data-phase='casting'] .battle-hud--boss {
+    right: var(--s-1);
+  }
 }
 
 /* One column: the stage, the step in hand, then the log. */
@@ -424,6 +446,17 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--s-2);
+}
+
+/* A cast that could not run, in seal under the buttons. Empty, it leaves the flow (no gap for it) but
+   stays a live region, so the words are announced when they come. */
+.battle-finisher__error {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal);
+}
+.battle-finisher__error:empty {
+  position: absolute;
 }
 
 /* The result in the panel's place: the win stamps in (--dur-base, steps(3)); 0ms with reduced motion. */
