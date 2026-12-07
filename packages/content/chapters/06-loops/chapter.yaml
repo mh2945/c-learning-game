@@ -1,7 +1,6 @@
 id: c06
 order: 6
 title: 반복문
-draft: true
 concepts:
   - id: c06.while
     name: while문
@@ -62,3 +61,8 @@ nodes:
     title: 활자 판 찍기
     requires: [c06-quiz-control]
     missionId: c06-m-type-tray
+  - id: c06-boss-node
+    kind: boss
+    title: 끝없는 윤전기
+    requires: [c06-mission-sum-until-zero, c06-mission-type-tray]
+    bossId: c06-boss

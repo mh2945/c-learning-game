@@ -13,7 +13,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 완성 |
 | 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 완성 |
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 완성 |
-| 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 |
+| 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 완성 |
 
 장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 2~6장을 쓰면 아래 1장과 같은 절을 이 문서에 더한다.
 
@@ -307,3 +307,60 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c05-m-boss-gate`(보스 전용, 어느 미션 노드도 쓰지 않는다): 등급 글자, 나이, 활자 수를 `" %c %d %d"`로 읽어 출입 여부와 이유를 한 줄로 찍는다. 규칙은 나이, `||`로 이은 장인 자격, `&&`로 이은 견습 자격 순서로 가른다. 시작 코드의 낡은 심사표에는 짝 없는 `else`가 있어, 중괄호나 `else if` 사슬로 짝을 바로잡아야 통과한다
 - 보상: 칭호 "갈림길의 판관"(외형 없음)
+
+## 6장 반복문 (`c06`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c06.while` | while문 |
+| `c06.do-while` | do-while문 |
+| `c06.for` | for문 |
+| `c06.break-continue` | break와 continue |
+| `c06.nested` | 중첩 반복 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c05-boss-node<br/>5장 보스: 갈림길 문지기"] --> L1["c06-lesson-loops<br/>레슨: 되풀이하기"]
+  L1 --> Q1["c06-quiz-loops<br/>퀴즈: 반복 연습"]
+  Q1 --> M1["c06-mission-sum-until-zero<br/>미션: 0이 나올 때까지"]
+  Q1 --> L2["c06-lesson-control<br/>레슨: 반복 다루기"]
+  L2 --> Q2["c06-quiz-control<br/>퀴즈: 반복 제어 연습"]
+  Q2 --> M2["c06-mission-type-tray<br/>미션: 활자 판 찍기"]
+  M1 --> B["c06-boss-node<br/>보스: 끝없는 윤전기"]
+  M2 --> B
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c06-lesson-loops` | 레슨 | `c05-boss-node` | `lessons/01-loops.md`: 조건식을 먼저 검사하는 `while`과 반복이 끝난 뒤의 변수 값, `for`의 초기식·조건식·몸통·증감식 순서와 초기식의 선언, 반복 횟수 세기(`i < n`과 `i <= n`), `for (...);`의 빈 몸통, 몸통을 적어도 한 번 실행하는 `do-while`, 끝나지 않는 반복과 이 게임의 실행 한계(2초, 출력량) |
+| `c06-quiz-loops` | 퀴즈 (5문항 세트) | `c06-lesson-loops` | 템플릿 8개: `c06-q-do-while-once`, `c06-q-for-parts`, `c06-q-while-sum`, `c06-q-for-count`, `c06-q-do-while-false`, `c06-q-while-bound-fill`, `c06-q-for-off-by-one`, `c06-q-do-while-cond-bug` |
+| `c06-mission-sum-until-zero` | 미션 | `c06-quiz-loops` | `c06-m-sum-until-zero`: 정수를 0이 나올 때까지 읽어 개수, 합계, 최댓값을 찍기. 0 앞에 수가 없으면 최댓값은 `없음`이다. 테스트는 첫 수가 0인 입력, 음수만 있는 입력, 최댓값이 맨 앞이나 맨 뒤에 있는 입력, 0 뒤에 수가 더 있는 입력을 덮는다 |
+| `c06-lesson-control` | 레슨 | `c06-quiz-loops` | `lessons/02-control.md`: `break`, `continue`(`while`·`do-while`은 조건식으로, `for`는 증감식으로 간다)와 `while`에서 값을 바꾸는 문장을 건너뛰는 `continue`(` ```text `로만), 중첩 반복과 가장 안쪽 반복문만 끝내는 `break`, `while (scanf("%d", &x) == 1)`로 입력이 끝날 때까지 읽기와 특정 값에서 멈추는 `== 1 && x != 0` |
+| `c06-quiz-control` | 퀴즈 (5문항 세트) | `c06-lesson-control` | 템플릿 8개: `c06-q-break-scope`, `c06-q-loop-choice`, `c06-q-break-first`, `c06-q-continue-skip`, `c06-q-nested-grid`, `c06-q-nested-bound-fill`, `c06-q-break-continue-bug`, `c06-q-inner-start-bug` |
+| `c06-mission-type-tray` | 미션 | `c06-quiz-control` | `c06-m-type-tray`: 행 수, 열 수, k를 읽어 중첩 `for`로 격자를 찍기. 줄이 바뀌어도 이어지는 칸 번호가 k의 배수이면 `#`, 아니면 `.`다. 테스트는 1행 1열, 10행 10열, k가 1인 입력, k가 칸 수보다 큰 입력, 열 수가 k의 배수인 입력과 아닌 입력을 덮는다 |
+| `c06-boss-node` | 보스 | `c06-mission-sum-until-zero`, `c06-mission-type-tray` | `c06-boss`: 아래 "보스" 참고 |
+
+두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다. 퀴즈 코드는 입력 없이 코드 안의 값으로 실행하고, 6장 미션은 모두 입력을 받으므로 테스트를 3개 이상(공개 1개, 숨김 2개 이상) 둔다. 버그 코드, 빈칸 채우기의 오답 보기, 시작 코드까지 모든 프로그램의 반복은 코드에 보이는 경계에서 끝난다. 버그는 경계가 하나 어긋나거나 반복이 일찍 끝나는 것뿐이고, 끝없이 도는 반복은 레슨 ` ```text `에만 둔다. 입력을 되풀이해 읽는 모범답안과 시작 코드는 `scanf`를 조건식에 두어, 기다리던 값이 오지 않고 입력이 끝나도 멈춘다.
+
+### 개념 → 문항 템플릿 매핑
+
+템플릿 하나가 개념 여러 개를 가질 수 있으므로 같은 템플릿이 여러 줄에 나온다.
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c06.while` | `c06-q-while-sum` (출력 예측), `c06-q-do-while-false` (출력 예측), `c06-q-while-bound-fill` (빈칸 채우기), `c06-q-loop-choice` (객관식) | 4 | `c06-m-sum-until-zero`, `c06-m-boss-press` |
+| `c06.do-while` | `c06-q-do-while-once` (객관식), `c06-q-do-while-false` (출력 예측), `c06-q-do-while-cond-bug` (버그 찾기), `c06-q-loop-choice` (객관식) | 4 | 없음 |
+| `c06.for` | `c06-q-for-parts` (객관식), `c06-q-for-count` (출력 예측), `c06-q-for-off-by-one` (버그 찾기), `c06-q-loop-choice` (객관식), `c06-q-break-first` (출력 예측), `c06-q-continue-skip` (출력 예측), `c06-q-nested-bound-fill` (빈칸 채우기) | 7 | `c06-m-type-tray`, `c06-m-boss-press` |
+| `c06.break-continue` | `c06-q-break-scope` (객관식), `c06-q-break-first` (출력 예측), `c06-q-continue-skip` (출력 예측), `c06-q-break-continue-bug` (버그 찾기) | 4 | `c06-m-boss-press` |
+| `c06.nested` | `c06-q-break-scope` (객관식), `c06-q-nested-grid` (출력 예측), `c06-q-nested-bound-fill` (빈칸 채우기), `c06-q-inner-start-bug` (버그 찾기) | 4 | `c06-m-type-tray`, `c06-m-boss-press` |
+
+### 보스
+
+- `c06-boss` 끝없는 윤전기: hp 130, attack 25. MVP의 마지막 보스다
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
+- 필살기 미션 `c06-m-boss-press`(보스 전용, 어느 미션 노드도 쓰지 않는다): 쪽 번호를 `while (scanf("%d", &page) == 1)`로 읽어 0은 `continue`로 건너뛰고 음수에서 `break`로 멈춘다. 양수인 쪽마다 안쪽 `for`로 쪽 번호만큼 `*`를 찍고, 마지막에 찍은 쪽 수를 찍는다. 시작 코드의 낡은 반복문은 조건식 `page > 0` 때문에 빈 쪽(0)에서 멈추므로 공개 테스트부터 틀린다
+- 보상: 칭호 "윤전기의 주인"(외형 없음)
