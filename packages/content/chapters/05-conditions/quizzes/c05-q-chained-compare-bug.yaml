@@ -1,0 +1,45 @@
+id: c05-q-chained-compare-bug
+type: find-bug
+concepts: [c05.compare, c05.logical]
+prompt: |
+  활자 상자의 칸은 1번부터 {{hi}}번까지 있습니다. 다음 프로그램은 칸 번호가 이 범위 안이면 `활자를 꽂습니다`를, 밖이면 `칸이 없습니다`를 찍어야 하는데, 기대 출력대로 동작하지 않습니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  조건 `if (1 <= slot <= {{hi}})`의 모양은 수학에서 범위를 적는 방식과 같아 보이지만, C는 이 조건식을 `(1 <= slot) <= {{hi}}`처럼 묶습니다. 앞 비교의 값은 0이나 1이고 둘 다 {{hi}} 이하이므로, 식 전체는 `slot`이 몇이든 언제나 1입니다. C의 규칙대로라면 범위 밖인 {{x}}번 칸도 있다고 판정되는 셈입니다. 이런 실수가 흔해서 이 게임의 컴파일러는 이 줄을 아예 컴파일 오류로 거부합니다. 범위 검사는 두 비교를 `&&`로 이어야 하므로 그 줄을 `if (1 <= slot && slot <= {{hi}}) {`처럼 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int slot = {{x}};
+      if (1 <= slot <= {{hi}}) {
+          printf("%d번 칸: 활자를 꽂습니다\n", slot);
+      } else {
+          printf("%d번 칸: 칸이 없습니다\n", slot);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int slot = {{x}};
+      if (1 <= slot && slot <= {{hi}}) {
+          printf("%d번 칸: 활자를 꽂습니다\n", slot);
+      } else {
+          printf("%d번 칸: 칸이 없습니다\n", slot);
+      }
+      return 0;
+  }
+params:
+  x: { int: [0, 30] }
+  hi: { pick: [9, 12, 16] }
+# 범위 밖의 번호만 쓴다. 범위 안이면 고친 코드도 같은 쪽을 찍어 버그가 드러나지 않는다.
+constraints: ['x < 1 || x > hi']
+variants: 8

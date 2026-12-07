@@ -1,0 +1,26 @@
+id: c05-q-not-or
+type: predict-output
+concepts: [c05.logical]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `!`는 바로 뒤의 피연산자 하나에만 붙어 0이면 1, 0이 아니면 0을 냅니다. `&&`와 `||`는 피연산자가 0이 아니면 참으로 보고 1이나 0을 냅니다. 그래서 `!paper && ink`는 `(!paper) && ink`이고, 괄호로 묶은 `!(paper && ink)`와는 다른 식입니다. `paper || !ink`는 `paper`가 0이 아니거나 `ink`가 0이면 1입니다. 종이와 잉크의 값을 넣어 세 식을 차례로 계산하면 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int paper = {{a}};
+      int ink = {{b}};
+      printf("종이 %d, 잉크 %d\n", paper, ink);
+      printf("%d ", !paper && ink);
+      printf("%d ", !(paper && ink));
+      printf("%d\n", paper || !ink);
+      return 0;
+  }
+params:
+  a: { pick: [0, 2, 5] }
+  b: { pick: [0, 3, 8] }
+variants: 8

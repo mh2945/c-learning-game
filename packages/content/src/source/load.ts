@@ -193,7 +193,7 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     const idOwner = seenIds.get(source.id);
     if (idOwner !== undefined) reject(`챕터 id '${source.id}'가 ${idOwner}와 겹칩니다`);
     const orderOwner = seenOrders.get(source.order);
-    if (orderOwner !== undefined) reject(`order ${source.order}가 ${orderOwner}와 겹칩니다`);
+    if (orderOwner !== undefined) reject(`같은 order를 ${orderOwner}에서도 씁니다: ${source.order}`);
     if (!seenIds.has(source.id)) seenIds.set(source.id, chapterFile);
     if (!seenOrders.has(source.order)) seenOrders.set(source.order, chapterFile);
 

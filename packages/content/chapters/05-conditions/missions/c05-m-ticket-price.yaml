@@ -1,0 +1,73 @@
+id: c05-m-ticket-price
+concepts: [c05.if, c05.else, c05.compare]
+title: 관람료
+prompt: |
+  공방 옆 활자 전시관은 나이에 따라 관람료가 다릅니다. 나이를 입력으로 받아 관람료를 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  30
+  ```
+
+  다음 한 줄을 출력합니다.
+
+  ```text
+  관람료: 800냥
+  ```
+
+  - 7세 이하는 무료이므로 `관람료: 0냥`을 찍습니다.
+  - 8세부터 13세까지는 `관람료: 300냥`입니다.
+  - 14세부터 64세까지는 `관람료: 800냥`입니다.
+  - 65세 이상은 `관람료: 400냥`입니다.
+  - 시작 코드는 나이를 이미 `age`에 읽습니다. 그 아래에 `if`, `else if`, `else`로 네 갈래를 나누십시오. 채점할 때는 구간마다, 그리고 구간의 경계가 되는 나이마다 넣어 봅니다.
+  - 입력 안내 문구를 출력하지 않습니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      int age = 0;
+      scanf("%d", &age);
+      // 여기에 코드를 작성하십시오
+
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      int age = 0;
+      scanf("%d", &age);
+      if (age <= 7) {
+          printf("관람료: 0냥\n");
+      } else if (age <= 13) {
+          printf("관람료: 300냥\n");
+      } else if (age <= 64) {
+          printf("관람료: 800냥\n");
+      } else {
+          printf("관람료: 400냥\n");
+      }
+      return 0;
+  }
+hints:
+  - '나이를 기준과 견주는 조건을 `if`, `else if`, `else`로 이어 네 갈래를 만드십시오. 사슬은 위에서부터 검사해 처음으로 참인 갈래 하나만 실행합니다.'
+  - '어린 나이부터 차례로 검사하면 조건이 짧아집니다. 첫 갈래가 7세 이하를 걸러 냈다면, 다음 `else if`에 닿은 나이는 이미 8세 이상이므로 구간의 위쪽 끝만 견주면 됩니다.'
+  - '경계의 나이를 확인하십시오. 7세는 0냥, 13세는 300냥, 64세는 800냥, 65세는 400냥입니다. 기준 나이를 그 구간에 넣으려면 `<`가 아니라 `<=`를 써야 하는지 이 값들로 따져 보십시오.'
+tests:
+  - stdin: "30\n"
+    expected: "관람료: 800냥\n"
+    visible: true
+  - stdin: "5\n"
+    expected: "관람료: 0냥\n"
+  - stdin: "7\n"
+    expected: "관람료: 0냥\n"
+  - stdin: "8\n"
+    expected: "관람료: 300냥\n"
+  - stdin: "13\n"
+    expected: "관람료: 300냥\n"
+  - stdin: "14\n"
+    expected: "관람료: 800냥\n"
+  - stdin: "64\n"
+    expected: "관람료: 800냥\n"
+  - stdin: "65\n"
+    expected: "관람료: 400냥\n"
+  - stdin: "80\n"
+    expected: "관람료: 400냥\n"

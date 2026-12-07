@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ContentIssue } from '../issues.ts';
+import { FORBIDDEN_MESSAGE, forbiddenReason } from '../verify/forbidden.ts';
 import { loadContent } from './load.ts';
 
 const dirs: string[] = [];
@@ -108,6 +109,21 @@ describe('loadContent', () => {
     expect(content.missions['c01-m-a']?.value.starter).toBe('int main(void) {\n}');
   });
 
+  it('keeps a lone CR from a double-quoted "\\r" escape, and the forbidden check still sees what it hides', () => {
+    const files = minimal();
+    // The file itself has LF line ends only; the CR comes from the YAML escape.
+    files['01-mini/quizzes/c01-q-a.yaml'] = template().replace(
+      /template: \|\n.*\n/,
+      'template: "// x\\r%:pragma clang optimize off\\nint main(void) { return {n}; }"\n',
+    );
+    const { content, issues } = loadContent(writeTree(files));
+    expect(issues).toEqual([]);
+    const t = content.templates['c01-q-a']?.value;
+    const code = t?.type === 'predict-output' ? t.template : '';
+    expect(code).toBe('// x\r%:pragma clang optimize off\nint main(void) { return {n}; }');
+    expect(forbiddenReason(code)).toBe(FORBIDDEN_MESSAGE);
+  });
+
   it('strips trailing newline from code blocks only', () => {
     const files = minimal();
     files['01-mini/missions/c01-m-a.yaml'] = mission().replace('expected: "3"', 'expected: |\n      hi\n');
@@ -166,6 +182,19 @@ describe('loadContent', () => {
     files['02-other/lessons/a.md'] = 'x';
     const { content, issues } = loadContent(writeTree(files));
     expect(errors(issues).some((i) => i.where === '02-other/chapter.yaml' && i.message.includes('c01'))).toBe(true);
+    expect(content.chapters.map((c) => c.file)).toEqual(['01-mini/chapter.yaml']);
+  });
+
+  it('reports two directories using the same order, with no particle right after the number', () => {
+    const files = minimal();
+    files['01-other/chapter.yaml'] = chapterYaml({ id: 'c02', concept: 'c02.a' });
+    files['01-other/lessons/a.md'] = 'x';
+    const { content, issues } = loadContent(writeTree(files));
+    expect(errors(issues)).toContainEqual({
+      level: 'error',
+      where: '01-other/chapter.yaml',
+      message: '같은 order를 01-mini/chapter.yaml에서도 씁니다: 1',
+    });
     expect(content.chapters.map((c) => c.file)).toEqual(['01-mini/chapter.yaml']);
   });
 

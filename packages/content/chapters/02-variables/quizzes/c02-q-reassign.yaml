@@ -1,0 +1,31 @@
+id: c02-q-reassign
+type: predict-output
+concepts: [c02.declare, c02.int]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  변수는 마지막에 대입한 값 하나만 기억합니다. 첫째 `printf`는 초기화한 두 값을 찍습니다. 그 뒤 `trayCount`에는 {{c}}, {{e}}의 순서로 두 번 대입했으므로 나중 대입이 앞의 값을 덮어써 {{e}}만 남습니다. `sheetCount`에는 한 번만 대입했으므로 값이 {{d}}입니다. 대입한 값이 앞의 값에 더해지거나 옆에 쌓이지 않습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int trayCount = {{a}};
+      int sheetCount = {{b}};
+      printf("%d %d\n", trayCount, sheetCount);
+      trayCount = {{c}};
+      sheetCount = {{d}};
+      trayCount = {{e}};
+      printf("%d %d\n", trayCount, sheetCount);
+      return 0;
+  }
+params:
+  a: { int: [10, 29] }
+  b: { int: [30, 49] }
+  c: { int: [50, 69] }
+  d: { int: [70, 89] }
+  e: { int: [100, 199] }
+variants: 8

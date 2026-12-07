@@ -1,0 +1,31 @@
+id: c02-q-copy-value
+type: predict-output
+concepts: [c02.declare, c02.int]
+prompt: |
+  다음 프로그램은 두 상자의 값을 맞바꾸려고 만들었습니다. 이 프로그램의 출력은 무엇입니까?
+explain: |
+  대입은 오른쪽 변수의 값을 복사해 왼쪽 변수에 넣고, 왼쪽 변수에 있던 값은 사라집니다. 첫 대입 `{{x}} = {{y}};` 뒤에는 두 변수에 모두 `{{y}}`의 값이 들어 있고, `{{x}}`의 원래 값은 남아 있지 않습니다. 그래서 둘째 대입 `{{y}} = {{x}};`에서는 같은 값을 다시 넣을 뿐이라 아무것도 바뀌지 않습니다. 두 값을 맞바꾸려면 한쪽 값을 잠시 담아 둘 변수가 하나 더 필요합니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int leftTray = {{a}};
+      int rightTray = {{b}};
+      printf("%d %d\n", leftTray, rightTray);
+      {{x}} = {{y}};
+      {{y}} = {{x}};
+      printf("%d %d\n", leftTray, rightTray);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [50, 99] }
+  x: { pick: [leftTray, rightTray] }
+  y: { pick: [leftTray, rightTray] }
+constraints:
+  - x != y
+variants: 8

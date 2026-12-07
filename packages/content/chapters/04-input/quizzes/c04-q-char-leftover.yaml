@@ -1,0 +1,31 @@
+id: c04-q-char-leftover
+type: predict-output
+concepts: [c04.buffer, c04.format]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  첫째 `scanf`의 `%d`는 첫째 줄의 수를 읽고, 그 뒤의 개행 앞에서 멈춥니다. 그래서 입력 버퍼에는 개행이 맨 앞에 남습니다. 둘째 `scanf`의 `%c`는 공백 문자를 건너뛰지 않으므로 둘째 줄의 글자가 아니라 이 개행을 `mark`에 넣습니다. ASCII에서 개행의 문자 코드는 10이므로 `mark`를 `%d`로 찍으면 10이 나옵니다. 둘째 줄의 글자는 읽히지 않은 채 버퍼에 남습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int sheetCount = 0;
+      char mark = 'x';
+      scanf("%d", &sheetCount);
+      scanf("%c", &mark);
+      printf("%d %d\n", sheetCount, mark);
+      return 0;
+  }
+stdin: "{{a}}\n{{c}}\n"
+params:
+  a: { int: [120, 480] }
+  c: { pick: ['A', 'B', 'C', 'K', 'S'] }
+variants: 8

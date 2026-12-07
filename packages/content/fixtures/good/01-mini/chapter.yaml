@@ -15,7 +15,7 @@ nodes:
     kind: quiz
     title: 기본 퀴즈
     requires: [c01-intro]
-    templateIds: [c01-q-double, c01-q-spec, c01-q-plus, c01-q-concept]
+    templateIds: [c01-q-double, c01-q-spec, c01-q-plus, c01-q-concept, c01-q-echo]
     setSize: 4
   - id: c01-mission
     kind: mission

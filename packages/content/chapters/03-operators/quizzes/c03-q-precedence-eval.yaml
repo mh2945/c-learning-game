@@ -1,0 +1,40 @@
+id: c03-q-precedence-eval
+type: predict-output
+concepts: [c03.precedence, c03.arith]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  괄호가 없으면 `*`, `/`, `%`가 `+`, `-`보다 먼저 묶이고, 우선순위가 같은 연산자끼리는 왼쪽부터 묶입니다. 그래서 세 식은 차례로 다음과 같이 묶입니다.
+
+  ```text
+  (base + (rows * cols)) - gap
+  ((base / rows) * cols) % gap
+  (base - rows) - (cols * gap)
+  ```
+
+  둘째 식의 `base / rows`는 정수 나눗셈이라 몫의 소수점 아래를 버립니다. 변수에 담긴 값을 넣어 계산하면 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int base = {{a}};
+      int rows = {{b}};
+      int cols = {{c}};
+      int gap = {{d}};
+      printf("%d\n", base + rows * cols - gap);
+      printf("%d\n", base / rows * cols % gap);
+      printf("%d\n", base - rows - cols * gap);
+      return 0;
+  }
+params:
+  a: { int: [40, 99] }
+  b: { int: [3, 9] }
+  c: { int: [2, 9] }
+  d: { int: [3, 9] }
+constraints:
+  - a % b != 0
+variants: 8

@@ -14,7 +14,8 @@ export const MIN_CODE_VARIANTS = 6;
 export const MAX_CODE_VARIANTS = 12;
 export const MIN_MCQ_VARIANTS = 2;
 export const MAX_HINTS = 3;
-export const RESERVED_PARAM = 'output';
+/** 자리표시자 `{{output}}`·`{{input}}`이 쓰는 이름이라 매개변수 이름으로 쓸 수 없다. */
+export const RESERVED_PARAMS = ['output', 'input'] as const;
 
 const code = z.string().max(RUN_LIMITS.codeMaxChars);
 const conceptIds = z.array(conceptIdSchema).min(1);
@@ -41,8 +42,12 @@ const paramsSchema = z
     paramSpecSchema,
   )
   .refine((p) => Object.keys(p).length >= 1, { error: '매개변수가 최소 1개 필요합니다' })
-  .refine((p) => !Object.hasOwn(p, RESERVED_PARAM), {
-    error: `매개변수 이름 '${RESERVED_PARAM}'은 예약되어 있어 쓸 수 없습니다`,
+  .superRefine((p, ctx) => {
+    for (const name of RESERVED_PARAMS) {
+      if (Object.hasOwn(p, name)) {
+        ctx.addIssue({ code: 'custom', path: [name], message: `매개변수 이름 '${name}'은 예약되어 있어 쓸 수 없습니다` });
+      }
+    }
   });
 
 const codeTemplateFields = {
@@ -51,6 +56,8 @@ const codeTemplateFields = {
   prompt: z.string(),
   explain: z.string(),
   template: code,
+  /** 변형의 모든 실행에 넣는 입력. 자리표시자를 쓸 수 있고, prompt의 `{{input}}`으로 학습자에게 보인다. */
+  stdin: z.string().optional(),
   params: paramsSchema,
   constraints: z.array(z.string().max(200)).default([]),
   variants: z

@@ -1,0 +1,48 @@
+id: c06-q-for-off-by-one
+type: find-bug
+concepts: [c06.for]
+prompt: |
+  다음 프로그램은 {{s}}번부터 차례로 번호를 매긴 번호표를 정확히 {{n}}장 찍고, 찍은 장수를 출력해야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `for`문은 `offset`을 0부터 1씩 키우며 조건식 `offset <= {{n}}`의 값이 참인 동안 몸통을 실행합니다. `offset`이 0일 때부터 {{n}}일 때까지 모두 참이므로, 몸통은 {{n}}번이 아니라 그보다 한 번 더 실행되어 번호표가 한 장 더 찍힙니다. 0에서 시작해 정확히 {{n}}번 돌려면 조건식에 `<=`가 아니라 `<`를 써야 합니다. 그 줄을 `for (int offset = 0; offset < {{n}}; offset++) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int first = {{s}};
+      int count = 0;
+      printf("번호표:");
+      for (int offset = 0; offset <= {{n}}; offset++) {
+          printf(" %d", first + offset);
+          count++;
+      }
+      printf("\n모두 %d장\n", count);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int first = {{s}};
+      int count = 0;
+      printf("번호표:");
+      for (int offset = 0; offset < {{n}}; offset++) {
+          printf(" %d", first + offset);
+          count++;
+      }
+      printf("\n모두 %d장\n", count);
+      return 0;
+  }
+# 버그 코드는 n + 1바퀴(많아야 7바퀴), 수정본은 n바퀴 돌고 끝난다.
+params:
+  s: { int: [10, 40] }
+  n: { int: [3, 6] }
+variants: 8

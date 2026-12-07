@@ -1,0 +1,49 @@
+id: c02-m-profile
+concepts: [c02.declare, c02.int]
+title: 견습생 명부
+prompt: |
+  공방 명부에 견습생 한 명의 기록을 올리려고 합니다. 아래와 똑같은 다섯 줄을 출력하는 프로그램을 완성하십시오.
+
+  ```text
+  [견습생 명부]
+  번호: 7
+  나이: 16
+  식자 연습: 120줄
+  식자 연습: 185줄
+  ```
+
+  - 시작 코드는 첫째 줄을 이미 찍습니다.
+  - `int` 변수 세 개를 선언하면서 번호 7, 나이 16, 식자 연습 줄 수 120으로 초기화하십시오. 둘째 줄부터 넷째 줄까지는 `%d`로 이 변수들의 값을 찍습니다.
+  - 넷째 줄을 찍은 다음, 식자 연습 줄 수를 담은 변수에 185를 대입하십시오. 그리고 같은 변수를 한 번 더 찍어 다섯째 줄을 만듭니다.
+  - 각 줄이 끝날 때마다 줄을 바꿉니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("[견습생 명부]\n");
+      // 여기에 코드를 작성하십시오
+
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("[견습생 명부]\n");
+      int apprenticeNo = 7;
+      int age = 16;
+      int practiceLines = 120;
+      printf("번호: %d\n", apprenticeNo);
+      printf("나이: %d\n", age);
+      printf("식자 연습: %d줄\n", practiceLines);
+      practiceLines = 185;
+      printf("식자 연습: %d줄\n", practiceLines);
+      return 0;
+  }
+hints:
+  - '변수는 `int 이름 = 값;` 꼴로 선언하면서 초기화합니다. 이름은 `apprenticeNo`, `age`처럼 무엇을 담는지 알아볼 수 있게 지으십시오.'
+  - '큰따옴표 안의 `%d` 자리에는 쉼표 뒤에 적은 변수의 값이 찍힙니다. 예를 들어 `printf("잉크: %d통\n", inkCount);`는 `inkCount`에 든 값을 찍습니다. `%d` 앞뒤의 `번호: `나 `줄` 같은 글자도 큰따옴표 안에 함께 적습니다.'
+  - '이미 선언한 변수에 새 값을 넣을 때는 앞에 `int`를 붙이지 않습니다. `int`를 다시 붙이면 같은 이름을 두 번 선언한 것이 되어 컴파일 오류가 납니다. 대입한 다음, 넷째 줄을 찍은 것과 같은 `printf`를 한 번 더 부르면 새 값이 찍힙니다.'
+tests:
+  - expected: "[견습생 명부]\n번호: 7\n나이: 16\n식자 연습: 120줄\n식자 연습: 185줄\n"
+    visible: true

@@ -1,0 +1,52 @@
+id: c03-q-int-avg-bug
+type: find-bug
+concepts: [c03.int-div]
+prompt: |
+  다음 프로그램은 이틀씩 묶은 평균 쪽수를 소수 첫째 자리까지 아래와 같이 출력해야 하는데, 한 줄이 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  두 `int` 변수를 더한 값도 `int`입니다. 이것을 정수 상수 2로 나누면 정수 나눗셈이 되어 몫의 소수점 아래 .5가 버려집니다. 그 결과를 `double` 변수에 담아도 이미 버린 소수점 아래는 돌아오지 않으므로 `.0`으로 찍힙니다. 실수 상수 2.0으로 나누면 피연산자 하나가 `double`이 되어 소수점 아래까지 계산합니다. 그 줄의 `2`를 `2.0`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int mondayPages = {{a}};
+      int tuesdayPages = {{b}};
+      int wednesdayPages = {{c}};
+      double firstAvg = (mondayPages + tuesdayPages) / 2{{s1}};
+      double secondAvg = (tuesdayPages + wednesdayPages) / 2{{s2}};
+      printf("월화 평균 %.1f쪽\n", firstAvg);
+      printf("화수 평균 %.1f쪽\n", secondAvg);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int mondayPages = {{a}};
+      int tuesdayPages = {{b}};
+      int wednesdayPages = {{c}};
+      double firstAvg = (mondayPages + tuesdayPages) / 2.0;
+      double secondAvg = (tuesdayPages + wednesdayPages) / 2.0;
+      printf("월화 평균 %.1f쪽\n", firstAvg);
+      printf("화수 평균 %.1f쪽\n", secondAvg);
+      return 0;
+  }
+params:
+  s1: { pick: ['.0', ''] }
+  s2: { pick: ['.0', ''] }
+  a: { int: [20, 99] }
+  b: { int: [20, 99] }
+  c: { int: [20, 99] }
+constraints:
+  - (s1 == '') + (s2 == '') == 1
+  - s1 != '' || (a + b) % 2 == 1
+  - s2 != '' || (b + c) % 2 == 1
+variants: 8

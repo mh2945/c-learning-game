@@ -1,0 +1,37 @@
+id: c04-q-space-fill
+type: fill-blank
+concepts: [c04.buffer]
+prompt: |
+  다음 입력을 받아 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  입력:
+
+  ```text
+  {{input}}
+  ```
+
+  출력:
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  첫째 `scanf`의 `%d`가 수를 읽고 나면 입력 버퍼의 맨 앞에는 첫째 줄 끝의 개행이 남습니다. `%c`는 공백 문자를 건너뛰지 않으므로 `"%c"`로 읽으면 `grade`에 이 개행이 들어갑니다. `"%c "`도 마찬가지입니다. 서식 끝의 공백은 `%c`가 개행을 읽은 다음에야 공백 문자를 건너뛰므로 이미 늦습니다. `" %c"`처럼 `%c` 앞에 공백을 두어야 개행을 먼저 건너뛰고 둘째 줄의 글자를 읽습니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int qty = 0;
+      char grade = 'x';
+      scanf("%d", &qty);
+      scanf(____, &grade);
+      printf("%d개 %c등급\n", qty, grade);
+      return 0;
+  }
+stdin: "{{a}}\n{{c}}\n"
+params:
+  a: { int: [3, 80] }
+  c: { pick: ['A', 'B', 'C', 'D', 'S'] }
+options: ['" %c"', '"%c"', '"%c "']
+answer: 0
+variants: 8

@@ -1,0 +1,35 @@
+id: c03-q-bit-and-or
+type: predict-output
+concepts: [c03.bitwise]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  16진수 한 자리는 4비트이므로 두 값을 자리마다 2진수로 바꿔 같은 자리의 비트끼리 계산합니다. `&`는 두 비트가 모두 1인 자리만, `|`는 하나라도 1인 자리를, `^`는 두 비트가 다른 자리를 1로 만듭니다.
+
+  ```text
+  0x{{a:hex}} = {{a:bin}}
+  0x{{b:hex}} = {{b:bin}}
+  ```
+
+  `%x`는 결과를 16진수로 찍되 앞자리 0은 찍지 않습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int left = 0x{{a:hex}}u;
+      unsigned int right = 0x{{b:hex}}u;
+      printf("%x\n", left & right);
+      printf("%x\n", left | right);
+      printf("%x\n", left ^ right);
+      return 0;
+  }
+params:
+  a: { int: [128, 255] }
+  b: { int: [128, 255] }
+constraints:
+  - a != b
+variants: 8

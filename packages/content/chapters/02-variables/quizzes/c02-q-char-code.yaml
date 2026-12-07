@@ -1,0 +1,25 @@
+id: c02-q-char-code
+type: predict-output
+concepts: [c02.char, c02.format]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까? ASCII 코드에서 `'A'`는 65, `'a'`는 97, `'0'`은 48이고, 알파벳과 숫자 문자는 순서대로 1씩 커집니다.
+explain: |
+  `%c`는 `char` 값을 문자로, `%d`는 그 문자의 코드를 10진수로 찍습니다. 한 줄에서 같은 변수를 두 서식 지정자에 한 번씩 넘겼으므로 문자와 코드가 나란히 찍힙니다. 대문자는 `'A'`(65)부터, 소문자는 `'a'`(97)부터 알파벳 순서대로 1씩 커지므로 첫 글자와의 거리만큼 더해 코드를 구합니다. 숫자 문자도 `'0'`(48)부터 1씩 커지므로 `'{{dg}}'`의 코드는 수 {{dg}} 자체가 아니라 48 + {{dg}}입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char mark = '{{ch}}';
+      char digit = '{{dg}}';
+      printf("%c %d\n", mark, mark);
+      printf("%c %d\n", digit, digit);
+      return 0;
+  }
+params:
+  ch: { pick: [C, F, K, R, W, b, e, m, t, y] }
+  dg: { int: [1, 9] }
+variants: 8
