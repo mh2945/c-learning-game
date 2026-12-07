@@ -11,7 +11,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 1 | C의 세계로 | 프로그램 구조, `printf`, 주석, 2진수·16진수, 비트·바이트 | M3 완성 |
 | 2 | 변수 | 선언·초기화, `int/char/float/double`, 서식 지정자 | M5 완성 |
 | 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 완성 |
-| 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 |
+| 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 완성 |
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 |
 | 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 |
 
@@ -197,3 +197,58 @@ flowchart TD
 - 기본 공격 문항 풀: 세 퀴즈 노드의 템플릿 24개 전부
 - 필살기 미션 `c03-m-boss-checksum`(보스 전용, 어느 미션 노드도 쓰지 않는다): `unsigned int` 번호 다섯 개의 합, 5로 나눈 몫과 나머지, `^=`로 겹친 XOR 검사합, 검사합을 8칸 민 값과 합의 아래 8비트를 각각 괄호로 묶어 `|`로 합친 봉인 값을 `%u`와 `0x%x`로 찍는다
 - 보상: 칭호 "셈의 장인"(외형 없음)
+
+## 4장 입력 받기 (`c04`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c04.scanf` | scanf로 입력 받기 |
+| `c04.format` | 입력 서식 |
+| `c04.address` | 주소 연산자 & |
+| `c04.buffer` | 입력 버퍼 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c03-boss-node<br/>3장 보스: 주판알 도깨비"] --> L1["c04-lesson-scanf<br/>레슨: scanf로 입력 받기"]
+  L1 --> Q1["c04-quiz-scanf<br/>퀴즈: 입력 연습"]
+  Q1 --> M1["c04-mission-order-total<br/>미션: 주문 합계"]
+  Q1 --> L2["c04-lesson-buffer<br/>레슨: 입력 버퍼"]
+  L2 --> Q2["c04-quiz-buffer<br/>퀴즈: 버퍼 연습"]
+  Q2 --> M2["c04-mission-grade-card<br/>미션: 등급 카드"]
+  M1 --> B["c04-boss-node<br/>보스: 개행 유령"]
+  M2 --> B
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c04-lesson-scanf` | 레슨 | `c03-boss-node` | `lessons/01-scanf.md`: `scanf`와 주소 연산자 `&`(`&` 누락은 미정의 동작, ` ```text `로만), `%d %c %f %lf`(`scanf`에서 `float`는 `%f`, `double`은 `%lf`, `printf`에서는 둘 다 `%f`), 여러 값을 한 번에 읽기와 서식 안의 `:`, 이 게임의 입력(미리 넣는 입력, 안내 문구 없음, 레슨 예제는 입력 없이 실행되어 초깃값이 찍힘) |
+| `c04-quiz-scanf` | 퀴즈 (5문항 세트) | `c04-lesson-scanf` | 템플릿 8개: `c04-q-ampersand`, `c04-q-lf-vs-f`, `c04-q-read-sum`, `c04-q-read-order`, `c04-q-read-double`, `c04-q-separator-fill`, `c04-q-wrong-target`, `c04-q-separator-bug` |
+| `c04-mission-order-total` | 미션 | `c04-quiz-scanf` | `c04-m-order-total`: 수량(`int`)과 단가(`double`)를 `%d`·`%lf`로 읽어 수량, 단가, 합계를 찍기(단가와 합계는 `%.2f`) |
+| `c04-lesson-buffer` | 레슨 | `c04-quiz-scanf` | `lessons/02-buffer.md`: 입력 버퍼, 공백 문자를 건너뛰는 `%d`·`%f`·`%lf`와 건너뛰지 않는 `%c`, `" %c"`, 서식 안의 공백과 일반 문자, 반환값(값을 넣은 개수, 첫 값 전에 입력이 끝나면 `EOF`) |
+| `c04-quiz-buffer` | 퀴즈 (5문항 세트) | `c04-lesson-buffer` | 템플릿 8개: `c04-q-whitespace-skip`, `c04-q-return-value`, `c04-q-char-leftover`, `c04-q-space-percent-c`, `c04-q-scanf-count`, `c04-q-space-fill`, `c04-q-leftover-bug`, `c04-q-missing-spec-bug` |
+| `c04-mission-grade-card` | 미션 | `c04-quiz-buffer` | `c04-m-grade-card`: 세 줄로 들어온 번호, 등급 글자, 점수를 읽어 카드 세 줄을 찍기. 등급은 `" %c"`로 읽어야 빈 줄과 공백이 섞인 입력도 통과한다 |
+| `c04-boss-node` | 보스 | `c04-mission-order-total`, `c04-mission-grade-card` | `c04-boss`: 아래 "보스" 참고 |
+
+두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다. 코드형 문항은 모두 입력(stdin)을 넣어 실행하고, 그 입력을 문제의 입력 상자로 보여 준다. 4장 미션은 모두 입력을 받으므로 테스트를 3개 이상(공개 1개, 숨김 2개 이상) 둔다.
+
+### 개념 → 문항 템플릿 매핑
+
+템플릿 하나가 개념 여러 개를 가질 수 있으므로 같은 템플릿이 여러 줄에 나온다.
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c04.scanf` | `c04-q-ampersand` (객관식), `c04-q-read-sum` (출력 예측), `c04-q-read-order` (출력 예측), `c04-q-read-double` (출력 예측), `c04-q-wrong-target` (버그 찾기), `c04-q-return-value` (객관식), `c04-q-scanf-count` (출력 예측), `c04-q-missing-spec-bug` (버그 찾기) | 8 | `c04-m-order-total`, `c04-m-grade-card`, `c04-m-boss-ticket` |
+| `c04.format` | `c04-q-lf-vs-f` (객관식), `c04-q-read-order` (출력 예측), `c04-q-read-double` (출력 예측), `c04-q-separator-fill` (빈칸 채우기), `c04-q-separator-bug` (버그 찾기), `c04-q-char-leftover` (출력 예측), `c04-q-scanf-count` (출력 예측), `c04-q-missing-spec-bug` (버그 찾기) | 8 | `c04-m-order-total`, `c04-m-grade-card`, `c04-m-boss-ticket` |
+| `c04.address` | `c04-q-ampersand` (객관식), `c04-q-read-order` (출력 예측), `c04-q-wrong-target` (버그 찾기) | 3 | `c04-m-order-total`, `c04-m-boss-ticket` |
+| `c04.buffer` | `c04-q-whitespace-skip` (객관식), `c04-q-char-leftover` (출력 예측), `c04-q-space-percent-c` (출력 예측), `c04-q-space-fill` (빈칸 채우기), `c04-q-leftover-bug` (버그 찾기) | 5 | `c04-m-grade-card`, `c04-m-boss-ticket` |
+
+### 보스
+
+- `c04-boss` 개행 유령: hp 110, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
+- 필살기 미션 `c04-m-boss-ticket`(보스 전용, 어느 미션 노드도 쓰지 않는다): `시:분` 꼴의 입장 시각을 `"%d:%d"`로, 좌석 글자를 `" %c"`로, 요금을 `%lf`로 읽어 입장권 세 줄을 찍는다. 숨김 테스트에는 값 앞의 공백과 줄 사이의 빈 줄이 섞여 있다
+- 보상: 칭호 "버퍼 청소부"(외형 없음)

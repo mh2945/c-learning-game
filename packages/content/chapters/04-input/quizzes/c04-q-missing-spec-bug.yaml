@@ -1,0 +1,48 @@
+id: c04-q-missing-spec-bug
+type: find-bug
+concepts: [c04.format, c04.scanf]
+prompt: |
+  다음 프로그램은 한 줄로 들어온 활자판의 가로 칸 수와 세로 칸 수를 읽어 아래와 같이 출력해야 합니다. 그런데 세로 칸 수가 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  입력:
+
+  ```text
+  {{input}}
+  ```
+
+  기대 출력:
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `scanf`는 서식 문자열의 서식 지정자 하나마다 값 하나를 읽습니다. 이 줄의 서식에는 `%d`가 하나뿐이라 가로 칸 수만 읽어 `plateCols`에 넣고 끝납니다. 서식 지정자보다 주소가 많으면 남는 `&plateRows`는 계산만 되고 쓰이지 않으므로 `plateRows`는 초깃값 0으로 남습니다. 이 게임의 컴파일러는 남는 인자가 있다고 경고를 내지만, 경고만으로는 실행이 막히지 않습니다. 서식을 `"%d %d"`로 고쳐 서식 지정자와 주소의 수를 맞추면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int plateCols = 0;
+      int plateRows = 0;
+      scanf("%d", &plateCols, &plateRows);
+      printf("가로 %d칸, 세로 %d칸\n", plateCols, plateRows);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int plateCols = 0;
+      int plateRows = 0;
+      scanf("%d %d", &plateCols, &plateRows);
+      printf("가로 %d칸, 세로 %d칸\n", plateCols, plateRows);
+      return 0;
+  }
+stdin: "{{a}} {{b}}\n"
+params:
+  a: { int: [4, 40] }
+  b: { int: [2, 30] }
+variants: 8

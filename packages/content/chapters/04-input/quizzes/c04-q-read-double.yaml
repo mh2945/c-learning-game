@@ -1,0 +1,31 @@
+id: c04-q-read-double
+type: predict-output
+concepts: [c04.format, c04.scanf]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  `%lf`는 입력한 실수를 `double` 변수 `inkLiter`에 읽습니다. 입력한 수(`{{w}}.{{f}}`)가 소수 셋째 자리까지 있으므로, 두 배 한 값도 소수 셋째 자리까지 있습니다. `%.2f`는 소수 둘째 자리까지 찍고 그 아래 자리는 반올림하므로, 셋째 자리를 보고 둘째 자리를 정합니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      double inkLiter = 0.0;
+      scanf("%lf", &inkLiter);
+      printf("두 병: %.2f\n", inkLiter * 2);
+      return 0;
+  }
+stdin: "{{w}}.{{f}}\n"
+params:
+  w: { int: [1, 40] }
+  f: { int: [101, 999] }
+# 두 배 한 값의 소수 셋째 자리는 f의 끝자리의 두 배이므로 5가 되지 않는다(D19). 0도 빼서 반올림이 언제나 보이게 한다.
+constraints: ['f % 5 != 0']
+variants: 8
