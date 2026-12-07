@@ -3,6 +3,7 @@ import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
+import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, compileFailure, okResponse, runResult } from '../../test/fake-runner.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
@@ -353,6 +354,25 @@ describe('MissionScreen', () => {
       expect(button(name)).toHaveAttribute('aria-disabled', 'true');
       expect(button(name)).toHaveAccessibleDescription(UNAVAILABLE);
     }
+  });
+
+  it('keeps focus on 다시 시도 while the compiler loads again, then moves it to 실행하기', async () => {
+    const runner = new FakeRunner();
+    runner.setHealth({ ok: false, compiler: null });
+    const { user } = renderMission({ runner });
+    expect(await screen.findByText(UNAVAILABLE)).toBeInTheDocument();
+
+    let ready: (() => void) | undefined;
+    vi.spyOn(runner, 'health').mockReturnValueOnce(
+      new Promise((resolve) => {
+        ready = () => resolve({ ok: true, compiler: 'clang' });
+      }),
+    );
+    await user.click(button(COMPILER_TEXT.retry));
+    expect(button(COMPILER_TEXT.retry)).toHaveFocus();
+    expect(button(COMPILER_TEXT.retry)).toHaveAttribute('aria-disabled', 'true');
+    await act(async () => ready?.());
+    expect(button(RUN)).toHaveFocus();
   });
 
   it('keeps the buttons disabled while the compiler loads', () => {

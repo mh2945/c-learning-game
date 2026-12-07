@@ -157,17 +157,6 @@
   box-shadow: 0 0 0 var(--brass);
 }
 
-/* An aria-disabled run button looks like a disabled one (frames.css .btn[disabled]). */
-.mission-editor__actions .btn[aria-disabled='true'],
-.run-input__actions .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
-}
-
 .mission-editor__reasons {
   display: grid;
   gap: var(--s-1);
@@ -509,26 +498,14 @@
   white-space: nowrap;
   border: var(--bw) dashed var(--locked);
 }
-.mission-seal[data-stamped='true'] .mission-seal__stamp {
-  color: var(--paper-hi);
-  background-color: var(--seal);
+/* Stamped, it is a seal impression (frames.css .seal-mark) with a thinner ring for its size. It is
+   pressed down only when this visit earns it; a seal earned before is simply there. */
+.mission-seal__stamp.seal-mark {
+  --seal-ring: 4px;
   border: 0;
-  box-shadow: inset 0 0 0 4px var(--seal), inset 0 0 0 6px var(--paper-hi);
 }
-/* Pressed down in three steps when this visit earns it (none when motion is reduced: 0ms). */
-.mission-seal__stamp[data-fresh='true'] {
-  animation: mission-stamp var(--dur-base) var(--ease-stamp) both;
-}
-
-@keyframes mission-stamp {
-  from {
-    opacity: 0;
-    transform: scale(2);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.mission-seal__stamp.seal-mark:not([data-fresh='true']) {
+  animation: none;
 }
 
 .mission-seal__text {

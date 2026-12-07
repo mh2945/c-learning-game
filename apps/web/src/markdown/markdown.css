@@ -112,17 +112,6 @@
   gap: var(--s-2) var(--s-3);
 }
 
-/* The aria-disabled run button looks like a disabled one (frames.css .btn[disabled]); two classes,
-   since this file loads before frames.css and must beat its :hover and :active. */
-.md-example__run .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
-}
-
 .md-example__reason {
   margin: 0;
   font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);

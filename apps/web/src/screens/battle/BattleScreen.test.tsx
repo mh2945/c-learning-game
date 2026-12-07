@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
+import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, okResponse } from '../../test/fake-runner.ts';
 import { makeTestBundle } from '../../test/fixture-bundle.ts';
@@ -468,6 +469,18 @@ describe('BattleScreen', () => {
     expect(screen.queryByRole('textbox', { name: 'main.c' })).not.toBeInTheDocument();
     await user.click(button(ATTACK));
     expect(question()).toBeInTheDocument();
+  });
+
+  it('keeps focus on 다시 시도 while the compiler loads again', async () => {
+    const runner = new FakeRunner();
+    runner.setHealth({ ok: false, compiler: null });
+    const { user } = renderBattle({ runner });
+    await waitFor(() => expect(screen.getByText(NO_COMPILER)).toBeInTheDocument());
+
+    runner.setHealth('never');
+    await user.click(button(COMPILER_TEXT.retry));
+    expect(button(COMPILER_TEXT.retry)).toHaveFocus();
+    expect(button(COMPILER_TEXT.retry)).toHaveAccessibleDescription(COMPILER_TEXT.loading);
   });
 
   it('shows the locked notice for a boss that is not open yet', () => {

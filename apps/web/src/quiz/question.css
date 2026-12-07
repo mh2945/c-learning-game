@@ -262,16 +262,6 @@
   gap: var(--s-2) var(--s-3);
 }
 
-/* The aria-disabled confirm button looks like a disabled one (frames.css .btn[disabled]). */
-.question__actions .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
-}
-
 /* The explanation box. Before the answer only its live line is there, empty; the negative margin
    takes back the grid gap that empty line would add under the answer area. */
 .question__feedback {

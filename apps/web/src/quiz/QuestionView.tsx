@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { ReasonButton } from '../app/ReasonButton.tsx';
 import { MarkdownView } from '../markdown/MarkdownView.tsx';
 import { displayOptions, showWhitespace, variantOf, type DisplayOption } from './variant.ts';
 import './question.css';
@@ -237,16 +238,15 @@ function LinePicker({ code, bugLine, locked, onAnswer }: LinePickerProps) {
       </div>
       <div className="question__actions">
         {/* aria-disabled while no line is chosen: the button keeps focus and says why beside it. */}
-        <button
-          type="button"
+        <ReasonButton
+          label="이 줄이 틀렸습니다"
           className="btn btn--seal"
+          reasons={inert ? [reasonId] : []}
           disabled={locked}
-          aria-disabled={inert && !locked ? true : undefined}
-          aria-describedby={inert && !locked ? reasonId : undefined}
-          onClick={inert || locked ? undefined : () => onAnswer(chosen)}
-        >
-          이 줄이 틀렸습니다
-        </button>
+          onClick={() => {
+            if (chosen !== null) onAnswer(chosen);
+          }}
+        />
         {inert && !locked && (
           <p id={reasonId} className="question__reason">
             {PICK_LINE_FIRST}

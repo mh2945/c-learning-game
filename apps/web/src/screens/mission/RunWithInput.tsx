@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { ReasonButton } from '../../app/ReasonButton.tsx';
 import './mission.css';
 
 const FEED_NOTICE =
@@ -24,7 +25,6 @@ export function RunWithInput({ stdin, onStdinChange, onRun, blockedBy, inputProb
   const fieldId = useId();
   const noticeId = useId();
   const reasons = inputProblem === null ? blockedBy : [...blockedBy, problemId];
-  const inert = reasons.length > 0;
   return (
     <div className="plate run-input">
       <label htmlFor={fieldId} className="run-input__label">
@@ -53,16 +53,7 @@ export function RunWithInput({ stdin, onStdinChange, onRun, blockedBy, inputProb
         <p>{LIMITS_NOTICE}</p>
       </div>
       <div className="run-input__actions">
-        {/* aria-disabled rather than disabled: a disabled button drops the focus of whoever pressed it. */}
-        <button
-          type="button"
-          className="btn"
-          aria-disabled={inert ? true : undefined}
-          aria-describedby={inert ? reasons.join(' ') : undefined}
-          onClick={inert ? undefined : onRun}
-        >
-          내 입력으로 실행
-        </button>
+        <ReasonButton label="내 입력으로 실행" className="btn" reasons={reasons} onClick={onRun} />
       </div>
     </div>
   );

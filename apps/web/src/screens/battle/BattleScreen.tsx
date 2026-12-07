@@ -18,6 +18,7 @@ import { STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from '../../battl
 import { useBattle } from '../../battle/useBattle.ts';
 import { paintWorkshop } from '../../battle/workshop-bg.ts';
 import { actorFromSprite, drawActorPixels, packColor, type PixelActor } from '../../fx/actor.ts';
+import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import type { Frame } from '../../fx/pixelfx.ts';
 import type { FxHandle } from '../../fx/stage.ts';
 import { usePixelStage } from '../../fx/usePixelStage.ts';
@@ -120,7 +121,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const playerName = useGame((s) => s.save?.player.name) ?? '';
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
   const mastery = useGame((s) => s.save?.progress.mastery);
-  const { state: compiler, runner, retry, noteResponse } = useCompiler();
+  const { state: compiler, runner, noteResponse } = useCompiler();
   const run = useRun(runner, noteResponse);
 
   const [code, setCode] = useState(mission.starter);
@@ -318,7 +319,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         mission={mission}
         code={code}
         onCodeChange={setCode}
-        diagnostics={missed?.compile.diagnostics ?? []}
+        diagnostics={missed?.compile.diagnostics ?? NO_DIAGNOSTICS}
         fontPx={prefs.editorFontPx}
         compilerReason={runDisabledReason(compiler)}
         running={running}
@@ -331,14 +332,13 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   } else {
     panel = (
       <ActionPanel
-          focus={state.focus}
-          finisherCost={state.config.finisherCost}
-          hitDamage={state.config.hitDamage}
-          finisherDamage={state.config.finisherDamage}
-          focusPerHit={state.config.focusPerHit}
-          compilerReason={compilerReason}
-          onRetryCompiler={compiler.status === 'failed' ? retry : null}
-          locked={locked}
+        focus={state.focus}
+        finisherCost={state.config.finisherCost}
+        hitDamage={state.config.hitDamage}
+        finisherDamage={state.config.finisherDamage}
+        focusPerHit={state.config.focusPerHit}
+        compilerReason={compilerReason}
+        locked={locked}
         onAttack={battle.attack}
         onFinisher={battle.finisher}
       />

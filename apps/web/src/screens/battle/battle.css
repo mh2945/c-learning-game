@@ -402,16 +402,6 @@
   color: var(--ink-soft);
 }
 
-/* An action that cannot act now looks like a disabled sort (frames.css .btn[disabled]); it stays focusable. */
-.battle-side .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
-}
-
 /* Why: in seal on the paper, each reason on its own line. */
 .battle-actions__reasons {
   display: grid;

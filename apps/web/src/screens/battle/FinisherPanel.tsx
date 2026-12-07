@@ -1,8 +1,8 @@
 import type { Diagnostic, Mission } from '@clg/core';
 import { useEffect, useId, useRef } from 'react';
+import { ReasonButton } from '../../app/ReasonButton.tsx';
 import { CodeEditor } from '../../editor/CodeEditor.tsx';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
-import { ReasonButton } from './ActionPanel.tsx';
 
 const RUN_BUSY = '시전이 끝나면 다시 누를 수 있습니다.';
 

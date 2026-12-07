@@ -1,7 +1,22 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import type { Options } from 'react-markdown';
 import { describe, expect, it, vi } from 'vitest';
 import { MarkdownView } from './MarkdownView.tsx';
+
+// react-markdown as it is, counting the times it parses a source.
+const markdownParses = vi.hoisted(() => ({ count: 0 }));
+vi.mock('react-markdown', async (importOriginal) => {
+  const actual: { default: (options: Readonly<Options>) => ReactElement } = await importOriginal();
+  return {
+    ...actual,
+    default: (options: Readonly<Options>) => {
+      markdownParses.count++;
+      return actual.default(options);
+    },
+  };
+});
 
 const RUN = /^직접 실행해 보기/;
 const HELLO = '#include <stdio.h>\nint main(void) {\n  printf("hi\\n");\n  return 0;\n}';
@@ -10,6 +25,22 @@ const BYE = 'int main(void) {\n  return 1;\n}';
 const fence = (lang: string, code: string): string => '```' + lang + '\n' + code + '\n```';
 
 describe('MarkdownView', () => {
+  it('does not parse the lesson again when the screen around it re-renders with the same props', () => {
+    const onRunCode = (): void => {};
+    function Screen({ tick }: { tick: number }) {
+      return (
+        <>
+          <p>{tick}</p>
+          <MarkdownView source={fence('c', HELLO)} onRunCode={onRunCode} runDisabledReason={null} />
+        </>
+      );
+    }
+    const { rerender } = render(<Screen tick={1} />);
+    const parses = markdownParses.count;
+    rerender(<Screen tick={2} />);
+    expect(markdownParses.count).toBe(parses);
+  });
+
   it('drops inline HTML and keeps the text around it', () => {
     const { container } = render(<MarkdownView source="a <b>x</b> c" />);
     expect(container.querySelector('b')).toBeNull();

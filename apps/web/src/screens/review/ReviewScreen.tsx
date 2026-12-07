@@ -98,7 +98,7 @@ function PanelToMap({ describedBy, onMap }: { describedBy?: string; onMap(): voi
   }, []);
 
   return (
-    <div className="review-page__actions">
+    <div className="page-way-on">
       <button
         ref={ref}
         type="button"
@@ -200,7 +200,7 @@ function DailyReview({ save }: { save: SaveData }) {
                 onNext={onNext}
               />
             )}
-            {phase.kind === 'done' && <h2 className="review-page__seal">완료</h2>}
+            {phase.kind === 'done' && <h2 className="seal-mark seal-mark--result">완료</h2>}
             {/* Always here (empty until the quest is done), so the streak line is heard when it comes. */}
             <p className="review-page__news" aria-live="polite">
               {finish !== null && (

@@ -270,8 +270,10 @@ describe('CompilerBand', () => {
     expect(screen.getByText(COMPILER_TEXT.failedDetail)).toBeInTheDocument();
     expect(health).toHaveBeenCalledTimes(1);
 
+    // It stays put, pressed and focused, while the compiler loads again (and fails again here).
     await user.click(screen.getByRole('button', { name: COMPILER_TEXT.retry }));
     expect(health).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: COMPILER_TEXT.retry })).toHaveFocus();
   });
 
   it('announces every compiler state through one live region that stays mounted', async () => {

@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { COMPILER_TEXT, useCompiler, type CompilerState } from '../../runner/CompilerProvider.tsx';
+import { CompilerRetry } from '../../runner/CompilerRetry.tsx';
 
 const CELLS = Array.from({ length: 16 }, (_, i) => i);
 
@@ -15,12 +16,14 @@ const MESSAGE: Record<CompilerState['status'], { head: string; detail: string | 
  * Loading lights the cells one after another once, then holds them still (there is no progress to
  * show; still from the start when motion is reduced), ready fills them in verdigris, failed turns the
  * strip seal red and offers a retry.
- * The message is one live region that stays mounted, so screen readers hear each change.
+ * The message is one live region that stays mounted, so screen readers hear each change. A retry that
+ * ends ready hands its focus to the message, which then says so.
  * `children` go at the right-hand end of the strip.
  */
 export function CompilerBand({ children }: { children?: ReactNode }) {
-  const { state, retry } = useCompiler();
+  const { state } = useCompiler();
   const still = useReducedMotion();
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const { head, detail } = MESSAGE[state.status];
 
   return (
@@ -30,7 +33,14 @@ export function CompilerBand({ children }: { children?: ReactNode }) {
           <i key={i} style={{ animationDelay: `${i * 100}ms` }} />
         ))}
       </span>
-      <p className="compiler-band__message" role="status" aria-live="polite" aria-atomic="true">
+      <p
+        ref={messageRef}
+        className="compiler-band__message"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        tabIndex={-1}
+      >
         {state.status === 'failed' && <span aria-hidden="true">■ </span>}
         <strong className="compiler-band__head">{head}</strong>
         {detail !== null && (
@@ -40,11 +50,7 @@ export function CompilerBand({ children }: { children?: ReactNode }) {
           </>
         )}
       </p>
-      {state.status === 'failed' && (
-        <button type="button" className="btn" onClick={retry}>
-          {COMPILER_TEXT.retry}
-        </button>
-      )}
+      <CompilerRetry readyFocus={messageRef} />
       {children}
     </div>
   );
