@@ -1,0 +1,27 @@
+id: c05-q-if-branch
+type: predict-output
+concepts: [c05.if, c05.else, c05.compare]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `stock`은 {{a}}, `order`는 {{b}}입니다. 조건 `stock >= order`는 재고가 주문 수보다 크거나 같으면 참(1), 작으면 거짓(0)입니다. 참이면 `if` 쪽 블록만, 거짓이면 `else` 쪽 블록만 실행되고, 두 블록이 함께 실행되는 일은 없습니다. 두 값이 같을 때도 `>=`는 참입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int stock = {{a}};
+      int order = {{b}};
+      if (stock >= order) {
+          printf("출고 %d벌, 남은 재고 %d벌\n", order, stock - order);
+      } else {
+          printf("재고 %d벌, %d벌 모자랍니다\n", stock, order - stock);
+      }
+      return 0;
+  }
+params:
+  a: { int: [12, 30] }
+  b: { pick: [12, 15, 18, 20, 24, 28] }
+variants: 8

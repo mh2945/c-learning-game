@@ -1,0 +1,31 @@
+id: c05-q-grade-chain
+type: predict-output
+concepts: [c05.else, c05.compare]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `else if` 사슬은 위에서부터 조건을 검사해 처음으로 참인 갈래 하나만 실행합니다. 점수 {{s}}점을 `score >= 90`, `score >= 80`, `score >= 70` 순서로 견주어, 처음 맞는 기준의 등급 글자를 `grade`에 넣습니다. 어느 기준에도 못 미치면 마지막 `else`가 `D`를 넣습니다. `>=`는 기준과 같은 점수도 참으로 보므로, 기준과 같은 점수는 그 기준의 등급을 받습니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int score = {{s}};
+      char grade = '-';
+      if (score >= 90) {
+          grade = 'A';
+      } else if (score >= 80) {
+          grade = 'B';
+      } else if (score >= 70) {
+          grade = 'C';
+      } else {
+          grade = 'D';
+      }
+      printf("%d점: %c등급\n", score, grade);
+      return 0;
+  }
+params:
+  s: { pick: [90, 89, 80, 79, 70, 69, 95, 52] }
+variants: 8

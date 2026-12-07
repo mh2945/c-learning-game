@@ -1,0 +1,44 @@
+id: c05-q-assign-in-if
+type: find-bug
+concepts: [c05.if, c05.compare]
+prompt: |
+  다음 프로그램은 판 번호가 {{k}}번일 때만 `검사 대상`을 찍고, 다른 번호이면 `통과`를 찍어야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `if (plateNo = {{k}})`의 조건은 비교가 아니라 대입입니다. 이 조건은 먼저 `plateNo`에 오른쪽 값을 넣고, 대입식의 값, 곧 방금 넣은 값으로 참과 거짓을 가립니다. 그 값({{k}})이 0이 아니므로 조건은 `plateNo`가 원래 몇이었든 언제나 참입니다. 그래서 버그 코드는 `plateNo`의 값을 바꿔 놓은 채 `{{k}}번 판: 검사 대상`을 찍습니다. 이 게임의 컴파일러는 이 줄에 경고를 내지만, 경고만으로는 실행이 막히지 않습니다. 같은지 비교하는 연산자는 `==`이므로 그 줄을 `if (plateNo == {{k}}) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int plateNo = {{a}};
+      if (plateNo = {{k}}) {
+          printf("%d번 판: 검사 대상\n", plateNo);
+      } else {
+          printf("%d번 판: 통과\n", plateNo);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int plateNo = {{a}};
+      if (plateNo == {{k}}) {
+          printf("%d번 판: 검사 대상\n", plateNo);
+      } else {
+          printf("%d번 판: 통과\n", plateNo);
+      }
+      return 0;
+  }
+params:
+  a: { int: [2, 40] }
+  k: { int: [3, 9] }
+constraints: ['a != k']
+variants: 8
