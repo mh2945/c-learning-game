@@ -1,7 +1,6 @@
 id: c05
 order: 5
 title: 조건문
-draft: true
 concepts:
   - id: c05.if
     name: if문과 블록
@@ -60,3 +59,8 @@ nodes:
     title: 윤년 판정
     requires: [c05-quiz-logic]
     missionId: c05-m-leap-year
+  - id: c05-boss-node
+    kind: boss
+    title: 갈림길 문지기
+    requires: [c05-mission-ticket-price, c05-mission-leap-year]
+    bossId: c05-boss

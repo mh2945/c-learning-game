@@ -12,7 +12,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 2 | 변수 | 선언·초기화, `int/char/float/double`, 서식 지정자 | M5 완성 |
 | 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 완성 |
 | 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 완성 |
-| 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 |
+| 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 완성 |
 | 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 |
 
 장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 2~6장을 쓰면 아래 1장과 같은 절을 이 문서에 더한다.
@@ -252,3 +252,58 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c04-m-boss-ticket`(보스 전용, 어느 미션 노드도 쓰지 않는다): `시:분` 꼴의 입장 시각을 `"%d:%d"`로, 좌석 글자를 `" %c"`로, 요금을 `%lf`로 읽어 입장권 세 줄을 찍는다. 숨김 테스트에는 값 앞의 공백과 줄 사이의 빈 줄이 섞여 있다
 - 보상: 칭호 "버퍼 청소부"(외형 없음)
+
+## 5장 조건문 (`c05`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c05.if` | if문과 블록 |
+| `c05.else` | else와 else if |
+| `c05.compare` | 비교 연산자 |
+| `c05.logical` | 논리 연산자 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c04-boss-node<br/>4장 보스: 개행 유령"] --> L1["c05-lesson-if<br/>레슨: 갈림길 만들기"]
+  L1 --> Q1["c05-quiz-if<br/>퀴즈: 조건 연습"]
+  Q1 --> M1["c05-mission-ticket-price<br/>미션: 관람료"]
+  Q1 --> L2["c05-lesson-logic<br/>레슨: 조건 엮기"]
+  L2 --> Q2["c05-quiz-logic<br/>퀴즈: 논리 연습"]
+  Q2 --> M2["c05-mission-leap-year<br/>미션: 윤년 판정"]
+  M1 --> B["c05-boss-node<br/>보스: 갈림길 문지기"]
+  M2 --> B
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c05-lesson-if` | 레슨 | `c04-boss-node` | `lessons/01-if.md`: `if`와 블록(중괄호 없이 딸리는 문장 하나, 조건 뒤의 `;`), 비교 연산자 6개와 그 값(`int` 1 또는 0), `=`와 `==`(`if (count = 3)`은 늘 참, ` ```text `로만), `else`, 처음 참인 갈래 하나만 실행하는 `else if` 사슬과 조건의 순서 |
+| `c05-quiz-if` | 퀴즈 (5문항 세트) | `c05-lesson-if` | 템플릿 8개: `c05-q-compare-value`, `c05-q-else-if-order`, `c05-q-if-branch`, `c05-q-grade-chain`, `c05-q-compare-print`, `c05-q-compare-fill`, `c05-q-assign-in-if`, `c05-q-semicolon-if` |
+| `c05-mission-ticket-price` | 미션 | `c05-quiz-if` | `c05-m-ticket-price`: 나이를 읽어 네 구간(7세 이하, 8~13세, 14~64세, 65세 이상)의 관람료를 `else if` 사슬로 찍기. 테스트는 구간마다 하나와 경계 나이 |
+| `c05-lesson-logic` | 레슨 | `c05-quiz-if` | `lessons/02-logic.md`: `&&`·`\|\|`·`!`(결과는 `int` 1 또는 0, 0이 아닌 값은 참), 우선순위(`&&`와 `\|\|`를 섞으면 괄호), 단락 평가, 범위 검사 `lo <= x && x <= hi`와 `lo <= x <= hi`의 차이(` ```text `로만), 중첩 `if`와 짝 없는 `else`(` ```text `로만) |
+| `c05-quiz-logic` | 퀴즈 (5문항 세트) | `c05-lesson-logic` | 템플릿 8개: `c05-q-short-circuit`, `c05-q-dangling-else`, `c05-q-range-check`, `c05-q-not-or`, `c05-q-short-circuit-run`, `c05-q-logic-fill`, `c05-q-chained-compare-bug`, `c05-q-and-or-bug` |
+| `c05-mission-leap-year` | 미션 | `c05-quiz-logic` | `c05-m-leap-year`: 연도를 읽어 `윤년입니다`나 `평년입니다`를 찍기. 테스트는 400의 배수, 400의 배수가 아닌 100의 배수, 100의 배수가 아닌 4의 배수, 4의 배수가 아닌 해를 덮는다 |
+| `c05-boss-node` | 보스 | `c05-mission-ticket-price`, `c05-mission-leap-year` | `c05-boss`: 아래 "보스" 참고 |
+
+두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다. 퀴즈 코드는 입력 없이 코드 안의 값으로 실행하고, 5장 미션은 모두 입력을 받으므로 테스트를 3개 이상(공개 1개, 숨김 2개 이상) 둔다. 컴파일러가 경고하는 함정(`if (x = k)`, `if (조건);`, `1 <= x <= 9`, 짝 없는 `else`)은 `-O0`으로만 실행하는 버그 코드와 필살기 미션의 시작 코드, 실행하지 않는 객관식 코드, 레슨 ` ```text `에만 둔다. 이 게임의 컴파일러는 `1 <= x <= 9` 꼴의 식을 경고가 아니라 오류로 거부하므로 `c05-q-chained-compare-bug`의 버그 코드는 컴파일되지 않는다.
+
+### 개념 → 문항 템플릿 매핑
+
+템플릿 하나가 개념 여러 개를 가질 수 있으므로 같은 템플릿이 여러 줄에 나온다.
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c05.if` | `c05-q-if-branch` (출력 예측), `c05-q-compare-fill` (빈칸 채우기), `c05-q-assign-in-if` (버그 찾기), `c05-q-semicolon-if` (버그 찾기), `c05-q-dangling-else` (객관식) | 5 | `c05-m-ticket-price`, `c05-m-boss-gate` |
+| `c05.else` | `c05-q-else-if-order` (객관식), `c05-q-if-branch` (출력 예측), `c05-q-grade-chain` (출력 예측), `c05-q-dangling-else` (객관식), `c05-q-and-or-bug` (버그 찾기) | 5 | `c05-m-ticket-price`, `c05-m-leap-year`, `c05-m-boss-gate` |
+| `c05.compare` | `c05-q-compare-value` (객관식), `c05-q-if-branch` (출력 예측), `c05-q-grade-chain` (출력 예측), `c05-q-compare-print` (출력 예측), `c05-q-compare-fill` (빈칸 채우기), `c05-q-assign-in-if` (버그 찾기), `c05-q-range-check` (출력 예측), `c05-q-chained-compare-bug` (버그 찾기) | 8 | `c05-m-ticket-price`, `c05-m-leap-year`, `c05-m-boss-gate` |
+| `c05.logical` | `c05-q-short-circuit` (객관식), `c05-q-range-check` (출력 예측), `c05-q-not-or` (출력 예측), `c05-q-short-circuit-run` (출력 예측), `c05-q-logic-fill` (빈칸 채우기), `c05-q-chained-compare-bug` (버그 찾기), `c05-q-and-or-bug` (버그 찾기) | 7 | `c05-m-leap-year`, `c05-m-boss-gate` |
+
+### 보스
+
+- `c05-boss` 갈림길 문지기: hp 120, attack 25
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
+- 필살기 미션 `c05-m-boss-gate`(보스 전용, 어느 미션 노드도 쓰지 않는다): 등급 글자, 나이, 활자 수를 `" %c %d %d"`로 읽어 출입 여부와 이유를 한 줄로 찍는다. 규칙은 나이, `||`로 이은 장인 자격, `&&`로 이은 견습 자격 순서로 가른다. 시작 코드의 낡은 심사표에는 짝 없는 `else`가 있어, 중괄호나 `else if` 사슬로 짝을 바로잡아야 통과한다
+- 보상: 칭호 "갈림길의 판관"(외형 없음)
