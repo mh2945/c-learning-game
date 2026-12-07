@@ -185,6 +185,19 @@ describe('loadContent', () => {
     expect(content.chapters.map((c) => c.file)).toEqual(['01-mini/chapter.yaml']);
   });
 
+  it('reports two directories using the same order, with no particle right after the number', () => {
+    const files = minimal();
+    files['01-other/chapter.yaml'] = chapterYaml({ id: 'c02', concept: 'c02.a' });
+    files['01-other/lessons/a.md'] = 'x';
+    const { content, issues } = loadContent(writeTree(files));
+    expect(errors(issues)).toContainEqual({
+      level: 'error',
+      where: '01-other/chapter.yaml',
+      message: '같은 order를 01-mini/chapter.yaml에서도 씁니다: 1',
+    });
+    expect(content.chapters.map((c) => c.file)).toEqual(['01-mini/chapter.yaml']);
+  });
+
   it('reports a YAML syntax error with the line number', () => {
     const files = minimal();
     files['01-mini/quizzes/c01-q-a.yaml'] = 'id: c01-q-a\nconcepts: [a\nprompt: x\n';
