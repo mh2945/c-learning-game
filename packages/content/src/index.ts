@@ -4,7 +4,7 @@ export {
   MAX_HINTS,
   MIN_CODE_VARIANTS,
   MIN_MCQ_VARIANTS,
-  RESERVED_PARAM,
+  RESERVED_PARAMS,
   bossSourceSchema,
   chapterSourceSchema,
   missionSourceSchema,
@@ -17,11 +17,31 @@ export { cCodeBlocks, findRawHtml, proseLength } from './source/markdown.ts';
 export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
 export { loadContent } from './source/load.ts';
 export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
-export { TemplateError, drawAssignments, evalCondition, expandAll, fillOutput, renderPlaceholders, seedFor } from './expand/expand.ts';
+export {
+  PLACEHOLDER_SOURCE,
+  TemplateError,
+  drawAssignments,
+  evalCondition,
+  expandAll,
+  fillInput,
+  fillOutput,
+  renderPlaceholders,
+  seedFor,
+} from './expand/expand.ts';
 export type { DraftVariant, ExpandedTemplate, ParamValues } from './expand/expand.ts';
-export { HEADROOM_MS, planJobs, unrunnableReason } from './verify/jobs.ts';
-export { FORBIDDEN_MESSAGE, hasForbiddenDirective, normalizeForDirectives } from './verify/forbidden.ts';
-export type { RunJob } from './verify/jobs.ts';
+export { HEADROOM_MS, jobId, planJobs, unrunnableReason } from './verify/jobs.ts';
+export {
+  ATTRIBUTE_MESSAGE,
+  FORBIDDEN_MESSAGE,
+  HAS_INCLUDE_MESSAGE,
+  HEADER_NAME_COMMENT_MESSAGE,
+  TRIGRAPH_MESSAGE,
+  forbiddenReason,
+  hasForbiddenDirective,
+  normalizeForDirectives,
+} from './verify/forbidden.ts';
+export { PARTICLE_MESSAGE, checkParticles, placeholderParticles } from './verify/particles.ts';
+export type { JobProgram, RunJob } from './verify/jobs.ts';
 export { evaluate } from './verify/evaluate.ts';
 export type { Evaluation } from './verify/evaluate.ts';
 export { stableStringify } from './util/stable-json.ts';

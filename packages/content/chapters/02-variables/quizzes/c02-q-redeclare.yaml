@@ -1,0 +1,59 @@
+id: c02-q-redeclare
+type: find-bug
+concepts: [c02.declare]
+prompt: |
+  다음 프로그램은 아래와 같이 출력하려고 만들었지만 컴파일되지 않습니다. 고쳐야 할 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  같은 중괄호 안에서 같은 이름의 변수를 두 번 선언할 수 없습니다. 이미 선언한 변수에 새 값을 넣을 때는 앞에 자료형 이름을 붙이지 않고 `이름 = 값;` 꼴로 대입합니다. 앞에 `int`가 붙은 줄은 대입이 아니라 같은 이름을 다시 선언하는 문장이 되므로 컴파일 오류가 납니다. 그 줄에서 `int`를 지우면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int pressCount = {{a}};
+      int paperCount = {{b}};
+      int inkCount = {{c}};
+      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      {{t1}}pressCount = {{d}};
+      {{t2}}paperCount = {{e}};
+      {{t3}}inkCount = {{f}};
+      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int pressCount = {{a}};
+      int paperCount = {{b}};
+      int inkCount = {{c}};
+      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      pressCount = {{d}};
+      paperCount = {{e}};
+      inkCount = {{f}};
+      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [10, 49] }
+  c: { int: [50, 99] }
+  t1: { pick: ['int ', ''] }
+  d: { int: [2, 9] }
+  t2: { pick: ['int ', ''] }
+  e: { int: [10, 49] }
+  t3: { pick: ['int ', ''] }
+  f: { int: [50, 99] }
+constraints:
+  - (t1 == 'int ') + (t2 == 'int ') + (t3 == 'int ') == 1
+  - a != d
+  - b != e
+  - c != f
+variants: 8

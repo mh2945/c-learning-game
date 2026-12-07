@@ -1,0 +1,25 @@
+id: c05-boss
+name: 갈림길 문지기
+hp: 120
+attack: 25
+templateIds:
+  - c05-q-compare-value
+  - c05-q-else-if-order
+  - c05-q-if-branch
+  - c05-q-grade-chain
+  - c05-q-compare-print
+  - c05-q-compare-fill
+  - c05-q-assign-in-if
+  - c05-q-semicolon-if
+  - c05-q-short-circuit
+  - c05-q-dangling-else
+  - c05-q-range-check
+  - c05-q-not-or
+  - c05-q-short-circuit-run
+  - c05-q-logic-fill
+  - c05-q-chained-compare-bug
+  - c05-q-and-or-bug
+finisherMissionId: c05-m-boss-gate
+reward:
+  title: 갈림길의 판관
+  cosmetic: null

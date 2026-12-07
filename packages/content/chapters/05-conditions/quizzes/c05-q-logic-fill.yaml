@@ -1,0 +1,33 @@
+id: c05-q-logic-fill
+type: fill-blank
+concepts: [c05.logical]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 어떤 논리 연산자를 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  종이가 {{a}}장, 잉크가 {{b}}병이므로 `paper > 0`과 `ink > 0` 가운데 정확히 하나만 참(1)이고 다른 하나는 거짓(0)입니다. `&&`는 둘 다 참일 때만 1이므로 이 경우 0을 내고, `||`는 하나라도 참이면 1이므로 1을 냅니다. 목표 출력의 마지막 수를 보면 들어갈 연산자는 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int paper = {{a}};
+      int ink = {{b}};
+      int ready = paper > 0 ____ ink > 0;
+      printf("종이 %d장, 잉크 %d병: %d\n", paper, ink, ready);
+      return 0;
+  }
+params:
+  a: { pick: [0, 4, 9, 15] }
+  b: { pick: [0, 6, 12, 20] }
+  good: { pick: ['&&', '||'] }
+  bad: { pick: ['&&', '||'] }
+# 두 조건 가운데 정확히 하나만 참이어야 &&(0)와 ||(1)의 출력이 갈린다(T7-c).
+constraints:
+  - (a > 0) + (b > 0) == 1
+  - good != bad
+options: ['{{good}}', '{{bad}}']
+answer: 0
+variants: 8

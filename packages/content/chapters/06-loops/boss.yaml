@@ -1,0 +1,25 @@
+id: c06-boss
+name: 끝없는 윤전기
+hp: 130
+attack: 25
+templateIds:
+  - c06-q-do-while-once
+  - c06-q-for-parts
+  - c06-q-while-sum
+  - c06-q-for-count
+  - c06-q-do-while-false
+  - c06-q-while-bound-fill
+  - c06-q-for-off-by-one
+  - c06-q-do-while-cond-bug
+  - c06-q-break-scope
+  - c06-q-loop-choice
+  - c06-q-break-first
+  - c06-q-continue-skip
+  - c06-q-nested-grid
+  - c06-q-nested-bound-fill
+  - c06-q-break-continue-bug
+  - c06-q-inner-start-bug
+finisherMissionId: c06-m-boss-press
+reward:
+  title: 윤전기의 주인
+  cosmetic: null

@@ -1,0 +1,23 @@
+id: c01-q-echo
+type: predict-output
+concepts: [c01.basics]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: 읽은 수를 3배 하므로 출력은 {{output}}입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+    int n = 0;
+    scanf("%d", &n);
+    printf("%d\n", n * 3);
+    return 0;
+  }
+stdin: "{{a}}\n"
+params:
+  a: { int: [10, 99] }
+variants: 6

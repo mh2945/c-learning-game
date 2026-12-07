@@ -7,6 +7,7 @@ import type { MissionId, TemplateId } from '@clg/core';
 import { createNodeRunner } from '@clg/runner/node';
 import { buildContent } from './pipeline.ts';
 import { openRunCache } from './verify/cache.ts';
+import { PARTICLE_MESSAGE } from './verify/particles.ts';
 
 const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'clg-pipeline-'));
@@ -39,6 +40,17 @@ describe('buildContent (good fixture)', () => {
     const spec = templates['c01-q-spec' as TemplateId]!;
     for (const v of spec.variants) expect(v.prompt).not.toContain('{{output}}');
 
+    // The input appears only in the prompt; matching it to the output proves stdin reached the run.
+    const echo = templates['c01-q-echo' as TemplateId]!;
+    expect(echo.variants).toHaveLength(6);
+    for (const v of echo.variants) {
+      if (v.type !== 'predict-output') throw new Error('type');
+      expect(v.prompt).not.toContain('{{input}}');
+      expect('stdin' in v).toBe(false);
+      const a = Number(/```text\n(\d+)/.exec(v.prompt)![1]);
+      expect(v.expected).toBe(`${3 * a}\n`);
+    }
+
     const mission = r.bundle!.missions['c01-m-a' as MissionId]!;
     expect('solution' in mission).toBe(false);
   });
@@ -62,5 +74,10 @@ describe('buildContent (bad fixture)', () => {
     expect(text('오답 보기 "%i"')).toBeDefined();
     expect(text('한 줄만')).toBeDefined();
     expect(text('시작 코드가 이미')).toBeDefined();
+    // 값 {{a}}에서 is fine; {{a}}를 renders as "1를" for some values.
+    const particles = r.issues.filter((i) => i.message.startsWith(PARTICLE_MESSAGE));
+    expect(particles).toEqual([
+      { level: 'warning', where: '01-bad/quizzes/c01-q-two-lines.yaml explain', message: `${PARTICLE_MESSAGE}: {{a}}를` },
+    ]);
   });
 });

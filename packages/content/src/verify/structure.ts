@@ -48,6 +48,31 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   }
   for (const n of nodes) if (!reached.has(n.id)) error(`${n.id} requires`, '도달할 수 없는 노드입니다');
 
+  // Chapter links (D2): a chapter opens only from the boss node of the chapter just before it (by order).
+  const chapterOf = new Map<NodeId, ChapterId>();
+  for (const chapter of bundle.chapters) {
+    for (const n of chapter.nodes) if (!chapterOf.has(n.id)) chapterOf.set(n.id, chapter.id);
+  }
+  const ordered = [...bundle.chapters].sort((a, b) => a.order - b.order);
+  ordered.forEach((chapter, k) => {
+    // The first chapter has no previous chapter, so every reference to another chapter is an error there.
+    const prevBosses = (ordered[k - 1]?.nodes ?? []).filter((n) => n.kind === 'boss').map((n) => n.id);
+    for (const n of chapter.nodes) {
+      // An id that names no node is reported above as a missing requirement, so this rule skips it.
+      const known = n.requires.filter((r) => chapterOf.has(r));
+      for (const r of known) {
+        if (chapterOf.get(r) !== chapter.id && !prevBosses.includes(r)) {
+          error(`${n.id} requires`, `다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: ${r}`);
+        }
+      }
+      // A start node requires no node of its own chapter. One with an unresolved id is not judged until it is fixed.
+      const isStart = known.length === n.requires.length && known.every((r) => chapterOf.get(r) !== chapter.id);
+      if (isStart && prevBosses.length > 0 && !known.some((r) => prevBosses.includes(r))) {
+        error(`${n.id} requires`, `앞 장의 보스 노드(${prevBosses.join(', ')})를 해금 조건에 넣어야 합니다`);
+      }
+    }
+  });
+
   const requiresOf = new Map<NodeId, NodeId[]>();
   for (const n of nodes) requiresOf.set(n.id, [...(requiresOf.get(n.id) ?? []), ...n.requires]);
   const ancestors = (start: NodeId): Set<NodeId> => {

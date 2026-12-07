@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  RESERVED_PARAMS,
   bossSourceSchema,
   chapterSourceSchema,
   missionSourceSchema,
@@ -101,6 +102,18 @@ describe('templateSourceSchema', () => {
   });
   it('rejects reserved param name', () => {
     expect(ok(templateSourceSchema, { ...predict, params: { output: { int: [1, 2] } } })).toBe(false);
+  });
+  it('rejects the reserved param name input', () => {
+    expect(RESERVED_PARAMS).toEqual(['output', 'input']);
+    expect(ok(templateSourceSchema, { ...predict, params: { input: { int: [1, 2] } } })).toBe(false);
+  });
+  it('accepts stdin on code templates', () => {
+    expect(ok(templateSourceSchema, { ...predict, stdin: '{{a}}\n' })).toBe(true);
+    expect(ok(templateSourceSchema, { ...fill, stdin: '{{a}}\n' })).toBe(true);
+    expect(ok(templateSourceSchema, { ...bug, stdin: '{{a}}\n' })).toBe(true);
+  });
+  it('rejects stdin on mcq', () => {
+    expect(ok(templateSourceSchema, { ...mcq, stdin: '1\n' })).toBe(false);
   });
 });
 

@@ -1,0 +1,41 @@
+id: c05-q-compare-fill
+type: fill-blank
+concepts: [c05.compare, c05.if]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 어떤 비교 연산자를 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  목표 출력은 `if` 쪽 블록이 찍는 줄이므로 조건식이 참(1)이 되어야 합니다. `redStack`은 {{a}}, `blueStack`은 {{b}}입니다. 두 수에 대해 `<`, `>`, `==` 가운데 맞는 비교는 정확히 하나이고, 그것이 `{{good}}`입니다. 나머지 두 연산자는 조건식을 0으로 만들어 `else` 쪽 줄, 곧 `조건 거짓`으로 끝나는 줄을 찍습니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int redStack = {{a}};
+      int blueStack = {{b}};
+      if (redStack ____ blueStack) {
+          printf("빨강 %d, 파랑 %d: 조건 참\n", redStack, blueStack);
+      } else {
+          printf("빨강 %d, 파랑 %d: 조건 거짓\n", redStack, blueStack);
+      }
+      return 0;
+  }
+params:
+  a: { pick: [12, 15, 18, 20, 24] }
+  b: { pick: [12, 15, 18, 20, 24] }
+  good: { pick: ['<', '>', '=='] }
+  bad1: { pick: ['<', '>', '=='] }
+  bad2: { pick: ['<', '>', '=='] }
+# 정답 연산자는 a와 b로 정해진다. 오답 두 개는 순서를 하나로 고정해 같은 문항이 두 번 뽑히지 않게 한다('<' 0, '>' 1, '==' 2).
+constraints:
+  - (good == '<') == (a < b)
+  - (good == '>') == (a > b)
+  - (good == '==') == (a == b)
+  - good != bad1
+  - good != bad2
+  - (bad1 == '>') + 2 * (bad1 == '==') < (bad2 == '>') + 2 * (bad2 == '==')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

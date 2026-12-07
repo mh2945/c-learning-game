@@ -1,0 +1,31 @@
+id: c04-q-scanf-count
+type: predict-output
+concepts: [c04.scanf, c04.format]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  첫째 `%d`는 입력의 첫째 수를 읽어 `width`에 넣습니다. 둘째 `%d`는 공백을 건너뛴 뒤 `{{word}}`의 첫 글자를 만나는데, 이 글자로는 정수를 시작할 수 없으므로 읽기가 실패합니다. 그래서 `height`는 초깃값 {{h}} 그대로 남습니다. `scanf`는 값을 넣은 변수의 개수를 반환하므로 `got`은 1입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int width = 0;
+      int height = {{h}};
+      int got = scanf("%d %d", &width, &height);
+      printf("읽은 개수 %d, 가로 %d, 세로 %d\n", got, width, height);
+      return 0;
+  }
+stdin: "{{a}} {{word}}\n"
+params:
+  a: { int: [10, 99] }
+  h: { int: [1, 9] }
+  word: { pick: ['cm', 'abc', 'x', 'none'] }
+variants: 8

@@ -8,6 +8,7 @@ import { planJobs } from './verify/jobs.ts';
 import { runJobs } from './verify/pool.ts';
 import type { DisposableRunner } from './verify/pool.ts';
 import type { RunCache } from './verify/cache.ts';
+import { checkParticles } from './verify/particles.ts';
 import { checkStructure } from './verify/structure.ts';
 
 export interface BuildOptions {
@@ -32,6 +33,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
     return { bundle: null, issues: loadIssues, drafts, stats: { jobs: 0, executed: 0, cached: 0 } };
   }
 
+  const particleIssues = checkParticles(content);
   const { expanded, issues: expandIssues } = expandAll(content);
   const jobs = planJobs(content, expanded);
   const { results, executed, cached } = await runJobs(jobs, {
@@ -44,7 +46,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
 
   const evaluation = evaluate(content, expanded, results);
   const assembled = assembleBundle(content, evaluation);
-  const issues = [...loadIssues, ...expandIssues, ...evaluation.issues, ...assembled.issues];
+  const issues = [...loadIssues, ...particleIssues, ...expandIssues, ...evaluation.issues, ...assembled.issues];
   if (assembled.bundle !== null) issues.push(...checkStructure(assembled.bundle, new Set(drafts)));
 
   const failed = issues.some((i) => i.level === 'error');

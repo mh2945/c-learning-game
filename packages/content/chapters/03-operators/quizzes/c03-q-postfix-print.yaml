@@ -1,0 +1,25 @@
+id: c03-q-postfix-print
+type: predict-output
+concepts: [c03.incdec]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  이 프로그램의 `{{op}}` 연산자는 `ticket`을 1만큼 바꿉니다. `++`는 1을 더하고 `--`는 1을 뺍니다. 후위 `ticket{{op}}`에서는 바뀌기 전의 값이 식에 쓰이므로 `first`의 값은 처음 값 {{a}}이고, 그다음 `ticket`이 1 바뀝니다. 전위 `{{op}}ticket`은 `ticket`을 먼저 한 번 더 바꾼 뒤 그 값을 내놓으므로 `second`에는 두 번 바뀐 `ticket`과 같은 값이 들어갑니다. `printf`는 `ticket`, `first`, `second` 순서로 찍으므로 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int ticket = {{a}};
+      int first = ticket{{op}};
+      int second = {{op}}ticket;
+      printf("%d %d %d\n", ticket, first, second);
+      return 0;
+  }
+params:
+  a: { int: [10, 99] }
+  op: { pick: ['++', '--'] }
+variants: 8

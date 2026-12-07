@@ -1,0 +1,45 @@
+id: c06-q-inner-start-bug
+type: find-bug
+concepts: [c06.nested]
+prompt: |
+  다음 프로그램은 활자 판에 `{{c}}` 문자를 {{rows}}줄, 줄마다 {{cols}}칸씩 채워 직사각형을 찍어야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  안쪽 반복은 바깥 반복이 한 바퀴 돌 때마다 처음부터 다시 시작합니다. 그런데 안쪽 반복의 시작값이 `line`이라, `line`이 0인 첫 줄은 0번 칸부터 찍지만 `line`이 1인 둘째 줄은 1번 칸부터 찍습니다. 그래서 줄이 내려갈수록 한 칸씩 덜 찍혀 계단 모양이 됩니다. 줄마다 {{cols}}칸을 모두 찍으려면 안쪽 반복이 바깥 반복의 변수와 상관없이 0번 칸부터 시작해야 합니다. 그 줄을 `for (int slot = 0; slot < {{cols}}; slot++) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      for (int line = 0; line < {{rows}}; line++) {
+          for (int slot = line; slot < {{cols}}; slot++) {
+              printf("{{c}}");
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      for (int line = 0; line < {{rows}}; line++) {
+          for (int slot = 0; slot < {{cols}}; slot++) {
+              printf("{{c}}");
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+# 바깥 반복은 rows바퀴(많아야 4), 안쪽 반복은 한 줄에 많아야 cols바퀴(7)다. rows >= 2라 둘째 줄부터 버그가 드러난다.
+params:
+  rows: { int: [2, 4] }
+  cols: { int: [4, 7] }
+  c: { pick: ['#', '*', '='] }
+variants: 8
