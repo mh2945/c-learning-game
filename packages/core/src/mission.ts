@@ -18,10 +18,11 @@ export function judgeMission(resp: RunResponse, testCount: number): { passed: bo
 /**
  * A line-start directive that can silence warnings: `#pragma clang|GCC diagnostic|system_header`,
  * `#line`, or a GNU line marker `# <number>` (its flag 3 makes the rest of the file a system header).
- * `\s` may cross a line break: a comment that spans lines sits between `#` and the name in the
- * normalized copy.
+ * The `\s` after `#` may cross a line break: a comment that spans lines sits between `#` and the name
+ * in the normalized copy. Before `#` only same-line blanks count: under the `m` flag `^` already tries
+ * every line start, and a `\s*` there would rescan a run of blank lines from each of its starts.
  */
-const SUPPRESSING_DIRECTIVE = /^\s*#\s*(?:pragma\s+(?:clang|GCC)\s+(?:diagnostic|system_header)\b|line\b|\d)/m;
+const SUPPRESSING_DIRECTIVE = /^[ \t\f\v]*#\s*(?:pragma\s+(?:clang|GCC)\s+(?:diagnostic|system_header)\b|line\b|\d)/m;
 /** The `_Pragma` operator; its `(` can come from a macro, so the identifier alone is enough. */
 const PRAGMA_OPERATOR = /\b_Pragma\b/;
 /** Token pasting can build `_Pragma` from pieces (`CAT(_Pra, gma)`). Checked on the normalized copy only. */
@@ -38,9 +39,11 @@ const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
 /**
  * A directive line of the splice-joined text: `#` or `%:` (a `??=` is already `#`) after optional
  * whitespace and comments. A line that ends a comment begun on an earlier line counts from its `*\/`,
- * since that comment is whitespace too and the `#` after it can still start a directive.
+ * since that comment is whitespace too and the `#` after it can still start a directive. A comment
+ * here cannot run past its own `*\/` (no lazy `.*?`): a line of adjacent comments then has one reading
+ * instead of exponentially many, and code between two comments is never taken for a comment.
  */
-const DIRECTIVE_LINE = /(?:^|\*\/)(?:[ \t\f\v]|\/\*.*?\*\/)*(?:#|%:)/;
+const DIRECTIVE_LINE = /(?:^|\*\/)(?:[ \t\f\v]|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:#|%:)/;
 
 /** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
 const TRIGRAPHS: Readonly<Record<string, string>> = {
