@@ -16,6 +16,12 @@ type Ending = 'vowel' | 'rieul' | 'consonant';
 
 /** The sound-dependent particles. 이 and 가 count only on their own, so 이고, 이므로, 가지 are not hits. */
 const PARTICLE = '(으로|로|을|를|은|는|와|과|[이가](?![가-힣]))';
+/** A placeholder right before a particle; groups: name, format, particle. */
+const PLACEHOLDER_THEN_PARTICLE = new RegExp(PLACEHOLDER_SOURCE + PARTICLE, 'g');
+const PLACEHOLDERS = new RegExp(PLACEHOLDER_SOURCE, 'g');
+const LEADING_PARTICLE = new RegExp(`^${PARTICLE}`);
+/** Inline code spans pair left to right and never cross a line; fence lines hold no particle. */
+const CODE_SPAN = /`([^`\n]*)`/g;
 
 /** The endings each particle fits: 를 after a vowel, 을 after a consonant, and so on. 로 also fits ㄹ. */
 const FITS: Readonly<Record<string, readonly Ending[]>> = {
@@ -36,7 +42,7 @@ const DIGIT_ENDINGS: readonly Ending[] = [
   'consonant', 'rieul', 'vowel', 'consonant', 'vowel', 'vowel', 'consonant', 'rieul', 'rieul', 'vowel',
 ];
 
-/** At most this many values of an `int` range are read; any 16 in a row already show every ending. */
+/** At most this many values of an `int` range are read; any 16 in a row already end in every digit. */
 const RANGE_SAMPLE = 4096;
 
 /** The ending of `text` read aloud, or undefined when it cannot be told (an English word, a symbol). */
@@ -91,14 +97,13 @@ function fitsAll(particle: string, name: string, format: string | undefined, par
  */
 export function placeholderParticles(text: string, params: Readonly<Record<string, ParamSpec>>): string[] {
   const hits: { at: number; text: string }[] = [];
-  for (const m of text.matchAll(new RegExp(PLACEHOLDER_SOURCE + PARTICLE, 'g'))) {
+  for (const m of text.matchAll(PLACEHOLDER_THEN_PARTICLE)) {
     if (!fitsAll(m[3] as string, m[1] as string, m[2], params)) hits.push({ at: m.index, text: m[0] });
   }
-  // Inline code spans pair left to right and never cross a line; fence lines hold no particle.
-  for (const span of text.matchAll(/`([^`\n]*)`/g)) {
-    const particle = new RegExp(`^${PARTICLE}`).exec(text.slice(span.index + span[0].length));
+  for (const span of text.matchAll(CODE_SPAN)) {
+    const particle = LEADING_PARTICLE.exec(text.slice(span.index + span[0].length));
     if (particle === null) continue;
-    const placeholders = [...(span[1] as string).matchAll(new RegExp(PLACEHOLDER_SOURCE, 'g'))];
+    const placeholders = [...(span[1] as string).matchAll(PLACEHOLDERS)];
     const last = placeholders.at(-1);
     if (last === undefined) continue;
     // Text after the last placeholder that is read aloud (a letter, digit or Hangul) decides the particle.
@@ -115,14 +120,10 @@ export function checkParticles(content: LoadedContent): ContentIssue[] {
   const issues: ContentIssue[] = [];
   for (const { file, value: t } of Object.values(content.templates)) {
     if (t.type === 'mcq') continue;
-    const fields: [string, string][] = [
-      ['prompt', t.prompt],
-      ['explain', t.explain],
-      ['template', t.template],
-      ...(t.type === 'find-bug' ? ([['fixed', t.fixed]] as [string, string][]) : []),
-      ...(t.type === 'fill-blank' ? t.options.map((o, i): [string, string] => [`options.${i}`, o]) : []),
-      ...(t.stdin === undefined ? [] : ([['stdin', t.stdin]] as [string, string][])),
-    ];
+    const fields: [field: string, text: string][] = [['prompt', t.prompt], ['explain', t.explain], ['template', t.template]];
+    if (t.type === 'find-bug') fields.push(['fixed', t.fixed]);
+    if (t.type === 'fill-blank') t.options.forEach((o, i) => fields.push([`options.${i}`, o]));
+    if (t.stdin !== undefined) fields.push(['stdin', t.stdin]);
     for (const [field, text] of fields) {
       for (const hit of placeholderParticles(text, t.params)) {
         issues.push({ level: 'warning', where: `${file} ${field}`, message: `${PARTICLE_MESSAGE}: ${hit}` });
