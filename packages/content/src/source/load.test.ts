@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ContentIssue } from '../issues.ts';
+import { FORBIDDEN_MESSAGE, forbiddenReason } from '../verify/forbidden.ts';
 import { loadContent } from './load.ts';
 
 const dirs: string[] = [];
@@ -106,6 +107,21 @@ describe('loadContent', () => {
     const t = content.templates['c01-q-a']?.value;
     expect(t?.type === 'predict-output' && t.template).toBe('int main(void) { return {n}; }');
     expect(content.missions['c01-m-a']?.value.starter).toBe('int main(void) {\n}');
+  });
+
+  it('keeps a lone CR from a double-quoted "\\r" escape, and the forbidden check still sees what it hides', () => {
+    const files = minimal();
+    // The file itself has LF line ends only; the CR comes from the YAML escape.
+    files['01-mini/quizzes/c01-q-a.yaml'] = template().replace(
+      /template: \|\n.*\n/,
+      'template: "// x\\r%:pragma clang optimize off\\nint main(void) { return {n}; }"\n',
+    );
+    const { content, issues } = loadContent(writeTree(files));
+    expect(issues).toEqual([]);
+    const t = content.templates['c01-q-a']?.value;
+    const code = t?.type === 'predict-output' ? t.template : '';
+    expect(code).toBe('// x\r%:pragma clang optimize off\nint main(void) { return {n}; }');
+    expect(forbiddenReason(code)).toBe(FORBIDDEN_MESSAGE);
   });
 
   it('strips trailing newline from code blocks only', () => {

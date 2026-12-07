@@ -46,20 +46,32 @@ export const ATTRIBUTE_MESSAGE = '콘텐츠 코드에는 속성(__attribute__, _
 /** Digraphs that can spell a banned construct: `%:` (`#`), and `<:` `:>` (`[` `]`, so `<:<:` is `[[`). */
 const DIGRAPHS: Readonly<Record<string, string>> = { '%:': '#', '<:': '[', ':>': ']' };
 
-/** Removes line splices (backslash + newline), as translation phase 2 does. */
-function joinSplices(code: string): string {
-  return code.replace(/\\\r?\n/g, '');
+/**
+ * Line ends as clang reads them in translation phase 1: CRLF, a lone CR and LF CR each end one line.
+ * Loaded files are already LF-only, but a YAML escape (`"\r"`, `"\x0d"`, `"\u000d"`) can still put a
+ * CR into content code, and a check that only knows LF would miss the line end it makes.
+ */
+function normalizeLineEnds(code: string): string {
+  return code.replace(/\r\n?|\n\r/g, '\n');
 }
 
 /**
- * A copy of `code` laid out the way the preprocessor sees directives: line splices (backslash +
- * newline) removed, comments replaced by a space (a newline if the comment spans lines), the
+ * Removes line splices, as translation phase 2 does. Clang also splices a backslash followed by
+ * horizontal white space and then the newline (with only a warning). Expects normalized line ends.
+ */
+function joinSplices(code: string): string {
+  return code.replace(/\\[ \t\f\v]*\n/g, '');
+}
+
+/**
+ * A copy of `code` laid out the way the preprocessor sees directives: line ends normalized, line
+ * splices removed, comments replaced by a space (a newline if the comment spans lines), the
  * contents of string and character literals dropped, and the digraphs `%:`, `<:`, `:>` mapped to
  * `#`, `[`, `]`.
  * Literals end at their closing quote or at the end of the line, like the compiler's lexer.
  */
 export function normalizeForDirectives(code: string): string {
-  const text = joinSplices(code);
+  const text = joinSplices(normalizeLineEnds(code));
   let out = '';
   let i = 0;
   while (i < text.length) {
@@ -93,9 +105,11 @@ export function normalizeForDirectives(code: string): string {
  * first hit wins: `??` in the original; a pragma, line directive or token pasting; the
  * `__has_include` family; `/*` or `//` inside `<…>` in the splice-joined original; attributes.
  * The directive, `__has_include` and attribute checks look at both the original and the normalized
- * copy, so splices, comments and digraphs cannot hide them.
+ * copy, so splices, comments and digraphs cannot hide them. Every check sees normalized line ends,
+ * so a CR cannot hide anything either.
  */
-export function forbiddenReason(code: string): string | undefined {
+export function forbiddenReason(original: string): string | undefined {
+  const code = normalizeLineEnds(original);
   if (TRIGRAPH.test(code)) return TRIGRAPH_MESSAGE;
   const normalized = normalizeForDirectives(code);
   const either = (pattern: RegExp): boolean => pattern.test(code) || pattern.test(normalized);
