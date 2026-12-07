@@ -23,19 +23,21 @@
   box-shadow: 4px 4px 0 var(--cover-shade);
 }
 
-/* 상단 슬립: back, screen title, the screen's own items, settings. */
+/* 상단 슬립: back, screen title, the screen's own items, settings. On a narrow window the right-hand
+   items wrap under the title rather than squeezing it. */
 .topbar {
   position: sticky;
   top: 0;
   z-index: var(--z-raised);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
 }
 
 .topbar__title {
-  flex: 1;
+  flex: 1 0 auto;
   margin: 0;
   font: 700 var(--fs-h1)/var(--lh-h1) var(--font-body);
   /* Galmuri14 has no bold face, and a faked one smears the pixels: draw the regular face. */
@@ -44,6 +46,8 @@
 
 .topbar__slot {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--s-2);
 }
