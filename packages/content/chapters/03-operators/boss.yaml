@@ -1,0 +1,33 @@
+id: c03-boss
+name: 주판알 도깨비
+hp: 100
+attack: 20
+templateIds:
+  - c03-q-mod-sign
+  - c03-q-precedence-rule
+  - c03-q-int-division
+  - c03-q-mixed-division
+  - c03-q-precedence-eval
+  - c03-q-paren-fill
+  - c03-q-split-bug
+  - c03-q-int-avg-bug
+  - c03-q-incdec-meaning
+  - c03-q-unsequenced
+  - c03-q-compound
+  - c03-q-postfix-print
+  - c03-q-assign-chain
+  - c03-q-compound-fill
+  - c03-q-postfix-bug
+  - c03-q-plus-assign-bug
+  - c03-q-twos-negate
+  - c03-q-shift-meaning
+  - c03-q-bit-and-or
+  - c03-q-shift-value
+  - c03-q-negative-hex
+  - c03-q-mask-fill
+  - c03-q-byte-wrap-bug
+  - c03-q-shift-dir-bug
+finisherMissionId: c03-m-boss-checksum
+reward:
+  title: 셈의 장인
+  cosmetic: null

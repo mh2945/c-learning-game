@@ -1,0 +1,39 @@
+id: c03-q-mask-fill
+type: fill-blank
+concepts: [c03.bitwise]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `0xffu`는 아래 8비트만 1이고 나머지 비트는 모두 0인 값입니다. `value`는 `0x{{v:hex}}`이므로 세 연산자의 결과는 다음과 같습니다.
+
+  - `&`는 둘 다 1인 비트만 남기므로 아래 8비트(16진수 두 자리)만 남고 그 위는 0이 됩니다.
+  - `|`는 하나라도 1인 비트를 켜므로 위쪽은 그대로 두고 아래 8비트를 모두 1(`ff`)로 만듭니다.
+  - `^`는 다른 비트를 1로 만들므로 위쪽은 그대로 두고 아래 8비트를 모두 뒤집습니다.
+
+  목표 출력 {{output}}이 나오는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int value = 0x{{v:hex}}u;
+      printf("%x\n", value ____ 0xffu);
+      return 0;
+  }
+params:
+  v: { int: [4096, 65535] }
+  good: { pick: ['&', '|', '^'] }
+  bad1: { pick: ['&', '|', '^'] }
+  bad2: { pick: ['&', '|', '^'] }
+constraints:
+  - v % 256 != 0
+  - v % 256 != 255
+  - good != bad1
+  - good != bad2
+  - bad1 != bad2
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

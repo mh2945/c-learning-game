@@ -10,7 +10,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 |---|---|---|---|
 | 1 | C의 세계로 | 프로그램 구조, `printf`, 주석, 2진수·16진수, 비트·바이트 | M3 완성 |
 | 2 | 변수 | 선언·초기화, `int/char/float/double`, 서식 지정자 | M5 완성 |
-| 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 |
+| 3 | 계산하기 | 산술·대입·증감 연산자, 우선순위, 비트 연산, 2의 보수 | M5 완성 |
 | 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 |
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 |
 | 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 |
@@ -129,3 +129,71 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c02-m-boss-ledger`(보스 전용, 어느 미션 노드도 쓰지 않는다): 시작 코드에 남은 `int` 변수 옆에 `char`·`float`·`double` 변수를 다시 만들어 네 자료형을 모두 쓰고, `%d`·`%c`·`%.1f`·`%f`·`%e` 다섯 서식 지정자와 `%%`로 장부 다섯 줄을 출력한다
 - 보상: 칭호 "변수 상자지기"(외형 없음)
+
+## 3장 계산하기 (`c03`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c03.arith` | 산술 연산자 |
+| `c03.int-div` | 정수 나눗셈과 나머지 |
+| `c03.precedence` | 우선순위와 결합 방향 |
+| `c03.assign` | 대입과 복합 대입 |
+| `c03.incdec` | 증감 연산자 |
+| `c03.bitwise` | 비트 연산자 |
+| `c03.twos-complement` | 2의 보수 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c02-boss-node<br/>2장 보스: 빈 상자 귀신"] --> L1["c03-lesson-arith<br/>레슨: 산술 연산"]
+  L1 --> Q1["c03-quiz-arith<br/>퀴즈: 산술 연습"]
+  Q1 --> M1["c03-mission-time-split<br/>미션: 작업 시간 나누기"]
+  Q1 --> L2["c03-lesson-assign<br/>레슨: 대입과 증감"]
+  L2 --> Q2["c03-quiz-assign<br/>퀴즈: 대입 연습"]
+  Q2 --> M2["c03-mission-stock<br/>미션: 활자 재고"]
+  Q2 --> L3["c03-lesson-bits<br/>레슨: 비트와 2의 보수"]
+  L3 --> Q3["c03-quiz-bits<br/>퀴즈: 비트 연습"]
+  Q3 --> M3["c03-mission-flags<br/>미션: 공방 설정 비트"]
+  M1 --> B["c03-boss-node<br/>보스: 주판알 도깨비"]
+  M2 --> B
+  M3 --> B
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c03-lesson-arith` | 레슨 | `c02-boss-node` | `lessons/01-arith.md`: `+ - * / %`, 0 쪽으로 자르는 정수 나눗셈과 나머지의 부호, 정수와 실수 섞기와 `(double)` 캐스트, 우선순위와 결합 방향 |
+| `c03-quiz-arith` | 퀴즈 (5문항 세트) | `c03-lesson-arith` | 템플릿 8개: `c03-q-mod-sign`, `c03-q-precedence-rule`, `c03-q-int-division`, `c03-q-mixed-division`, `c03-q-precedence-eval`, `c03-q-paren-fill`, `c03-q-split-bug`, `c03-q-int-avg-bug` |
+| `c03-mission-time-split` | 미션 | `c03-quiz-arith` | `c03-m-time-split`: 9875초를 `/`와 `%`로 시·분·초로 나누고, 판당 평균을 `(double)`로 나눠 `%.1f`로 찍기 |
+| `c03-lesson-assign` | 레슨 | `c03-quiz-arith` | `lessons/02-assign.md`: 대입식의 값과 오른쪽부터 묶는 대입, 복합 대입과 `=+` 함정, 전위·후위 증감, 한 식에서 같은 변수를 두 번 바꾸면 미정의 동작(` ```text `로만) |
+| `c03-quiz-assign` | 퀴즈 (5문항 세트) | `c03-lesson-assign` | 템플릿 8개: `c03-q-incdec-meaning`, `c03-q-unsequenced`, `c03-q-compound`, `c03-q-postfix-print`, `c03-q-assign-chain`, `c03-q-compound-fill`, `c03-q-postfix-bug`, `c03-q-plus-assign-bug` |
+| `c03-mission-stock` | 미션 | `c03-quiz-assign` | `c03-m-stock`: 재고 변수 하나에 `+=`·`--`·`*=`·`/=`·`++`·`%=`를 차례로 적용하며 단계마다 찍기 |
+| `c03-lesson-bits` | 레슨 | `c03-quiz-assign` | `lessons/03-bits.md`: `unsigned int`(이 게임에서 32비트)와 `%u`·`%x`, `& \| ^ ~`, `<< >>`, 음수의 비트와 2의 보수(`(unsigned int)x`), `unsigned` 넘침은 모듈로이고 `int` 넘침은 미정의 동작(` ```text `로만), C11은 2의 보수를 강제하지 않음(C23부터 강제) |
+| `c03-quiz-bits` | 퀴즈 (5문항 세트) | `c03-lesson-bits` | 템플릿 8개: `c03-q-twos-negate`, `c03-q-shift-meaning`, `c03-q-bit-and-or`, `c03-q-shift-value`, `c03-q-negative-hex`, `c03-q-mask-fill`, `c03-q-byte-wrap-bug`, `c03-q-shift-dir-bug` |
+| `c03-mission-flags` | 미션 | `c03-quiz-bits` | `c03-m-flags`: `unsigned` 설정값의 비트를 `\|=`로 켜고 `&= ~`로 끄고 `^=`로 뒤집은 뒤 `1u << n` 마스크로 확인하고, 마지막에 `-1`을 `unsigned int`로 바꿔 `%x`로 찍기 |
+| `c03-boss-node` | 보스 | `c03-mission-time-split`, `c03-mission-stock`, `c03-mission-flags` | `c03-boss`: 아래 "보스" 참고 |
+
+세 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다.
+
+### 개념 → 문항 템플릿 매핑
+
+템플릿 하나가 개념 여러 개를 가질 수 있으므로 같은 템플릿이 여러 줄에 나온다.
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c03.arith` | `c03-q-mod-sign` (객관식), `c03-q-int-division` (출력 예측), `c03-q-mixed-division` (출력 예측), `c03-q-precedence-eval` (출력 예측), `c03-q-split-bug` (버그 찾기), `c03-q-shift-value` (출력 예측) | 6 | `c03-m-time-split`, `c03-m-boss-checksum` |
+| `c03.int-div` | `c03-q-mod-sign` (객관식), `c03-q-int-division` (출력 예측), `c03-q-mixed-division` (출력 예측), `c03-q-split-bug` (버그 찾기), `c03-q-int-avg-bug` (버그 찾기) | 5 | `c03-m-time-split`, `c03-m-boss-checksum` |
+| `c03.precedence` | `c03-q-precedence-rule` (객관식), `c03-q-precedence-eval` (출력 예측), `c03-q-paren-fill` (빈칸 채우기), `c03-q-assign-chain` (출력 예측) | 4 | `c03-m-boss-checksum` |
+| `c03.assign` | `c03-q-unsequenced` (객관식), `c03-q-compound` (출력 예측), `c03-q-assign-chain` (출력 예측), `c03-q-compound-fill` (빈칸 채우기), `c03-q-plus-assign-bug` (버그 찾기) | 5 | `c03-m-stock`, `c03-m-boss-checksum` |
+| `c03.incdec` | `c03-q-incdec-meaning` (객관식), `c03-q-unsequenced` (객관식), `c03-q-postfix-print` (출력 예측), `c03-q-postfix-bug` (버그 찾기) | 4 | `c03-m-stock` |
+| `c03.bitwise` | `c03-q-shift-meaning` (객관식), `c03-q-bit-and-or` (출력 예측), `c03-q-shift-value` (출력 예측), `c03-q-mask-fill` (빈칸 채우기), `c03-q-byte-wrap-bug` (버그 찾기), `c03-q-shift-dir-bug` (버그 찾기) | 6 | `c03-m-flags`, `c03-m-boss-checksum` |
+| `c03.twos-complement` | `c03-q-twos-negate` (객관식), `c03-q-negative-hex` (출력 예측), `c03-q-byte-wrap-bug` (버그 찾기) | 3 | `c03-m-flags` |
+
+### 보스
+
+- `c03-boss` 주판알 도깨비: hp 100, attack 20
+- 기본 공격 문항 풀: 세 퀴즈 노드의 템플릿 24개 전부
+- 필살기 미션 `c03-m-boss-checksum`(보스 전용, 어느 미션 노드도 쓰지 않는다): `unsigned int` 번호 다섯 개의 합, 5로 나눈 몫과 나머지, `^=`로 겹친 XOR 검사합, 검사합을 8칸 민 값과 합의 아래 8비트를 각각 괄호로 묶어 `|`로 합친 봉인 값을 `%u`와 `0x%x`로 찍는다
+- 보상: 칭호 "셈의 장인"(외형 없음)

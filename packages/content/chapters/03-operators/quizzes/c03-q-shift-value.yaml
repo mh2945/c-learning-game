@@ -1,0 +1,29 @@
+id: c03-q-shift-value
+type: predict-output
+concepts: [c03.bitwise, c03.arith]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  `unsigned int` 값을 왼쪽으로 n칸 시프트하면 2ⁿ을 곱한 값이 되고(범위를 넘지 않을 때), 오른쪽으로 n칸 시프트하면 2ⁿ으로 나눈 몫이 됩니다. 오른쪽으로 밀 때 밀려나는 비트는 버려지므로 나눗셈의 나머지는 남지 않습니다. 그래서 `plates << {{n}}`은 {{a}}에 2를 {{n}}번 곱한 값이고, `sheets >> {{m}}`은 {{b}}를 2로 {{m}}번 나눈 몫입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int plates = {{a}}u;
+      unsigned int sheets = {{b}}u;
+      printf("%u\n", plates << {{n}});
+      printf("%u\n", sheets >> {{m}});
+      return 0;
+  }
+params:
+  a: { int: [3, 60] }
+  n: { int: [1, 8] }
+  b: { int: [300, 999] }
+  m: { int: [1, 8] }
+constraints:
+  - b % 2 == 1
+variants: 8

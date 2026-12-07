@@ -1,0 +1,35 @@
+id: c03-q-compound
+type: predict-output
+concepts: [c03.assign]
+prompt: |
+  다음 프로그램의 출력은 무엇입니까?
+explain: |
+  복합 대입은 왼쪽 변수의 지금 값과 오른쪽 값을 계산한 결과를 다시 그 변수에 넣습니다. `stock += {{b}};`는 `stock = stock + {{b}};`와 같습니다. 다섯 문장은 위에서부터 차례로 실행되고, 각 문장은 바로 앞 문장이 남긴 값에서 출발합니다. `stock /= {{e}};`는 `int`끼리 나누므로 몫의 소수점 아래를 버리고, `stock %= {{f}};`는 {{f}}로 나눈 나머지만 남깁니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int stock = {{a}};
+      stock += {{b}};
+      stock *= {{c}};
+      printf("%d\n", stock);
+      stock -= {{d}};
+      stock /= {{e}};
+      stock %= {{f}};
+      printf("%d\n", stock);
+      return 0;
+  }
+params:
+  a: { int: [5, 20] }
+  b: { int: [2, 9] }
+  c: { int: [2, 5] }
+  d: { int: [1, 9] }
+  e: { int: [2, 6] }
+  f: { int: [3, 9] }
+constraints:
+  - ((a + b) * c - d) % e != 0
+variants: 8

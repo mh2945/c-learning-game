@@ -1,0 +1,45 @@
+id: c03-q-postfix-bug
+type: find-bug
+concepts: [c03.incdec]
+prompt: |
+  다음 프로그램은 대기표 번호를 하나씩 올리면서 세 사람에게 차례로 나눠 주고, 받은 번호를 아래와 같이 출력해야 합니다. 그런데 번호가 하나 밀려 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  세 사람 모두 번호를 1 올린 다음 그 올린 번호를 받아야 합니다. 전위 `++ticketNo`는 1을 더한 뒤의 값을 내놓으므로 그렇게 동작합니다. 그런데 한 줄은 후위 `ticketNo++`를 썼습니다. 후위 증가는 더하기 전의 값을 내놓으므로 그 사람은 올리기 전의 번호, 곧 앞사람과 같은 번호(첫 사람이면 처음 값)를 받습니다. 그 줄을 `++ticketNo`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int ticketNo = {{s}};
+      int first = {{f1}};
+      int second = {{f2}};
+      int third = {{f3}};
+      printf("%d %d %d\n", first, second, third);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int ticketNo = {{s}};
+      int first = ++ticketNo;
+      int second = ++ticketNo;
+      int third = ++ticketNo;
+      printf("%d %d %d\n", first, second, third);
+      return 0;
+  }
+params:
+  s: { int: [100, 899] }
+  f1: { pick: ['++ticketNo', 'ticketNo++'] }
+  f2: { pick: ['++ticketNo', 'ticketNo++'] }
+  f3: { pick: ['++ticketNo', 'ticketNo++'] }
+constraints:
+  - (f1 == 'ticketNo++') + (f2 == 'ticketNo++') + (f3 == 'ticketNo++') == 1
+variants: 8
