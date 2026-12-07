@@ -1,0 +1,49 @@
+/*
+ * Lesson (design §7): the lesson on a sewn page at the left, the result plate in a right column that
+ * stays in view while the page scrolls. At 1023px and below the column moves under the page
+ * (design §6.3). Two classes where a frame class (.page) is overridden: App, and so this file, loads
+ * before frames.css.
+ */
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  align-items: start;
+  gap: var(--s-4);
+}
+
+.page.lesson-page {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+}
+
+/* The way on, below a dashed cut line across the page. */
+.lesson-page__end {
+  padding-top: var(--s-4);
+  border-top: var(--bw) dashed var(--ink-soft);
+}
+
+/* Below the sticky top bar: its one-line height (the 40px title line, 8px of padding and a 2px rule
+   above and below) and the 24px gap the app keeps under it. */
+.lesson-side {
+  position: sticky;
+  top: calc(40px + 2 * (var(--s-2) + var(--bw)) + var(--s-4));
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .lesson {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson-side {
+    position: static;
+  }
+}
+
+@media (max-width: 719px) {
+  .page.lesson-page {
+    padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--bind-w) + var(--s-3));
+  }
+}
