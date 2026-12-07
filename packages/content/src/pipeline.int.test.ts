@@ -7,6 +7,7 @@ import type { MissionId, TemplateId } from '@clg/core';
 import { createNodeRunner } from '@clg/runner/node';
 import { buildContent } from './pipeline.ts';
 import { openRunCache } from './verify/cache.ts';
+import { PARTICLE_MESSAGE } from './verify/particles.ts';
 
 const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'clg-pipeline-'));
@@ -73,5 +74,10 @@ describe('buildContent (bad fixture)', () => {
     expect(text('오답 보기 "%i"')).toBeDefined();
     expect(text('한 줄만')).toBeDefined();
     expect(text('시작 코드가 이미')).toBeDefined();
+    // 값 {{a}}에서 is fine; {{a}}를 renders as "1를" for some values.
+    const particles = r.issues.filter((i) => i.message.startsWith(PARTICLE_MESSAGE));
+    expect(particles).toEqual([
+      { level: 'warning', where: '01-bad/quizzes/c01-q-two-lines.yaml explain', message: `${PARTICLE_MESSAGE}: {{a}}를` },
+    ]);
   });
 });
