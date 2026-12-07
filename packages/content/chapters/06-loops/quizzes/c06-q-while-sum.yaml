@@ -1,0 +1,29 @@
+id: c06-q-while-sum
+type: predict-output
+concepts: [c06.while]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `while`은 조건식 `stack <= {{b}}`를 먼저 검사하고, 참인 동안 몸통을 되풀이합니다. 몸통은 `stack`의 값을 `total`에 더한 뒤 `stack`을 {{s}}씩 키웁니다. 그래서 `total`에는 {{a}}부터 {{s}}씩 커지는 수 가운데 {{b}} 이하인 것이 모두 더해집니다. `stack`이 {{b}}보다 커지면 조건이 거짓이 되어 반복이 끝나므로, 마지막에 찍히는 `stack`은 {{a}}부터 {{s}}씩 커지는 수 가운데 {{b}}보다 큰 첫 값입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int stack = {{a}};
+      int total = 0;
+      while (stack <= {{b}}) {
+          total += stack;
+          stack += {{s}};
+      }
+      printf("모두 %d개, 마지막 stack %d\n", total, stack);
+      return 0;
+  }
+# 반복은 많아야 (20 - 1) / 2 + 1 = 10바퀴이고, total은 많아야 1 + 3 + ... + 19 = 100이다.
+params:
+  a: { int: [1, 6] }
+  b: { int: [12, 20] }
+  s: { pick: [2, 3, 4, 5] }
+variants: 8
