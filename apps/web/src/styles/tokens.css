@@ -1,0 +1,45 @@
+/* 디자인 방향 §6.7 그대로. 덧붙인 것: 설정의 움직임(data-motion)과 편집기 크기(data-editor) */
+:root {
+  /* 색 */
+  --cover: #C2953A; --cover-deep: #A97C28; --cover-shade: #8E6820; --cover-hi: #D4AA52;
+  --paper: #EDE6D4; --paper-hi: #F6F0E2; --paper-deep: #DCD2BA;
+  --ink: #1F2430; --ink-soft: #4F5463; --ink-deep: #0F1219;
+  --seal: #A82A20; --indigo: #284A8A; --verdigris: #256A52; --ochre-text: #7A5714;
+  --gold: #E7B743; --brass: #B08A43; --locked: #7C7F88;
+  --plate: #191E29; --plate-2: #252B38; --plate-line: #3A4254;
+  --plate-text: #E6E1D3; --plate-muted: #A3A9B8; --seal-light: #FF7A6B; --pass-on-plate: #8FD3AE;
+  --syn-keyword: #93B4F2; --syn-string: #8FD3AE; --syn-comment: #959CAD; --syn-number: #E7B743;
+
+  /* 글자 */
+  --font-ui: 'Galmuri11', monospace;
+  --font-body: 'Galmuri14', 'Galmuri11', monospace;
+  --font-micro: 'Galmuri9', 'Galmuri11', monospace;
+  --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
+  --fs-micro: 10px; --lh-micro: 12px;
+  --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
+  --fs-code: 12px; --lh-code: 20px;      /* 본문 속 코드 조각, 콘솔 */
+  --fs-editor: 24px; --lh-editor: 36px;  /* 미션 편집기 기본(2배). 설정에서 12px/20px로 바꿀 수 있음 */
+  --fs-body: 15px; --lh-body: 24px;
+  --fs-h2: 24px; --lh-h2: 32px;
+  --fs-h1: 30px; --lh-h1: 40px;
+  --fs-display: 48px; --lh-display: 56px;
+
+  /* 간격과 틀 */
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px; --s-7: 64px;
+  --bw: 2px; --bind-w: 16px; --press-depth: 4px;
+
+  /* 움직임 */
+  --dur-snap: 80ms; --dur-quick: 160ms; --dur-base: 240ms; --dur-slow: 400ms; --dur-ceremony: 1200ms;
+  --ease-press: steps(2, end); --ease-stamp: steps(3, end);
+
+  /* 층 */
+  --z-raised: 10; --z-overlay: 20; --z-popover: 30; --z-toast: 40; --z-modal: 60; --z-curtain: 70;
+}
+/* 설정에서 움직임 줄이기를 끄면(data-motion="full") 시스템 설정보다 우선한다 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-ceremony: 0ms; }
+}
+/* 설정에서 움직임 줄이기를 켜면(data-motion="reduce") 시스템 설정과 상관없이 줄인다 */
+:root[data-motion="reduce"] { --dur-snap: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-ceremony: 0ms; }
+/* 설정의 작은 편집기 글자 */
+:root[data-editor="12"] { --fs-editor: 12px; --lh-editor: 20px; }

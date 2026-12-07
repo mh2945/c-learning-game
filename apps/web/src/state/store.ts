@@ -1,0 +1,226 @@
+import {
+  allNodes,
+  newSave,
+  parseSave,
+  serializeSave,
+  type ActionResult,
+  type Clock,
+  type ContentBundle,
+  type GameContext,
+  type MapNode,
+  type NodeId,
+  type SaveData,
+} from '@clg/core';
+import type { SaveBackend } from './local-saves.ts';
+import { statusOf } from './selectors.ts';
+
+export type Screen =
+  | { name: 'title' }
+  | { name: 'map' }
+  | { name: 'character' }
+  | { name: 'review' }
+  | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId };
+
+export type SaveStatus = 'saved' | 'pending' | 'error' | 'unavailable';
+
+export interface GameState {
+  save: SaveData | null;
+  screen: Screen;
+  /** Why the save found at start could not be read (a parseSave message). Cleared by a new or imported save. */
+  storedSaveError: string | null;
+  /** Another tab wrote the save: this tab stops saving so it cannot overwrite that progress. */
+  staleTab: boolean;
+  saveStatus: SaveStatus;
+  /** The level to celebrate (the highest one newly reached), until dismissed. */
+  levelUp: number | null;
+}
+
+export interface GameStore {
+  getState(): GameState;
+  subscribe(listener: () => void): () => void;
+  /** What core actions need: the bundle and the clock's current time. */
+  context(): GameContext;
+  /** Starts over with `newSave` (a bad name throws its RangeError and changes nothing). */
+  newGame(name: string): void;
+  replaceSave(save: SaveData): void;
+  apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
+  update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
+  go(screen: Screen): void;
+  /** Goes to the node's screen if the node is open or done. Locked or unknown: false, screen unchanged. */
+  openNode(nodeId: NodeId): boolean;
+  dismissLevelUp(): void;
+  /** Writes a scheduled save now. */
+  flush(): void;
+  /** Writes anything pending, then stops listening to the page and to other tabs and never writes again. */
+  dispose(): void;
+}
+
+const SCREEN_FOR_KIND = {
+  lesson: 'lesson',
+  quiz: 'quiz',
+  mission: 'mission',
+  boss: 'battle',
+} as const satisfies Record<MapNode['kind'], Screen['name']>;
+
+/**
+ * The one store for game state. Every change to the save schedules a write `debounceMs` later; changes
+ * in the meantime ride along with it, so a write happens at most `debounceMs` after the first unsaved
+ * change. Hiding or leaving the page writes at once.
+ */
+export function createGameStore(deps: {
+  bundle: ContentBundle;
+  clock: Clock;
+  saves: SaveBackend;
+  debounceMs?: number;
+}): GameStore {
+  const { bundle, clock, saves, debounceMs = 300 } = deps;
+
+  const raw = saves.load();
+  const parsed = raw === null ? null : parseSave(raw);
+  // Kept until backed up: nothing may overwrite the unreadable save before then.
+  let unreadable: string | null = parsed !== null && !parsed.ok ? raw : null;
+
+  let state: GameState = {
+    save: parsed !== null && parsed.ok ? parsed.save : null,
+    screen: { name: 'title' },
+    storedSaveError: parsed !== null && !parsed.ok ? parsed.error : null,
+    staleTab: false,
+    saveStatus: saves.available ? 'saved' : 'unavailable',
+    levelUp: null,
+  };
+  const listeners = new Set<() => void>();
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const set = (patch: Partial<GameState>): void => {
+    state = { ...state, ...patch };
+    for (const listener of [...listeners]) listener();
+  };
+
+  const context = (): GameContext => ({ bundle, now: clock.now() });
+
+  // Set by dispose() after its last flush; every timer, backup and write is gated through canWrite.
+  let disposed = false;
+
+  const canWrite = (): boolean => !disposed && !state.staleTab && state.saveStatus !== 'unavailable';
+
+  const cancelWrite = (): void => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  };
+
+  const backupUnreadable = (): boolean => {
+    if (unreadable === null) return true;
+    try {
+      saves.backup(unreadable);
+      unreadable = null;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const write = (): void => {
+    cancelWrite();
+    const save = state.save;
+    if (save === null || !canWrite()) return;
+    let ok = backupUnreadable();
+    if (ok) {
+      try {
+        // Only the written copy gets the time; the save in memory stays as the actions left it.
+        saves.save(serializeSave({ ...save, updatedAt: clock.now().toISOString() }));
+      } catch {
+        ok = false;
+      }
+    }
+    const saveStatus = ok ? 'saved' : 'error';
+    if (state.saveStatus !== saveStatus) set({ saveStatus });
+  };
+
+  // Applies a new save (plus any other state) and schedules its write. The same save object: no write.
+  const change = (save: SaveData, extra: Partial<GameState> = {}): void => {
+    if (save === state.save) {
+      if (Object.keys(extra).length > 0) set(extra);
+      return;
+    }
+    if (!canWrite()) {
+      set({ ...extra, save });
+      return;
+    }
+    // An earlier failure stays reported until a write succeeds.
+    set(state.saveStatus === 'saved' ? { ...extra, save, saveStatus: 'pending' } : { ...extra, save });
+    timer ??= setTimeout(write, debounceMs);
+  };
+
+  const replace = (save: SaveData): void => {
+    if (canWrite()) backupUnreadable();
+    change(save, { storedSaveError: null, levelUp: null });
+  };
+
+  const flush = (): void => {
+    if (timer !== null) write();
+  };
+
+  const onPageHide = (): void => flush();
+  const onVisibilityChange = (): void => {
+    if (document.visibilityState === 'hidden') flush();
+  };
+  window.addEventListener('pagehide', onPageHide);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  const stopExternal = saves.onExternalChange(() => {
+    cancelWrite();
+    if (!state.staleTab) set({ staleTab: true });
+  });
+
+  return {
+    getState: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    context,
+    newGame(name) {
+      replace(newSave(name, clock));
+    },
+    replaceSave(save) {
+      replace(save);
+    },
+    apply(action) {
+      const save = state.save;
+      if (save === null) return null;
+      const result = action(save, context());
+      const { levelsGained } = result.reward;
+      change(result.save, levelsGained.length > 0 ? { levelUp: Math.max(...levelsGained) } : {});
+      return result;
+    },
+    update(fn) {
+      const save = state.save;
+      if (save === null) return null;
+      const next = fn(save, context());
+      change(next);
+      return next;
+    },
+    go(screen) {
+      set({ screen });
+    },
+    openNode(nodeId) {
+      const save = state.save;
+      const node = allNodes(bundle).find((n) => n.id === nodeId);
+      if (save === null || node === undefined || statusOf(nodeId, bundle, save) === 'locked') return false;
+      set({ screen: { name: SCREEN_FOR_KIND[node.kind], nodeId } });
+      return true;
+    },
+    dismissLevelUp() {
+      if (state.levelUp !== null) set({ levelUp: null });
+    },
+    flush,
+    dispose() {
+      flush();
+      disposed = true;
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      stopExternal();
+    },
+  };
+}

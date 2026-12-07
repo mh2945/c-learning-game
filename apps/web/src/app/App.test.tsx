@@ -1,0 +1,146 @@
+import { fixedClock, newSave, type SaveData } from '@clg/core';
+import { act, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { setReducedMotion } from '../state/save-actions.ts';
+import { TEST_NOW, renderApp } from '../test/render.tsx';
+import { App } from './App.tsx';
+import { TopBar } from './TopBar.tsx';
+import { useReducedMotion } from './useReducedMotion.ts';
+
+const STALE_TEXT = '다른 탭에서 진행도가 바뀌었습니다. 이 탭을 새로 고치십시오.';
+const SAVE_FAILED_TEXT = '진행도를 저장하지 못했습니다. 세이브를 내보내 백업하십시오.';
+
+function saveWithMotion(value: SaveData['settings']['reducedMotion']): SaveData {
+  return setReducedMotion(newSave('견습생', fixedClock(TEST_NOW)), value);
+}
+
+/** Replaces matchMedia with one whose reduced-motion answer the test can flip. */
+function controlSystemMotion(initial: boolean): { set(matches: boolean): void } {
+  let matches = initial;
+  const listeners = new Set<() => void>();
+  window.matchMedia = (query: string) =>
+    ({
+      get matches() {
+        return query === '(prefers-reduced-motion: reduce)' && matches;
+      },
+      media: query,
+      addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+    }) as unknown as MediaQueryList;
+  return {
+    set(next) {
+      matches = next;
+      for (const listener of [...listeners]) listener();
+    },
+  };
+}
+
+function MotionProbe() {
+  return <p>{useReducedMotion() ? '움직임 줄임' : '움직임 그대로'}</p>;
+}
+
+describe('App', () => {
+  it('renders the screen inside the main landmark with no alerts', () => {
+    renderApp(<App />);
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('warns over every screen when another tab changed the save', () => {
+    const { saves } = renderApp(<App />);
+    act(() => saves.emitExternalChange());
+    expect(screen.getByRole('alert')).toHaveTextContent(STALE_TEXT);
+  });
+
+  it('warns when the progress could not be written', () => {
+    const { store, saves } = renderApp(<App />);
+    saves.failNextSave(new DOMException('', 'QuotaExceededError'));
+    act(() => {
+      store.update((s) => setReducedMotion(s, 'on'));
+      store.flush();
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(SAVE_FAILED_TEXT);
+  });
+
+  it('changes screens when the store does and focuses the new title', () => {
+    const { store } = renderApp(<App />);
+    const titleHeading = screen.getByRole('heading', { level: 1 });
+    act(() => store.go({ name: 'map' }));
+    const mapHeading = screen.getByRole('heading', { level: 1 });
+    expect(mapHeading).not.toBe(titleHeading);
+    expect(mapHeading).toHaveFocus();
+  });
+});
+
+describe('TopBar', () => {
+  it('shows the caller-named back button, the title and the right-hand slot', async () => {
+    const onBack = vi.fn();
+    const { user } = renderApp(
+      <TopBar title="첫 출력" onBack={{ label: '지도로', onClick: onBack }}>
+        <span>보상 안내</span>
+      </TopBar>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: '첫 출력' })).toHaveFocus();
+    expect(screen.getByText('보상 안내')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '지도로' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no back button unless asked', () => {
+    renderApp(<TopBar title="C활자공방" />);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['설정']);
+  });
+});
+
+describe('useReducedMotion', () => {
+  it("reduces motion when the save says 'on'", () => {
+    renderApp(
+      <>
+        <App />
+        <MotionProbe />
+      </>,
+      { save: saveWithMotion('on') },
+    );
+    expect(document.documentElement).toHaveAttribute('data-motion', 'reduce');
+    expect(screen.getByText('움직임 줄임')).toBeInTheDocument();
+  });
+
+  it("keeps full motion when the save says 'off', even if the system asks to reduce", () => {
+    controlSystemMotion(true);
+    renderApp(
+      <>
+        <App />
+        <MotionProbe />
+      </>,
+      { save: saveWithMotion('off') },
+    );
+    expect(document.documentElement).toHaveAttribute('data-motion', 'full');
+    expect(screen.getByText('움직임 그대로')).toBeInTheDocument();
+  });
+
+  it("follows the system setting live for 'system' and leaves the attribute off", () => {
+    const system = controlSystemMotion(false);
+    const { store } = renderApp(
+      <>
+        <App />
+        <MotionProbe />
+      </>,
+      { save: saveWithMotion('on') },
+    );
+    expect(document.documentElement).toHaveAttribute('data-motion', 'reduce');
+    act(() => {
+      store.update((s) => setReducedMotion(s, 'system'));
+    });
+    expect(document.documentElement).not.toHaveAttribute('data-motion');
+    expect(screen.getByText('움직임 그대로')).toBeInTheDocument();
+    act(() => system.set(true));
+    expect(screen.getByText('움직임 줄임')).toBeInTheDocument();
+  });
+
+  it('follows the system setting when there is no save', () => {
+    controlSystemMotion(true);
+    renderApp(<MotionProbe />, { save: null });
+    expect(screen.getByText('움직임 줄임')).toBeInTheDocument();
+    expect(document.documentElement).not.toHaveAttribute('data-motion');
+  });
+});

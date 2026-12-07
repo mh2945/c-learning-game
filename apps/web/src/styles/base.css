@@ -1,0 +1,36 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 디자인 방향 §6.7 마지막 줄 그대로 */
+body { word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  /* 치자 표지 */
+  background-color: var(--cover);
+}
+
+/* 능화문 격자: a 16px pixel tile drawn at 2x. The shapes are masks, so the colours stay tokens. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-position: 0 0;
+  mask-size: 32px 32px;
+  mask-repeat: repeat;
+}
+body::before {
+  background-color: var(--cover-deep);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M8 0h1v1h-1zM15 8h1v1h-1zM7 15h1v1h-1zM0 7h1v1h-1zM9 1h1v1h-1zM14 9h1v1h-1zM6 14h1v1h-1zM1 6h1v1h-1zM10 2h1v1h-1zM13 10h1v1h-1zM5 13h1v1h-1zM2 5h1v1h-1zM11 3h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM11 12h1v1h-1zM3 11h1v1h-1zM4 3h1v1h-1zM13 5h1v1h-1zM10 13h1v1h-1zM2 10h1v1h-1zM5 2h1v1h-1zM14 6h1v1h-1zM9 14h1v1h-1zM1 9h1v1h-1zM6 1h1v1h-1zM15 7h1v1h-1zM8 15h1v1h-1zM0 8h1v1h-1zM7 0h1v1h-1zM8 6h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM8 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+body::after {
+  background-color: var(--cover-hi);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M8 8h1v1h-1z'/%3E%3C/svg%3E");
+}
