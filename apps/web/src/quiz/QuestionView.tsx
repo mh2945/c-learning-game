@@ -65,28 +65,24 @@ interface ChoiceProps {
 }
 
 /**
- * The option buttons, two to a row, numbered 1–6; the number keys choose too, unless the key is typed
- * into a field or a dialog, composes Hangul, or comes with Ctrl, Alt or Meta (Shift is allowed: some
- * keyboard layouts need it for digits). Once answered the options lock, and the right one and a wrong
- * choice say so in words.
+ * The option a number key chooses, as a screen position, or null when the key is not choosing: not a
+ * digit 1–6, past the last option, typed into a field or a dialog, composing Hangul, or pressed with
+ * Ctrl, Alt or Meta (Shift is allowed: some keyboard layouts need it for digits).
+ */
+function digitChoice(event: KeyboardEvent, optionCount: number): number | null {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return null;
+  if (!/^[1-6]$/.test(event.key)) return null;
+  if (event.target instanceof Element && event.target.closest(TYPING_TARGET) !== null) return null;
+  const position = Number(event.key) - 1;
+  return position < optionCount ? position : null;
+}
+
+/**
+ * The option buttons, two to a row, numbered 1–6 (the question's number keys choose them too). Once
+ * answered the options lock, and the right one and a wrong choice say so in words.
  */
 function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProps) {
   const locked = chosen !== null;
-
-  useEffect(() => {
-    if (locked) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (!/^[1-6]$/.test(event.key)) return;
-      if (event.target instanceof Element && event.target.closest(TYPING_TARGET) !== null) return;
-      const position = Number(event.key) - 1;
-      if (position >= options.length) return;
-      event.preventDefault();
-      onChoose(position);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [locked, options.length, onChoose]);
 
   return (
     <div className={asCode ? 'question__options question__options--code' : 'question__options'}>
@@ -294,14 +290,20 @@ export interface QuestionViewProps {
   meta?: ReactNode;
   /** The verdict for a wrong answer; the default says it went into the review. */
   wrongText?: string;
+  /**
+   * Whether the verdict line is a polite live region (the default). Off where the screen announces the
+   * outcome itself (the battle log), so a screen reader hears it once; the verdict still shows.
+   */
+  announceVerdict?: boolean;
 }
 
 /**
  * One quiz question of any of the four types. Answering grades it with core `gradeAnswer`, calls
- * `onAnswered` once, locks the answer, announces the verdict on a live line that is always there, and
- * opens the dashed explanation box with the button that goes on (which takes focus). When it appears
- * while nothing has focus (the previous question's button was just removed), the question takes focus.
- * Give each question its own `key`: the answer state belongs to one item.
+ * `onAnswered` once, locks the answer, shows the verdict on a line that is always there (a polite live
+ * region unless `announceVerdict` is off), and opens the dashed explanation box with the button that
+ * goes on (which takes focus). When it appears while nothing has focus (the previous question's button
+ * was just removed), the question takes focus. The number keys choose an option while focus is inside
+ * the question. Give each question its own `key`: the answer state belongs to one item.
  */
 export function QuestionView({
   template,
@@ -311,6 +313,7 @@ export function QuestionView({
   nextLabel = '다음',
   meta,
   wrongText = WRONG,
+  announceVerdict = true,
 }: QuestionViewProps) {
   const variant = variantOf(template, item);
   const [answered, setAnswered] = useState<{ answer: QuizAnswer; correct: boolean } | null>(null);
@@ -341,6 +344,16 @@ export function QuestionView({
   const chosen = answered?.answer.kind === 'choice' ? answered.answer.index : null;
   const options = displayOptions(variant, item);
   const choose = (position: number): void => submit({ kind: 'choice', index: position });
+  const choosesByKey = !locked && (variant.type === 'mcq' || variant.type === 'fill-blank');
+
+  // The number keys choose only while focus is inside the question (WCAG 2.1.4): an answer is final.
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
+    if (!choosesByKey) return;
+    const position = digitChoice(event.nativeEvent, options.length);
+    if (position === null) return;
+    event.preventDefault();
+    choose(position);
+  };
 
   return (
     <section
@@ -350,6 +363,7 @@ export function QuestionView({
       aria-labelledby={promptId}
       data-template-id={template.id}
       data-variant-index={template.variants.indexOf(variant)}
+      onKeyDown={onKeyDown}
     >
       {meta !== undefined && <div className="question__meta">{meta}</div>}
       <div id={promptId} className="question__prompt">
@@ -387,7 +401,7 @@ export function QuestionView({
         className="question__feedback"
         data-result={answered === null ? undefined : answered.correct ? 'right' : 'wrong'}
       >
-        <p className="question__verdict" aria-live="polite">
+        <p className="question__verdict" aria-live={announceVerdict ? 'polite' : undefined}>
           {answered !== null && (
             <>
               <span className="question__verdict-mark" aria-hidden="true">

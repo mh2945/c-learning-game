@@ -209,13 +209,14 @@
   font-weight: 700;
 }
 
-/* Loading: the sorts are set one by one, then lifted one by one; no progress is claimed. */
-.compiler-band[data-state='loading'] .compiler-band__stick[data-still='false'] i {
-  animation: compiler-band-set 3200ms steps(1, end) infinite;
-}
-/* With motion reduced the stick holds still, every other sort in place. */
-.compiler-band[data-state='loading'] .compiler-band__stick[data-still='true'] i:nth-child(odd) {
+/* Loading: the stick holds still with every other sort in place; no progress is claimed. With motion
+   allowed the sorts are first set one by one, then lifted one by one, once: 3.2 s plus 1.5 s of
+   stagger, under the 5 s a moving thing may run on its own (WCAG 2.2.2). A retry plays it again. */
+.compiler-band[data-state='loading'] .compiler-band__stick i:nth-child(odd) {
   background-color: var(--ink);
+}
+.compiler-band[data-state='loading'] .compiler-band__stick[data-still='false'] i {
+  animation: compiler-band-set 3200ms steps(1, end);
 }
 
 @keyframes compiler-band-set {

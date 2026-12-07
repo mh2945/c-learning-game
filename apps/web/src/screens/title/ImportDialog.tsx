@@ -1,5 +1,5 @@
 import { levelInfo, type ParseResult, type SaveData } from '@clg/core';
-import type { RefObject } from 'react';
+import { useId, type RefObject } from 'react';
 import { Modal } from '../../app/Modal.tsx';
 import { formatSavedAt } from './save-file.ts';
 
@@ -20,14 +20,25 @@ export function ImportDialog({
   onClose: () => void;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
+  const reasonId = useId();
+  const keptId = useId();
+  const askId = useId();
+
   if (!result.ok) {
     return (
-      <Modal title="세이브를 가져오지 못했습니다" onClose={onClose} returnFocus={returnFocus}>
-        <p className="modal__text import-error">
+      <Modal
+        title="세이브를 가져오지 못했습니다"
+        onClose={onClose}
+        returnFocus={returnFocus}
+        describedBy={`${reasonId} ${keptId}`}
+      >
+        <p id={reasonId} className="modal__text import-error">
           <span aria-hidden="true">■ </span>
           {result.error}
         </p>
-        <p className="modal__text">지금 세이브는 그대로입니다.</p>
+        <p id={keptId} className="modal__text">
+          지금 세이브는 그대로입니다.
+        </p>
         <div className="modal__actions">
           <button type="button" className="btn btn--ink" onClick={onClose}>
             닫기
@@ -39,8 +50,8 @@ export function ImportDialog({
 
   const { save } = result;
   return (
-    <Modal title="세이브 가져오기" onClose={onClose} returnFocus={returnFocus}>
-      <p className="modal__text">
+    <Modal title="세이브 가져오기" onClose={onClose} returnFocus={returnFocus} describedBy={askId}>
+      <p id={askId} className="modal__text">
         {hasSave ? '지금 진행도를 이 파일의 진행도로 바꿉니다.' : '이 파일의 진행도로 시작합니다.'}
       </p>
       <ul className="import-facts">

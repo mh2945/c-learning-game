@@ -12,8 +12,9 @@ const MESSAGE: Record<CompilerState['status'], { head: string; detail: string | 
 
 /**
  * The compiler status strip: a composing stick of 16 cells and what the state means for play.
- * Loading lights the cells one after another (there is no progress to show; still when motion is
- * reduced), ready fills them in verdigris, failed turns the strip seal red and offers a retry.
+ * Loading lights the cells one after another once, then holds them still (there is no progress to
+ * show; still from the start when motion is reduced), ready fills them in verdigris, failed turns the
+ * strip seal red and offers a retry.
  * The message is one live region that stays mounted, so screen readers hear each change.
  * `children` go at the right-hand end of the strip.
  */
@@ -29,7 +30,7 @@ export function CompilerBand({ children }: { children?: ReactNode }) {
           <i key={i} style={{ animationDelay: `${i * 100}ms` }} />
         ))}
       </span>
-      <p className="compiler-band__message" aria-live="polite" aria-atomic="true">
+      <p className="compiler-band__message" role="status" aria-live="polite" aria-atomic="true">
         {state.status === 'failed' && <span aria-hidden="true">■ </span>}
         <strong className="compiler-band__head">{head}</strong>
         {detail !== null && (

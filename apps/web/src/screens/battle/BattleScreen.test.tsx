@@ -152,7 +152,10 @@ describe('BattleScreen', () => {
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '1');
     expect(within(log()).getByText(/^정답입니다\./)).toBeInTheDocument();
     expect(within(log()).getByText('정답입니다. 글자좀에게 10의 피해를 주었습니다.')).toBeInTheDocument();
-    expect(screen.getByText('정답입니다.')).toBeInTheDocument();
+    // The verdict shows in the question, but only the log speaks: one live record of the fight.
+    const verdict = screen.getByText('정답입니다.');
+    expect(verdict).toBeInTheDocument();
+    expect(verdict.closest('[aria-live]')).toBeNull();
     const after = save(store);
     expect(after.progress.quizHistory.seen[shown]).toHaveLength(1);
     expect(after.player.totalXp).toBe(0);

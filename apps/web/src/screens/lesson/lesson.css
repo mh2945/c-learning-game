@@ -25,11 +25,11 @@
   border-top: var(--bw) dashed var(--ink-soft);
 }
 
-/* Below the sticky top bar: its one-line height (the 40px title line, 8px of padding and a 2px rule
-   above and below) and the 24px gap the app keeps under it. */
+/* Below the sticky top bar: its measured height (--topbar-h, set by TopBar, wrapped lines included) and
+   the 24px gap the app keeps under it. */
 .lesson-side {
   position: sticky;
-  top: calc(40px + 2 * (var(--s-2) + var(--bw)) + var(--s-4));
+  top: calc(var(--topbar-h, 0px) + var(--s-4));
   min-width: 0;
 }
 

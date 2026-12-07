@@ -111,7 +111,7 @@ function QuizResult({ outcome, onRetry, onMission, onMap }: ResultProps) {
           type="button"
           className="btn btn--ink"
           data-autofocus
-          aria-describedby={summaryId}
+          aria-describedby={`${headingId} ${summaryId}`}
           onClick={passed ? (missionId === null ? onMap : () => onMission(missionId)) : onRetry}
         >
           {passed ? (missionId === null ? '지도로' : '미션으로') : '다른 문제로 다시 풀기'}

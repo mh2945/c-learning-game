@@ -326,7 +326,11 @@
   margin: 0;
   font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
 }
+/* A link on a line of its own is a target like any button: 40px tall at least. */
 .question__source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   color: var(--indigo);
   text-decoration: underline;
   text-underline-offset: 3px;

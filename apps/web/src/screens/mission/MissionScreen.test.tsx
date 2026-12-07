@@ -100,23 +100,18 @@ describe('MissionScreen', () => {
     expect(screen.queryByRole('button', { name: /^힌트 보기/ })).toBeNull();
   });
 
-  it('announces each hint it opens in a live line that is there before the first one', async () => {
+  it('moves focus to each hint it opens, so it is read, and Tab goes on to the next button', async () => {
     const { user } = renderMission();
     const panel = screen.getByRole('region', { name: '힌트' });
-    const live = panel.querySelector('[aria-live="polite"]');
-    // Mounted, shown to assistive technology and empty before any hint, so its first change is heard.
-    expect(live).toBeInstanceOf(HTMLElement);
-    expect(live).toBeVisible();
-    expect(live).not.toHaveAttribute('aria-hidden');
-    expect(live).toBeEmptyDOMElement();
-    // The list is not a live region of its own: the line says what was opened.
-    expect(within(panel).getByRole('list')).not.toHaveAttribute('aria-live');
+    // Focus on the hint reads it; a live line saying only its number would be read as well.
+    expect(panel.querySelector('[aria-live]')).toBeNull();
 
     await user.click(button('힌트 보기 (1/2)'));
-    expect(live).toHaveTextContent('힌트 1번을 열었습니다.');
+    expect(screen.getByText(HINTS[0] ?? '').closest('li')).toHaveFocus();
+    await user.tab();
     expect(button('힌트 보기 (2/2)')).toHaveFocus();
     await user.click(button('힌트 보기 (2/2)'));
-    expect(live).toHaveTextContent('힌트 2번을 열었습니다.');
+    expect(screen.getByText(HINTS[1] ?? '').closest('li')).toHaveFocus();
   });
 
   it('grades a clean pass: +35, the seal, and the mission-complete plate', async () => {
@@ -227,6 +222,7 @@ describe('MissionScreen', () => {
     const hintEl = within(slips()).getByText(hint);
     const messageEl = within(slips()).getByText(message);
     expect(hintEl.compareDocumentPosition(messageEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(messageEl).toHaveAttribute('lang', 'en');
     expect(within(slips()).getByText(/3행 11열/)).toBeInTheDocument();
     expect(within(results()).getByText('컴파일하지 못했습니다. 오류 1개를 고친 뒤 다시 실행하십시오.')).toBeInTheDocument();
     // Listed once, on the slips: the result plate does not repeat them.
@@ -336,6 +332,10 @@ describe('MissionScreen', () => {
     await user.paste('x'.repeat(16001));
     const inputProblem = '입력이 너무 깁니다. 16000자 이하로 줄이십시오.';
     expect(screen.getByText(inputProblem)).toBeInTheDocument();
+    // The field that is too long says why, before its standing notes.
+    const field = screen.getByRole('textbox', { name: '입력' });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription(/^입력이 너무 깁니다\. 16000자 이하로 줄이십시오\. 입력은 실행 전에/);
     expect(button(INPUT_RUN)).toHaveAttribute('aria-disabled', 'true');
     expect(button(INPUT_RUN)).toHaveAccessibleDescription(inputProblem);
     await user.click(button(INPUT_RUN));

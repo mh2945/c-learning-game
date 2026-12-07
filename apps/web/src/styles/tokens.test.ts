@@ -19,6 +19,13 @@ describe('stylesheets', () => {
     expect(files.length).toBeGreaterThanOrEqual(4);
     for (const [file, css] of files) expect(css, file).not.toContain('border-radius');
   });
+
+  // Design §6.6 sanctions two loops, both in battle (the idle canvas and the casting mark). Anything else
+  // that moves on its own stops within 5 s (WCAG 2.2.2), like the title's compiler stick.
+  it('loop no CSS animation forever but the battle casting mark', () => {
+    const looping = Object.entries(allCss).filter(([, css]) => css.includes('infinite'));
+    expect(looping.map(([file]) => file)).toEqual(['../screens/battle/battle.css']);
+  });
 });
 
 describe('fonts.css', () => {

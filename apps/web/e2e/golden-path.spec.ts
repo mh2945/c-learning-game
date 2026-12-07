@@ -131,12 +131,15 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       .click();
     await reach(page, 'c01-mission-intro');
 
-    // Tab indents in the editor; Escape then Tab leaves it.
+    // Tab indents in the editor; Escape then Tab leaves it, with no time limit in between.
     const editor = page.locator('.cm-content');
     await editor.focus();
     await page.keyboard.press('Tab');
     await expect(editor).toBeFocused();
     await page.keyboard.press('Escape');
+    // The one deliberate wait in this suite, and the behaviour under test: CodeMirror's own way out
+    // closes 2 s after Escape, and ours must still be open after it.
+    await page.waitForTimeout(2_500);
     await page.keyboard.press('Tab');
     await expect(editor).not.toBeFocused();
     expect(
@@ -145,6 +148,10 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
         return active !== null && active !== document.body && active.closest('.cm-editor') === null;
       }),
     ).toBe(true);
+    // Back in the editor, Tab indents again.
+    await editor.focus();
+    await page.keyboard.press('Tab');
+    await expect(editor).toBeFocused();
 
     await cleanMission(page, 'c01-mission-intro');
   });

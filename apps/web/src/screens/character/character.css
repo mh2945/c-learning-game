@@ -185,12 +185,19 @@
   height: var(--s-2);
 }
 
+/* Experience is gold leaf, which design §6.1 sets on the plate only (8.94:1 there): a plate track in a
+   brass edge, each unlit cell a faint socket. */
+.character-meter--xp {
+  background-color: var(--plate);
+  border-color: var(--brass);
+}
 .character-meter--xp i {
   width: var(--s-3);
+  box-shadow: inset 0 0 0 1px var(--plate-line);
 }
 .character-meter--xp i[data-lit='true'] {
   background-color: var(--gold);
-  box-shadow: inset 0 -2px 0 var(--ochre-text);
+  box-shadow: none;
 }
 
 .character-meter--mastery i {

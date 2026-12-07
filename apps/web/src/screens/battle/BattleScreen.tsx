@@ -299,6 +299,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         onNext={() => setPutAway(question)}
         nextLabel="전투로"
         wrongText={WRONG}
+        announceVerdict={false}
       />
     );
   } else if (state.phase === 'victory' && !locked) {

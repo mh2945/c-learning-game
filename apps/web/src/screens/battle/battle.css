@@ -17,12 +17,12 @@
 }
 
 /* The stage and the log stay in view below the sticky top bar while a long question or the finisher's
-   editor scrolls the side page: its one-line height (the 40px title line, 8px of padding and a 2px rule
-   above and below) and the 24px gap the app keeps under it, as on the lesson screen. */
+   editor scrolls the side page: its measured height (--topbar-h, set by TopBar, wrapped lines included)
+   and the 24px gap the app keeps under it, as on the lesson screen. */
 .battle__main {
   grid-area: main;
   position: sticky;
-  top: calc(40px + 2 * (var(--s-2) + var(--bw)) + var(--s-4));
+  top: calc(var(--topbar-h, 0px) + var(--s-4));
   display: grid;
   gap: var(--s-4);
   min-width: 0;

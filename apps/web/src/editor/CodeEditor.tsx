@@ -1,16 +1,17 @@
 import type { Diagnostic } from '@clg/core';
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from '@codemirror/commands';
 import { cpp } from '@codemirror/lang-cpp';
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics } from '@codemirror/lint';
-import { Annotation, Compartment, EditorState, type Extension } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { useEffect, useId, useRef } from 'react';
 import { toCmDiagnostics } from './diagnostics.ts';
 import './editor.css';
 
-const TAB_NOTICE = 'Esc 다음 Tab을 누르면 편집기를 빠져나갑니다.';
+const TAB_NOTICE = 'Esc 다음 Tab을 누르면 편집기를 빠져나갑니다. Ctrl+M을 누르면 다시 누를 때까지 Tab만으로 빠져나갑니다.';
+const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']);
 
 /** Marks the transactions that bring in a new `value` from outside, so they do not echo to onChange. */
 const fromProps = Annotation.define<boolean>();
@@ -96,6 +97,63 @@ function sizeTheme(fontPx: 24 | 12): Extension {
   return EditorView.theme({ '.cm-scroller': size });
 }
 
+/** What Tab does: indent; leave once, armed by Escape; or leave every time, switched on by Ctrl+M. */
+type TabMode = 'indent' | 'armed' | 'leave';
+
+/**
+ * Tab and Shift+Tab indent. Escape arms the way out with no time limit: the next key decides. Tab or
+ * Shift+Tab then leaves the editor, and any other key but a bare modifier disarms it. Leaving disarms
+ * it too, so Tab indents again on the way back in. Ctrl+M (Shift+Alt+M on macOS, CodeMirror's own
+ * binding) makes Tab leave until it is pressed again. CodeMirror's tab-focus mode follows along through
+ * `setTabFocusMode`, so its own two-second window after Escape never decides instead.
+ */
+function tabKeys(): Extension {
+  let mode: TabMode = 'indent';
+  const set = (view: EditorView, next: TabMode): void => {
+    mode = next;
+    view.setTabFocusMode(next !== 'indent');
+  };
+  return [
+    Prec.highest(
+      EditorView.domEventHandlers({
+        keydown(event, view) {
+          if (event.isComposing) return false;
+          if (event.key === 'Escape') {
+            if (mode === 'indent') set(view, 'armed');
+          } else if (mode === 'armed' && event.key !== 'Tab' && !MODIFIER_KEYS.has(event.key)) {
+            set(view, 'indent');
+          }
+          return false;
+        },
+        blur(_event, view) {
+          if (mode === 'armed') set(view, 'indent');
+          return false;
+        },
+      }),
+    ),
+    Prec.highest(
+      keymap.of([
+        {
+          key: 'Ctrl-m',
+          mac: 'Shift-Alt-m',
+          run: (view) => {
+            set(view, mode === 'leave' ? 'indent' : 'leave');
+            return true;
+          },
+        },
+      ]),
+    ),
+    // Unhandled while the way out is open, so the browser moves focus.
+    keymap.of([
+      {
+        key: 'Tab',
+        run: (view) => mode === 'indent' && indentMore(view),
+        shift: (view) => mode === 'indent' && indentLess(view),
+      },
+    ]),
+  ];
+}
+
 function contentAttributes(label: string, noticeId: string): Extension {
   return EditorView.contentAttributes.of({ 'aria-label': label, 'aria-describedby': noticeId });
 }
@@ -113,8 +171,9 @@ export interface CodeEditorProps {
 
 /**
  * A CodeMirror 6 editor for C on a dark plate: line numbers, undo history, C highlighting, a lint
- * gutter, and Tab to indent. Esc then Tab leaves it (CodeMirror's tab focus mode), as the notice above
- * it says. The view is made once on mount; later props reach it through transactions.
+ * gutter, and Tab to indent. Esc then Tab leaves it, however long the learner waits in between, and
+ * Ctrl+M makes Tab leave until pressed again (`tabKeys`), as the notice above it says. The view is made
+ * once on mount; later props reach it through transactions.
  */
 export function CodeEditor({ value, onChange, diagnostics, fontPx, label }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -144,7 +203,8 @@ export function CodeEditor({ value, onChange, diagnostics, fontPx, label }: Code
           cpp(),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
-          keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+          tabKeys(),
+          keymap.of([...defaultKeymap, ...historyKeymap]),
           syntaxHighlighting(plateHighlight),
           plateTheme,
           sizeSlot.current.of(sizeTheme(first.fontPx)),

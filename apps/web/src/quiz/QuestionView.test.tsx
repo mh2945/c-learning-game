@@ -68,10 +68,10 @@ function verdict(): HTMLElement {
 const nextButton = (name = '다음'): HTMLElement => screen.getByRole('button', { name });
 const outputBox = (): HTMLElement => screen.getByRole('textbox', { name: '출력' });
 
-/** Presses keys straight on the document, in one batch, the way a fast double press reaches it. */
+/** Presses keys straight on the question, in one batch, the way a fast double press reaches it. */
 function pressAtOnce(...keys: string[]): void {
   act(() => {
-    for (const key of keys) document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    for (const key of keys) question().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   });
 }
 
@@ -115,6 +115,24 @@ describe('QuestionView', () => {
       expect(nextButton()).toHaveFocus();
     });
 
+    it('shows the verdict without announcing it when the caller announces it elsewhere', async () => {
+      const onAnswered = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <QuestionView
+          template={template(MCQ.templateId)}
+          item={MCQ}
+          onAnswered={onAnswered}
+          onNext={() => {}}
+          announceVerdict={false}
+        />,
+      );
+      expect(question().querySelector('[aria-live]')).toBeNull();
+      await user.click(option(0));
+      expect(question().querySelector('.question__verdict')).toHaveTextContent(RIGHT);
+      expect(question().querySelector('[aria-live]')).toBeNull();
+    });
+
     it('says only what the caller gives for a wrong answer when nothing goes into the review', async () => {
       const { user } = renderQuestion(MCQ, { wrongText: '오답입니다.' });
       await user.click(option(1));
@@ -135,6 +153,7 @@ describe('QuestionView', () => {
 
     it('chooses the option at the pressed number key', async () => {
       const { user, onAnswered } = renderQuestion(MCQ);
+      expect(question()).toHaveFocus();
       await user.keyboard('2');
       expect(onAnswered).toHaveBeenCalledExactlyOnceWith({ correct: true });
       expect(within(option(0)).getByText('정답')).toBeInTheDocument();
@@ -142,14 +161,28 @@ describe('QuestionView', () => {
     });
 
     it('ignores number keys with Ctrl, Alt or Meta, while composing, past the last option, or in a field', async () => {
-      const { user, onAnswered } = renderQuestion(MCQ, { before: <input aria-label="메모" /> });
-      fireEvent.keyDown(document.body, { key: '1', ctrlKey: true });
-      fireEvent.keyDown(document.body, { key: '1', altKey: true });
-      fireEvent.keyDown(document.body, { key: '1', metaKey: true });
-      fireEvent.keyDown(document.body, { key: '1', isComposing: true });
+      const { user, onAnswered } = renderQuestion(MCQ, { meta: <input aria-label="메모" /> });
+      fireEvent.keyDown(question(), { key: '1', ctrlKey: true });
+      fireEvent.keyDown(question(), { key: '1', altKey: true });
+      fireEvent.keyDown(question(), { key: '1', metaKey: true });
+      fireEvent.keyDown(question(), { key: '1', isComposing: true });
       await user.keyboard('4');
       await user.type(screen.getByRole('textbox', { name: '메모' }), '1');
       expect(onAnswered).not.toHaveBeenCalled();
+    });
+
+    // A number key answers for good (and in battle draws a counterattack), so it acts only where the
+    // learner is working: with focus inside the question (WCAG 2.1.4).
+    it('answers number keys only while focus is inside the question', async () => {
+      const { user, onAnswered } = renderQuestion(MCQ, { before: <button type="button">물러나기</button> });
+      await user.click(screen.getByRole('button', { name: '물러나기' }));
+      await user.keyboard('2');
+      fireEvent.keyDown(document.body, { key: '2' });
+      expect(onAnswered).not.toHaveBeenCalled();
+
+      option(1).focus();
+      await user.keyboard('2');
+      expect(onAnswered).toHaveBeenCalledExactlyOnceWith({ correct: true });
     });
 
     it('answers only once however fast the presses come', async () => {

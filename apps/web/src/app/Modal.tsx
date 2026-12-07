@@ -64,6 +64,11 @@ export interface ModalProps {
    * screen that changes under it (the level-up dialog over a quiz result).
    */
   preferScreenAutofocus?: boolean;
+  /**
+   * The id(s) of the message the dialog asks about or reports, as its description. Focus starts on a
+   * button such as 취소, so without it a screen reader hears the title and the button but not the question.
+   */
+  describedBy?: string;
   children: ReactNode;
 }
 
@@ -75,7 +80,7 @@ export interface ModalProps {
  * `preferScreenAutofocus`). The parent decides when to unmount it.
  * Do not put `autoFocus` on its children (use `data-autofocus`): it would run before the opener is recorded.
  */
-export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = false, children }: ModalProps) {
+export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = false, describedBy, children }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -142,6 +147,7 @@ export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = fal
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={describedBy}
         tabIndex={-1}
         onKeyDown={onKeyDown}
       >

@@ -35,7 +35,7 @@ export function RunWithInput({ stdin, onStdinChange, onRun, blockedBy, inputProb
         className="run-input__field"
         rows={3}
         value={stdin}
-        aria-describedby={noticeId}
+        aria-describedby={inputProblem === null ? noticeId : `${problemId} ${noticeId}`}
         aria-invalid={inputProblem === null ? undefined : true}
         spellCheck={false}
         autoCapitalize="off"

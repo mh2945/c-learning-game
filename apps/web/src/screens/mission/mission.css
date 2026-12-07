@@ -312,7 +312,8 @@
   font: var(--fs-editor)/var(--lh-editor) var(--font-code);
   color: var(--plate-text);
   background-color: var(--plate-2);
-  border: var(--bw) solid var(--plate-line);
+  /* Brass, not the plate's rule colour: the field's edge must show on the plate (5.21:1, WCAG 1.4.11). */
+  border: var(--bw) solid var(--brass);
   resize: vertical;
   scrollbar-color: var(--brass) var(--plate-2);
 }
