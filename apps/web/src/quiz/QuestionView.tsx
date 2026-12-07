@@ -1,0 +1,411 @@
+import { gradeAnswer, type QuizAnswer, type QuizItem, type QuizTemplate, type QuizVariant } from '@clg/core';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { MarkdownView } from '../markdown/MarkdownView.tsx';
+import { displayOptions, showWhitespace, variantOf, type DisplayOption } from './variant.ts';
+import './question.css';
+
+const RIGHT = '정답입니다.';
+const WRONG = '오답입니다. 복습에 넣었습니다.';
+const TAB_NOTICE = 'Esc 다음 Tab을 누르면 입력란을 빠져나갑니다.';
+const PREVIEW_CAPTION = '보이지 않는 글자 표시: 공백 ·, 탭 →, 줄바꿈 ↵';
+const PICK_LINE_FIRST = '틀린 줄을 먼저 고르십시오.';
+
+/** Where a number key is typing, not choosing: text entry, and any open dialog. */
+const TYPING_TARGET = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-modal="true"]';
+const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']);
+
+/** Multi-line text with its invisible characters drawn, each line end marked and kept as a line break. */
+function visibleLines(text: string): string {
+  return text.split('\n').map(showWhitespace).join('↵\n');
+}
+
+function CodePlate({ children }: { children: ReactNode }) {
+  return (
+    <div className="plate question__plate">
+      <pre className="question__code">
+        <code>{children}</code>
+      </pre>
+    </div>
+  );
+}
+
+/** Fill-blank code with each `____` drawn as a bright paper cell, holding the chosen option once answered. */
+function BlankCode({ code, filled }: { code: string; filled: string | null }) {
+  return (
+    <CodePlate>
+      {code.split('____').map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <span className="question__blank">{filled ?? <span className="visually-hidden">빈칸</span>}</span>
+          )}
+          {part}
+        </Fragment>
+      ))}
+    </CodePlate>
+  );
+}
+
+interface ChoiceProps {
+  options: DisplayOption[];
+  /** The variant's answer, as an original index. */
+  answer: number;
+  /** The screen position chosen, once answered. */
+  chosen: number | null;
+  /** Fill-blank options are code, set in the code face. */
+  asCode: boolean;
+  onChoose(position: number): void;
+}
+
+/**
+ * The option buttons, two to a row, numbered 1–6; the number keys choose too, unless the key is typed
+ * into a field or a dialog, composes Hangul, or comes with Ctrl, Alt or Meta (Shift is allowed: some
+ * keyboard layouts need it for digits). Once answered the options lock, and the right one and a wrong
+ * choice say so in words.
+ */
+function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProps) {
+  const locked = chosen !== null;
+
+  useEffect(() => {
+    if (locked) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (!/^[1-6]$/.test(event.key)) return;
+      if (event.target instanceof Element && event.target.closest(TYPING_TARGET) !== null) return;
+      const position = Number(event.key) - 1;
+      if (position >= options.length) return;
+      event.preventDefault();
+      onChoose(position);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [locked, options.length, onChoose]);
+
+  return (
+    <div className={asCode ? 'question__options question__options--code' : 'question__options'}>
+      {options.map((option, position) => {
+        const right = locked && option.originalIndex === answer;
+        const wrongChoice = locked && position === chosen && !right;
+        return (
+          <button
+            key={option.originalIndex}
+            type="button"
+            className="btn question__option"
+            data-original-index={option.originalIndex}
+            data-mark={right ? 'right' : wrongChoice ? 'chosen' : undefined}
+            aria-keyshortcuts={String(position + 1)}
+            disabled={locked}
+            onClick={() => onChoose(position)}
+          >
+            <span className="question__key" aria-hidden="true">
+              {position + 1}
+            </span>
+            <span className="question__label">{option.label}</span>
+            {right && <span className="question__tag">정답</span>}
+            {wrongChoice && <span className="question__tag">고른 답</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The output field. Tab types a tab at the caret (outputs can hold tabs, and grading keeps those inside
+ * a line); Escape lets the next Tab leave the field instead. Neither key acts while an IME composes.
+ */
+function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: string): void }) {
+  const [text, setText] = useState('');
+  const tabLeaves = useRef(false);
+  const fieldId = useId();
+  const noticeId = useId();
+  const captionId = useId();
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>): void => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Escape') {
+      tabLeaves.current = true;
+      return;
+    }
+    if (event.key !== 'Tab') {
+      if (!MODIFIER_KEYS.has(event.key)) tabLeaves.current = false;
+      return;
+    }
+    const leave = tabLeaves.current || locked || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey;
+    tabLeaves.current = false;
+    if (leave) return;
+    event.preventDefault();
+    const field = event.currentTarget;
+    field.setRangeText('\t', field.selectionStart, field.selectionEnd, 'end');
+    setText(field.value);
+  };
+
+  return (
+    <div className="question__output">
+      <p id={noticeId} className="question__notice">
+        {TAB_NOTICE}
+      </p>
+      <label htmlFor={fieldId} className="question__field-label">
+        출력
+      </label>
+      <textarea
+        id={fieldId}
+        className="question__field"
+        rows={4}
+        value={text}
+        readOnly={locked}
+        aria-describedby={noticeId}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={onKeyDown}
+        onBlur={() => {
+          tabLeaves.current = false;
+        }}
+      />
+      <figure className="question__preview" aria-labelledby={captionId}>
+        <figcaption id={captionId} className="question__caption">
+          {PREVIEW_CAPTION}
+        </figcaption>
+        <pre className="question__preview-text">{visibleLines(text)}</pre>
+      </figure>
+      <div className="question__actions">
+        <button type="button" className="btn btn--seal" disabled={locked} onClick={() => onAnswer(text)}>
+          답하기
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The code as one toggle button per line, named `${n}행` and described by the line's code. The chosen
+ * line gets a proofreading mark; "이 줄이 틀렸습니다" answers with it. Once answered, the buggy line says so.
+ */
+interface LinePickerProps {
+  code: string;
+  bugLine: number;
+  locked: boolean;
+  onAnswer(line: number): void;
+}
+
+function LinePicker({ code, bugLine, locked, onAnswer }: LinePickerProps) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const lineId = useId();
+  const reasonId = useId();
+  const lines = code.replace(/\n+$/, '').split('\n');
+  const inert = chosen === null;
+
+  return (
+    <div className="question__bug">
+      <div className="plate question__plate">
+        <div className="question__lines">
+          {lines.map((text, i) => {
+            const n = i + 1;
+            return (
+              <button
+                key={n}
+                type="button"
+                className="question__line"
+                aria-label={`${n}행`}
+                aria-describedby={`${lineId}-${n}`}
+                aria-pressed={chosen === n}
+                data-bug={locked && n === bugLine ? 'true' : undefined}
+                disabled={locked}
+                onClick={() => setChosen((current) => (current === n ? null : n))}
+              >
+                <span className="question__ln" aria-hidden="true">
+                  {n}
+                </span>
+                <code id={`${lineId}-${n}`} className="question__line-code">
+                  {text}
+                </code>
+                {locked && n === bugLine && (
+                  <span className="question__line-tag" aria-hidden="true">
+                    틀린 줄
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="question__actions">
+        {/* aria-disabled while no line is chosen: the button keeps focus and says why beside it. */}
+        <button
+          type="button"
+          className="btn btn--seal"
+          disabled={locked}
+          aria-disabled={inert && !locked ? true : undefined}
+          aria-describedby={inert && !locked ? reasonId : undefined}
+          onClick={inert || locked ? undefined : () => onAnswer(chosen)}
+        >
+          이 줄이 틀렸습니다
+        </button>
+        {inert && !locked && (
+          <p id={reasonId} className="question__reason">
+            {PICK_LINE_FIRST}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The right answer, shown after a wrong one. Outputs show their spaces, tabs and line ends. */
+function RightAnswer({ variant }: { variant: QuizVariant }) {
+  const captionId = useId();
+  switch (variant.type) {
+    case 'mcq':
+    case 'fill-blank':
+      return <p className="question__answer">{`정답: ${variant.options[variant.answer] ?? ''}`}</p>;
+    case 'find-bug':
+      return <p className="question__answer">{`정답: ${variant.bugLine}행`}</p>;
+    case 'predict-output':
+      return (
+        <figure className="question__expected" aria-labelledby={captionId}>
+          <figcaption id={captionId} className="question__answer">
+            정답 출력
+          </figcaption>
+          <pre className="question__preview-text">{visibleLines(variant.expected)}</pre>
+        </figure>
+      );
+  }
+}
+
+export interface QuestionViewProps {
+  template: QuizTemplate;
+  item: QuizItem;
+  /** Called once, the moment the question is answered (before "다음"). */
+  onAnswered(result: { correct: boolean }): void;
+  onNext(): void;
+  /** The label of the button that goes on after the answer. */
+  nextLabel?: string;
+  /** Shown above the prompt (tags such as a concept name). */
+  meta?: ReactNode;
+}
+
+/**
+ * One quiz question of any of the four types. Answering grades it with core `gradeAnswer`, calls
+ * `onAnswered` once, locks the answer, announces the verdict on a live line that is always there, and
+ * opens the dashed explanation box with the button that goes on (which takes focus). When it appears
+ * while nothing has focus (the previous question's button was just removed), the question takes focus.
+ * Give each question its own `key`: the answer state belongs to one item.
+ */
+export function QuestionView({ template, item, onAnswered, onNext, nextLabel = '다음', meta }: QuestionViewProps) {
+  const variant = variantOf(template, item);
+  const [answered, setAnswered] = useState<{ answer: QuizAnswer; correct: boolean } | null>(null);
+  // State lags a render behind; the ref stops a second answer that arrives before the re-render.
+  const answeredOnce = useRef(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const promptId = useId();
+
+  const submit = (answer: QuizAnswer): void => {
+    if (answeredOnce.current) return;
+    answeredOnce.current = true;
+    const correct = gradeAnswer(variant, item, answer);
+    setAnswered({ answer, correct });
+    onAnswered({ correct });
+  };
+
+  useEffect(() => {
+    const active = document.activeElement;
+    if (active === null || active === document.body) rootRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (answered !== null) nextRef.current?.focus();
+  }, [answered]);
+
+  const locked = answered !== null;
+  const chosen = answered?.answer.kind === 'choice' ? answered.answer.index : null;
+  const options = displayOptions(variant, item);
+  const choose = (position: number): void => submit({ kind: 'choice', index: position });
+
+  return (
+    <section
+      ref={rootRef}
+      tabIndex={-1}
+      className="question"
+      aria-labelledby={promptId}
+      data-template-id={template.id}
+      data-variant-index={template.variants.indexOf(variant)}
+    >
+      {meta !== undefined && <div className="question__meta">{meta}</div>}
+      <div id={promptId} className="question__prompt">
+        <MarkdownView source={variant.prompt} />
+      </div>
+
+      {variant.type === 'mcq' && variant.code !== undefined && <CodePlate>{variant.code}</CodePlate>}
+      {variant.type === 'predict-output' && <CodePlate>{variant.code}</CodePlate>}
+      {variant.type === 'fill-blank' && (
+        <BlankCode code={variant.code} filled={chosen === null ? null : (options[chosen]?.label ?? null)} />
+      )}
+
+      {(variant.type === 'mcq' || variant.type === 'fill-blank') && (
+        <ChoiceOptions
+          options={options}
+          answer={variant.answer}
+          chosen={chosen}
+          asCode={variant.type === 'fill-blank'}
+          onChoose={choose}
+        />
+      )}
+      {variant.type === 'predict-output' && (
+        <OutputAnswer locked={locked} onAnswer={(text) => submit({ kind: 'text', text })} />
+      )}
+      {variant.type === 'find-bug' && (
+        <LinePicker
+          code={variant.code}
+          bugLine={variant.bugLine}
+          locked={locked}
+          onAnswer={(line) => submit({ kind: 'line', line })}
+        />
+      )}
+
+      <div
+        className="question__feedback"
+        data-result={answered === null ? undefined : answered.correct ? 'right' : 'wrong'}
+      >
+        <p className="question__verdict" aria-live="polite">
+          {answered !== null && (
+            <>
+              <span className="question__verdict-mark" aria-hidden="true">
+                {answered.correct ? '○' : '×'}
+              </span>
+              {answered.correct ? RIGHT : WRONG}
+            </>
+          )}
+        </p>
+        {answered !== null && (
+          <>
+            {!answered.correct && <RightAnswer variant={variant} />}
+            <MarkdownView source={variant.explain} />
+            {variant.type === 'mcq' && template.source !== undefined && (
+              <p className="question__source">
+                <a href={template.source} target="_blank" rel="noreferrer">
+                  근거 보기
+                </a>
+              </p>
+            )}
+            <div className="question__next">
+              <button ref={nextRef} type="button" className="btn btn--ink" onClick={onNext}>
+                {nextLabel}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

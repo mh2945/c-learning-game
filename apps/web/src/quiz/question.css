@@ -1,0 +1,344 @@
+/*
+ * A quiz question (design §7 Quiz): the prompt, the code on a plate, then the answer area: option sorts
+ * two to a row with an inked number slug, an output field with its invisible characters drawn below
+ * it, or the code's lines to mark with a proofreader's squiggle. After the answer, a dashed box holds
+ * the verdict, the explanation and the way on. Two classes where a frame class (.btn) is overridden:
+ * App, and so this file, loads before frames.css.
+ */
+
+.question {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.question__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* Code on a plate at the editor size (as in lessons); a long line scrolls inside the plate. */
+.question__plate {
+  min-width: 0;
+}
+
+.question__code {
+  margin: 0;
+  padding: var(--s-3);
+  overflow-x: auto;
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--plate-text);
+  tab-size: 4;
+  scrollbar-color: var(--brass) var(--plate-2);
+}
+/* The browser's own face for `code` is a generic monospace (design §6.2): keep the plate's. */
+.question__code code {
+  font: inherit;
+}
+
+/* The fill-blank hole: a slot of bright paper one line tall, where the chosen sort lands. */
+.question__blank {
+  display: inline-block;
+  min-width: 4ch;
+  /* Empty, it holds only hidden text: the height keeps the slot one line tall. */
+  min-height: var(--lh-editor);
+  padding: 0 var(--s-1);
+  color: var(--ink);
+  text-align: center;
+  vertical-align: bottom;
+  background-color: var(--paper-hi);
+}
+
+/* Options: type sorts two to a row. The number slug is the key that chooses it. */
+.question__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.btn.question__option {
+  justify-content: flex-start;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  text-align: left;
+}
+
+/* Fill-blank options are code: set at the plate's size, as the sort that drops into the slot. */
+.question__options--code .question__label {
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+}
+
+.question__key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--paper-hi);
+  background-color: var(--ink);
+}
+
+.question__label {
+  min-width: 0;
+}
+
+/* After the answer: every option lies inert; the right one and a wrong choice keep a solid face and
+   say what they are in words. */
+.question__option.btn[disabled] .question__key {
+  background-color: var(--ink-soft);
+}
+.question__option.btn[data-mark] {
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border-style: solid;
+}
+.question__option.btn[data-mark='right'] {
+  border-color: var(--verdigris);
+}
+.question__option.btn[data-mark='chosen'] {
+  border-color: var(--seal);
+}
+.question__option[data-mark='right'] .question__key,
+.question__option[data-mark='right'] .question__tag {
+  background-color: var(--verdigris);
+}
+.question__option[data-mark='chosen'] .question__key,
+.question__option[data-mark='chosen'] .question__tag {
+  background-color: var(--seal);
+}
+
+.question__tag {
+  flex: none;
+  margin-left: auto;
+  padding: 2px var(--s-1);
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--paper-hi);
+}
+
+/* Predict the output. */
+.question__output {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.question__notice,
+.question__reason,
+.question__caption {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.question__field-label {
+  margin-top: var(--s-1);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.question__field {
+  width: 100%;
+  min-height: calc(3 * var(--lh-editor) + 2 * var(--s-2));
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--ink);
+  tab-size: 4;
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+  resize: vertical;
+}
+.question__field[readonly] {
+  background-color: var(--paper-deep);
+  border-style: dashed;
+}
+
+.question__preview,
+.question__expected {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+/* The same text with spaces, tabs and line ends drawn, on brighter paper. */
+.question__preview-text {
+  min-height: calc(var(--lh-editor) + 2 * var(--s-2));
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  overflow-x: auto;
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border: var(--bw) dashed var(--ink-soft);
+  scrollbar-color: var(--ink-soft) var(--paper-deep);
+}
+
+.question__bug {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* Find the bug: the plate's lines are the buttons. The rows share the widest line's width and the
+   plate scrolls them together; the plate's frame stays outside the scroller so its wedges show. */
+.question__lines {
+  display: grid;
+  padding: var(--s-2) 0;
+  overflow-x: auto;
+  scrollbar-color: var(--brass) var(--plate-2);
+}
+
+.question__line {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 2px var(--s-3) 2px 0;
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--plate-text);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.question__line:hover:not([disabled]) {
+  background-color: var(--plate-2);
+}
+.question__line:focus-visible {
+  outline-offset: -2px;
+}
+.question__line[disabled] {
+  cursor: default;
+}
+
+.question__ln {
+  flex: none;
+  align-self: stretch;
+  min-width: calc(3ch + 2 * var(--s-2));
+  margin-right: var(--s-3);
+  padding: 0 var(--s-2);
+  color: var(--plate-muted);
+  text-align: right;
+  border-right: 1px solid var(--plate-line);
+}
+
+.question__line-code {
+  font: inherit;
+  white-space: pre;
+  tab-size: 4;
+}
+
+/* The chosen line: a bar in the margin and a proofreader's red squiggle under the code. */
+.question__line[aria-pressed='true'] {
+  background-color: var(--plate-2);
+  box-shadow: inset 4px 0 0 var(--seal-light);
+}
+.question__line[aria-pressed='true'] .question__ln {
+  color: var(--seal-light);
+}
+.question__line[aria-pressed='true'] .question__line-code {
+  text-decoration: underline wavy var(--seal-light);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* After the answer, the buggy line is named on the plate. */
+.question__line-tag {
+  flex: none;
+  margin-left: var(--s-4);
+  padding: 0 var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--gold);
+  border: var(--bw) solid var(--gold);
+}
+
+.question__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+/* The aria-disabled confirm button looks like a disabled one (frames.css .btn[disabled]). */
+.question__actions .btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  background-color: var(--paper-deep);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* The explanation box. Before the answer only its live line is there, empty; the negative margin
+   takes back the grid gap that empty line would add under the answer area. */
+.question__feedback {
+  display: grid;
+  gap: var(--s-3);
+}
+.question__feedback:not([data-result]) {
+  margin-top: calc(-1 * var(--s-4));
+}
+.question__feedback[data-result] {
+  padding: var(--s-3);
+  background-color: var(--paper-hi);
+  border: var(--bw) dashed var(--ink-soft);
+}
+
+.question__verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+.question__feedback[data-result='right'] .question__verdict {
+  color: var(--verdigris);
+}
+.question__feedback[data-result='wrong'] .question__verdict {
+  color: var(--seal);
+}
+
+/* ○ or × stamped on a square of the verdict's colour. */
+.question__verdict-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--paper-hi);
+}
+.question__feedback[data-result='right'] .question__verdict-mark {
+  background-color: var(--verdigris);
+}
+.question__feedback[data-result='wrong'] .question__verdict-mark {
+  background-color: var(--seal);
+}
+
+.question__answer {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.question__source {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.question__source a {
+  color: var(--indigo);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.question__next {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  .question__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
