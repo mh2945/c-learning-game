@@ -1,0 +1,49 @@
+id: c02-q-char-quote
+type: find-bug
+concepts: [c02.char]
+prompt: |
+  다음 프로그램은 아래와 같이 출력하려고 만들었지만 컴파일되지 않습니다. 고쳐야 할 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  문자 상수는 작은따옴표로 감쌉니다. 큰따옴표로 감싼 것은 글자가 하나뿐이어도 문자가 아니라 문자열입니다. 문자열은 `char` 변수 하나에 넣을 수 없으므로 컴파일러가 오류를 냅니다. 그 줄의 큰따옴표 두 개를 작은따옴표로 바꾸면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char inkGrade = {{q1}}{{c1}}{{q1}};
+      char paperGrade = {{q2}}{{c2}}{{q2}};
+      char glueGrade = {{q3}}{{c3}}{{q3}};
+      printf("잉크 %c\n", inkGrade);
+      printf("종이 %c\n", paperGrade);
+      printf("아교 %c\n", glueGrade);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      char inkGrade = '{{c1}}';
+      char paperGrade = '{{c2}}';
+      char glueGrade = '{{c3}}';
+      printf("잉크 %c\n", inkGrade);
+      printf("종이 %c\n", paperGrade);
+      printf("아교 %c\n", glueGrade);
+      return 0;
+  }
+params:
+  q1: { pick: ["'", '"'] }
+  q2: { pick: ["'", '"'] }
+  q3: { pick: ["'", '"'] }
+  c1: { pick: [A, B, C, S] }
+  c2: { pick: [A, B, C, S] }
+  c3: { pick: [A, B, C, S] }
+constraints:
+  - "(q1 == '\"') + (q2 == '\"') + (q3 == '\"') == 1"
+variants: 8

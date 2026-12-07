@@ -1,0 +1,28 @@
+id: c02-q-char-specifier
+type: fill-blank
+concepts: [c02.char, c02.format]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `char` 값은 `printf`에 넘어갈 때 `int`로 바뀌므로 `%c`와 `%d`를 모두 쓸 수 있습니다. 보기의 서식 지정자는 모두 `char` 값에 맞는 것이고, 고르는 기준은 찍히는 모양입니다. `%c`는 문자를 그대로 찍고 `%d`는 그 문자의 코드를 10진수로 찍습니다. 목표 출력에서 각 자리가 글자 `{{ch}}`인지 코드 번호인지 보고 차례대로 고르면 답은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char stamp = '{{ch}}';
+      printf("____\n", stamp, stamp);
+      return 0;
+  }
+params:
+  ch: { pick: [A, G, M, T, d, k, q, x, 3, 8] }
+  good: { pick: ['%c %d', '%d %c'] }
+  bad: { pick: ['%c %d', '%d %c'] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', '%c %c', '%d %d']
+answer: 0
+variants: 8
