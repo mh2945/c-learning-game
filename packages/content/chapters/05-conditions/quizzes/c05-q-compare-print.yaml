@@ -1,0 +1,24 @@
+id: c05-q-compare-print
+type: predict-output
+concepts: [c05.compare]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  비교식의 값은 비교가 맞으면 `int` 1, 틀리면 0이므로 `%d`로 찍을 수 있습니다. 첫 줄은 두 변수의 값을 그대로 찍습니다. 둘째 줄은 `red < blue`, `red == blue`, `red != blue`의 값을 차례로 찍습니다. `==`와 `!=`는 서로 반대이므로 둘 중 정확히 하나만 1입니다. 따라서 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int red = {{a}};
+      int blue = {{b}};
+      printf("빨강 %d, 파랑 %d\n", red, blue);
+      printf("%d %d %d\n", red < blue, red == blue, red != blue);
+      return 0;
+  }
+params:
+  a: { int: [3, 9] }
+  b: { int: [3, 9] }
+variants: 8

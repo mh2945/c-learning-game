@@ -1,0 +1,36 @@
+id: c05
+order: 5
+title: 조건문
+draft: true
+concepts:
+  - id: c05.if
+    name: if문과 블록
+  - id: c05.else
+    name: else와 else if
+  - id: c05.compare
+    name: 비교 연산자
+nodes:
+  - id: c05-lesson-if
+    kind: lesson
+    title: 갈림길 만들기
+    requires: [c04-boss-node]
+    file: lessons/01-if.md
+  - id: c05-quiz-if
+    kind: quiz
+    title: 조건 연습
+    requires: [c05-lesson-if]
+    templateIds:
+      - c05-q-compare-value
+      - c05-q-else-if-order
+      - c05-q-if-branch
+      - c05-q-grade-chain
+      - c05-q-compare-print
+      - c05-q-compare-fill
+      - c05-q-assign-in-if
+      - c05-q-semicolon-if
+    setSize: 5
+  - id: c05-mission-ticket-price
+    kind: mission
+    title: 관람료
+    requires: [c05-quiz-if]
+    missionId: c05-m-ticket-price
