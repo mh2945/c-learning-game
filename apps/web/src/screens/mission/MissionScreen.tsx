@@ -1,0 +1,362 @@
+import {
+  XP,
+  allNodes,
+  applyMissionResult,
+  judgeMission,
+  missionXp,
+  suppressesDiagnostics,
+  type ContentBundle,
+  type Diagnostic,
+  type MapNode,
+  type Mission,
+  type MissionId,
+  type NodeId,
+  type RunResponse,
+  type SaveData,
+} from '@clg/core';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { usePrefs } from '../../app/AppProviders.tsx';
+import { LockedNotice } from '../../app/LockedNotice.tsx';
+import { TopBar } from '../../app/TopBar.tsx';
+import { useOpenNode } from '../../app/useOpenNode.ts';
+import { CodeEditor } from '../../editor/CodeEditor.tsx';
+import { MarkdownView } from '../../markdown/MarkdownView.tsx';
+import { COMPILER_TEXT, runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
+import { RunOutput } from '../../runner/RunOutput.tsx';
+import { limitProblem, missionRunRequest } from '../../runner/results.ts';
+import { useRun } from '../../runner/useRun.ts';
+import { useGame, useGameStore } from '../../state/GameProvider.tsx';
+import type { GameStore } from '../../state/store.ts';
+import { HintPanel } from './HintPanel.tsx';
+import { ProofSlips } from './ProofSlips.tsx';
+import { RunWithInput } from './RunWithInput.tsx';
+import { TestResults } from './TestResults.tsx';
+import './mission.css';
+
+type MissionNode = Extract<MapNode, { kind: 'mission' }>;
+
+const RUN_BUSY = '실행이 끝나면 다시 누를 수 있습니다.';
+const SEALED = '경고 없이 통과해 무결 인장을 받았습니다.';
+const DIRECTIVE_BLOCKED = '진단을 끄는 지시문이 있어 무결 인장을 받을 수 없습니다.';
+const ALREADY_DONE = '이미 완료한 미션입니다.';
+const NO_DIAGNOSTICS: readonly Diagnostic[] = [];
+
+// Drafts live in memory for the page's lifetime, one set per store (a test's store is its own session),
+// so leaving a mission and coming back finds the code as it was left.
+const draftsByStore = new WeakMap<GameStore, Map<MissionId, string>>();
+
+function draftsOf(store: GameStore): Map<MissionId, string> {
+  let drafts = draftsByStore.get(store);
+  if (drafts === undefined) {
+    drafts = new Map();
+    draftsByStore.set(store, drafts);
+  }
+  return drafts;
+}
+
+/**
+ * How many nodes are still to do before this node's chapter boss: the boss's requirements, followed
+ * all the way back, that the save has not completed. Null when the chapter has no boss.
+ */
+function nodesBeforeBoss(nodeId: NodeId, bundle: ContentBundle, save: SaveData): number | null {
+  const chapter = bundle.chapters.find((c) => c.nodes.some((n) => n.id === nodeId));
+  const boss = chapter?.nodes.find((n) => n.kind === 'boss');
+  if (boss === undefined) return null;
+  const requires = new Map(allNodes(bundle).map((n) => [n.id, n.requires]));
+  const needed = new Set<NodeId>();
+  const stack = [...boss.requires];
+  for (let id = stack.pop(); id !== undefined; id = stack.pop()) {
+    if (needed.has(id)) continue;
+    needed.add(id);
+    stack.push(...(requires.get(id) ?? []));
+  }
+  const completed = new Set(save.progress.completedNodes);
+  return [...needed].filter((id) => !completed.has(id)).length;
+}
+
+/** A submission's grade, kept for the grading page until the next one. */
+interface Graded {
+  response: RunResponse;
+  passed: boolean;
+  warnings: number;
+  /** Passed without warnings, but the code switches diagnostics off: no seal. */
+  directiveBlocked: boolean;
+  /** This submission stamped the seal (it was not there before). */
+  newlySealed: boolean;
+  /** What a pass was worth; null for a mission completed before. */
+  reward: { xp: number; base: number; bonus: number } | null;
+  bossLeft: number | null;
+}
+
+/** The submit request's view for the result plate: the first public test's run only (never a hidden one). */
+function firstPublicRun(response: RunResponse, mission: Mission): RunResponse {
+  const index = mission.tests.findIndex((t) => t.visible);
+  const result = index < 0 ? undefined : response.results[index];
+  return { ...response, results: result === undefined ? [] : [result] };
+}
+
+function sealText(stamped: boolean, graded: Graded | null, completed: boolean): string {
+  if (stamped) return SEALED;
+  if (graded?.directiveBlocked === true) return DIRECTIVE_BLOCKED;
+  if (graded?.passed === true && graded.warnings > 0) {
+    return `경고 ${graded.warnings}개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 받을 수 있습니다.`;
+  }
+  return completed
+    ? '경고 없이 통과하면 무결 인장이 찍힙니다.'
+    : `경고 없이 통과하면 무결 인장이 찍히고 경험치가 ${XP.cleanCode} 더 붙습니다.`;
+}
+
+/** The 무결 seal cell: an empty dashed square until a warning-free pass stamps it. */
+function CleanSeal({ stamped, fresh, text }: { stamped: boolean; fresh: boolean; text: string }) {
+  return (
+    <div className="mission-seal" data-stamped={stamped}>
+      <span className="mission-seal__stamp" data-fresh={fresh} aria-hidden="true">
+        무결
+      </span>
+      <p className="mission-seal__text">{text}</p>
+    </div>
+  );
+}
+
+/**
+ * The 미션 완료 block. Its status region is always mounted (empty until a pass), so a screen reader
+ * hears it fill; the way back to the map sits outside it.
+ */
+function MissionDone({ graded, onMap }: { graded: Graded | null; onMap(): void }) {
+  const shown = graded?.passed === true;
+  return (
+    <div className="mission-done" data-shown={shown}>
+      <div role="status" className="mission-done__text">
+        {shown && (
+          <>
+            <p className="mission-done__title">미션 완료</p>
+            {graded.reward === null ? (
+              <p>{ALREADY_DONE}</p>
+            ) : (
+              <p>{`받은 경험치: ${graded.reward.xp} (기본 ${graded.reward.base}, 클린 코드 ${graded.reward.bonus})`}</p>
+            )}
+            {graded.bossLeft !== null && <p>{`보스까지 남은 노드: ${graded.bossLeft}개`}</p>}
+          </>
+        )}
+      </div>
+      {shown && (
+        <button type="button" className="btn" data-autofocus onClick={onMap}>
+          지도로
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface ReasonButtonProps {
+  label: string;
+  className: string;
+  reasons: readonly string[];
+  onClick(): void;
+}
+
+/** A run button that stays focusable while it cannot run: aria-disabled and described by why. */
+function ReasonButton({ label, className, reasons, onClick }: ReasonButtonProps) {
+  const inert = reasons.length > 0;
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-disabled={inert ? true : undefined}
+      aria-describedby={inert ? reasons.join(' ') : undefined}
+      onClick={inert ? undefined : onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function MissionView({ node, mission }: { node: MissionNode; mission: Mission }) {
+  const store = useGameStore();
+  const save = useGame((s) => s.save);
+  const [prefs] = usePrefs();
+  const { state: compiler, runner, retry, noteResponse } = useCompiler();
+  const run = useRun(runner, noteResponse);
+
+  const [code, setCode] = useState(() => draftsOf(store).get(mission.id) ?? mission.starter);
+  const [stdin, setStdin] = useState('');
+  // The last response of either kind: its diagnostics stay on the slips and in the code until the next.
+  const [latest, setLatest] = useState<RunResponse | null>(null);
+  const [graded, setGraded] = useState<Graded | null>(null);
+
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const onCodeChange = useCallback(
+    (next: string) => {
+      setCode(next);
+      draftsOf(store).set(mission.id, next);
+    },
+    [store, mission.id],
+  );
+
+  const briefId = useId();
+  const compilerId = useId();
+  const busyId = useId();
+  const codeProblemId = useId();
+  const inputProblemId = useId();
+  const compilerReason = runDisabledReason(compiler);
+  const running = run.state.status === 'running';
+  const codeProblem = limitProblem(code);
+  const inputProblem = codeProblem === null ? limitProblem(code, stdin) : null;
+  const blockers = [
+    compilerReason === null ? null : compilerId,
+    running ? busyId : null,
+    codeProblem === null ? null : codeProblemId,
+  ].filter((id): id is string => id !== null);
+  const runBlockers = inputProblem === null ? blockers : [...blockers, inputProblemId];
+
+  const runWithInput = (): void => {
+    void run.start('input', { code, stdin }).then((resp) => {
+      if (resp !== null) setLatest(resp);
+    });
+  };
+
+  const submit = async (): Promise<void> => {
+    const submitted = code;
+    const resp = await run.start('submit', missionRunRequest(mission, submitted));
+    if (resp === null || !mounted.current) return;
+    setLatest(resp);
+    const judged = judgeMission(resp, mission.tests.length);
+    const directive = suppressesDiagnostics(submitted);
+    const clean = judged.clean && !directive;
+    const before = store.getState().save;
+    const result = judged.passed
+      ? store.apply((s, c) => applyMissionResult(s, c, node.id, { passed: true, clean }))
+      : null;
+    const firstPass = result?.reward.completed.includes(node.id) ?? false;
+    const bonus = firstPass && clean ? XP.cleanCode : 0;
+    const after = result?.save ?? before;
+    setGraded({
+      response: resp,
+      passed: judged.passed,
+      warnings: resp.compile.diagnostics.filter((d) => d.severity === 'warning').length,
+      directiveBlocked: judged.passed && judged.clean && directive,
+      newlySealed: judged.passed && clean && !(before?.progress.cleanMissions.includes(mission.id) ?? false),
+      reward: firstPass && result !== null ? { xp: result.reward.xp, base: result.reward.xp - bonus, bonus } : null,
+      bossLeft: after === null ? null : nodesBeforeBoss(node.id, store.context().bundle, after),
+    });
+  };
+
+  const toMap = (): void => store.go({ name: 'map' });
+  const completed = save?.progress.completedNodes.includes(node.id) ?? false;
+  const stamped = save?.progress.cleanMissions.includes(mission.id) ?? false;
+  const hintsShown = save?.progress.missionHints[mission.id] ?? 0;
+  const output =
+    run.state.status !== 'done' || run.state.response === null
+      ? null
+      : run.state.kind === 'submit'
+        ? firstPublicRun(run.state.response, mission)
+        : run.state.response;
+
+  return (
+    <>
+      <TopBar title={node.title} onBack={{ label: '지도로', onClick: toMap }}>
+        <p className="mission-reward">
+          {completed ? (
+            '완료한 미션입니다.'
+          ) : (
+            <>
+              통과하면 경험치 <b>{missionXp(hintsShown, false)}</b>, 경고가 없으면 <b>{`+${XP.cleanCode}`}</b>
+            </>
+          )}
+        </p>
+      </TopBar>
+      <div className="mission">
+        <section className="page mission-brief" aria-labelledby={briefId}>
+          <h2 id={briefId} className="mission-brief__title">
+            문제
+          </h2>
+          <MarkdownView source={mission.prompt} omitHeading={mission.title} />
+          <HintPanel missionId={mission.id} hints={mission.hints} />
+        </section>
+
+        <section className="plate mission-editor" aria-label="코드 편집기">
+          <div className="mission-editor__bar">
+            <span className="mission-editor__file">main.c</span>
+            <span className="mission-editor__compiler" data-status={compiler.status}>
+              {COMPILER_TEXT[compiler.status]}
+            </span>
+            {compiler.status === 'failed' && (
+              <button type="button" className="btn" onClick={retry}>
+                {COMPILER_TEXT.retry}
+              </button>
+            )}
+            <span className="mission-editor__actions">
+              <ReasonButton label="실행하기" className="btn" reasons={runBlockers} onClick={runWithInput} />
+              <ReasonButton
+                label="제출하기"
+                className="btn btn--seal"
+                reasons={blockers}
+                onClick={() => void submit()}
+              />
+            </span>
+          </div>
+          {blockers.length > 0 && (
+            <div className="mission-editor__reasons">
+              {compilerReason !== null && <p id={compilerId}>{compilerReason}</p>}
+              {running && <p id={busyId}>{RUN_BUSY}</p>}
+              {codeProblem !== null && <p id={codeProblemId}>{codeProblem}</p>}
+            </div>
+          )}
+          <CodeEditor
+            value={code}
+            onChange={onCodeChange}
+            diagnostics={latest?.compile.diagnostics ?? NO_DIAGNOSTICS}
+            fontPx={prefs.editorFontPx}
+            label="main.c"
+          />
+          <ProofSlips diagnostics={latest?.compile.diagnostics ?? null} />
+        </section>
+
+        <div className="mission-side">
+          <RunWithInput
+            stdin={stdin}
+            onStdinChange={setStdin}
+            onRun={runWithInput}
+            blockedBy={blockers}
+            inputProblem={inputProblem}
+            problemId={inputProblemId}
+          />
+          <RunOutput response={output} error={run.state.error} running={running} listDiagnostics={false} />
+          <TestResults
+            tests={mission.tests}
+            response={graded?.response ?? null}
+            running={running && run.state.kind === 'submit'}
+          >
+            <CleanSeal
+              stamped={stamped}
+              fresh={stamped && graded?.newlySealed === true}
+              text={sealText(stamped, graded, completed)}
+            />
+            <MissionDone graded={graded} onMap={toMap} />
+          </TestResults>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * A coding mission (design §7 Mission): the problem and its hints on a sewn page; the editor plate
+ * with run and submit, the code's lint marks and the proof slips; then the learner's own input run,
+ * the result plate and the grading page with the 무결 seal. Submitting runs every test, grades with
+ * `judgeMission` (no seal when the code switches diagnostics off) and records `applyMissionResult`.
+ * Runs are never aborted; one runs at a time and a late one is dropped. Locked: `LockedNotice`.
+ */
+export function MissionScreen({ nodeId }: { nodeId: NodeId }) {
+  const node = useOpenNode(nodeId, 'mission');
+  const { bundle } = useGameStore().context();
+  const mission = node !== null && Object.hasOwn(bundle.missions, node.missionId) ? bundle.missions[node.missionId] : undefined;
+  return node === null || mission === undefined ? <LockedNotice /> : <MissionView node={node} mission={mission} />;
+}

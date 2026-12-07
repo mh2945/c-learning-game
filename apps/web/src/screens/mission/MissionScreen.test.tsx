@@ -1,0 +1,408 @@
+import { fixedClock, newSave, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
+import { EditorView } from '@codemirror/view';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { App } from '../../app/App.tsx';
+import type { Screen } from '../../state/store.ts';
+import { FakeRunner, compileFailure, okResponse, runResult } from '../../test/fake-runner.ts';
+import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
+
+const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
+const STARTER = '#include <stdio.h>\nint main(void) {\n  return 0;\n}';
+const HINTS = ['printf를 쓰십시오.', '줄바꿈은 \\n입니다.'];
+
+const RUN = '실행하기';
+const INPUT_RUN = '내 입력으로 실행';
+const SUBMIT = '제출하기';
+const NOT_READY = '컴파일러 준비 중이라 아직 실행할 수 없습니다.';
+const UNAVAILABLE = '컴파일러를 불러오지 못해 실행할 수 없습니다.';
+const DIRECTIVE_NOTE = '진단을 끄는 지시문이 있어 무결 인장을 받을 수 없습니다.';
+const SEALED = '경고 없이 통과해 무결 인장을 받았습니다.';
+const INPUT_NOTICE =
+  '입력은 실행 전에 한꺼번에 넣습니다. 프로그램이 읽을 내용을 모두 적은 뒤 실행하십시오. 다 읽으면 입력이 끝난 것(EOF)으로 처리됩니다.';
+const LIMITS_NOTICE = '실행은 2초까지, 출력은 64KB까지입니다.';
+
+function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
+  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  return { ...save, progress: { ...save.progress, completedNodes, ...patch } };
+}
+
+const READY_SAVE = saveWith(['c01-lesson-a', 'c01-quiz-a']);
+
+function renderMission(opts: { save?: SaveData; runner?: FakeRunner; screen?: Screen } = {}) {
+  return renderApp(<App />, { screen: MISSION, save: READY_SAVE, ...opts });
+}
+
+const button = (name: string): HTMLElement => screen.getByRole('button', { name });
+
+/** Renders the mission and waits for the compiler check, so runs can start. */
+async function renderReady(opts: { save?: SaveData; runner?: FakeRunner } = {}) {
+  const rendered = renderMission(opts);
+  await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+  return rendered;
+}
+
+function editorView(): EditorView {
+  const dom = document.querySelector<HTMLElement>('.cm-editor');
+  const view = dom === null ? null : EditorView.findFromDOM(dom);
+  if (view === null) throw new Error('no editor on screen');
+  return view;
+}
+
+/** Replaces the whole code as if the learner had typed it. */
+function setCode(code: string): void {
+  const view = editorView();
+  act(() => {
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code }, userEvent: 'input.type' });
+  });
+}
+
+const totalXp = (store: { getState(): { save: SaveData | null } }): number => store.getState().save?.player.totalXp ?? -1;
+const grading = (): HTMLElement => screen.getByRole('region', { name: '채점 결과' });
+const results = (): HTMLElement => screen.getByRole('region', { name: '실행 결과' });
+const slips = (): HTMLElement => screen.getByRole('region', { name: /^교정 쪽지/ });
+const done = (): HTMLElement => screen.getByRole('status');
+
+const pass = (opts: { warnings?: number } = {}): RunResponse => okResponse(['hi\n', 'hi\n'], { passed: [true, true], ...opts });
+
+describe('MissionScreen', () => {
+  it('lays out the prompt, the editor with the starter code, and the run column', () => {
+    renderMission();
+    expect(screen.getByRole('heading', { level: 1, name: '첫 미션' })).toHaveFocus();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByText('아래 출력이 나오게 프로그램을 고치십시오.')).toBeInTheDocument();
+    expect(screen.getByText('main.c')).toBeInTheDocument();
+    expect(editorView().state.doc.toString()).toBe(STARTER);
+    expect(screen.getByRole('textbox', { name: 'main.c' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '입력' })).toBeInTheDocument();
+    expect(results()).toBeInTheDocument();
+    expect(grading()).toBeInTheDocument();
+  });
+
+  it('records each hint step', async () => {
+    const { user, store } = renderMission();
+    expect(screen.getByText('힌트를 볼 때마다 이 미션의 경험치가 20%씩 줄어듭니다.')).toBeInTheDocument();
+    expect(screen.queryByText(HINTS[0] ?? '')).toBeNull();
+
+    await user.click(button('힌트 보기 (1/2)'));
+    expect(store.getState().save?.progress.missionHints['c01-m-a']).toBe(1);
+    expect(screen.getByText(HINTS[0] ?? '')).toBeInTheDocument();
+    await user.click(button('힌트 보기 (2/2)'));
+    expect(store.getState().save?.progress.missionHints['c01-m-a']).toBe(2);
+    expect(screen.queryByRole('button', { name: /^힌트 보기/ })).toBeNull();
+    // The button is gone, so the last hint takes the focus.
+    expect(screen.getByText('줄바꿈은 \\n입니다.').closest('li')).toHaveFocus();
+
+    act(() => store.go({ name: 'map' }));
+    act(() => store.go(MISSION));
+    expect(screen.getByText(HINTS[0] ?? '')).toBeInTheDocument();
+    expect(screen.getByText('줄바꿈은 \\n입니다.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^힌트 보기/ })).toBeNull();
+  });
+
+  it('announces each hint it opens in a live line that is there before the first one', async () => {
+    const { user } = renderMission();
+    const panel = screen.getByRole('region', { name: '힌트' });
+    const live = panel.querySelector('[aria-live="polite"]');
+    // Mounted, shown to assistive technology and empty before any hint, so its first change is heard.
+    expect(live).toBeInstanceOf(HTMLElement);
+    expect(live).toBeVisible();
+    expect(live).not.toHaveAttribute('aria-hidden');
+    expect(live).toBeEmptyDOMElement();
+    // The list is not a live region of its own: the line says what was opened.
+    expect(within(panel).getByRole('list')).not.toHaveAttribute('aria-live');
+
+    await user.click(button('힌트 보기 (1/2)'));
+    expect(live).toHaveTextContent('힌트 1번을 열었습니다.');
+    expect(button('힌트 보기 (2/2)')).toHaveFocus();
+    await user.click(button('힌트 보기 (2/2)'));
+    expect(live).toHaveTextContent('힌트 2번을 열었습니다.');
+  });
+
+  it('grades a clean pass: +35, the seal, and the mission-complete plate', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner });
+    expect(done()).toBeEmptyDOMElement();
+
+    await user.click(button(SUBMIT));
+    expect(runner.calls[0]?.req).toStrictEqual({
+      code: STARTER,
+      tests: [
+        { stdin: '', expected: 'hi\n', mode: 'lenient' },
+        { stdin: '', expected: 'hi\n', mode: 'lenient' },
+      ],
+    });
+    expect(totalXp(store)).toBe(35);
+    expect(store.getState().save?.progress.completedNodes).toContain('c01-mission-a');
+    expect(store.getState().save?.progress.cleanMissions).toContain('c01-m-a');
+    expect(within(grading()).getByText(SEALED)).toBeInTheDocument();
+    expect(done()).toHaveTextContent('미션 완료');
+    expect(done()).toHaveTextContent('받은 경험치: 35 (기본 30, 클린 코드 5)');
+    expect(done()).toHaveTextContent('보스까지 남은 노드: 0개');
+    expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument();
+    expect(within(grading()).getByText('숨김 테스트 1개 중 1개 통과')).toBeInTheDocument();
+  });
+
+  it('takes 20% off the base XP for each hint shown', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner, save: saveWith(['c01-lesson-a', 'c01-quiz-a'], { missionHints: { 'c01-m-a': 2 } }) });
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(23);
+    expect(done()).toHaveTextContent('받은 경험치: 23 (기본 18, 클린 코드 5)');
+  });
+
+  it('passes with a warning for the base XP only, without the seal', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass({ warnings: 1 }));
+    const { user, store } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(30);
+    expect(done()).toHaveTextContent('받은 경험치: 30 (기본 30, 클린 코드 0)');
+    expect(within(grading()).queryByText(SEALED)).toBeNull();
+    expect(store.getState().save?.progress.cleanMissions).not.toContain('c01-m-a');
+    // The warning is a proof slip and a mark in the code.
+    expect(within(slips()).getByText('fake warning 1')).toBeInTheDocument();
+    expect(document.querySelector('.cm-lintRange-warning, .cm-lintPoint-warning')).not.toBeNull();
+  });
+
+  it('withholds the clean bonus when diagnostics are switched off', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner });
+    const code = `#pragma clang diagnostic ignored "-Weverything"\n${STARTER}`;
+    setCode(code);
+    await user.click(button(SUBMIT));
+    expect(runner.calls[0]?.req.code).toBe(code);
+    expect(totalXp(store)).toBe(30);
+    expect(within(grading()).getByText(DIRECTIVE_NOTE)).toBeInTheDocument();
+    expect(store.getState().save?.progress.cleanMissions).not.toContain('c01-m-a');
+  });
+
+  it('only stamps the seal on a second pass of a finished mission', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({
+      runner,
+      save: saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a']),
+    });
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(0);
+    expect(done()).toHaveTextContent('이미 완료한 미션입니다.');
+    expect(done()).not.toHaveTextContent('받은 경험치');
+    expect(store.getState().save?.progress.cleanMissions).toContain('c01-m-a');
+    expect(within(grading()).getByText(SEALED)).toBeInTheDocument();
+  });
+
+  it('lists a compile failure on proof slips, the Korean first, and says so on the result plate', async () => {
+    const runner = new FakeRunner();
+    const hint = '문장 끝에 세미콜론(;)이 빠졌습니다.';
+    const message = "expected ';' after expression";
+    const error: Diagnostic = { line: 3, column: 11, severity: 'error', message, hint };
+    runner.respondWith(compileFailure([error]));
+    const { user, store } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+
+    const hintEl = within(slips()).getByText(hint);
+    const messageEl = within(slips()).getByText(message);
+    expect(hintEl.compareDocumentPosition(messageEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(slips()).getByText(/3행 11열/)).toBeInTheDocument();
+    expect(within(results()).getByText('컴파일하지 못했습니다. 오류 1개를 고친 뒤 다시 실행하십시오.')).toBeInTheDocument();
+    // Listed once, on the slips: the result plate does not repeat them.
+    expect(screen.getAllByText(hint)).toHaveLength(1);
+    expect(document.querySelector('.cm-lintRange-error, .cm-lintPoint-error')).not.toBeNull();
+    expect(totalXp(store)).toBe(0);
+    expect(done()).toBeEmptyDOMElement();
+  });
+
+  it('shows only the count for hidden tests', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(okResponse(['hi\n', 'nope\n'], { passed: [true, false] }));
+    const { user, store } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    expect(within(grading()).getByText('숨김 테스트 1개 중 0개 통과')).toBeInTheDocument();
+    expect(within(grading()).queryByText(/nope/)).toBeNull();
+    expect(totalXp(store)).toBe(0);
+    expect(done()).toBeEmptyDOMElement();
+  });
+
+  it('opens the line diff of a failed public test, marking the first different character', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(okResponse(['ho\n', 'hi\n'], { passed: [false, true] }));
+    const { user } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    const test = within(grading()).getByText('공개 테스트 1').closest('li');
+    if (test === null) throw new Error('no public test item');
+    expect(test).toHaveTextContent('실패');
+    expect(test).toHaveTextContent('1행 2번째 글자부터 다릅니다.');
+    const marks = test.querySelectorAll('mark');
+    expect([...marks].map((m) => m.textContent)).toStrictEqual(['i', 'o']);
+  });
+
+  it('says a test was skipped after an earlier timeout', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith({
+      compile: { ok: true, diagnostics: [], durationMs: 1 },
+      results: [runResult({ passed: false, outcome: 'timeout', durationMs: 0 }), runResult({ passed: false, outcome: 'timeout', durationMs: 2003 })],
+    });
+    const { user } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    const test = within(grading()).getByText('공개 테스트 1').closest('li');
+    expect(test).toHaveTextContent('건너뜀');
+    expect(test).toHaveTextContent('건너뜀: 앞 테스트가 시간 제한을 넘어 실행하지 않았습니다.');
+  });
+
+  it('explains a run stopped for too much output', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith({
+      compile: { ok: true, diagnostics: [], durationMs: 1 },
+      results: [runResult({ passed: false, outcome: 'output-limit', stdout: 'x'.repeat(10) }), runResult({ passed: true, stdout: 'hi\n' })],
+    });
+    const { user } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    const text = '출력이 64KB를 넘어 실행을 멈췄습니다. 반복문이 끝없이 출력하지 않는지 확인하십시오.';
+    expect(within(grading()).getByText(text)).toBeInTheDocument();
+    expect(within(results()).getByText(text)).toBeInTheDocument();
+  });
+
+  it('explains a timeout and what it cannot show on the result plate', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith({
+      compile: { ok: true, diagnostics: [], durationMs: 1 },
+      results: [runResult({ passed: null, outcome: 'timeout', durationMs: 2003 })],
+    });
+    const { user } = await renderReady({ runner });
+    await user.click(button(RUN));
+    expect(within(results()).getByText('시간 제한(2초)을 넘었습니다. 끝나지 않는 반복문이 없는지 확인하십시오.')).toBeInTheDocument();
+    expect(within(results()).getByText('시간 제한을 넘은 프로그램은 그 전에 찍은 출력도 보여 줄 수 없습니다.')).toBeInTheDocument();
+  });
+
+  it('runs with my input, fed all at once', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(okResponse(['9\n']));
+    const { user, store } = await renderReady({ runner });
+    expect(screen.getByText(INPUT_NOTICE)).toBeInTheDocument();
+    expect(screen.getByText(LIMITS_NOTICE)).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: '입력' }), '3{Enter}');
+    await user.click(button(INPUT_RUN));
+    expect(runner.calls[0]?.req).toStrictEqual({ code: STARTER, stdin: '3\n' });
+    expect(await within(results()).findByText('9')).toBeInTheDocument();
+    // A run is not a submission.
+    expect(totalXp(store)).toBe(0);
+    expect(within(grading()).queryByText('공개 테스트 1')).toBeNull();
+
+    await user.click(button(RUN));
+    expect(runner.calls[1]?.req).toStrictEqual({ code: STARTER, stdin: '3\n' });
+  });
+
+  it('explains code and input over the run limits', async () => {
+    const runner = new FakeRunner();
+    const { user } = await renderReady({ runner });
+    setCode('x'.repeat(32001));
+    const codeProblem = '코드가 너무 깁니다. 32000자 이하로 줄이십시오.';
+    expect(screen.getByText(codeProblem)).toBeInTheDocument();
+    for (const name of [SUBMIT, RUN, INPUT_RUN]) {
+      expect(button(name)).toHaveAttribute('aria-disabled', 'true');
+      expect(button(name)).toHaveAccessibleDescription(codeProblem);
+    }
+    await user.click(button(SUBMIT));
+    await user.click(button(RUN));
+    expect(runner.calls).toHaveLength(0);
+
+    setCode(STARTER);
+    await user.click(screen.getByRole('textbox', { name: '입력' }));
+    await user.paste('x'.repeat(16001));
+    const inputProblem = '입력이 너무 깁니다. 16000자 이하로 줄이십시오.';
+    expect(screen.getByText(inputProblem)).toBeInTheDocument();
+    expect(button(INPUT_RUN)).toHaveAttribute('aria-disabled', 'true');
+    expect(button(INPUT_RUN)).toHaveAccessibleDescription(inputProblem);
+    await user.click(button(INPUT_RUN));
+    expect(runner.calls).toHaveLength(0);
+    // Submitting sends no input, so the input's length does not stop it.
+    expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps every run button disabled, with the reason, when the compiler could not load', async () => {
+    const runner = new FakeRunner();
+    runner.setHealth({ ok: false, compiler: null });
+    renderMission({ runner });
+    expect(await screen.findByText(UNAVAILABLE)).toBeInTheDocument();
+    for (const name of [RUN, SUBMIT, INPUT_RUN]) {
+      expect(button(name)).toHaveAttribute('aria-disabled', 'true');
+      expect(button(name)).toHaveAccessibleDescription(UNAVAILABLE);
+    }
+  });
+
+  it('keeps the buttons disabled while the compiler loads', () => {
+    const runner = new FakeRunner();
+    runner.setHealth('never');
+    renderMission({ runner });
+    expect(screen.getByText(NOT_READY)).toBeInTheDocument();
+    expect(button(SUBMIT)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('allows one run at a time and keeps focus on the pressed button', async () => {
+    const runner = new FakeRunner();
+    const held = runner.deferNext();
+    const { user, store } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    expect(button(SUBMIT)).toHaveFocus();
+    expect(button(SUBMIT)).toHaveAttribute('aria-disabled', 'true');
+    expect(button(INPUT_RUN)).toHaveAttribute('aria-disabled', 'true');
+    await user.click(button(SUBMIT));
+    await user.click(button(INPUT_RUN));
+    expect(runner.calls).toHaveLength(1);
+
+    await act(async () => held.resolve(pass()));
+    expect(totalXp(store)).toBe(35);
+    expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('drops a submission that comes back after the mission was left', async () => {
+    const runner = new FakeRunner();
+    const held = runner.deferNext();
+    const { user, store } = await renderReady({ runner });
+    await user.click(button(SUBMIT));
+    act(() => store.go({ name: 'map' }));
+    await act(async () => held.resolve(pass()));
+    expect(totalXp(store)).toBe(0);
+    expect(store.getState().save?.progress.completedNodes).not.toContain('c01-mission-a');
+  });
+
+  it('reports every run to the compiler, so a lost compiler disables the buttons again', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(compileFailure([{ line: 0, column: 0, severity: 'error', message: '컴파일이 10초를 넘어 멈췄습니다.' }]));
+    const { user } = await renderReady({ runner });
+    runner.setHealth('never');
+    await user.click(button(SUBMIT));
+    expect(await screen.findByText(NOT_READY)).toBeInTheDocument();
+    expect(button(SUBMIT)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps the draft in memory when the mission is left and opened again', async () => {
+    const { store } = await renderReady();
+    setCode('int main(void) { return 1; }');
+    act(() => store.go({ name: 'map' }));
+    act(() => store.go(MISSION));
+    expect(editorView().state.doc.toString()).toBe('int main(void) { return 1; }');
+  });
+
+  it('follows the editor font setting', async () => {
+    const { user } = renderMission();
+    const scroller = document.querySelector<HTMLElement>('.cm-scroller');
+    if (scroller === null) throw new Error('no scroller');
+    expect(getComputedStyle(scroller).fontSize).not.toBe('12px');
+    await user.click(button('설정'));
+    await user.click(screen.getByRole('radio', { name: /12px/ }));
+    expect(getComputedStyle(scroller).fontSize).toBe('12px');
+  });
+
+  it('shows a locked mission as locked, without its editor', () => {
+    const { runner } = renderMission({ save: saveWith(['c01-lesson-a']) });
+    expect(screen.getByText('잠긴 노드입니다. 먼저 앞 노드를 끝내십시오.')).toBeInTheDocument();
+    expect(document.querySelector('.cm-editor')).toBeNull();
+    expect(runner.calls).toHaveLength(0);
+  });
+});
