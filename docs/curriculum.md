@@ -15,7 +15,7 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 완성 |
 | 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 완성 |
 
-장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 2~6장을 쓰면 아래 1장과 같은 절을 이 문서에 더한다.
+장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다.
 
 ## 1장 C의 세계로 (`c01`)
 
@@ -101,7 +101,7 @@ flowchart TD
 
 | 노드 | 종류 | 해금 조건 | 내용 |
 |---|---|---|---|
-| `c02-lesson-variables` | 레슨 | `c01-boss-node` | `lessons/01-variables.md`: 선언과 초기화, 변수 이름 규칙, 다시 대입하기, `int`와 `%d` |
+| `c02-lesson-variables` | 레슨 | `c01-boss-node` | `lessons/01-variables.md`: 선언과 초기화, 변수 이름 규칙(이 게임은 영문자·숫자·밑줄만 쓰고, C11이 다른 글자도 허용함을 밝힘), 다시 대입하기, `int`와 `%d` |
 | `c02-quiz-variables` | 퀴즈 (5문항 세트) | `c02-lesson-variables` | 템플릿 8개: `c02-q-identifier`, `c02-q-init-value`, `c02-q-reassign`, `c02-q-int-args`, `c02-q-copy-value`, `c02-q-arg-order`, `c02-q-wrong-variable`, `c02-q-redeclare` |
 | `c02-mission-profile` | 미션 | `c02-quiz-variables` | `c02-m-profile`: `int` 변수 셋으로 견습생 명부를 찍고, 한 변수에 새 값을 대입해 다시 찍기 |
 | `c02-lesson-types` | 레슨 | `c02-quiz-variables` | `lessons/02-types.md`: `char`와 문자 코드, `float`·`double`, `%c`·`%f`·`%.Nf`·`%e`, 형에 맞는 서식 지정자 |
@@ -167,10 +167,10 @@ flowchart TD
 | `c03-lesson-arith` | 레슨 | `c02-boss-node` | `lessons/01-arith.md`: `+ - * / %`, 0 쪽으로 자르는 정수 나눗셈과 나머지의 부호, 정수와 실수 섞기와 `(double)` 캐스트, 우선순위와 결합 방향 |
 | `c03-quiz-arith` | 퀴즈 (5문항 세트) | `c03-lesson-arith` | 템플릿 8개: `c03-q-mod-sign`, `c03-q-precedence-rule`, `c03-q-int-division`, `c03-q-mixed-division`, `c03-q-precedence-eval`, `c03-q-paren-fill`, `c03-q-split-bug`, `c03-q-int-avg-bug` |
 | `c03-mission-time-split` | 미션 | `c03-quiz-arith` | `c03-m-time-split`: 9875초를 `/`와 `%`로 시·분·초로 나누고, 판당 평균을 `(double)`로 나눠 `%.1f`로 찍기 |
-| `c03-lesson-assign` | 레슨 | `c03-quiz-arith` | `lessons/02-assign.md`: 대입식의 값과 오른쪽부터 묶는 대입, 복합 대입과 `=+` 함정, 전위·후위 증감, 한 식에서 같은 변수를 두 번 바꾸면 미정의 동작(` ```text `로만) |
+| `c03-lesson-assign` | 레슨 | `c03-quiz-arith` | `lessons/02-assign.md`: 대입식의 값과 오른쪽부터 묶는 대입, 복합 대입(비트 연산자의 복합 대입은 다음 레슨)과 `=+` 함정, 전위·후위 증감, 한 식에서 같은 변수를 두 번 바꾸면 미정의 동작(` ```text `로만) |
 | `c03-quiz-assign` | 퀴즈 (5문항 세트) | `c03-lesson-assign` | 템플릿 8개: `c03-q-incdec-meaning`, `c03-q-unsequenced`, `c03-q-compound`, `c03-q-postfix-print`, `c03-q-assign-chain`, `c03-q-compound-fill`, `c03-q-postfix-bug`, `c03-q-plus-assign-bug` |
 | `c03-mission-stock` | 미션 | `c03-quiz-assign` | `c03-m-stock`: 재고 변수 하나에 `+=`·`--`·`*=`·`/=`·`++`·`%=`를 차례로 적용하며 단계마다 찍기 |
-| `c03-lesson-bits` | 레슨 | `c03-quiz-assign` | `lessons/03-bits.md`: `unsigned int`(이 게임에서 32비트)와 `%u`·`%x`, `& \| ^ ~`, `<< >>`, 음수의 비트와 2의 보수(`(unsigned int)x`), `unsigned` 넘침은 모듈로이고 `int` 넘침은 미정의 동작(` ```text `로만), C11은 2의 보수를 강제하지 않음(C23부터 강제) |
+| `c03-lesson-bits` | 레슨 | `c03-quiz-assign` | `lessons/03-bits.md`: `unsigned int`(이 게임에서 32비트)와 `%u`·`%x`, `& \| ^ ~`, `<< >>`(범위를 넘으면 2³²로 나눈 나머지), 비트 복합 대입 `&= \|= ^= <<= >>=`와 `1u << n`으로 비트 하나를 켜고(`\|=`) 끄고(`&= ~`) 뒤집기(`^=`, ` ```text `), 음수의 비트와 2의 보수(`(unsigned int)x`), `unsigned` 넘침은 모듈로이고 `int` 넘침은 미정의 동작(` ```text `로만), C11은 2의 보수를 강제하지 않음(C23부터 강제) |
 | `c03-quiz-bits` | 퀴즈 (5문항 세트) | `c03-lesson-bits` | 템플릿 8개: `c03-q-twos-negate`, `c03-q-shift-meaning`, `c03-q-bit-and-or`, `c03-q-shift-value`, `c03-q-negative-hex`, `c03-q-mask-fill`, `c03-q-byte-wrap-bug`, `c03-q-shift-dir-bug` |
 | `c03-mission-flags` | 미션 | `c03-quiz-bits` | `c03-m-flags`: `unsigned` 설정값의 비트를 `\|=`로 켜고 `&= ~`로 끄고 `^=`로 뒤집은 뒤 `1u << n` 마스크로 확인하고, 마지막에 `-1`을 `unsigned int`로 바꿔 `%x`로 찍기 |
 | `c03-boss-node` | 보스 | `c03-mission-time-split`, `c03-mission-stock`, `c03-mission-flags` | `c03-boss`: 아래 "보스" 참고 |
@@ -225,7 +225,7 @@ flowchart TD
 
 | 노드 | 종류 | 해금 조건 | 내용 |
 |---|---|---|---|
-| `c04-lesson-scanf` | 레슨 | `c03-boss-node` | `lessons/01-scanf.md`: `scanf`와 주소 연산자 `&`(`&` 누락은 미정의 동작, ` ```text `로만), `%d %c %f %lf`(`scanf`에서 `float`는 `%f`, `double`은 `%lf`, `printf`에서는 둘 다 `%f`), 여러 값을 한 번에 읽기와 서식 안의 `:`, 이 게임의 입력(미리 넣는 입력, 안내 문구 없음, 레슨 예제는 입력 없이 실행되어 초깃값이 찍힘) |
+| `c04-lesson-scanf` | 레슨 | `c03-boss-node` | `lessons/01-scanf.md`: `scanf`와 인자, 주소 연산자 `&`(`&` 누락은 미정의 동작, ` ```text `로만), `%d %c %f %lf`(`scanf`에서 `float`는 `%f`, `double`은 `%lf`, `printf`에서는 둘 다 `%f`), 여러 값을 한 번에 읽기와 서식 안의 `:`, 이 게임의 입력(미리 넣는 입력, 안내 문구 없음, 레슨 예제는 입력 없이 실행되어 초깃값이 찍힘) |
 | `c04-quiz-scanf` | 퀴즈 (5문항 세트) | `c04-lesson-scanf` | 템플릿 8개: `c04-q-ampersand`, `c04-q-lf-vs-f`, `c04-q-read-sum`, `c04-q-read-order`, `c04-q-read-double`, `c04-q-separator-fill`, `c04-q-wrong-target`, `c04-q-separator-bug` |
 | `c04-mission-order-total` | 미션 | `c04-quiz-scanf` | `c04-m-order-total`: 수량(`int`)과 단가(`double`)를 `%d`·`%lf`로 읽어 수량, 단가, 합계를 찍기(단가와 합계는 `%.2f`) |
 | `c04-lesson-buffer` | 레슨 | `c04-quiz-scanf` | `lessons/02-buffer.md`: 입력 버퍼, 공백 문자를 건너뛰는 `%d`·`%f`·`%lf`와 건너뛰지 않는 `%c`, `" %c"`, 서식 안의 공백과 일반 문자, 반환값(값을 넣은 개수, 첫 값 전에 입력이 끝나면 `EOF`) |
@@ -280,7 +280,7 @@ flowchart TD
 
 | 노드 | 종류 | 해금 조건 | 내용 |
 |---|---|---|---|
-| `c05-lesson-if` | 레슨 | `c04-boss-node` | `lessons/01-if.md`: `if`와 블록(중괄호 없이 딸리는 문장 하나, 조건 뒤의 `;`), 비교 연산자 6개와 그 값(`int` 1 또는 0), `=`와 `==`(`if (count = 3)`은 늘 참, ` ```text `로만), `else`, 처음 참인 갈래 하나만 실행하는 `else if` 사슬과 조건의 순서 |
+| `c05-lesson-if` | 레슨 | `c04-boss-node` | `lessons/01-if.md`: `if`와 블록(중괄호 없이 딸리는 문장 하나, `;`로 끝나지 않는 `if`문과 블록으로 1장의 약속을 닫음, 조건 뒤의 `;`), 비교 연산자 6개와 그 값(`int` 1 또는 0), `=`와 `==`(`if (count = 3)`은 늘 참, 인라인 코드로만 보이고 컴파일하지 않음), `else`, 처음 참인 갈래 하나만 실행하는 `else if` 사슬과 조건의 순서 |
 | `c05-quiz-if` | 퀴즈 (5문항 세트) | `c05-lesson-if` | 템플릿 8개: `c05-q-compare-value`, `c05-q-else-if-order`, `c05-q-if-branch`, `c05-q-grade-chain`, `c05-q-compare-print`, `c05-q-compare-fill`, `c05-q-assign-in-if`, `c05-q-semicolon-if` |
 | `c05-mission-ticket-price` | 미션 | `c05-quiz-if` | `c05-m-ticket-price`: 나이를 읽어 네 구간(7세 이하, 8~13세, 14~64세, 65세 이상)의 관람료를 `else if` 사슬로 찍기. 테스트는 구간마다 하나와 경계 나이 |
 | `c05-lesson-logic` | 레슨 | `c05-quiz-if` | `lessons/02-logic.md`: `&&`·`\|\|`·`!`(결과는 `int` 1 또는 0, 0이 아닌 값은 참), 우선순위(`&&`와 `\|\|`를 섞으면 괄호), 단락 평가, 범위 검사 `lo <= x && x <= hi`와 `lo <= x <= hi`의 차이(` ```text `로만), 중첩 `if`와 짝 없는 `else`(` ```text `로만) |
@@ -336,12 +336,12 @@ flowchart TD
 
 | 노드 | 종류 | 해금 조건 | 내용 |
 |---|---|---|---|
-| `c06-lesson-loops` | 레슨 | `c05-boss-node` | `lessons/01-loops.md`: 조건식을 먼저 검사하는 `while`과 반복이 끝난 뒤의 변수 값, `for`의 초기식·조건식·몸통·증감식 순서와 초기식의 선언, 반복 횟수 세기(`i < n`과 `i <= n`), `for (...);`의 빈 몸통, 몸통을 적어도 한 번 실행하는 `do-while`, 끝나지 않는 반복과 이 게임의 실행 한계(2초, 출력량) |
+| `c06-lesson-loops` | 레슨 | `c05-boss-node` | `lessons/01-loops.md`: 조건식을 먼저 검사하는 `while`과 반복이 끝난 뒤의 변수 값, `for`의 초기식·조건식·몸통·증감식 순서와 초기식의 선언, 반복 횟수 세기(`i < n`과 `i <= n`), `for (...);`의 빈 몸통(초기식의 변수를 뒤 블록에서 쓰면 컴파일 오류), 몸통을 적어도 한 번 실행하는 `do-while`, 몸통에서 바퀴마다 수 하나를 읽기(먼저 한 번 읽고 몸통 끝에서 다음 수를 읽으며, 읽기 전에 0을 넣어 두는 스케치, ` ```text `), 끝나지 않는 반복과 이 게임의 실행 한계(2초, 출력량) |
 | `c06-quiz-loops` | 퀴즈 (5문항 세트) | `c06-lesson-loops` | 템플릿 8개: `c06-q-do-while-once`, `c06-q-for-parts`, `c06-q-while-sum`, `c06-q-for-count`, `c06-q-do-while-false`, `c06-q-while-bound-fill`, `c06-q-for-off-by-one`, `c06-q-do-while-cond-bug` |
-| `c06-mission-sum-until-zero` | 미션 | `c06-quiz-loops` | `c06-m-sum-until-zero`: 정수를 0이 나올 때까지 읽어 개수, 합계, 최댓값을 찍기. 0 앞에 수가 없으면 최댓값은 `없음`이다. 테스트는 첫 수가 0인 입력, 음수만 있는 입력, 최댓값이 맨 앞이나 맨 뒤에 있는 입력, 0 뒤에 수가 더 있는 입력을 덮는다 |
+| `c06-mission-sum-until-zero` | 미션 | `c06-quiz-loops` | `c06-m-sum-until-zero`: 정수를 0이 나올 때까지 읽어 개수, 합계, 최댓값을 찍기. 0 앞에 수가 없으면 최댓값은 `없음`이다. 시작 코드는 `change`, `count`, `total`, `largest`를 0으로 선언해 두고(최댓값을 0에서 시작하는 함정은 그대로 남는다), prompt는 몸통에서 읽는 방법(레슨 1)과 조건식에서 읽는 방법(레슨 2)을 가리킨다. 테스트는 첫 수가 0인 입력, 음수만 있는 입력, 최댓값이 맨 앞이나 맨 뒤에 있는 입력, 0 뒤에 수가 더 있는 입력을 덮는다 |
 | `c06-lesson-control` | 레슨 | `c06-quiz-loops` | `lessons/02-control.md`: `break`, `continue`(`while`·`do-while`은 조건식으로, `for`는 증감식으로 간다)와 `while`에서 값을 바꾸는 문장을 건너뛰는 `continue`(` ```text `로만), 중첩 반복과 가장 안쪽 반복문만 끝내는 `break`, `while (scanf("%d", &x) == 1)`로 입력이 끝날 때까지 읽기와 특정 값에서 멈추는 `== 1 && x != 0` |
 | `c06-quiz-control` | 퀴즈 (5문항 세트) | `c06-lesson-control` | 템플릿 8개: `c06-q-break-scope`, `c06-q-loop-choice`, `c06-q-break-first`, `c06-q-continue-skip`, `c06-q-nested-grid`, `c06-q-nested-bound-fill`, `c06-q-break-continue-bug`, `c06-q-inner-start-bug` |
-| `c06-mission-type-tray` | 미션 | `c06-quiz-control` | `c06-m-type-tray`: 행 수, 열 수, k를 읽어 중첩 `for`로 격자를 찍기. 줄이 바뀌어도 이어지는 칸 번호가 k의 배수이면 `#`, 아니면 `.`다. 테스트는 1행 1열, 10행 10열, k가 1인 입력, k가 칸 수보다 큰 입력, 열 수가 k의 배수인 입력과 아닌 입력을 덮는다 |
+| `c06-mission-type-tray` | 미션 | `c06-quiz-control` | `c06-m-type-tray`: 행 수, 열 수, `step`을 읽어 중첩 `for`로 격자를 찍기. 줄이 바뀌어도 이어지는 칸 번호가 `step`의 배수이면 `#`, 아니면 `.`다. 테스트는 1행 1열, 10행 10열, `step`이 1인 입력, `step`이 칸 수보다 큰 입력, 열 수가 `step`의 배수인 입력과 아닌 입력을 덮는다 |
 | `c06-boss-node` | 보스 | `c06-mission-sum-until-zero`, `c06-mission-type-tray` | `c06-boss`: 아래 "보스" 참고 |
 
 두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다. 퀴즈 코드는 입력 없이 코드 안의 값으로 실행하고, 6장 미션은 모두 입력을 받으므로 테스트를 3개 이상(공개 1개, 숨김 2개 이상) 둔다. 버그 코드, 빈칸 채우기의 오답 보기, 시작 코드까지 모든 프로그램의 반복은 코드에 보이는 경계에서 끝난다. 버그는 경계가 하나 어긋나거나 반복이 일찍 끝나는 것뿐이고, 끝없이 도는 반복은 레슨 ` ```text `에만 둔다. 입력을 되풀이해 읽는 모범답안과 시작 코드는 `scanf`를 조건식에 두어, 기다리던 값이 오지 않고 입력이 끝나도 멈춘다.
