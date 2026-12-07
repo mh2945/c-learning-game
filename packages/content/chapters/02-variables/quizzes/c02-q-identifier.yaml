@@ -5,7 +5,7 @@ source: https://en.cppreference.com/w/c/language/identifier
 variants:
   - prompt: 다음 가운데 변수 이름으로 쓸 수 있는 것은 무엇입니까?
     explain: |
-      변수 이름은 영문자, 숫자, 밑줄(`_`)로 짓고 숫자로 시작할 수 없습니다. `inkLevel2`는 숫자가 맨 뒤에 있으므로 쓸 수 있습니다. `2inkLevel`은 숫자로 시작하고, `ink level`은 중간의 공백 때문에 두 낱말로 읽힙니다. `return`은 C가 미리 정해 둔 키워드라서 변수 이름으로 쓸 수 없습니다.
+      변수 이름은 숫자로 시작할 수 없고, 이 게임에서는 영문자, 숫자, 밑줄(`_`)만 써서 짓습니다(C11은 한글 같은 다른 글자도 허용하지만 컴파일러마다 다릅니다). `inkLevel2`는 숫자가 맨 뒤에 있으므로 쓸 수 있습니다. `2inkLevel`은 숫자로 시작하고, `ink level`은 중간의 공백 때문에 두 낱말로 읽힙니다. `return`은 C가 미리 정해 둔 키워드라서 변수 이름으로 쓸 수 없습니다.
     options:
       - inkLevel2
       - 2inkLevel
