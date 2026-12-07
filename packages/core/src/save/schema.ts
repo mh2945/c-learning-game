@@ -38,7 +38,7 @@ const NAME_MAX_CODE_POINTS = 20;
 export const playerNameSchema = z
   .string({ error: '이름은 문자열이어야 합니다' })
   .trim()
-  .refine((s) => s.length > 0, { error: '이름을 입력해 주세요' })
+  .refine((s) => s.length > 0, { error: '이름을 입력하십시오' })
   .refine((s) => [...s].length <= NAME_MAX_CODE_POINTS, {
     error: `이름은 ${NAME_MAX_CODE_POINTS}자 이하여야 합니다`,
   });

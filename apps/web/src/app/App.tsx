@@ -1,11 +1,11 @@
+import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
 import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
-// Placeholder titles until Tasks 5–12 give each screen its own component.
-const SCREEN_TITLES: Record<Screen['name'], string> = {
-  title: 'C활자공방',
+// Placeholder titles until Tasks 6–12 give each screen its own component.
+const SCREEN_TITLES: Record<Exclude<Screen['name'], 'title'>, string> = {
   map: '지도',
   character: '캐릭터',
   review: '오늘의 복습',
@@ -16,7 +16,8 @@ const SCREEN_TITLES: Record<Screen['name'], string> = {
 };
 
 function ScreenView({ screen }: { screen: Screen }) {
-  // Tasks 5–12 turn this into a switch on screen.name, one arm per screen.
+  // Tasks 6–12 add one arm per screen.
+  if (screen.name === 'title') return <TitleScreen />;
   return <TopBar title={SCREEN_TITLES[screen.name]} />;
 }
 
@@ -31,6 +32,8 @@ export function App() {
 
   return (
     <div className="app">
+      {/* The tab always shows the game's name (index.html has it too; React keeps it in <head>). */}
+      <title>C활자공방</title>
       {staleTab && (
         <p role="alert" className="app-alert">
           <span aria-hidden="true">■ </span>

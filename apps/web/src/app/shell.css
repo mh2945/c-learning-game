@@ -38,6 +38,8 @@
   flex: 1;
   margin: 0;
   font: 700 var(--fs-h1)/var(--lh-h1) var(--font-body);
+  /* Galmuri14 has no bold face, and a faked one smears the pixels: draw the regular face. */
+  font-synthesis: none;
 }
 
 .topbar__slot {
@@ -65,6 +67,19 @@
 .modal__title {
   margin: 0 0 var(--s-3);
   font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.modal__text {
+  margin: 0 0 var(--s-3);
+}
+
+/* Cancel first, the dialog's action last (on the right). */
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
 }
 
 .settings {
