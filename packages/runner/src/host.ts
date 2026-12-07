@@ -14,7 +14,9 @@ import type { ToCompiler, ToExecutor, WorkerFactory, WorkerPort } from './protoc
 
 // Overridable timeouts, typed as plain numbers: `typeof LIMITS` is `as const`, so its literal
 // types would accept only the default values.
-export type RunnerLimits = { [K in 'compileTimeoutMs' | 'execTimeoutMs']?: number };
+export type RunnerLimits = {
+  [K in 'compileTimeoutMs' | 'execTimeoutMs' | 'healthTimeoutMs' | 'runDeadlineMs']?: number;
+};
 
 const WARMUP_CODE = 'int main(void){return 0;}';
 const ABORT_MESSAGE = '실행이 취소되었습니다.';
@@ -34,6 +36,10 @@ type Checked<T> = { ok: true; value: T } | { ok: false; detail: unknown };
 
 const execResultSchema = testRunResultSchema.omit({ passed: true });
 const compileOutputSchema = runResponseSchema.shape.compile;
+
+function disposedError(): Error {
+  return new Error(DISPOSED_MESSAGE);
+}
 
 function abortError(): Error {
   const err = new Error(ABORT_MESSAGE);
@@ -203,6 +209,9 @@ export class WasmCodeRunner implements CodeRunner {
   readonly #executor: WorkerSlot<ToExecutor>;
   readonly #compileTimeoutMs: number;
   readonly #execTimeoutMs: number;
+  readonly #healthTimeoutMs: number;
+  readonly #runDeadlineMs: number;
+  #disposed = false;
   #nextId = 1;
   #queue: Promise<unknown> = Promise.resolve();
 
@@ -211,19 +220,42 @@ export class WasmCodeRunner implements CodeRunner {
     this.#executor = new WorkerSlot('executor', () => factory.executor());
     this.#compileTimeoutMs = limits.compileTimeoutMs ?? LIMITS.compileTimeoutMs;
     this.#execTimeoutMs = limits.execTimeoutMs ?? LIMITS.execTimeoutMs;
+    this.#healthTimeoutMs = limits.healthTimeoutMs ?? this.#compileTimeoutMs;
+    this.#runDeadlineMs = limits.runDeadlineMs ?? Infinity;
   }
 
   async run(req: RunRequest, opts: RunOptions = {}): Promise<RunResponse> {
     const { signal } = opts;
+    if (this.#disposed) throw disposedError();
     if (signal?.aborted) throw abortError();
     const parsed = runRequestSchema.parse(req);
-    return this.#enqueue(() => this.#runNow(parsed, signal));
+    let started = false;
+    const work = this.#enqueue(() => {
+      if (this.#disposed) throw disposedError();
+      if (signal?.aborted) throw abortError();
+      started = true;
+      return this.#runNow(parsed, signal);
+    });
+    if (signal === undefined) return work;
+    // While queued, an abort rejects at once; once started, the worker slot handles it.
+    let onAbort = (): void => undefined;
+    const aborted = new Promise<never>((_resolve, reject) => {
+      onAbort = (): void => {
+        if (!started) reject(abortError());
+      };
+    });
+    signal.addEventListener('abort', onAbort);
+    try {
+      return await Promise.race([work, aborted]);
+    } finally {
+      signal.removeEventListener('abort', onAbort);
+    }
   }
 
   // Not queued, so it answers even while a run is busy. Waits at most compileTimeoutMs and never
   // kills the compiler, since a run may be using it.
   async health(): Promise<RunnerHealth> {
-    const outcome = await this.#compiler.request({ type: 'version', id: this.#id() }, this.#compileTimeoutMs);
+    const outcome = await this.#compiler.request({ type: 'version', id: this.#id() }, this.#healthTimeoutMs);
     if (outcome.kind !== 'reply') return { ok: false, compiler: null };
     const { msg } = outcome;
     if (isRecord(msg) && msg.type === 'version' && typeof msg.version === 'string') {
@@ -239,6 +271,7 @@ export class WasmCodeRunner implements CodeRunner {
   }
 
   dispose(): void {
+    this.#disposed = true;
     this.#compiler.close();
     this.#executor.close();
   }
@@ -256,24 +289,36 @@ export class WasmCodeRunner implements CodeRunner {
 
   async #runNow(req: RunRequest, signal?: AbortSignalLike): Promise<RunResponse> {
     const { compile, wasm } = await this.#compile(req.code, req.optLevel ?? 'O0', signal);
+    this.#assertLive();
     if (wasm === null) return { compile, results: [] };
     if (req.tests === undefined) {
-      return { compile, results: [{ passed: null, ...(await this.#exec(wasm, req.stdin ?? '', signal)) }] };
+      const result = await this.#exec(wasm, req.stdin ?? '', signal);
+      this.#assertLive();
+      return { compile, results: [{ passed: null, ...result }] };
     }
     const results: TestRunResult[] = [];
+    const execStart = performance.now();
     let timedOut = false;
     for (const test of req.tests) {
       // After one timeout the rest would most likely time out too; skip them instead of waiting.
-      if (timedOut) {
+      // The deadline is checked only before a test starts, never mid-test.
+      if (timedOut || performance.now() - execStart >= this.#runDeadlineMs) {
+        timedOut = true;
         results.push({ passed: false, ...TIMED_OUT, durationMs: 0 });
         continue;
       }
       const result = await this.#exec(wasm, test.stdin, signal);
+      this.#assertLive();
       timedOut = result.outcome === 'timeout';
       const passed = result.outcome === 'ok' && compareOutput(result.stdout, test.expected, test.mode);
       results.push({ passed, ...result });
     }
     return { compile, results };
+  }
+
+  // A run still in progress when dispose() is called must not report a result.
+  #assertLive(): void {
+    if (this.#disposed) throw disposedError();
   }
 
   async #compile(code: string, opt: OptLevel, signal?: AbortSignalLike): Promise<CompileResult> {
