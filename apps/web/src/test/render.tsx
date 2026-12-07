@@ -1,4 +1,4 @@
-import { fixedClock, newSave, serializeSave, type SaveData } from '@clg/core';
+import { fixedClock, newSave, serializeSave, type ContentBundle, type SaveData } from '@clg/core';
 import { render } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { ReactElement } from 'react';
@@ -21,6 +21,8 @@ export interface RenderAppOptions {
   now?: string;
   runner?: FakeRunner;
   screen?: Screen;
+  /** The content. Omitted: `makeTestBundle()`. */
+  bundle?: ContentBundle;
 }
 
 export interface RenderAppResult {
@@ -31,15 +33,15 @@ export interface RenderAppResult {
 }
 
 /**
- * Renders `ui` inside `AppProviders` with a fixed clock, `makeTestBundle()`, a `MemorySaves` slot and a
- * `FakeRunner` whose health is ok. Preferences go to jsdom's localStorage, which setup.ts clears.
+ * Renders `ui` inside `AppProviders` with a fixed clock, `makeTestBundle()` (unless `opts.bundle`), a
+ * `MemorySaves` slot and a `FakeRunner` whose health is ok. Preferences go to jsdom's localStorage, which setup.ts clears.
  */
 export function renderApp(ui: ReactElement, opts: RenderAppOptions = {}): RenderAppResult {
   const clock = fixedClock(opts.now ?? TEST_NOW);
   const save = opts.save === undefined ? newSave(TEST_PLAYER, clock) : opts.save;
   const saves = new MemorySaves(opts.raw ?? (save === null ? null : serializeSave(save)));
   const runner = opts.runner ?? new FakeRunner();
-  const store = createGameStore({ bundle: makeTestBundle(), clock, saves });
+  const store = createGameStore({ bundle: opts.bundle ?? makeTestBundle(), clock, saves });
   onTestFinished(() => store.dispose());
   if (opts.screen !== undefined) store.go(opts.screen);
   const user = userEvent.setup();

@@ -1,0 +1,25 @@
+/* The level-up dialog: a wider modal, so its 320x180 stage can show at 2x (design §8 레벨업). */
+
+.modal:has(.levelup) {
+  width: min(720px, 100%);
+}
+
+.levelup {
+  display: grid;
+}
+
+/* A 16:9 plate; usePixelStage scales the canvas by whole steps to fit it and centres it here. */
+.levelup__stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.levelup__stage canvas {
+  display: block;
+}
+
+.levelup .modal__actions {
+  margin-top: var(--s-3);
+}

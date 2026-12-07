@@ -1,0 +1,248 @@
+/* Character (design §7): the hero's proof, cosmetics and title on the left page; level, experience and
+   concept mastery on the right. */
+
+.character {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: var(--s-4);
+}
+
+.page.character-card,
+.page.character-growth {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+}
+
+/* The left page. */
+.character-card__head {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.character-card__name {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.character-card__title {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ochre-text);
+}
+.character-card__title[data-none='true'] {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* 교정쇄: the hero pulled as a proof, on a slip with printers' corner marks in seal ink. */
+.character-proof {
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--s-5) var(--s-6);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--cover-shade);
+  background:
+    linear-gradient(var(--seal), var(--seal)) left var(--s-2) top var(--s-2) / var(--s-3) var(--bw),
+    linear-gradient(var(--seal), var(--seal)) left var(--s-2) top var(--s-2) / var(--bw) var(--s-3),
+    linear-gradient(var(--seal), var(--seal)) right var(--s-2) top var(--s-2) / var(--s-3) var(--bw),
+    linear-gradient(var(--seal), var(--seal)) right var(--s-2) top var(--s-2) / var(--bw) var(--s-3),
+    linear-gradient(var(--seal), var(--seal)) left var(--s-2) bottom var(--s-2) / var(--s-3) var(--bw),
+    linear-gradient(var(--seal), var(--seal)) left var(--s-2) bottom var(--s-2) / var(--bw) var(--s-3),
+    linear-gradient(var(--seal), var(--seal)) right var(--s-2) bottom var(--s-2) / var(--s-3) var(--bw),
+    linear-gradient(var(--seal), var(--seal)) right var(--s-2) bottom var(--s-2) / var(--bw) var(--s-3),
+    var(--paper-hi);
+  background-repeat: no-repeat;
+}
+
+.sprite-canvas {
+  display: block;
+}
+
+.character-card__part-title {
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.character-card__note {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.character-card__empty {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: var(--bw) dashed var(--ink-soft);
+}
+
+.cosmetic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+
+.cosmetic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+}
+
+/* A boss reward sits in a seal frame: a double seal-red rule, as a 낙관 is framed, plus its tag in words. */
+.cosmetic[data-boss-reward='true'] {
+  border-color: var(--seal);
+  box-shadow:
+    inset 0 0 0 var(--bw) var(--paper-hi),
+    inset 0 0 0 calc(var(--bw) * 2) var(--seal);
+}
+
+.cosmetic__tag {
+  padding: 0 var(--s-1);
+  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  color: var(--seal);
+  border: 1px solid currentColor;
+}
+
+.title-choice {
+  display: grid;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: var(--bw) solid var(--ink-soft);
+}
+
+.title-choice legend {
+  margin: 0;
+  padding: 0 var(--s-1);
+}
+
+/* Each choice is a 40px target. */
+.title-choice__option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  cursor: pointer;
+}
+
+.title-choice input[type='radio'] {
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* The right page. */
+.character-growth__level {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.character-growth__xp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.character-growth__label {
+  color: var(--ink-soft);
+}
+
+.character-growth__next {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ochre-text);
+}
+
+.character-growth__mastery {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--bw) dashed var(--ink-soft);
+}
+
+.character-meter {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--paper-deep);
+  border: var(--bw) solid var(--ink);
+}
+
+.character-meter i {
+  height: var(--s-2);
+}
+
+.character-meter--xp i {
+  width: var(--s-3);
+}
+.character-meter--xp i[data-lit='true'] {
+  background-color: var(--gold);
+  box-shadow: inset 0 -2px 0 var(--ochre-text);
+}
+
+.character-meter--mastery i {
+  flex: 1;
+}
+.character-meter--mastery i[data-lit='true'] {
+  background-color: var(--indigo);
+}
+
+.mastery-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
+.mastery-table__caption {
+  padding-bottom: var(--s-2);
+  text-align: start;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.mastery-table th,
+.mastery-table td {
+  padding: var(--s-1) var(--s-2);
+  text-align: start;
+  border-bottom: 1px solid var(--paper-deep);
+}
+
+.mastery-table thead th {
+  font-weight: 400;
+  color: var(--ink-soft);
+  border-bottom: var(--bw) solid var(--ink);
+}
+
+.mastery-table tbody th {
+  width: 40%;
+  font-weight: 700;
+}
+
+.mastery-table__meter {
+  width: 60%;
+}
+
+.mastery-table__value {
+  min-width: var(--s-6);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrower windows: the right page moves under the left (design §6.3). */
+@media (max-width: 1023px) {
+  .character {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
