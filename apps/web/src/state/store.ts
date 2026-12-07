@@ -31,7 +31,7 @@ export interface GameState {
   /** Another tab wrote the save: this tab stops saving so it cannot overwrite that progress. */
   staleTab: boolean;
   saveStatus: SaveStatus;
-  /** The level to celebrate (the highest one newly reached), until dismissed. */
+  /** The level to celebrate (the highest one newly reached), until dismissed; one held back is not here yet. */
   levelUp: number | null;
 }
 
@@ -49,6 +49,12 @@ export interface GameStore {
   /** Goes to the node's screen if the node is open or done. Locked or unknown: false, screen unchanged. */
   openNode(nodeId: NodeId): boolean;
   dismissLevelUp(): void;
+  /**
+   * Holds the level-up dialog back while a screen plays something it would cover (the boss's fall). The
+   * save is still applied and written at once; a level reached meanwhile goes to `levelUp` when the last
+   * hold is released. Returns the release, which does nothing the second time.
+   */
+  holdLevelUp(): () => void;
   /** Writes a scheduled save now. */
   flush(): void;
   /** Writes anything pending, then stops listening to the page and to other tabs and never writes again. */
@@ -90,6 +96,9 @@ export function createGameStore(deps: {
   };
   const listeners = new Set<() => void>();
   let timer: ReturnType<typeof setTimeout> | null = null;
+  // Level-up holds out, and the highest level reached under them (shown when the last one is released).
+  let holds = 0;
+  let heldLevel: number | null = null;
 
   const set = (patch: Partial<GameState>): void => {
     state = { ...state, ...patch };
@@ -153,6 +162,7 @@ export function createGameStore(deps: {
 
   const replace = (save: SaveData): void => {
     if (canWrite()) backupUnreadable();
+    heldLevel = null;
     change(save, { storedSaveError: null, levelUp: null });
   };
 
@@ -191,7 +201,13 @@ export function createGameStore(deps: {
       if (save === null) return null;
       const result = action(save, context());
       const { levelsGained } = result.reward;
-      change(result.save, levelsGained.length > 0 ? { levelUp: Math.max(...levelsGained) } : {});
+      const level = levelsGained.length > 0 ? Math.max(...levelsGained) : null;
+      if (level !== null && holds > 0) {
+        heldLevel = Math.max(heldLevel ?? level, level);
+        change(result.save);
+      } else {
+        change(result.save, level === null ? {} : { levelUp: level });
+      }
       return result;
     },
     update(fn) {
@@ -213,6 +229,19 @@ export function createGameStore(deps: {
     },
     dismissLevelUp() {
       if (state.levelUp !== null) set({ levelUp: null });
+    },
+    holdLevelUp() {
+      holds += 1;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        holds -= 1;
+        if (holds > 0 || heldLevel === null) return;
+        const level = Math.max(state.levelUp ?? heldLevel, heldLevel);
+        heldLevel = null;
+        set({ levelUp: level });
+      };
     },
     flush,
     dispose() {

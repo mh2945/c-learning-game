@@ -292,6 +292,8 @@ export interface QuestionViewProps {
   nextLabel?: string;
   /** Shown above the prompt (tags such as a concept name). */
   meta?: ReactNode;
+  /** The verdict for a wrong answer; the default says it went into the review. */
+  wrongText?: string;
 }
 
 /**
@@ -301,7 +303,15 @@ export interface QuestionViewProps {
  * while nothing has focus (the previous question's button was just removed), the question takes focus.
  * Give each question its own `key`: the answer state belongs to one item.
  */
-export function QuestionView({ template, item, onAnswered, onNext, nextLabel = '다음', meta }: QuestionViewProps) {
+export function QuestionView({
+  template,
+  item,
+  onAnswered,
+  onNext,
+  nextLabel = '다음',
+  meta,
+  wrongText = WRONG,
+}: QuestionViewProps) {
   const variant = variantOf(template, item);
   const [answered, setAnswered] = useState<{ answer: QuizAnswer; correct: boolean } | null>(null);
   // State lags a render behind; the ref stops a second answer that arrives before the re-render.
@@ -383,7 +393,7 @@ export function QuestionView({ template, item, onAnswered, onNext, nextLabel = '
               <span className="question__verdict-mark" aria-hidden="true">
                 {answered.correct ? '○' : '×'}
               </span>
-              {answered.correct ? RIGHT : WRONG}
+              {answered.correct ? RIGHT : wrongText}
             </>
           )}
         </p>

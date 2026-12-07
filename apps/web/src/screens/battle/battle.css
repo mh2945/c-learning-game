@@ -1,0 +1,514 @@
+/*
+ * Battle (design §7): at the left the 조판대 plate with the 320 x 180 stage, whole-number scaled and
+ * pixelated, its numbers (HUD), words and the compiling notice in the DOM over it, and the battle log on
+ * a sewn page under it; at the right, 384px wide, the page that holds the step in hand (the actions, a
+ * question, the finisher mission, the result). While the finisher is cast that page widens for its
+ * editor. At 1023px and below it is one column: stage, step, log.
+ * Two classes where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads
+ * before frames.css.
+ */
+
+.battle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  grid-template-areas: 'main side';
+  align-items: start;
+  gap: var(--s-4);
+}
+
+/* The stage and the log stay in view below the sticky top bar while a long question or the finisher's
+   editor scrolls the side page: its one-line height (the 40px title line, 8px of padding and a 2px rule
+   above and below) and the 24px gap the app keeps under it, as on the lesson screen. */
+.battle__main {
+  grid-area: main;
+  position: sticky;
+  top: calc(40px + 2 * (var(--s-2) + var(--bw)) + var(--s-4));
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+/* Casting (T11-r3): the code is the work now, so the step page takes the room. 820px holds 56 columns of
+   24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the
+   plate's border and the page's padding and binding (56px): 815px, and a little to spare. The stage
+   keeps the rest, at least 372px, where the canvas still shows whole (at 1x) with both HUD plates; it
+   grows back the moment the cast ends, in time for the blow. */
+@media (min-width: 1024px) {
+  .battle[data-phase='casting'] {
+    grid-template-columns: minmax(372px, 1fr) minmax(0, 820px);
+  }
+  /* The HUD plates move closer to the corners, so they keep a gap over the small stage. */
+  .battle[data-phase='casting'] .battle-hud {
+    top: var(--s-1);
+  }
+  .battle[data-phase='casting'] .battle-hud--hero {
+    left: var(--s-1);
+  }
+  .battle[data-phase='casting'] .battle-hud--boss {
+    right: var(--s-1);
+  }
+}
+
+/* One column: the stage, the step in hand, then the log. */
+@media (max-width: 1023px) {
+  .battle {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'stage'
+      'side'
+      'log';
+  }
+  .battle__main {
+    display: contents;
+  }
+  .plate.battle-stage {
+    grid-area: stage;
+  }
+  .page.battle-log {
+    grid-area: log;
+  }
+}
+
+/* The promise in the top slip: losing keeps your progress. */
+.battle-promise {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* --- The stage ---------------------------------------------------------------------------------- */
+
+.plate.battle-stage {
+  min-width: 0;
+  padding: var(--s-2);
+}
+
+/* A 16:9 box the canvas scales into by whole numbers (usePixelStage), centred; the rest is plate. */
+.battle-stage__screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 320 / 180;
+  overflow: hidden;
+}
+
+.battle-stage__canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* The HUD: two small plates pinned to the stage's top corners. */
+.battle-hud {
+  position: absolute;
+  top: var(--s-2);
+  z-index: var(--z-overlay);
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--plate-text);
+  background-color: var(--plate-2);
+  border: var(--bw) solid var(--brass);
+}
+.battle-hud--hero {
+  left: var(--s-2);
+}
+.battle-hud--boss {
+  right: var(--s-2);
+  justify-items: end;
+}
+
+.battle-hud__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.battle-hud__name {
+  font-weight: 700;
+}
+
+.battle-hud__num {
+  color: var(--plate-muted);
+}
+
+/* A gauge: lit cells, and the cells a blow just put out flash white before they go dark. */
+.battle-gauge {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: var(--bw) solid var(--plate-line);
+}
+.battle-gauge[data-tone='hero'] {
+  --cell: var(--pass-on-plate);
+}
+.battle-gauge[data-tone='boss'] {
+  --cell: var(--seal-light);
+}
+
+.battle-gauge__cell {
+  width: 12px;
+  height: 10px;
+}
+.battle-gauge__cell[data-state='lit'] {
+  background-color: var(--cell);
+}
+.battle-gauge__cell[data-state='out'] {
+  box-shadow: inset 0 0 0 1px var(--plate-line);
+}
+/* With reduced motion --dur-slow is 0: the cell is out at once, without the flash. */
+.battle-gauge__cell[data-state='losing'] {
+  animation: battle-cell-out var(--dur-slow) steps(4, end) forwards;
+}
+
+@keyframes battle-cell-out {
+  0%,
+  50% {
+    background-color: var(--paper-hi);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--plate-line);
+  }
+}
+
+/* Focus: ink drops in gold leaf, drawn pixel by pixel. */
+.battle-drops {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.battle-drops__drop {
+  width: 10px;
+  height: 12px;
+  background-color: var(--plate-line);
+  clip-path: polygon(
+    4px 0,
+    6px 0,
+    6px 2px,
+    8px 2px,
+    8px 4px,
+    10px 4px,
+    10px 10px,
+    8px 10px,
+    8px 12px,
+    2px 12px,
+    2px 10px,
+    0 10px,
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px
+  );
+}
+.battle-drops__drop[data-full='true'] {
+  background-color: var(--gold);
+}
+
+/* Korean words over the canvas (the canvas only draws digits), stacked under the HUD. */
+.battle-fx {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding-top: 22%;
+  pointer-events: none;
+}
+
+.battle-fx__word {
+  white-space: nowrap;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  color: var(--gold);
+  text-shadow:
+    2px 0 var(--ink-deep),
+    -2px 0 var(--ink-deep),
+    0 2px var(--ink-deep),
+    0 -2px var(--ink-deep),
+    2px 2px var(--ink-deep);
+  animation: battle-word var(--dur-ceremony) steps(12, end) forwards;
+}
+/* Reduced motion: the word stays put, then goes (design §6.6). */
+.battle-fx[data-motion='reduce'] .battle-fx__word {
+  animation: none;
+}
+
+@keyframes battle-word {
+  0% {
+    transform: scale(1.5);
+  }
+  12% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--s-4)));
+  }
+}
+
+/* The compiling notice at the stage's foot, only while a cast runs; empty, it takes no room. */
+.battle-casting {
+  position: absolute;
+  bottom: var(--s-3);
+  left: 50%;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  white-space: nowrap;
+  color: var(--plate-text);
+  background-color: var(--plate-2);
+  border: var(--bw) solid var(--gold);
+  transform: translateX(-50%);
+}
+.battle-casting:empty {
+  padding: 0;
+  border: 0;
+}
+
+/* The one loop besides the stage itself (design §6.6): five slugs lit one after another. */
+.battle-casting__bar {
+  display: flex;
+  gap: 2px;
+}
+.battle-casting__bar i {
+  width: 6px;
+  height: 10px;
+  background-color: var(--plate-line);
+  animation: battle-tick calc(var(--dur-slow) * 2) steps(1, end) infinite;
+}
+.battle-casting__bar i:nth-child(2) {
+  animation-delay: calc(var(--dur-slow) / 4);
+}
+.battle-casting__bar i:nth-child(3) {
+  animation-delay: calc(var(--dur-slow) / 2);
+}
+.battle-casting__bar i:nth-child(4) {
+  animation-delay: calc(var(--dur-slow) * 3 / 4);
+}
+.battle-casting__bar i:nth-child(5) {
+  animation-delay: var(--dur-slow);
+}
+.battle-casting[data-motion='reduce'] .battle-casting__bar i {
+  animation: none;
+  background-color: var(--gold);
+}
+
+@keyframes battle-tick {
+  0% {
+    background-color: var(--gold);
+  }
+  50% {
+    background-color: var(--plate-line);
+  }
+}
+
+/* --- The log ------------------------------------------------------------------------------------ */
+
+.page.battle-log {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.battle-log__title {
+  margin: 0;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.battle-log__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+/* The newest line in full ink; the rest softer, so the eye lands on what just happened. */
+.battle-log__line {
+  color: var(--ink-soft);
+}
+.battle-log__line:first-child {
+  color: var(--ink);
+}
+
+.battle-log__empty {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* --- The side page ------------------------------------------------------------------------------ */
+
+.battle__side {
+  grid-area: side;
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.page.battle-side {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* A question in the 384px page: one option to a row, so a long answer is not broken a syllable a line. */
+.battle-side .question__options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.battle-side__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.battle-actions,
+.battle-finisher,
+.battle-result {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* The two actions: big sorts, each with what it does under it. */
+.battle-actions__choice {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.btn.battle-act {
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.battle-actions__meta {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+  color: var(--ink-soft);
+}
+
+/* An action that cannot act now looks like a disabled sort (frames.css .btn[disabled]); it stays focusable. */
+.battle-side .btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  background-color: var(--paper-deep);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Why: in seal on the paper, each reason on its own line. */
+.battle-actions__reasons {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal);
+}
+.battle-actions__reasons:empty {
+  display: none;
+}
+.battle-actions__reasons p {
+  margin: 0;
+}
+
+.battle-actions__note {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+/* The finisher: the prompt, a small editor plate, cast and cancel side by side. */
+.battle-finisher__prompt {
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.plate.battle-finisher__editor {
+  min-width: 0;
+}
+
+.battle-finisher__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+
+/* A cast that could not run, in seal under the buttons. Empty, it leaves the flow (no gap for it) but
+   stays a live region, so the words are announced when they come. */
+.battle-finisher__error {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal);
+}
+.battle-finisher__error:empty {
+  position: absolute;
+}
+
+/* The result in the panel's place: the win stamps in (--dur-base, steps(3)); 0ms with reduced motion. */
+.battle-result--win {
+  animation: battle-stamp var(--dur-base) steps(3, end);
+}
+
+@keyframes battle-stamp {
+  0% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.battle-result__text {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.battle-result__rewards,
+.battle-result__weak {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+/* Rewards and weak concepts: slips with an ochre edge, the colour of rewards on paper. */
+.battle-result__rewards li,
+.battle-result__concept {
+  padding: var(--s-1) var(--s-2);
+  background-color: var(--paper-hi);
+  border-left: 4px solid var(--ochre-text);
+}
+
+.battle-result__concept {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.battle-result__concept-mastery {
+  font: var(--fs-ui)/var(--lh-body) var(--font-ui);
+  color: var(--ochre-text);
+}
+
+.battle-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}

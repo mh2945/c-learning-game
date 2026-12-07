@@ -319,6 +319,56 @@ describe('createGameStore: actions', () => {
     expect(store.getState().levelUp).toBeNull();
   });
 
+  it('holds a level reached under a hold back until the hold is released, writing the save at once', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const release = store.holdLevelUp();
+    store.apply(levelling);
+    expect(store.getState().save?.player.totalXp).toBe(300);
+    expect(store.getState().levelUp).toBeNull();
+    vi.advanceTimersByTime(300);
+    expect((stored(saves) as SaveData).player.totalXp).toBe(300);
+
+    const listener = vi.fn();
+    store.subscribe(listener);
+    release();
+    expect(store.getState().levelUp).toBe(3);
+    expect(listener).toHaveBeenCalledTimes(1);
+    // A second call of the same release changes nothing.
+    release();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a held level only when the last hold is released', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    const first = store.holdLevelUp();
+    const second = store.holdLevelUp();
+    store.apply(levelling);
+    first();
+    first();
+    expect(store.getState().levelUp).toBeNull();
+    second();
+    expect(store.getState().levelUp).toBe(3);
+  });
+
+  it('releases nothing when no level was reached under the hold', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    const release = store.holdLevelUp();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    release();
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.getState().levelUp).toBeNull();
+  });
+
+  it('drops a held level when a new or imported save replaces the one it was reached in', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    const release = store.holdLevelUp();
+    store.apply(levelling);
+    store.replaceSave(saveWith());
+    release();
+    expect(store.getState().levelUp).toBeNull();
+  });
+
   it('passes the save and context to an action and keeps an unchanged save unwritten', () => {
     const { store, saves } = setup({ raw: serializeSave(saveWith()) });
     const write = vi.spyOn(saves, 'save');
