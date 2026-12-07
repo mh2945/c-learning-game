@@ -21,11 +21,29 @@ export function seedFor(id: string): number {
   return hash;
 }
 
-export function renderPlaceholders(text: string, vars: ParamValues, opts: { allowOutput: boolean }): string {
+/** 판정 단계나 변형마다 채우는 예약 자리표시자 `{{output}}`·`{{input}}`(안쪽 공백 허용). */
+function reservedPattern(name: 'output' | 'input'): RegExp {
+  return new RegExp(`\\{\\{\\s*${name}\\s*\\}\\}`, 'g');
+}
+
+/**
+ * 매개변수 자리표시자를 값으로 바꾼다. `{{output}}`은 `allowOutput`일 때, `{{input}}`은 `allowInput`일 때만
+ * 그대로 남기고(나중에 fillOutput·fillInput이 채운다), 아니면 TemplateError다.
+ */
+export function renderPlaceholders(
+  text: string,
+  vars: ParamValues,
+  opts: { allowOutput: boolean; allowInput?: boolean },
+): string {
+  const allowInput = opts.allowInput === true;
   const out = text.replace(PLACEHOLDER, (whole, name: string, fmt: string | undefined) => {
     if (name === 'output') {
       if (opts.allowOutput && fmt === undefined) return whole;
       throw new TemplateError('여기에서는 {{output}}을 쓸 수 없습니다');
+    }
+    if (name === 'input') {
+      if (allowInput && fmt === undefined) return whole;
+      throw new TemplateError('{{input}}은 stdin이 있는 템플릿의 prompt·explain에만 쓸 수 있습니다');
     }
     if (!Object.hasOwn(vars, name)) throw new TemplateError(`알 수 없는 자리표시자입니다: ${name}`);
     const value = vars[name] as number | string;
@@ -35,8 +53,10 @@ export function renderPlaceholders(text: string, vars: ParamValues, opts: { allo
     }
     return value.toString(fmt === 'hex' ? 16 : 2);
   });
-  // {{output}}은 허용된 경우에만 남아 있으므로 검사 전에 가린다.
-  const rest = opts.allowOutput ? out.replace(/\{\{\s*output\s*\}\}/g, '') : out;
+  // {{output}}·{{input}}은 허용된 경우에만 남아 있으므로 검사 전에 가린다.
+  let rest = out;
+  if (opts.allowOutput) rest = rest.replace(reservedPattern('output'), '');
+  if (allowInput) rest = rest.replace(reservedPattern('input'), '');
   const left = LEFTOVER.exec(rest);
   if (left) throw new TemplateError(`알 수 없는 자리표시자입니다: ${left[0]}`);
   return out;
@@ -69,24 +89,35 @@ export function drawAssignments(
   return found;
 }
 
-export function fillOutput(text: string, output: string): string {
-  const trimmed = output.replace(/\n+$/, '');
-  return text.replace(/\{\{\s*output\s*\}\}/g, () => trimmed);
+/** 예약 자리표시자를 모두 값으로 바꾼다. 끝 줄바꿈은 떼고, `$`가 치환 패턴으로 해석되지 않게 함수로 넘긴다. */
+function fillReserved(text: string, name: 'output' | 'input', value: string): string {
+  const trimmed = value.replace(/\n+$/, '');
+  return text.replace(reservedPattern(name), () => trimmed);
 }
 
+export function fillOutput(text: string, output: string): string {
+  return fillReserved(text, 'output', output);
+}
+
+export function fillInput(text: string, stdin: string): string {
+  return fillReserved(text, 'input', stdin);
+}
+
+/** 코드형 변형의 `stdin`은 치환한 입력이다. 템플릿에 `stdin`이 없으면 키 자체가 없다. */
 export type DraftVariant =
   | { type: 'mcq'; prompt: string; explain: string; code?: string; options: string[]; answer: number }
-  | { type: 'predict-output'; params: ParamValues; prompt: string; explain: string; code: string }
+  | { type: 'predict-output'; params: ParamValues; prompt: string; explain: string; code: string; stdin?: string }
   | {
       type: 'fill-blank';
       params: ParamValues;
       prompt: string;
       explain: string;
       code: string;
+      stdin?: string;
       options: string[];
       answer: number;
     }
-  | { type: 'find-bug'; params: ParamValues; prompt: string; explain: string; code: string; fixed: string };
+  | { type: 'find-bug'; params: ParamValues; prompt: string; explain: string; code: string; stdin?: string; fixed: string };
 
 export interface ExpandedTemplate {
   id: TemplateId;
@@ -120,25 +151,46 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
     };
   }
 
-  const raw = [src.template, ...(src.type === 'find-bug' ? [src.fixed] : []), ...(src.type === 'fill-blank' ? src.options : [])];
+  // stdin에만 쓰인 매개변수도 prompt의 {{input}}으로 학습자에게 보이므로 쓰인 것으로 센다.
+  const raw = [
+    src.template,
+    ...(src.stdin === undefined ? [] : [src.stdin]),
+    ...(src.type === 'find-bug' ? [src.fixed] : []),
+    ...(src.type === 'fill-blank' ? src.options : []),
+  ];
   const used = usedNames(raw);
   for (const name of Object.keys(src.params)) {
     if (!used.has(name)) throw new TemplateError(`쓰지 않는 매개변수입니다: ${name}`);
   }
-  if (src.type === 'predict-output' && /\{\{\s*output\s*\}\}/.test(src.prompt)) {
+  if (src.type === 'predict-output' && reservedPattern('output').test(src.prompt)) {
     throw new TemplateError('predict-output의 prompt에는 {{output}}을 쓸 수 없습니다(정답이 드러납니다)');
+  }
+  if (src.stdin !== undefined && !reservedPattern('input').test(src.prompt)) {
+    throw new TemplateError('stdin이 있는 템플릿은 prompt에 {{input}}을 넣어 입력을 보여 줘야 합니다');
   }
 
   const draws = drawAssignments(src.params, src.constraints, src.variants, seedFor(src.id));
   const sub = (text: string, params: ParamValues): string => renderPlaceholders(text, params, { allowOutput: false });
-  const subText = (text: string, params: ParamValues): string => renderPlaceholders(text, params, { allowOutput: true });
+  const allowInput = src.stdin !== undefined;
+  const subText = (text: string, params: ParamValues): string =>
+    renderPlaceholders(text, params, { allowOutput: true, allowInput });
 
   const variants = draws.map((params): DraftVariant => {
     const code = sub(src.template, params);
     checkSize('코드가', code);
-    const prompt = subText(src.prompt, params);
-    const explain = subText(src.explain, params);
-    if (src.type === 'predict-output') return { type: 'predict-output', params, prompt, explain, code };
+    const stdin = src.stdin === undefined ? undefined : sub(src.stdin, params);
+    if (stdin !== undefined && stdin.length > RUN_LIMITS.stdinMaxChars) {
+      throw new TemplateError(`치환한 stdin이 ${RUN_LIMITS.stdinMaxChars}자를 넘습니다`);
+    }
+    // {{output}}은 판정 단계에서 채운다. {{input}}은 여기에서 이 변형의 입력으로 채운다.
+    const shown = (text: string): string => {
+      const rendered = subText(text, params);
+      return stdin === undefined ? rendered : fillInput(rendered, stdin);
+    };
+    const prompt = shown(src.prompt);
+    const explain = shown(src.explain);
+    const input = stdin === undefined ? {} : { stdin };
+    if (src.type === 'predict-output') return { type: 'predict-output', params, prompt, explain, code, ...input };
     if (src.type === 'fill-blank') {
       return {
         type: 'fill-blank',
@@ -146,13 +198,14 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
         prompt,
         explain,
         code,
+        ...input,
         options: src.options.map((o) => sub(o, params)),
         answer: src.answer,
       };
     }
     const fixed = sub(src.fixed, params);
     checkSize('수정본이', fixed);
-    return { type: 'find-bug', params, prompt, explain, code, fixed };
+    return { type: 'find-bug', params, prompt, explain, code, ...input, fixed };
   });
   return { id: src.id, type: src.type, concepts: src.concepts, variants };
 }

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { hasForbiddenDirective, normalizeForDirectives } from './forbidden.ts';
+import {
+  ATTRIBUTE_MESSAGE,
+  FORBIDDEN_MESSAGE,
+  HAS_INCLUDE_MESSAGE,
+  HEADER_NAME_COMMENT_MESSAGE,
+  TRIGRAPH_MESSAGE,
+  forbiddenReason,
+  hasForbiddenDirective,
+  normalizeForDirectives,
+} from './forbidden.ts';
 
 const body = 'int main(void) {\n  int unused = 3;\n  return 0;\n}\n';
 const W = '"clang diagnostic ignored \\"-Wunused-variable\\""';
@@ -38,7 +47,89 @@ describe('hasForbiddenDirective', () => {
   });
 });
 
+describe('forbiddenReason', () => {
+  it.each([
+    // FR10: inside a header name `/*` is not a comment, but the normalized copy treats it as one and
+    // swallows the `%:pragma` line, so the directive checks alone let this through.
+    ['a %:pragma hidden behind "/*" in a header name', '#if __has_include(<a/*>)\n%:pragma clang optimize off\n#endif /* */\nint main(void) { return 0; }'],
+    ['__has_include_next', '#if __has_include_next(<x.h>)\n#endif'],
+    ['__has_embed', '#if __has_embed(<x>)\n#endif'],
+    ['__has_include split by a splice', '#if __has_inc\\\nlude(<x.h>)\n#endif'],
+  ])('rejects the __has_include family: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(HAS_INCLUDE_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it.each([
+    ['__attribute__((optnone))', '__attribute__((optnone)) int f(void);'],
+    ['__attribute((noinline))', '__attribute((noinline)) int f(void);'],
+    ['[[clang::optnone]]', '[[clang::optnone]] int f(void);'],
+    ['__declspec(noinline)', '__declspec(noinline) int f(void);'],
+    ['__attribute__((__optnone__))', '__attribute__((__optnone__)) int f(void);'],
+    ['__attribute__ and optnone split by a splice', '__attri\\\nbute__((optnone)) int f(void);'],
+    // Nothing else banned appears in the original, so only the normalized copy can catch this one.
+    ['__attribute__ split by a splice', '__attri\\\nbute__((noinline)) int f(void);'],
+    ['[[gnu::cold]]', '[[gnu::cold]] int f(void);'],
+    ['[ [ with a space between the brackets', '[ [clang::noinline]] int f(void);'],
+    // `<:` and `:>` are digraphs for `[` and `]`.
+    ['[[ spelled <:<:', '<:<:gnu::cold:>:> int f(void);'],
+    ['[[ spelled <: <: with a space between', '<: <:clang::minsize:>:> int f(void);'],
+    ['[[ spelled [<: (mixed)', '[<:clang::noinline:>] int f(void);'],
+  ])('rejects attributes: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(ATTRIBUTE_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it.each([
+    ['"<:<:" in a string literal', 'printf("<:<:\\n");'],
+    ['array subscripts spelled with digraphs', 'int a<:2:> = {0}; a<:0:> = 1;'],
+  ])('allows %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBeUndefined();
+  });
+
+  // In `#include <…>` the header name is lexed whole, so `/*` there opens no comment; the normalized
+  // copy would still treat it as one and swallow the `%:pragma` line up to the later `*/`.
+  const hiddenPragma = '%:pragma clang optimize off\n/* */\nint main(void) { return 0; }';
+  it.each([
+    ['/* in an #include header name', `#include <x/*/../../stdio.h>\n${hiddenPragma}`],
+    ['/* in a header name split by a splice', `#include <x/\\\n*/../../stdio.h>\n${hiddenPragma}`],
+  ])('rejects comment marks inside angle brackets: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(HEADER_NAME_COMMENT_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it('allows < and a comment on different lines', () => {
+    const code = 'int main(void) {\n  int a = 1, b = 2, x = 0;\n  if (a < b)\n    x = 1; /* ok */\n  return x;\n}';
+    expect(forbiddenReason(code)).toBeUndefined();
+  });
+
+  it.each([
+    ['??! in a string', 'printf("왜??!\\n");'],
+    ['??= in place of #', '??=pragma once'],
+    ['??/ at the end of a comment', '// ??/'],
+  ])('rejects trigraph sequences: %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(TRIGRAPH_MESSAGE);
+    expect(hasForbiddenDirective(code)).toBe(true);
+  });
+
+  it('allows an escaped question mark', () => {
+    expect(forbiddenReason('printf("?\\?\\n");')).toBeUndefined();
+    expect(hasForbiddenDirective('printf("?\\?\\n");')).toBe(false);
+  });
+
+  it('reports the first check that fails: trigraphs, directives, __has_include, header-name comments, attributes', () => {
+    expect(forbiddenReason('#pragma once\n// ??/')).toBe(TRIGRAPH_MESSAGE);
+    expect(forbiddenReason('#pragma once\n#if __has_include(<x.h>)\n#endif')).toBe(FORBIDDEN_MESSAGE);
+    expect(forbiddenReason('#if __has_include(<x//y.h>)\n#endif\n__declspec(noinline) int f(void);')).toBe(HAS_INCLUDE_MESSAGE);
+    expect(forbiddenReason('#include <x//y.h>\n[[gnu::cold]] int f(void);')).toBe(HEADER_NAME_COMMENT_MESSAGE);
+  });
+});
+
 describe('normalizeForDirectives', () => {
+  it('maps the <: and :> digraphs to [ and ] outside literals, left to right like the lexer', () => {
+    expect(normalizeForDirectives('a<:0:> "<:" %:>')).toBe('a[0] "" #>');
+  });
+
   it('removes splices, comments and literal contents, and maps %: to #', () => {
     expect(normalizeForDirectives('a\\\nb /* c */ d // e\n"f/*" \'g\' %:x')).toBe('ab   d  \n"" \'\' #x');
   });
