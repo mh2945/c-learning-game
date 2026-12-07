@@ -11,7 +11,7 @@ import {
   type NodeId,
   type SaveData,
 } from '@clg/core';
-import type { SaveBackend } from './local-saves.ts';
+import { backupKeyAt, type SaveBackend } from './local-saves.ts';
 import { statusOf } from './selectors.ts';
 
 export type Screen =
@@ -28,6 +28,8 @@ export interface GameState {
   screen: Screen;
   /** Why the save found at start could not be read (a parseSave message). Cleared by a new or imported save. */
   storedSaveError: string | null;
+  /** The localStorage key that keeps that unreadable save once a new or imported save replaces it. */
+  unreadableBackupKey: string | null;
   /** Another tab wrote the save: this tab stops saving so it cannot overwrite that progress. */
   staleTab: boolean;
   saveStatus: SaveStatus;
@@ -85,11 +87,13 @@ export function createGameStore(deps: {
   const parsed = raw === null ? null : parseSave(raw);
   // Kept until backed up: nothing may overwrite the unreadable save before then.
   let unreadable: string | null = parsed !== null && !parsed.ok ? raw : null;
+  const unreadableBackupKey = unreadable === null ? null : backupKeyAt(clock.now());
 
   let state: GameState = {
     save: parsed !== null && parsed.ok ? parsed.save : null,
     screen: { name: 'title' },
     storedSaveError: parsed !== null && !parsed.ok ? parsed.error : null,
+    unreadableBackupKey,
     staleTab: false,
     saveStatus: saves.available ? 'saved' : 'unavailable',
     levelUp: null,
@@ -118,9 +122,9 @@ export function createGameStore(deps: {
   };
 
   const backupUnreadable = (): boolean => {
-    if (unreadable === null) return true;
+    if (unreadable === null || unreadableBackupKey === null) return true;
     try {
-      saves.backup(unreadable);
+      saves.backup(unreadableBackupKey, unreadable);
       unreadable = null;
       return true;
     } catch {

@@ -241,11 +241,12 @@ describe('TitleScreen', () => {
     expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('수습공')).toBeInTheDocument();
   });
 
-  it('shows why the stored save could not be read', () => {
+  it('shows why the stored save could not be read, and where its original is kept', () => {
     renderApp(<App />, { raw: '{x' });
+    const key = `clg:save:unreadable:${NOW.toISOString()}`;
     expect(
       screen.getByText(
-        '저장된 진행도를 읽지 못했습니다: JSON 형식이 아닙니다. 세이브 파일을 가져오거나 새로 시작하십시오.',
+        `저장된 진행도를 읽지 못했습니다: JSON 형식이 아닙니다. 세이브 파일을 가져오거나 새로 시작하십시오. 어느 쪽이든 원래 내용은 지우지 않고 이 브라우저의 localStorage에 ${key} 키로 남겨 둡니다.`,
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '새로 시작하기' })).toHaveClass('btn--ink');

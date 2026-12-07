@@ -28,6 +28,7 @@ import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { TestResults } from '../mission/TestResults.tsx';
+import { useDraft } from '../mission/useDraft.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { BattleHud } from './BattleHud.tsx';
 import { BattleLog } from './BattleLog.tsx';
@@ -124,7 +125,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const { state: compiler, runner, noteResponse } = useCompiler();
   const run = useRun(runner, noteResponse);
 
-  const [code, setCode] = useState(mission.starter);
+  // The cast's code is a draft like a map mission's: it outlasts a fight that is left and fought again.
+  const [code, setCode] = useDraft(mission.id, mission.starter);
   // The last cast that missed: its grading stays on the page until the next cast or a new fight.
   const [missed, setMissed] = useState<RunResponse | null>(null);
   // The question stays open after it is answered, until "전투로" puts it away.

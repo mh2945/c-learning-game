@@ -227,6 +227,22 @@ describe('QuestionView', () => {
       expect(screen.getByRole('figure', { name: '정답 출력' })).toHaveTextContent('40↵');
     });
 
+    it('keeps 답하기 inert, focused and saying why, until the output is written; a space counts', async () => {
+      const { user, onAnswered } = renderQuestion(PREDICT);
+      const answer = screen.getByRole('button', { name: '답하기' });
+      expect(answer).toHaveAttribute('aria-disabled', 'true');
+      expect(answer).toHaveAccessibleDescription('출력을 먼저 적으십시오.');
+      await user.click(answer);
+      expect(onAnswered).not.toHaveBeenCalled();
+      expect(answer).toHaveFocus();
+
+      await user.type(outputBox(), ' ');
+      expect(answer).not.toHaveAttribute('aria-disabled');
+      expect(answer).not.toHaveAccessibleDescription();
+      await user.click(answer);
+      expect(onAnswered).toHaveBeenCalledExactlyOnceWith({ correct: false });
+    });
+
     it('previews spaces, tabs and line ends under the field', async () => {
       const { user } = renderQuestion(PREDICT);
       await user.type(outputBox(), '4 0');

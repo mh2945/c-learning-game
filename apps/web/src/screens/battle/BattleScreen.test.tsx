@@ -1,4 +1,5 @@
 import { fixedClock, newSave, type ContentBundle, type SaveData } from '@clg/core';
+import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -481,6 +482,28 @@ describe('BattleScreen', () => {
     await user.click(button(COMPILER_TEXT.retry));
     expect(button(COMPILER_TEXT.retry)).toHaveFocus();
     expect(button(COMPILER_TEXT.retry)).toHaveAccessibleDescription(COMPILER_TEXT.loading);
+  });
+
+  it('keeps the finisher code when the fight is left and fought again', async () => {
+    const { user, store, bundle } = renderBattle({ save: readySave({ totalXp: 100 }) });
+    const toFinisher = async (): Promise<EditorView> => {
+      await compilerReady();
+      await attack(user, bundle, true);
+      await attack(user, bundle, true);
+      await user.click(button(FINISHER));
+      const view = EditorView.findFromDOM(screen.getByRole('textbox', { name: 'main.c' }));
+      if (view === null) throw new Error('no finisher editor');
+      return view;
+    };
+    const first = await toFinisher();
+    act(() => {
+      first.dispatch({ changes: { from: 0, to: first.state.doc.length, insert: 'int main(void) { return 2; }' } });
+    });
+
+    act(() => store.go({ name: 'map' }));
+    act(() => store.go(BATTLE));
+    const again = await toFinisher();
+    expect(again.state.doc.toString()).toBe('int main(void) { return 2; }');
   });
 
   it('shows the locked notice for a boss that is not open yet', () => {

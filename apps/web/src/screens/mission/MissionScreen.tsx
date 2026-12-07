@@ -8,12 +8,11 @@ import {
   type ContentBundle,
   type MapNode,
   type Mission,
-  type MissionId,
   type NodeId,
   type RunResponse,
   type SaveData,
 } from '@clg/core';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { usePrefs } from '../../app/AppProviders.tsx';
 import { LockedNotice } from '../../app/LockedNotice.tsx';
 import { ReasonButton } from '../../app/ReasonButton.tsx';
@@ -28,11 +27,11 @@ import { RunOutput } from '../../runner/RunOutput.tsx';
 import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
-import type { GameStore } from '../../state/store.ts';
 import { HintPanel } from './HintPanel.tsx';
 import { ProofSlips } from './ProofSlips.tsx';
 import { RunWithInput } from './RunWithInput.tsx';
 import { TestResults } from './TestResults.tsx';
+import { useDraft } from './useDraft.ts';
 import './mission.css';
 
 type MissionNode = Extract<MapNode, { kind: 'mission' }>;
@@ -41,19 +40,6 @@ const RUN_BUSY = '실행이 끝나면 다시 누를 수 있습니다.';
 const SEALED = '경고 없이 통과해 무결 인장을 받았습니다.';
 const DIRECTIVE_BLOCKED = '진단을 끄는 지시문이 있어 무결 인장을 받을 수 없습니다.';
 const ALREADY_DONE = '이미 완료한 미션입니다.';
-
-// Drafts live in memory for the page's lifetime, one set per store (a test's store is its own session),
-// so leaving a mission and coming back finds the code as it was left.
-const draftsByStore = new WeakMap<GameStore, Map<MissionId, string>>();
-
-function draftsOf(store: GameStore): Map<MissionId, string> {
-  let drafts = draftsByStore.get(store);
-  if (drafts === undefined) {
-    drafts = new Map();
-    draftsByStore.set(store, drafts);
-  }
-  return drafts;
-}
 
 /**
  * How many nodes are still to do before this node's chapter boss: the boss's requirements, followed
@@ -161,7 +147,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const runRef = useRef<HTMLButtonElement>(null);
   const run = useRun(runner, noteResponse);
 
-  const [code, setCode] = useState(() => draftsOf(store).get(mission.id) ?? mission.starter);
+  const [code, onCodeChange] = useDraft(mission.id, mission.starter);
   const [stdin, setStdin] = useState('');
   // The last response of either kind: its diagnostics stay on the slips and in the code until the next.
   const [latest, setLatest] = useState<RunResponse | null>(null);
@@ -182,14 +168,6 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   useEffect(() => {
     if (graded?.response.compile.ok === true) gradingRef.current?.scrollIntoView({ block: 'nearest' });
   }, [graded]);
-
-  const onCodeChange = useCallback(
-    (next: string) => {
-      setCode(next);
-      draftsOf(store).set(mission.id, next);
-    },
-    [store, mission.id],
-  );
 
   const briefId = useId();
   const compilerId = useId();

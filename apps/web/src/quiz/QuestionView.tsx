@@ -18,6 +18,7 @@ const WRONG = '오답입니다. 복습에 넣었습니다.';
 const TAB_NOTICE = 'Esc 다음 Tab을 누르면 입력란을 빠져나갑니다.';
 const PREVIEW_CAPTION = '보이지 않는 글자 표시: 공백 ·, 탭 →, 줄바꿈 ↵';
 const PICK_LINE_FIRST = '틀린 줄을 먼저 고르십시오.';
+const WRITE_OUTPUT_FIRST = '출력을 먼저 적으십시오.';
 
 /** Where a number key is typing, not choosing: text entry, and any open dialog. */
 const TYPING_TARGET = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-modal="true"]';
@@ -117,6 +118,7 @@ function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProp
 /**
  * The output field. Tab types a tab at the caret (outputs can hold tabs, and grading keeps those inside
  * a line); Escape lets the next Tab leave the field instead. Neither key acts while an IME composes.
+ * 답하기 waits, focusable and saying why, until something is written.
  */
 function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: string): void }) {
   const [text, setText] = useState('');
@@ -124,6 +126,10 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
   const fieldId = useId();
   const noticeId = useId();
   const captionId = useId();
+  const reasonId = useId();
+  // Nothing written yet: no chapter's output is empty, so a press now could only be a slip. A space
+  // or a line end is something written, and is graded.
+  const empty = text === '';
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>): void => {
     if (event.nativeEvent.isComposing) return;
@@ -176,9 +182,18 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
         <pre className="question__preview-text">{visibleLines(text)}</pre>
       </figure>
       <div className="question__actions">
-        <button type="button" className="btn btn--seal" disabled={locked} onClick={() => onAnswer(text)}>
-          답하기
-        </button>
+        <ReasonButton
+          label="답하기"
+          className="btn btn--seal"
+          reasons={empty ? [reasonId] : []}
+          disabled={locked}
+          onClick={() => onAnswer(text)}
+        />
+        {empty && !locked && (
+          <p id={reasonId} className="question__reason">
+            {WRITE_OUTPUT_FIRST}
+          </p>
+        )}
       </div>
     </div>
   );

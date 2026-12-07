@@ -1,7 +1,7 @@
 import { runResponseSchema, type AbortSignalLike, type RunRequest } from '@clg/core';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { ExecResult } from './execute.ts';
-import { WasmCodeRunner, isExecutorFailure } from './host.ts';
+import { WasmCodeRunner, isCompilerFailure, isExecutorFailure } from './host.ts';
 import type {
   FromCompiler,
   FromExecutor,
@@ -405,6 +405,39 @@ describe('WasmCodeRunner', () => {
     expect(isExecutorFailure(refused.results[0]!)).toBe(true);
     expect(isExecutorFailure(crashed.results[0]!)).toBe(false);
     expect(isExecutorFailure(fine.results[0]!)).toBe(false);
+  });
+
+  // The web reloads a lost compiler on these (CompilerProvider), so the mark must follow the wording here.
+  it('marks compiler failures so callers can tell them from errors in the code', async () => {
+    f.onCompile = (msg) => ({ type: 'error', id: msg.id, message: 'clang exploded' });
+    const refused = await runner.run({ code: CODE });
+    f.onCompile = (msg) => ({ type: 'version', id: msg.id, version: 'clang x' });
+    const garbled = await runner.run({ code: CODE });
+    f.onCompile = (_msg, port) => {
+      void Promise.resolve().then(() => port.fail(new Error('worker died')));
+      return undefined;
+    };
+    const broken = await runner.run({ code: CODE });
+    f.onCompile = () => undefined;
+    const pending = runner.run({ code: CODE });
+    await vi.advanceTimersByTimeAsync(15_000);
+    const timedOut = await pending;
+
+    const failedWith = (line: number, message: string) => {
+      f.onCompile = (msg) => ({
+        type: 'compiled',
+        id: msg.id,
+        output: { ok: false, wasm: null, diagnostics: [{ line, column: 1, severity: 'error', message }], durationMs: 1 },
+      });
+      return runner.run({ code: CODE });
+    };
+    const badCode = await failedWith(3, "expected ';' after expression");
+    const unlinked = await failedWith(0, 'undefined symbol: main');
+    f.onCompile = (msg) => compiledOk(msg.id);
+    const fine = await runner.run({ code: CODE });
+
+    for (const resp of [refused, garbled, broken, timedOut]) expect(isCompilerFailure(resp)).toBe(true);
+    for (const resp of [badCode, unlinked, fine]) expect(isCompilerFailure(resp)).toBe(false);
   });
 
   it('rejects an invalid request without starting a worker', async () => {

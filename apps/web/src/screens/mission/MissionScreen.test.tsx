@@ -1,11 +1,11 @@
-import { fixedClock, newSave, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
+import { fixedClock, newSave, type Clock, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
-import { FakeRunner, compileFailure, okResponse, runResult } from '../../test/fake-runner.ts';
+import { FakeRunner, compileFailure, compileTimedOut, okResponse, runResult } from '../../test/fake-runner.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
@@ -413,7 +413,7 @@ describe('MissionScreen', () => {
 
   it('reports every run to the compiler, so a lost compiler disables the buttons again', async () => {
     const runner = new FakeRunner();
-    runner.respondWith(compileFailure([{ line: 0, column: 0, severity: 'error', message: '컴파일이 10초를 넘어 멈췄습니다.' }]));
+    runner.respondWith(compileTimedOut());
     const { user } = await renderReady({ runner });
     runner.setHealth('never');
     await user.click(button(SUBMIT));
@@ -425,6 +425,30 @@ describe('MissionScreen', () => {
     const { store } = await renderReady();
     setCode('int main(void) { return 1; }');
     act(() => store.go({ name: 'map' }));
+    act(() => store.go(MISSION));
+    expect(editorView().state.doc.toString()).toBe('int main(void) { return 1; }');
+  });
+
+  it("opens another save's mission with the starter code, never this save's draft", async () => {
+    let now = new Date(TEST_NOW);
+    const clock: Clock = { now: () => now };
+    const { store } = renderApp(<App />, { screen: MISSION, save: READY_SAVE, clock });
+    await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+    setCode('int main(void) { return 1; }');
+
+    // Back on the title, a new game a minute later, played up to the same mission.
+    act(() => store.go({ name: 'title' }));
+    now = new Date(now.getTime() + 60_000);
+    act(() => {
+      store.newGame('새 견습생');
+      store.update((s) => ({ ...s, progress: { ...s.progress, completedNodes: ['c01-lesson-a', 'c01-quiz-a'] } }));
+    });
+    act(() => store.go(MISSION));
+    expect(editorView().state.doc.toString()).toBe(STARTER);
+
+    // The first save, imported back on the title, finds its draft again.
+    act(() => store.go({ name: 'title' }));
+    act(() => store.replaceSave(READY_SAVE));
     act(() => store.go(MISSION));
     expect(editorView().state.doc.toString()).toBe('int main(void) { return 1; }');
   });

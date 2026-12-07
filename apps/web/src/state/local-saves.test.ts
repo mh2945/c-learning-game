@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LocalSaves, PREFS_KEY, SAVE_BACKUP_KEY, SAVE_KEY, openLocalStorage } from './local-saves.ts';
+import { LocalSaves, PREFS_KEY, SAVE_KEY, backupKeyAt, openLocalStorage } from './local-saves.ts';
 
 function blockedStorage(): Storage {
   const fail = (): never => {
@@ -9,8 +9,9 @@ function blockedStorage(): Storage {
 }
 
 describe('LocalSaves', () => {
-  it('uses fixed keys', () => {
-    expect([SAVE_KEY, SAVE_BACKUP_KEY, PREFS_KEY]).toEqual(['clg:save', 'clg:save:unreadable', 'clg:prefs']);
+  it('uses fixed keys, and a backup key named for the time the unreadable save was found', () => {
+    expect([SAVE_KEY, PREFS_KEY]).toEqual(['clg:save', 'clg:prefs']);
+    expect(backupKeyAt(new Date('2026-12-06T09:00:00.000Z'))).toBe('clg:save:unreadable:2026-12-06T09:00:00.000Z');
   });
 
   it('round-trips the save through localStorage', () => {
@@ -22,12 +23,22 @@ describe('LocalSaves', () => {
     expect(saves.available).toBe(true);
   });
 
-  it('backs up under its own key without touching the save', () => {
+  it('backs up under the key it is given without touching the save', () => {
     const saves = new LocalSaves(localStorage, window);
+    const key = backupKeyAt(new Date('2026-12-06T09:00:00.000Z'));
     saves.save('new');
-    saves.backup('{x');
-    expect(localStorage.getItem(SAVE_BACKUP_KEY)).toBe('{x');
+    saves.backup(key, '{x');
+    expect(localStorage.getItem(key)).toBe('{x');
     expect(localStorage.getItem(SAVE_KEY)).toBe('new');
+  });
+
+  it('never writes a backup over a different one', () => {
+    const saves = new LocalSaves(localStorage, window);
+    const key = backupKeyAt(new Date('2026-12-06T09:00:00.000Z'));
+    saves.backup(key, '{x');
+    saves.backup(key, '{x'); // the same backup again (a retry) is fine
+    expect(() => saves.backup(key, '{y')).toThrow();
+    expect(localStorage.getItem(key)).toBe('{x');
   });
 
   it('reports storage events for the save key only', () => {

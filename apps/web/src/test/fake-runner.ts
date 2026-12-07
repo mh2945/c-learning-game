@@ -36,6 +36,21 @@ export function compileFailure(diags: Diagnostic[]): RunResponse {
   return { compile: { ok: false, diagnostics: diags, durationMs: 1 }, results: [] };
 }
 
+/**
+ * What the runner answers when its compiler worker failed (the wording is the runner's; `isCompilerFailure`
+ * from `@clg/runner` tells it apart, and the runner's own tests pin that against real failures).
+ */
+export function compilerLost(): RunResponse {
+  return compileFailure([{ line: 0, column: 0, severity: 'error', message: '컴파일러 오류: 내부 오류가 발생했습니다.' }]);
+}
+
+/** What the runner answers when a compile ran past its limit and the compiler worker was stopped. */
+export function compileTimedOut(): RunResponse {
+  return compileFailure([
+    { line: 0, column: 0, severity: 'error', message: '컴파일이 15초 안에 끝나지 않아 중단했습니다.' },
+  ]);
+}
+
 function abortError(): DOMException {
   return new DOMException('실행을 취소했습니다.', 'AbortError');
 }

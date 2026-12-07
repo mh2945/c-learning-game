@@ -2,6 +2,8 @@ import { WasmCodeRunner, type RunnerLimits } from '../host.ts';
 import { browserWorkerPort } from './port.ts';
 
 export type { WasmCodeRunner };
+// The page's own entry, so it need not load the whole runner package to tell a lost compiler.
+export { isCompilerFailure } from '../host.ts';
 
 export const BROWSER_LIMITS: Readonly<Required<Pick<RunnerLimits, 'healthTimeoutMs' | 'runDeadlineMs'>>> = {
   healthTimeoutMs: 60_000,
