@@ -6,6 +6,7 @@ import {
   type MapNode,
   type NodeId,
   type SaveData,
+  type TemplateId,
 } from '@clg/core';
 
 export type NodeStatus = ReturnType<typeof nodeStatus>;
@@ -53,13 +54,21 @@ export function lockedReason(nodeId: NodeId, bundle: ContentBundle, save: SaveDa
 }
 
 /**
- * How many of today's review questions are still unanswered. A quest from another day counts as none,
- * and so do questions whose template the content no longer has (they can never be answered).
+ * A quest's questions still to answer, in quest order: not answered yet, and still in the content (a
+ * template the content no longer has can never be answered). The one filter behind both the map's
+ * `reviewLeft` and the review screen, so the two never disagree.
  */
+export function unansweredTemplates(
+  quest: NonNullable<SaveData['review']['quest']>,
+  bundle: ContentBundle,
+): TemplateId[] {
+  return quest.templateIds.filter((id) => Object.hasOwn(bundle.templates, id) && !quest.answered.includes(id));
+}
+
+/** How many of today's review questions are still unanswered (`unansweredTemplates`); another day's quest: none. */
 export function reviewLeft(save: SaveData, bundle: ContentBundle, today: LocalDate): number {
   const quest = save.review.quest;
-  if (quest === null || quest.date !== today) return 0;
-  return quest.templateIds.filter((id) => Object.hasOwn(bundle.templates, id) && !quest.answered.includes(id)).length;
+  return quest === null || quest.date !== today ? 0 : unansweredTemplates(quest, bundle).length;
 }
 
 /** The display name of a concept, or its id when no chapter names it. */

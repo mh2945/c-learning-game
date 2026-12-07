@@ -4,23 +4,14 @@ import { LessonScreen } from '../screens/lesson/LessonScreen.tsx';
 import { WorldMapScreen } from '../screens/map/WorldMapScreen.tsx';
 import { MissionScreen } from '../screens/mission/MissionScreen.tsx';
 import { QuizScreen } from '../screens/quiz/QuizScreen.tsx';
+import { ReviewScreen } from '../screens/review/ReviewScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
 import { LevelUpOverlay } from './LevelUpOverlay.tsx';
-import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
-// Placeholder titles until Tasks 7–12 give each screen its own component.
-const SCREEN_TITLES: Record<
-  Exclude<Screen['name'], 'title' | 'map' | 'lesson' | 'quiz' | 'mission' | 'character' | 'battle'>,
-  string
-> = {
-  review: '오늘의 복습',
-};
-
 function ScreenView({ screen }: { screen: Screen }) {
-  // Tasks 7–12 add one arm per screen.
   if (screen.name === 'title') return <TitleScreen />;
   if (screen.name === 'map') return <WorldMapScreen />;
   if (screen.name === 'lesson') return <LessonScreen nodeId={screen.nodeId} />;
@@ -28,7 +19,7 @@ function ScreenView({ screen }: { screen: Screen }) {
   if (screen.name === 'mission') return <MissionScreen nodeId={screen.nodeId} />;
   if (screen.name === 'character') return <CharacterScreen />;
   if (screen.name === 'battle') return <BattleScreen nodeId={screen.nodeId} />;
-  return <TopBar title={SCREEN_TITLES[screen.name]} />;
+  return <ReviewScreen />;
 }
 
 // A new key remounts the screen, so each screen starts fresh and its title takes focus.
