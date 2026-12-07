@@ -1,0 +1,154 @@
+/*
+ * Today's review (design §7), the quiz screen's sibling: one centred column. On top, the day's tally on
+ * a slip; below it, one sewn page that keeps its place from the first question to the end, so its live
+ * line is there before the streak line comes. A finished quest is stamped with the results seal. Two
+ * classes where a frame class (.page) is overridden: App, and so this file, loads before frames.css.
+ */
+
+.review {
+  display: grid;
+  gap: var(--s-4);
+  justify-self: center;
+  width: min(100%, 960px);
+  min-width: 0;
+}
+
+/* The day's tally: streak, shields and today's count on a slip, split by ink rules. */
+.review-slip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  margin: 0;
+  padding: var(--s-2) 0;
+  list-style: none;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.review-slip li {
+  padding: 0 var(--s-3);
+}
+.review-slip li + li {
+  border-left: var(--bw) solid var(--ink);
+}
+
+.page.review-page {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
+}
+
+/* Done: the seal beside the streak line, the way on below a dashed cut line. */
+.page.review-page[data-phase='done'] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+}
+
+/* Above the prompt: each concept and the card's box as small slips of paper. */
+.review-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 2px var(--s-2);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+}
+
+/* The five Leitner boxes as drawers of a type case; the card's drawer is inked. The words say it too. */
+.review-tag__drawers {
+  display: inline-flex;
+  gap: 2px;
+}
+.review-tag__drawers i {
+  width: 6px;
+  height: 8px;
+  border: 1px solid var(--ink-soft);
+}
+.review-tag__drawers i[data-card='true'] {
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* The quiz result's seal (quiz.css): 완료 set top to bottom in a seal impression, pressed down in three
+   steps (none when motion is reduced: the duration tokens drop to 0ms). */
+.review-page__seal {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  color: var(--paper-hi);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  background-color: var(--seal);
+  box-shadow: inset 0 0 0 6px var(--seal), inset 0 0 0 8px var(--paper-hi);
+  animation: review-stamp var(--dur-base) var(--ease-stamp) both;
+}
+
+@keyframes review-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The streak line. Empty, it leaves the flow (no gap for it) but stays a live region. */
+.review-page__news {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+.review-page__news:empty {
+  position: absolute;
+}
+
+.review-page__streak {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+/* A shield is a reward: ochre on paper. */
+.review-page__shield {
+  color: var(--ochre-text);
+}
+
+.review-page__text {
+  display: grid;
+  gap: var(--s-2);
+}
+.review-page__text p {
+  margin: 0;
+}
+
+.review-page__actions {
+  grid-column: 1 / -1;
+  padding-top: var(--s-4);
+  border-top: var(--bw) dashed var(--ink-soft);
+}
+
+@media (max-width: 719px) {
+  .page.review-page {
+    padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--bind-w) + var(--s-3));
+  }
+  .page.review-page[data-phase='done'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Narrow: the tally stacks, a dashed rule between its lines. */
+  .review-slip {
+    flex-direction: column;
+    padding: 0;
+  }
+  .review-slip li {
+    padding: var(--s-1) var(--s-3);
+  }
+  .review-slip li + li {
+    border-left: 0;
+    border-top: 1px dashed var(--ink-soft);
+  }
+}

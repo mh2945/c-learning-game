@@ -1,4 +1,4 @@
-import { fixedClock, newSave, serializeSave, type ContentBundle, type SaveData } from '@clg/core';
+import { fixedClock, newSave, serializeSave, type Clock, type ContentBundle, type SaveData } from '@clg/core';
 import { render } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { ReactElement } from 'react';
@@ -19,6 +19,8 @@ export interface RenderAppOptions {
   raw?: string;
   /** The fixed clock's local time. */
   now?: string;
+  /** A clock the test moves itself (wins over `now`). */
+  clock?: Clock;
   runner?: FakeRunner;
   screen?: Screen;
   /** The content. Omitted: `makeTestBundle()`. */
@@ -37,7 +39,7 @@ export interface RenderAppResult {
  * `MemorySaves` slot and a `FakeRunner` whose health is ok. Preferences go to jsdom's localStorage, which setup.ts clears.
  */
 export function renderApp(ui: ReactElement, opts: RenderAppOptions = {}): RenderAppResult {
-  const clock = fixedClock(opts.now ?? TEST_NOW);
+  const clock = opts.clock ?? fixedClock(opts.now ?? TEST_NOW);
   const save = opts.save === undefined ? newSave(TEST_PLAYER, clock) : opts.save;
   const saves = new MemorySaves(opts.raw ?? (save === null ? null : serializeSave(save)));
   const runner = opts.runner ?? new FakeRunner();
