@@ -1,5 +1,5 @@
 import { fixedClock, newSave, type SaveData } from '@clg/core';
-import { act, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { setReducedMotion } from '../state/save-actions.ts';
 import { TEST_NOW, renderApp } from '../test/render.tsx';
@@ -89,6 +89,48 @@ describe('TopBar', () => {
   it('has no back button unless asked', () => {
     renderApp(<TopBar title="C활자공방" />);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['설정']);
+  });
+
+  // The sticky bar must never cover the focused control: the page keeps its height clear when it
+  // scrolls something into view (scroll-padding-top in base.css), and sticky columns sit below it.
+  describe('its height on <html> as --topbar-h', () => {
+    const topbarHeight = (): string => document.documentElement.style.getPropertyValue('--topbar-h');
+
+    it('follows the bar as it resizes, and goes when the bar does', () => {
+      let height = 60;
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 0, 1280, height));
+      const observers: (() => void)[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            observers.push(callback);
+          }
+          observe(): void {}
+          unobserve(): void {}
+          disconnect(): void {
+            observers.length = 0;
+          }
+        },
+      );
+      const { unmount } = render(<TopBar title="첫 출력" />);
+      expect(topbarHeight()).toBe('60px');
+
+      height = 112; // the bar wrapped onto two lines
+      act(() => observers.forEach((notify) => notify()));
+      expect(topbarHeight()).toBe('112px');
+
+      unmount();
+      expect(topbarHeight()).toBe('');
+      expect(observers).toHaveLength(0);
+    });
+
+    it('measures once where there is no ResizeObserver', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 0, 1280, 60));
+      vi.stubGlobal('ResizeObserver', undefined);
+      renderApp(<TopBar title="첫 출력" />);
+      expect(topbarHeight()).toBe('60px');
+    });
   });
 });
 

@@ -140,3 +140,18 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* A screen that failed to draw: what happened, then the two ways on. */
+.screen-failed {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.screen-failed__text {
+  margin: 0;
+}
+.screen-failed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}

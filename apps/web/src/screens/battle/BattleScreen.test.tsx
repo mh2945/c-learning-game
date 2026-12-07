@@ -1,8 +1,10 @@
 import { fixedClock, newSave, type ContentBundle, type SaveData } from '@clg/core';
+import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
+import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, okResponse } from '../../test/fake-runner.ts';
 import { makeTestBundle } from '../../test/fixture-bundle.ts';
@@ -152,7 +154,10 @@ describe('BattleScreen', () => {
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '1');
     expect(within(log()).getByText(/^정답입니다\./)).toBeInTheDocument();
     expect(within(log()).getByText('정답입니다. 글자좀에게 10의 피해를 주었습니다.')).toBeInTheDocument();
-    expect(screen.getByText('정답입니다.')).toBeInTheDocument();
+    // The verdict shows in the question, but only the log speaks: one live record of the fight.
+    const verdict = screen.getByText('정답입니다.');
+    expect(verdict).toBeInTheDocument();
+    expect(verdict.closest('[aria-live]')).toBeNull();
     const after = save(store);
     expect(after.progress.quizHistory.seen[shown]).toHaveLength(1);
     expect(after.player.totalXp).toBe(0);
@@ -465,6 +470,40 @@ describe('BattleScreen', () => {
     expect(screen.queryByRole('textbox', { name: 'main.c' })).not.toBeInTheDocument();
     await user.click(button(ATTACK));
     expect(question()).toBeInTheDocument();
+  });
+
+  it('keeps focus on 다시 시도 while the compiler loads again', async () => {
+    const runner = new FakeRunner();
+    runner.setHealth({ ok: false, compiler: null });
+    const { user } = renderBattle({ runner });
+    await waitFor(() => expect(screen.getByText(NO_COMPILER)).toBeInTheDocument());
+
+    runner.setHealth('never');
+    await user.click(button(COMPILER_TEXT.retry));
+    expect(button(COMPILER_TEXT.retry)).toHaveFocus();
+    expect(button(COMPILER_TEXT.retry)).toHaveAccessibleDescription(COMPILER_TEXT.loading);
+  });
+
+  it('keeps the finisher code when the fight is left and fought again', async () => {
+    const { user, store, bundle } = renderBattle({ save: readySave({ totalXp: 100 }) });
+    const toFinisher = async (): Promise<EditorView> => {
+      await compilerReady();
+      await attack(user, bundle, true);
+      await attack(user, bundle, true);
+      await user.click(button(FINISHER));
+      const view = EditorView.findFromDOM(screen.getByRole('textbox', { name: 'main.c' }));
+      if (view === null) throw new Error('no finisher editor');
+      return view;
+    };
+    const first = await toFinisher();
+    act(() => {
+      first.dispatch({ changes: { from: 0, to: first.state.doc.length, insert: 'int main(void) { return 2; }' } });
+    });
+
+    act(() => store.go({ name: 'map' }));
+    act(() => store.go(BATTLE));
+    const again = await toFinisher();
+    expect(again.state.doc.toString()).toBe('int main(void) { return 2; }');
   });
 
   it('shows the locked notice for a boss that is not open yet', () => {

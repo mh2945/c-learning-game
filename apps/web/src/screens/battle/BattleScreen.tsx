@@ -18,6 +18,7 @@ import { STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from '../../battl
 import { useBattle } from '../../battle/useBattle.ts';
 import { paintWorkshop } from '../../battle/workshop-bg.ts';
 import { actorFromSprite, drawActorPixels, packColor, type PixelActor } from '../../fx/actor.ts';
+import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import type { Frame } from '../../fx/pixelfx.ts';
 import type { FxHandle } from '../../fx/stage.ts';
 import { usePixelStage } from '../../fx/usePixelStage.ts';
@@ -27,6 +28,7 @@ import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { TestResults } from '../mission/TestResults.tsx';
+import { useDraft } from '../mission/useDraft.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { BattleHud } from './BattleHud.tsx';
 import { BattleLog } from './BattleLog.tsx';
@@ -120,10 +122,11 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const playerName = useGame((s) => s.save?.player.name) ?? '';
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
   const mastery = useGame((s) => s.save?.progress.mastery);
-  const { state: compiler, runner, retry, noteResponse } = useCompiler();
+  const { state: compiler, runner, noteResponse } = useCompiler();
   const run = useRun(runner, noteResponse);
 
-  const [code, setCode] = useState(mission.starter);
+  // The cast's code is a draft like a map mission's: it outlasts a fight that is left and fought again.
+  const [code, setCode] = useDraft(mission.id, mission.starter);
   // The last cast that missed: its grading stays on the page until the next cast or a new fight.
   const [missed, setMissed] = useState<RunResponse | null>(null);
   // The question stays open after it is answered, until "전투로" puts it away.
@@ -299,6 +302,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         onNext={() => setPutAway(question)}
         nextLabel="전투로"
         wrongText={WRONG}
+        announceVerdict={false}
       />
     );
   } else if (state.phase === 'victory' && !locked) {
@@ -317,7 +321,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         mission={mission}
         code={code}
         onCodeChange={setCode}
-        diagnostics={missed?.compile.diagnostics ?? []}
+        diagnostics={missed?.compile.diagnostics ?? NO_DIAGNOSTICS}
         fontPx={prefs.editorFontPx}
         compilerReason={runDisabledReason(compiler)}
         running={running}
@@ -330,14 +334,13 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   } else {
     panel = (
       <ActionPanel
-          focus={state.focus}
-          finisherCost={state.config.finisherCost}
-          hitDamage={state.config.hitDamage}
-          finisherDamage={state.config.finisherDamage}
-          focusPerHit={state.config.focusPerHit}
-          compilerReason={compilerReason}
-          onRetryCompiler={compiler.status === 'failed' ? retry : null}
-          locked={locked}
+        focus={state.focus}
+        finisherCost={state.config.finisherCost}
+        hitDamage={state.config.hitDamage}
+        finisherDamage={state.config.finisherDamage}
+        focusPerHit={state.config.focusPerHit}
+        compilerReason={compilerReason}
+        locked={locked}
         onAttack={battle.attack}
         onFinisher={battle.finisher}
       />

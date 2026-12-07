@@ -57,6 +57,47 @@
 .plate::before { top: -6px; left: -6px; }
 .plate::after { right: -6px; bottom: -6px; }
 
+/* The way on from a result page: across the whole page, below a dashed cut line. */
+.page-way-on {
+  grid-column: 1 / -1;
+  padding-top: var(--s-4);
+  border-top: var(--bw) dashed var(--ink-soft);
+}
+
+/* A seal impression: paper-white on seal red, a paper ring --seal-ring in from the edge, pressed down in
+   three steps as it appears (none when motion is reduced: the duration tokens drop to 0ms). */
+.seal-mark {
+  --seal-ring: 6px;
+  color: var(--paper-hi);
+  background-color: var(--seal);
+  box-shadow:
+    inset 0 0 0 var(--seal-ring) var(--seal),
+    inset 0 0 0 calc(var(--seal-ring) + 2px) var(--paper-hi);
+  animation: seal-stamp var(--dur-base) var(--ease-stamp) both;
+}
+/* A result's seal, one word set top to bottom: the quiz's 통과, the review's 완료. */
+.seal-mark--result {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+@keyframes seal-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* A type sort: 4px of body below the face; pressing sinks it flush. */
 .btn {
   display: inline-flex;
@@ -93,8 +134,11 @@
 }
 .btn--seal:hover { background-color: color-mix(in srgb, var(--seal) 92%, white); }
 
-/* Last, so it beats every variant and state above. The reason goes next to the button as text. */
-.btn[disabled] {
+/* Last, so it beats every variant and state above, and (since this file loads after the screens' own)
+   any screen rule of the same weight. A disabled sort and an aria-disabled one (R7h: it keeps focus,
+   ReasonButton) look the same. The reason goes next to the button as text. */
+.btn[disabled],
+.btn[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--ink-soft);
   background-color: var(--paper-deep);

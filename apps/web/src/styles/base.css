@@ -1,5 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
+/* The sticky top bar (TopBar sets --topbar-h, wrapped lines included) must never cover what scrolls into
+   view, focus above all (WCAG 2.4.11): keep its height and a little air clear. No bar, no strip. */
+html { scroll-padding-top: calc(var(--topbar-h, 0px) + var(--s-2)); }
+
 /* 디자인 방향 §6.7 마지막 줄 그대로 */
 body { word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: none; }
 

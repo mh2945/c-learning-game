@@ -1,14 +1,21 @@
 import type { SaveStore } from '@clg/core';
 
 export const SAVE_KEY = 'clg:save';
-/** Where an unreadable save goes before anything overwrites it. */
-export const SAVE_BACKUP_KEY = 'clg:save:unreadable';
 export const PREFS_KEY = 'clg:prefs';
+
+/**
+ * Where an unreadable save found at `at` goes before anything overwrites it: a key of its own for each
+ * one, so a second unreadable save never replaces the backup of the first.
+ */
+export function backupKeyAt(at: Date): string {
+  return `clg:save:unreadable:${at.toISOString()}`;
+}
 
 export interface SaveBackend extends SaveStore {
   /** False once reading the storage has failed: the store then never tries to write. */
   readonly available: boolean;
-  backup(raw: string): void;
+  /** Keeps `raw` under `key`. Throws rather than replace a different backup already there. */
+  backup(key: string, raw: string): void;
   /** Called when another tab writes the save. Returns an unsubscribe function. */
   onExternalChange(listener: () => void): () => void;
 }
@@ -41,8 +48,10 @@ export class LocalSaves implements SaveBackend {
     this.#storage.setItem(SAVE_KEY, raw);
   }
 
-  backup(raw: string): void {
-    this.#storage.setItem(SAVE_BACKUP_KEY, raw);
+  backup(key: string, raw: string): void {
+    const kept = this.#storage.getItem(key);
+    if (kept !== null && kept !== raw) throw new Error(`${key} already holds another backup`);
+    this.#storage.setItem(key, raw);
   }
 
   onExternalChange(listener: () => void): () => void {

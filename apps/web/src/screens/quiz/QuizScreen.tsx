@@ -87,7 +87,7 @@ function QuizResult({ outcome, onRetry, onMission, onMap }: ResultProps) {
   return (
     <section className="page quiz-result" data-passed={passed} aria-labelledby={headingId}>
       {passed ? (
-        <h2 id={headingId} className="quiz-result__seal">
+        <h2 id={headingId} className="seal-mark seal-mark--result">
           통과
         </h2>
       ) : (
@@ -105,13 +105,13 @@ function QuizResult({ outcome, onRetry, onMission, onMap }: ResultProps) {
           <p>{`${total}문항 중 ${correct}개를 맞혔습니다. ${Math.round(QUIZ_PASS_RATIO * 100)}% 이상이면 통과입니다.`}</p>
         )}
       </div>
-      <div className="quiz-result__actions">
+      <div className="page-way-on">
         <button
           ref={primaryRef}
           type="button"
           className="btn btn--ink"
           data-autofocus
-          aria-describedby={summaryId}
+          aria-describedby={`${headingId} ${summaryId}`}
           onClick={passed ? (missionId === null ? onMap : () => onMission(missionId)) : onRetry}
         >
           {passed ? (missionId === null ? '지도로' : '미션으로') : '다른 문제로 다시 풀기'}

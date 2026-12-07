@@ -43,7 +43,7 @@ function Diagnostics({ diagnostics }: { diagnostics: readonly Diagnostic[] }) {
           </p>
           {d.hint !== undefined && <p className="run-output__hint">{d.hint}</p>}
           <p className="run-output__message">
-            <code>{d.message}</code>
+            <code lang="en">{d.message}</code>
           </p>
         </li>
       ))}

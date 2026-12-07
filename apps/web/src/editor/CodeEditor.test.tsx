@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CodeEditor, type CodeEditorProps } from './CodeEditor.tsx';
 
 const STARTER = '#include <stdio.h>\nint main(void) {\n  return 0;\n}';
-const NOTICE = 'Esc 다음 Tab을 누르면 편집기를 빠져나갑니다.';
+const NOTICE = 'Esc 다음 Tab을 누르면 편집기를 빠져나갑니다. Ctrl+M을 누르면 다시 누를 때까지 Tab만으로 빠져나갑니다.';
 
 function props(overrides: Partial<CodeEditorProps> = {}): CodeEditorProps {
   return { value: STARTER, onChange: () => {}, diagnostics: [], fontPx: 24, label: 'main.c', ...overrides };
@@ -76,6 +76,78 @@ describe('CodeEditor', () => {
     rerender(<CodeEditor {...props({ onChange, value: 'int x;' })} />);
     expect(editorView().state.doc.toString()).toBe('int x;');
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  describe('the way out', () => {
+    /** The editor between two buttons, its caret at the end of line 3, the clock under the test's control. */
+    async function renderBetweenButtons() {
+      let now = 1_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const user = userEvent.setup();
+      render(
+        <>
+          <button type="button">before</button>
+          <CodeEditor {...props()} />
+          <button type="button">after</button>
+        </>,
+      );
+      await user.click(content());
+      const view = editorView();
+      view.dispatch({ selection: { anchor: view.state.doc.line(3).to } });
+      return { user, view, wait: (ms: number) => (now += ms) };
+    }
+
+    it('leaves on Escape then Tab however long the learner waits in between', async () => {
+      const { user, wait } = await renderBetweenButtons();
+      await user.keyboard('{Escape}');
+      wait(10_000);
+      await user.keyboard('{Tab}');
+      expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+      expect(editorView().state.doc.toString()).toBe(STARTER);
+    });
+
+    it('leaves backwards on Escape then Shift+Tab', async () => {
+      const { user, wait } = await renderBetweenButtons();
+      await user.keyboard('{Escape}');
+      wait(10_000);
+      await user.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(screen.getByRole('button', { name: 'before' })).toHaveFocus();
+    });
+
+    it('indents again once the learner is back in the editor', async () => {
+      const { user, view } = await renderBetweenButtons();
+      await user.keyboard('{Escape}{Tab}');
+      expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+
+      await user.click(content());
+      view.dispatch({ selection: { anchor: view.state.doc.line(3).to } });
+      await user.keyboard('{Tab}');
+      expect(content()).toHaveFocus();
+      expect(view.state.doc.line(3).text).toBe('      return 0;');
+    });
+
+    it('lets Tab leave every time after Ctrl+M, until Ctrl+M again', async () => {
+      const { user, view } = await renderBetweenButtons();
+      await user.keyboard('{Control>}m{/Control}{Tab}');
+      expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+
+      await user.click(content());
+      await user.keyboard('{Tab}');
+      expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+
+      await user.click(content());
+      view.dispatch({ selection: { anchor: view.state.doc.line(3).to } });
+      await user.keyboard('{Control>}m{/Control}{Tab}');
+      expect(content()).toHaveFocus();
+      expect(view.state.doc.line(3).text).toBe('      return 0;');
+    });
+
+    it('cancels the way out when another key comes after Escape', async () => {
+      const { user, view } = await renderBetweenButtons();
+      await user.keyboard('{Escape}x{Tab}');
+      expect(content()).toHaveFocus();
+      expect(view.state.doc.line(3).text).toBe('      return 0;x');
+    });
   });
 
   it('keeps one editor across renders', () => {

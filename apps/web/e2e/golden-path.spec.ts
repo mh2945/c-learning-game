@@ -131,12 +131,15 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       .click();
     await reach(page, 'c01-mission-intro');
 
-    // Tab indents in the editor; Escape then Tab leaves it.
+    // Tab indents in the editor; Escape then Tab leaves it, with no time limit in between.
     const editor = page.locator('.cm-content');
     await editor.focus();
     await page.keyboard.press('Tab');
     await expect(editor).toBeFocused();
     await page.keyboard.press('Escape');
+    // The one deliberate wait in this suite, and the behaviour under test: CodeMirror's own way out
+    // closes 2 s after Escape, and ours must still be open after it.
+    await page.waitForTimeout(2_500);
     await page.keyboard.press('Tab');
     await expect(editor).not.toBeFocused();
     expect(
@@ -145,6 +148,10 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
         return active !== null && active !== document.body && active.closest('.cm-editor') === null;
       }),
     ).toBe(true);
+    // Back in the editor, Tab indents again.
+    await editor.focus();
+    await page.keyboard.press('Tab');
+    await expect(editor).toBeFocused();
 
     await cleanMission(page, 'c01-mission-intro');
   });
@@ -217,6 +224,16 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await expect(resume).toHaveAccessibleDescription(/레벨 3/);
     await resume.click();
     await expect(screenTitle(page)).toHaveText('지도');
+    // With later chapters in the bundle, the map opens the next one and folds chapter 1 to its spine,
+    // which counts every node done; opening it shows the boss node done too.
+    const chapterOne = bundle.chapters.find((c) => c.nodes.some((n) => n.id === 'c01-boss-node'));
+    if (chapterOne === undefined) throw new Error('no chapter holds c01-boss-node');
+    const total = chapterOne.nodes.length;
+    const fold = page.getByRole('button', {
+      name: `${chapterOne.order}장 ${chapterOne.title} 노드 ${total}개 중 ${total}개 완료`,
+      exact: true,
+    });
+    if (bundle.chapters.length > 1) await fold.click();
     await expect(mapNodeButton(page, bundle, 'c01-boss-node')).toHaveAccessibleName(/, 완료$/);
   });
 

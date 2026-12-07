@@ -1,16 +1,25 @@
 /*
- * Mission (design §7): three columns at 1280px. At the left the problem on a sewn page with its hints
- * in a dashed box; in the middle the 조판대 plate, its tool bar over the editor and the proof slips
- * pinned under the code; at the right the learner's own input on a plate, the result plate, and the
- * grading page with the 무결 seal, the one moment that moves. At 1023px and below the right column goes
- * under the other two; at 719px and below everything is one column (design §6.3). Two classes where a
- * frame class (.page, .plate, .btn) is overridden: App, and so this file, loads before frames.css.
+ * Mission (design §7): at the left the problem on a sewn page with its hints in a dashed box; at its
+ * right the 조판대 plate, its tool bar over the editor and the proof slips pinned under the code; then
+ * the learner's own input on a plate, the result plate, and the grading page with the 무결 seal, the one
+ * moment that moves.
+ *
+ * The editor gets the width first: 56 columns of the default 24px code need about 780px. So from 720 to
+ * 1599px there are two columns, the problem and the editor, with the run column laid under the editor in
+ * two halves (input and result at the left, the grading page at the right). From 1600px the middle holds
+ * 56 columns beside the design's 368px right column, so the three columns of §7 return; with 12px code
+ * they already fit from 1240px. At 719px and below everything is one column (design §6.3). Two classes
+ * where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads before frames.css.
  */
 
+/* 720–1599px: a long problem page grows the lower row, never the editor's. */
 .mission {
   display: grid;
-  grid-template-columns: 336px minmax(0, 1fr) 368px;
-  grid-template-areas: 'brief editor side';
+  grid-template-columns: 336px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'brief editor'
+    'brief side';
   align-items: start;
   gap: var(--s-4);
 }
@@ -148,17 +157,6 @@
   box-shadow: 0 0 0 var(--brass);
 }
 
-/* An aria-disabled run button looks like a disabled one (frames.css .btn[disabled]). */
-.mission-editor__actions .btn[aria-disabled='true'],
-.run-input__actions .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
-}
-
 .mission-editor__reasons {
   display: grid;
   gap: var(--s-1);
@@ -274,10 +272,12 @@
   font: inherit;
 }
 
-/* The right column. */
+/* The run column: under the editor in two halves, the grading page in the right half. */
 .mission-side {
   grid-area: side;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--s-4);
   min-width: 0;
 }
@@ -301,7 +301,8 @@
   font: var(--fs-editor)/var(--lh-editor) var(--font-code);
   color: var(--plate-text);
   background-color: var(--plate-2);
-  border: var(--bw) solid var(--plate-line);
+  /* Brass, not the plate's rule colour: the field's edge must show on the plate (5.21:1, WCAG 1.4.11). */
+  border: var(--bw) solid var(--brass);
   resize: vertical;
   scrollbar-color: var(--brass) var(--plate-2);
 }
@@ -343,6 +344,8 @@
 
 /* The grading page. */
 .page.test-results {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   display: grid;
   gap: var(--s-3);
   min-width: 0;
@@ -495,26 +498,14 @@
   white-space: nowrap;
   border: var(--bw) dashed var(--locked);
 }
-.mission-seal[data-stamped='true'] .mission-seal__stamp {
-  color: var(--paper-hi);
-  background-color: var(--seal);
+/* Stamped, it is a seal impression (frames.css .seal-mark) with a thinner ring for its size. It is
+   pressed down only when this visit earns it; a seal earned before is simply there. */
+.mission-seal__stamp.seal-mark {
+  --seal-ring: 4px;
   border: 0;
-  box-shadow: inset 0 0 0 4px var(--seal), inset 0 0 0 6px var(--paper-hi);
 }
-/* Pressed down in three steps when this visit earns it (none when motion is reduced: 0ms). */
-.mission-seal__stamp[data-fresh='true'] {
-  animation: mission-stamp var(--dur-base) var(--ease-stamp) both;
-}
-
-@keyframes mission-stamp {
-  from {
-    opacity: 0;
-    transform: scale(2);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.mission-seal__stamp.seal-mark:not([data-fresh='true']) {
+  animation: none;
 }
 
 .mission-seal__text {
@@ -554,26 +545,42 @@
   color: var(--gold);
 }
 
-@media (max-width: 1023px) {
+/* Design §7's three columns, once the middle holds 56 columns of the default 24px code. */
+@media (min-width: 1600px) {
   .mission {
-    grid-template-columns: 336px minmax(0, 1fr);
-    grid-template-areas:
-      'brief editor'
-      'side side';
+    grid-template-columns: 336px minmax(0, 1fr) 368px;
+    grid-template-rows: auto;
+    grid-template-areas: 'brief editor side';
   }
   .mission-side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
   }
   .page.test-results {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* The same three columns with 12px code (settings), whose 56 columns fit a narrower middle. */
+@media (min-width: 1240px) {
+  :root[data-editor='12'] .mission {
+    grid-template-columns: 336px minmax(0, 1fr) 368px;
+    grid-template-rows: auto;
+    grid-template-areas: 'brief editor side';
+  }
+  :root[data-editor='12'] .mission-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-editor='12'] .page.test-results {
+    grid-column: auto;
+    grid-row: auto;
   }
 }
 
 @media (max-width: 719px) {
   .mission {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     grid-template-areas:
       'brief'
       'editor'

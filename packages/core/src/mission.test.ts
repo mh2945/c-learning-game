@@ -142,4 +142,21 @@ describe('suppressesDiagnostics', () => {
   ])('keeps the clean bonus for comments between < and > outside directives: %s', (_name, code) => {
     expect(suppressesDiagnostics(code)).toBe(false);
   });
+
+  // Submit runs this check on the main thread, so learner code within the 32000-char cap must never make
+  // a pattern backtrack: a line of adjacent block comments, or a long run of blank lines.
+  const { performance } = globalThis as unknown as { performance: { now(): number } };
+  it.each([
+    ['40 adjacent block comments on one line', `int main(void) {\n  ${'/**/ '.repeat(40)}\n  return 0;\n}\n`],
+    ['30000 newlines', `int main(void) {${'\n'.repeat(30000)}return 0; }`],
+  ])('answers within 50 ms for %s', (_name, code) => {
+    const started = performance.now();
+    expect(suppressesDiagnostics(code)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(50);
+  });
+
+  it('still reads a directive after several comments on its line', () => {
+    expect(suppressesDiagnostics('/* a */ /* b */ #include <x/*/y>\nint main(void) { return 0; }')).toBe(true);
+    expect(suppressesDiagnostics('/* a\n b */ /* c */ #include <x/*/y>\nint main(void) { return 0; }')).toBe(true);
+  });
 });

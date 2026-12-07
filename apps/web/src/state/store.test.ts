@@ -16,6 +16,8 @@ import { createGameStore, type GameStore } from './store.ts';
 const T1 = '2026-12-06T09:00:00.000Z';
 const T2 = '2026-12-06T09:05:00.000Z';
 const clock = fixedClock(T1);
+/** Where an unreadable save found at T1 is kept. */
+const BACKUP_KEY = `clg:save:unreadable:${T1}`;
 
 const stores: GameStore[] = [];
 
@@ -55,6 +57,7 @@ describe('createGameStore: start', () => {
       save: null,
       screen: { name: 'title' },
       storedSaveError: null,
+      unreadableBackupKey: null,
       staleTab: false,
       saveStatus: 'saved',
       levelUp: null,
@@ -213,8 +216,9 @@ describe('createGameStore: unreadable stored save', () => {
   it('backs up an unreadable save before a new game', () => {
     const { store, saves } = setup({ raw: '{x' });
     expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
+    expect(store.getState().unreadableBackupKey).toBe(BACKUP_KEY);
     store.newGame('a');
-    expect(saves.backups).toEqual(['{x']);
+    expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
     expect(saves.raw).toBe('{x');
     expect(store.getState().storedSaveError).toBeNull();
     vi.advanceTimersByTime(300);
@@ -222,18 +226,31 @@ describe('createGameStore: unreadable stored save', () => {
 
     store.newGame('b');
     vi.advanceTimersByTime(300);
-    expect(saves.backups).toEqual(['{x']);
+    expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
   });
 
   it('backs up an unreadable save before an import', () => {
     const { store, saves } = setup({ raw: '{x' });
     const imported = saveWith(['c01-lesson-a']);
     store.replaceSave(imported);
-    expect(saves.backups).toEqual(['{x']);
+    expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
     expect(store.getState().save).toBe(imported);
     expect(store.getState().storedSaveError).toBeNull();
     vi.advanceTimersByTime(300);
     expect(stored(saves)).toMatchObject({ progress: { completedNodes: ['c01-lesson-a'] } });
+  });
+
+  it('keeps each unreadable save under its own key, so a later one never replaces an earlier backup', () => {
+    const first = setup({ raw: '{x' });
+    first.store.newGame('a');
+    const second = setup({ raw: '{y', clock: fixedClock(T2) });
+    second.store.newGame('b');
+    expect([...first.saves.backups, ...second.saves.backups]).toEqual([
+      { key: BACKUP_KEY, raw: '{x' },
+      { key: `clg:save:unreadable:${T2}`, raw: '{y' },
+    ]);
+    // The key stays known after the backup, for whoever needs to find it.
+    expect(second.store.getState().unreadableBackupKey).toBe(`clg:save:unreadable:${T2}`);
   });
 
   it('backs up nothing when the new name is rejected', () => {

@@ -113,6 +113,8 @@ describe('LessonScreen', () => {
     const hintEl = within(results()).getByText(hint);
     const messageEl = within(results()).getByText(message);
     expect(hintEl.compareDocumentPosition(messageEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Clang writes English: a screen reader switches to an English voice for it.
+    expect(messageEl).toHaveAttribute('lang', 'en');
     expect(within(results()).getByText(/3행 22열/)).toBeInTheDocument();
   });
 

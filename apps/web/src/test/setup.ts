@@ -29,6 +29,9 @@ const emptyRects: DOMRectList = Object.assign([], { item: () => null });
 Range.prototype.getClientRects = () => emptyRects;
 Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
 
+// jsdom lays nothing out, so there is nothing to scroll; tests spy on this to see what was asked.
+Element.prototype.scrollIntoView = function scrollIntoView(): void {};
+
 // jsdom logs "Not implemented" for getContext; a canvas without a context is what tests expect.
 HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
 

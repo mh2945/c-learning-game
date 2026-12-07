@@ -114,6 +114,8 @@ describe('QuizScreen', () => {
     const toMission = screen.getByRole('button', { name: '미션으로' });
     expect(toMission).toHaveAttribute('data-autofocus');
     expect(toMission).toHaveFocus();
+    // Focus lands on the way on, so it carries the verdict as well as the score.
+    expect(toMission).toHaveAccessibleDescription(/^통과 4문항 중 4개를 맞혔습니다\.\s*받은 경험치: 40$/);
     await user.click(toMission);
     expect(store.getState().screen).toEqual({ name: 'mission', nodeId: 'c01-mission-a' });
   });
@@ -139,6 +141,7 @@ describe('QuizScreen', () => {
     const retry = screen.getByRole('button', { name: RETRY });
     expect(retry).toHaveAttribute('data-autofocus');
     expect(retry).toHaveFocus();
+    expect(retry).toHaveAccessibleDescription(/^통과하지 못했습니다\. 4문항 중 2개를 맞혔습니다\./);
     await user.click(retry);
 
     expect(progress('4문항 중 1번째')).toBeInTheDocument();

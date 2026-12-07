@@ -104,6 +104,7 @@ export function TitleScreen() {
   const store = useGameStore();
   const save = useGame((s) => s.save);
   const storedSaveError = useGame((s) => s.storedSaveError);
+  const backupKey = useGame((s) => s.unreadableBackupKey);
   const { bundle, now } = store.context();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState('');
@@ -168,7 +169,10 @@ export function TitleScreen() {
         {storedSaveError !== null && (
           <p className="title-menu__error">
             <span aria-hidden="true">■ </span>
-            <span>{`저장된 진행도를 읽지 못했습니다: ${storedSaveError}. 세이브 파일을 가져오거나 새로 시작하십시오.`}</span>
+            <span>
+              {`저장된 진행도를 읽지 못했습니다: ${storedSaveError}. 세이브 파일을 가져오거나 새로 시작하십시오. ` +
+                `어느 쪽이든 원래 내용은 지우지 않고 이 브라우저의 localStorage에 ${backupKey ?? ''} 키로 남겨 둡니다.`}
+            </span>
           </p>
         )}
         <h2 id={menuHeadingId} className="title-menu__heading">

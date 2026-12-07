@@ -9,6 +9,7 @@ import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
 import { LevelUpOverlay } from './LevelUpOverlay.tsx';
+import { ScreenErrorBoundary } from './ScreenErrorBoundary.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
 function ScreenView({ screen }: { screen: Screen }) {
@@ -22,7 +23,8 @@ function ScreenView({ screen }: { screen: Screen }) {
   return <ReviewScreen />;
 }
 
-// A new key remounts the screen, so each screen starts fresh and its title takes focus.
+// A new key remounts the screen, so each screen starts fresh and its title takes focus; a screen that
+// failed to draw is forgotten on the way to the next.
 const screenKey = (screen: Screen): string => ('nodeId' in screen ? `${screen.name}:${screen.nodeId}` : screen.name);
 
 export function App() {
@@ -49,7 +51,9 @@ export function App() {
         </p>
       )}
       <main className="app__screen">
-        <ScreenView key={screenKey(screen)} screen={screen} />
+        <ScreenErrorBoundary key={screenKey(screen)}>
+          <ScreenView screen={screen} />
+        </ScreenErrorBoundary>
       </main>
       {/* Over every screen. After <main>, so a result panel that focuses itself on mount does so first. */}
       {levelUp !== null && <LevelUpOverlay level={levelUp} />}

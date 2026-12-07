@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { ReasonButton } from '../app/ReasonButton.tsx';
 import { MarkdownView } from '../markdown/MarkdownView.tsx';
 import { displayOptions, showWhitespace, variantOf, type DisplayOption } from './variant.ts';
 import './question.css';
@@ -17,6 +18,7 @@ const WRONG = '오답입니다. 복습에 넣었습니다.';
 const TAB_NOTICE = 'Esc 다음 Tab을 누르면 입력란을 빠져나갑니다.';
 const PREVIEW_CAPTION = '보이지 않는 글자 표시: 공백 ·, 탭 →, 줄바꿈 ↵';
 const PICK_LINE_FIRST = '틀린 줄을 먼저 고르십시오.';
+const WRITE_OUTPUT_FIRST = '출력을 먼저 적으십시오.';
 
 /** Where a number key is typing, not choosing: text entry, and any open dialog. */
 const TYPING_TARGET = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-modal="true"]';
@@ -65,28 +67,24 @@ interface ChoiceProps {
 }
 
 /**
- * The option buttons, two to a row, numbered 1–6; the number keys choose too, unless the key is typed
- * into a field or a dialog, composes Hangul, or comes with Ctrl, Alt or Meta (Shift is allowed: some
- * keyboard layouts need it for digits). Once answered the options lock, and the right one and a wrong
- * choice say so in words.
+ * The option a number key chooses, as a screen position, or null when the key is not choosing: not a
+ * digit 1–6, past the last option, typed into a field or a dialog, composing Hangul, or pressed with
+ * Ctrl, Alt or Meta (Shift is allowed: some keyboard layouts need it for digits).
+ */
+function digitChoice(event: KeyboardEvent, optionCount: number): number | null {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return null;
+  if (!/^[1-6]$/.test(event.key)) return null;
+  if (event.target instanceof Element && event.target.closest(TYPING_TARGET) !== null) return null;
+  const position = Number(event.key) - 1;
+  return position < optionCount ? position : null;
+}
+
+/**
+ * The option buttons, two to a row, numbered 1–6 (the question's number keys choose them too). Once
+ * answered the options lock, and the right one and a wrong choice say so in words.
  */
 function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProps) {
   const locked = chosen !== null;
-
-  useEffect(() => {
-    if (locked) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (!/^[1-6]$/.test(event.key)) return;
-      if (event.target instanceof Element && event.target.closest(TYPING_TARGET) !== null) return;
-      const position = Number(event.key) - 1;
-      if (position >= options.length) return;
-      event.preventDefault();
-      onChoose(position);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [locked, options.length, onChoose]);
 
   return (
     <div className={asCode ? 'question__options question__options--code' : 'question__options'}>
@@ -120,6 +118,7 @@ function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProp
 /**
  * The output field. Tab types a tab at the caret (outputs can hold tabs, and grading keeps those inside
  * a line); Escape lets the next Tab leave the field instead. Neither key acts while an IME composes.
+ * 답하기 waits, focusable and saying why, until something is written.
  */
 function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: string): void }) {
   const [text, setText] = useState('');
@@ -127,6 +126,10 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
   const fieldId = useId();
   const noticeId = useId();
   const captionId = useId();
+  const reasonId = useId();
+  // Nothing written yet: no chapter's output is empty, so a press now could only be a slip. A space
+  // or a line end is something written, and is graded.
+  const empty = text === '';
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>): void => {
     if (event.nativeEvent.isComposing) return;
@@ -179,9 +182,18 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
         <pre className="question__preview-text">{visibleLines(text)}</pre>
       </figure>
       <div className="question__actions">
-        <button type="button" className="btn btn--seal" disabled={locked} onClick={() => onAnswer(text)}>
-          답하기
-        </button>
+        <ReasonButton
+          label="답하기"
+          className="btn btn--seal"
+          reasons={empty ? [reasonId] : []}
+          disabled={locked}
+          onClick={() => onAnswer(text)}
+        />
+        {empty && !locked && (
+          <p id={reasonId} className="question__reason">
+            {WRITE_OUTPUT_FIRST}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -241,16 +253,15 @@ function LinePicker({ code, bugLine, locked, onAnswer }: LinePickerProps) {
       </div>
       <div className="question__actions">
         {/* aria-disabled while no line is chosen: the button keeps focus and says why beside it. */}
-        <button
-          type="button"
+        <ReasonButton
+          label="이 줄이 틀렸습니다"
           className="btn btn--seal"
+          reasons={inert ? [reasonId] : []}
           disabled={locked}
-          aria-disabled={inert && !locked ? true : undefined}
-          aria-describedby={inert && !locked ? reasonId : undefined}
-          onClick={inert || locked ? undefined : () => onAnswer(chosen)}
-        >
-          이 줄이 틀렸습니다
-        </button>
+          onClick={() => {
+            if (chosen !== null) onAnswer(chosen);
+          }}
+        />
         {inert && !locked && (
           <p id={reasonId} className="question__reason">
             {PICK_LINE_FIRST}
@@ -294,14 +305,20 @@ export interface QuestionViewProps {
   meta?: ReactNode;
   /** The verdict for a wrong answer; the default says it went into the review. */
   wrongText?: string;
+  /**
+   * Whether the verdict line is a polite live region (the default). Off where the screen announces the
+   * outcome itself (the battle log), so a screen reader hears it once; the verdict still shows.
+   */
+  announceVerdict?: boolean;
 }
 
 /**
  * One quiz question of any of the four types. Answering grades it with core `gradeAnswer`, calls
- * `onAnswered` once, locks the answer, announces the verdict on a live line that is always there, and
- * opens the dashed explanation box with the button that goes on (which takes focus). When it appears
- * while nothing has focus (the previous question's button was just removed), the question takes focus.
- * Give each question its own `key`: the answer state belongs to one item.
+ * `onAnswered` once, locks the answer, shows the verdict on a line that is always there (a polite live
+ * region unless `announceVerdict` is off), and opens the dashed explanation box with the button that
+ * goes on (which takes focus). When it appears while nothing has focus (the previous question's button
+ * was just removed), the question takes focus. The number keys choose an option while focus is inside
+ * the question. Give each question its own `key`: the answer state belongs to one item.
  */
 export function QuestionView({
   template,
@@ -311,6 +328,7 @@ export function QuestionView({
   nextLabel = '다음',
   meta,
   wrongText = WRONG,
+  announceVerdict = true,
 }: QuestionViewProps) {
   const variant = variantOf(template, item);
   const [answered, setAnswered] = useState<{ answer: QuizAnswer; correct: boolean } | null>(null);
@@ -341,6 +359,16 @@ export function QuestionView({
   const chosen = answered?.answer.kind === 'choice' ? answered.answer.index : null;
   const options = displayOptions(variant, item);
   const choose = (position: number): void => submit({ kind: 'choice', index: position });
+  const choosesByKey = !locked && (variant.type === 'mcq' || variant.type === 'fill-blank');
+
+  // The number keys choose only while focus is inside the question (WCAG 2.1.4): an answer is final.
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
+    if (!choosesByKey) return;
+    const position = digitChoice(event.nativeEvent, options.length);
+    if (position === null) return;
+    event.preventDefault();
+    choose(position);
+  };
 
   return (
     <section
@@ -350,6 +378,7 @@ export function QuestionView({
       aria-labelledby={promptId}
       data-template-id={template.id}
       data-variant-index={template.variants.indexOf(variant)}
+      onKeyDown={onKeyDown}
     >
       {meta !== undefined && <div className="question__meta">{meta}</div>}
       <div id={promptId} className="question__prompt">
@@ -387,7 +416,7 @@ export function QuestionView({
         className="question__feedback"
         data-result={answered === null ? undefined : answered.correct ? 'right' : 'wrong'}
       >
-        <p className="question__verdict" aria-live="polite">
+        <p className="question__verdict" aria-live={announceVerdict ? 'polite' : undefined}>
           {answered !== null && (
             <>
               <span className="question__verdict-mark" aria-hidden="true">

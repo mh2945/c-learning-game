@@ -37,7 +37,8 @@
   padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
 }
 
-/* Done: the seal beside the streak line, the way on below a dashed cut line. */
+/* Done: the seal beside the streak line (frames.css .seal-mark), the way on below a dashed cut line
+   (.page-way-on). */
 .page.review-page[data-phase='done'] {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -71,34 +72,6 @@
   border-color: var(--ink);
 }
 
-/* The quiz result's seal (quiz.css): 완료 set top to bottom in a seal impression, pressed down in three
-   steps (none when motion is reduced: the duration tokens drop to 0ms). */
-.review-page__seal {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  margin: 0;
-  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
-  color: var(--paper-hi);
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  background-color: var(--seal);
-  box-shadow: inset 0 0 0 6px var(--seal), inset 0 0 0 8px var(--paper-hi);
-  animation: review-stamp var(--dur-base) var(--ease-stamp) both;
-}
-
-@keyframes review-stamp {
-  from {
-    opacity: 0;
-    transform: scale(2);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* The streak line. Empty, it leaves the flow (no gap for it) but stays a live region. */
 .review-page__news {
   display: grid;
@@ -124,12 +97,6 @@
 }
 .review-page__text p {
   margin: 0;
-}
-
-.review-page__actions {
-  grid-column: 1 / -1;
-  padding-top: var(--s-4);
-  border-top: var(--bw) dashed var(--ink-soft);
 }
 
 @media (max-width: 719px) {

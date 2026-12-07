@@ -1,10 +1,11 @@
-import { fixedClock, newSave, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
+import { fixedClock, newSave, type Clock, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
+import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
-import { FakeRunner, compileFailure, okResponse, runResult } from '../../test/fake-runner.ts';
+import { FakeRunner, compileFailure, compileTimedOut, okResponse, runResult } from '../../test/fake-runner.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
@@ -100,23 +101,18 @@ describe('MissionScreen', () => {
     expect(screen.queryByRole('button', { name: /^힌트 보기/ })).toBeNull();
   });
 
-  it('announces each hint it opens in a live line that is there before the first one', async () => {
+  it('moves focus to each hint it opens, so it is read, and Tab goes on to the next button', async () => {
     const { user } = renderMission();
     const panel = screen.getByRole('region', { name: '힌트' });
-    const live = panel.querySelector('[aria-live="polite"]');
-    // Mounted, shown to assistive technology and empty before any hint, so its first change is heard.
-    expect(live).toBeInstanceOf(HTMLElement);
-    expect(live).toBeVisible();
-    expect(live).not.toHaveAttribute('aria-hidden');
-    expect(live).toBeEmptyDOMElement();
-    // The list is not a live region of its own: the line says what was opened.
-    expect(within(panel).getByRole('list')).not.toHaveAttribute('aria-live');
+    // Focus on the hint reads it; a live line saying only its number would be read as well.
+    expect(panel.querySelector('[aria-live]')).toBeNull();
 
     await user.click(button('힌트 보기 (1/2)'));
-    expect(live).toHaveTextContent('힌트 1번을 열었습니다.');
+    expect(screen.getByText(HINTS[0] ?? '').closest('li')).toHaveFocus();
+    await user.tab();
     expect(button('힌트 보기 (2/2)')).toHaveFocus();
     await user.click(button('힌트 보기 (2/2)'));
-    expect(live).toHaveTextContent('힌트 2번을 열었습니다.');
+    expect(screen.getByText(HINTS[1] ?? '').closest('li')).toHaveFocus();
   });
 
   it('grades a clean pass: +35, the seal, and the mission-complete plate', async () => {
@@ -142,6 +138,26 @@ describe('MissionScreen', () => {
     expect(done()).toHaveTextContent('보스까지 남은 노드: 0개');
     expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument();
     expect(within(grading()).getByText('숨김 테스트 1개 중 1개 통과')).toBeInTheDocument();
+  });
+
+  // From 720 to 1599px the grading page sits under the editor, below the fold of a 1280×800 window.
+  it('brings the grading page into view after a graded submit, but not after a compile failure', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const runner = new FakeRunner();
+    runner.respondWith(compileFailure([{ line: 3, column: 11, severity: 'error', message: 'x', hint: 'y' }]));
+    const { user } = await renderReady({ runner });
+
+    // A compile failure is read on the proof slips under the code, so the page stays where it is.
+    await user.click(button(SUBMIT));
+    await waitFor(() => expect(within(slips()).getByText('y')).toBeInTheDocument());
+    expect(scrolled).not.toHaveBeenCalled();
+
+    runner.respondWith(okResponse(['ho\n', 'hi\n'], { passed: [false, true] }));
+    await user.click(button(SUBMIT));
+    await waitFor(() => expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument());
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled.mock.contexts[0]).toBe(grading());
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' });
   });
 
   it('takes 20% off the base XP for each hint shown', async () => {
@@ -207,6 +223,7 @@ describe('MissionScreen', () => {
     const hintEl = within(slips()).getByText(hint);
     const messageEl = within(slips()).getByText(message);
     expect(hintEl.compareDocumentPosition(messageEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(messageEl).toHaveAttribute('lang', 'en');
     expect(within(slips()).getByText(/3행 11열/)).toBeInTheDocument();
     expect(within(results()).getByText('컴파일하지 못했습니다. 오류 1개를 고친 뒤 다시 실행하십시오.')).toBeInTheDocument();
     // Listed once, on the slips: the result plate does not repeat them.
@@ -316,6 +333,10 @@ describe('MissionScreen', () => {
     await user.paste('x'.repeat(16001));
     const inputProblem = '입력이 너무 깁니다. 16000자 이하로 줄이십시오.';
     expect(screen.getByText(inputProblem)).toBeInTheDocument();
+    // The field that is too long says why, before its standing notes.
+    const field = screen.getByRole('textbox', { name: '입력' });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription(/^입력이 너무 깁니다\. 16000자 이하로 줄이십시오\. 입력은 실행 전에/);
     expect(button(INPUT_RUN)).toHaveAttribute('aria-disabled', 'true');
     expect(button(INPUT_RUN)).toHaveAccessibleDescription(inputProblem);
     await user.click(button(INPUT_RUN));
@@ -333,6 +354,25 @@ describe('MissionScreen', () => {
       expect(button(name)).toHaveAttribute('aria-disabled', 'true');
       expect(button(name)).toHaveAccessibleDescription(UNAVAILABLE);
     }
+  });
+
+  it('keeps focus on 다시 시도 while the compiler loads again, then moves it to 실행하기', async () => {
+    const runner = new FakeRunner();
+    runner.setHealth({ ok: false, compiler: null });
+    const { user } = renderMission({ runner });
+    expect(await screen.findByText(UNAVAILABLE)).toBeInTheDocument();
+
+    let ready: (() => void) | undefined;
+    vi.spyOn(runner, 'health').mockReturnValueOnce(
+      new Promise((resolve) => {
+        ready = () => resolve({ ok: true, compiler: 'clang' });
+      }),
+    );
+    await user.click(button(COMPILER_TEXT.retry));
+    expect(button(COMPILER_TEXT.retry)).toHaveFocus();
+    expect(button(COMPILER_TEXT.retry)).toHaveAttribute('aria-disabled', 'true');
+    await act(async () => ready?.());
+    expect(button(RUN)).toHaveFocus();
   });
 
   it('keeps the buttons disabled while the compiler loads', () => {
@@ -373,7 +413,7 @@ describe('MissionScreen', () => {
 
   it('reports every run to the compiler, so a lost compiler disables the buttons again', async () => {
     const runner = new FakeRunner();
-    runner.respondWith(compileFailure([{ line: 0, column: 0, severity: 'error', message: '컴파일이 10초를 넘어 멈췄습니다.' }]));
+    runner.respondWith(compileTimedOut());
     const { user } = await renderReady({ runner });
     runner.setHealth('never');
     await user.click(button(SUBMIT));
@@ -385,6 +425,30 @@ describe('MissionScreen', () => {
     const { store } = await renderReady();
     setCode('int main(void) { return 1; }');
     act(() => store.go({ name: 'map' }));
+    act(() => store.go(MISSION));
+    expect(editorView().state.doc.toString()).toBe('int main(void) { return 1; }');
+  });
+
+  it("opens another save's mission with the starter code, never this save's draft", async () => {
+    let now = new Date(TEST_NOW);
+    const clock: Clock = { now: () => now };
+    const { store } = renderApp(<App />, { screen: MISSION, save: READY_SAVE, clock });
+    await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+    setCode('int main(void) { return 1; }');
+
+    // Back on the title, a new game a minute later, played up to the same mission.
+    act(() => store.go({ name: 'title' }));
+    now = new Date(now.getTime() + 60_000);
+    act(() => {
+      store.newGame('새 견습생');
+      store.update((s) => ({ ...s, progress: { ...s.progress, completedNodes: ['c01-lesson-a', 'c01-quiz-a'] } }));
+    });
+    act(() => store.go(MISSION));
+    expect(editorView().state.doc.toString()).toBe(STARTER);
+
+    // The first save, imported back on the title, finds its draft again.
+    act(() => store.go({ name: 'title' }));
+    act(() => store.replaceSave(READY_SAVE));
     act(() => store.go(MISSION));
     expect(editorView().state.doc.toString()).toBe('int main(void) { return 1; }');
   });

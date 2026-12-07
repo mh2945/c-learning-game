@@ -17,12 +17,12 @@
 }
 
 /* The stage and the log stay in view below the sticky top bar while a long question or the finisher's
-   editor scrolls the side page: its one-line height (the 40px title line, 8px of padding and a 2px rule
-   above and below) and the 24px gap the app keeps under it, as on the lesson screen. */
+   editor scrolls the side page: its measured height (--topbar-h, set by TopBar, wrapped lines included)
+   and the 24px gap the app keeps under it, as on the lesson screen. */
 .battle__main {
   grid-area: main;
   position: sticky;
-  top: calc(40px + 2 * (var(--s-2) + var(--bw)) + var(--s-4));
+  top: calc(var(--topbar-h, 0px) + var(--s-4));
   display: grid;
   gap: var(--s-4);
   min-width: 0;
@@ -400,16 +400,6 @@
   margin: 0;
   font: var(--fs-body)/var(--lh-body) var(--font-body);
   color: var(--ink-soft);
-}
-
-/* An action that cannot act now looks like a disabled sort (frames.css .btn[disabled]); it stays focusable. */
-.battle-side .btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--ink-soft);
-  background-color: var(--paper-deep);
-  border-style: dashed;
-  box-shadow: none;
-  transform: none;
 }
 
 /* Why: in seal on the paper, each reason on its own line. */

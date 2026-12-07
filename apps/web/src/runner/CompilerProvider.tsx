@@ -1,4 +1,5 @@
 import type { CodeRunner, RunResponse, RunnerHealth } from '@clg/core';
+import { isCompilerFailure } from '@clg/runner/browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export type CompilerState = { status: 'loading' } | { status: 'ready'; compiler: string } | { status: 'failed' };
@@ -25,19 +26,6 @@ export function runDisabledReason(state: CompilerState): string | null {
     case 'failed':
       return COMPILER_TEXT.unavailable;
   }
-}
-
-// The runner reports a lost compiler worker (killed after a compile timeout, or crashed) as a line-0
-// compile error with one of these prefixes; the next compile reloads it from scratch.
-const WORKER_LOST_PREFIXES = ['컴파일이 ', '컴파일러 오류'];
-
-function compilerWorkerLost(resp: RunResponse): boolean {
-  return (
-    !resp.compile.ok &&
-    resp.compile.diagnostics.some(
-      (d) => d.line === 0 && WORKER_LOST_PREFIXES.some((prefix) => d.message.startsWith(prefix)),
-    )
-  );
 }
 
 function stateFromHealth(health: RunnerHealth): CompilerState {
@@ -91,7 +79,9 @@ export function CompilerProvider({ runner, children }: { runner: CodeRunner; chi
 
   const noteResponse = useCallback(
     (resp: RunResponse) => {
-      if (compilerWorkerLost(resp)) check();
+      // The compiler worker was lost (stopped after a compile timeout, or crashed): load it again now,
+      // so the next compile does not spend its time limit on the download.
+      if (isCompilerFailure(resp)) check();
     },
     [check],
   );

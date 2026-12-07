@@ -38,7 +38,7 @@ export function ProofSlips({ diagnostics }: { diagnostics: readonly Diagnostic[]
               </p>
               {d.hint !== undefined && <p className="proof-slip__hint">{d.hint}</p>}
               <p className="proof-slip__message">
-                <code>{d.message}</code>
+                <code lang="en">{d.message}</code>
               </p>
             </li>
           ))}

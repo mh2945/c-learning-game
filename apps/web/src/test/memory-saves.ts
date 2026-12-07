@@ -4,7 +4,7 @@ import type { SaveBackend } from '../state/local-saves.ts';
 export class MemorySaves implements SaveBackend {
   raw: string | null;
   available = true;
-  readonly backups: string[] = [];
+  readonly backups: { key: string; raw: string }[] = [];
   #failNext: Error | null = null;
   readonly #listeners = new Set<() => void>();
 
@@ -25,8 +25,8 @@ export class MemorySaves implements SaveBackend {
     this.raw = raw;
   }
 
-  backup(raw: string): void {
-    this.backups.push(raw);
+  backup(key: string, raw: string): void {
+    this.backups.push({ key, raw });
   }
 
   onExternalChange(listener: () => void): () => void {

@@ -1,5 +1,5 @@
 import type { RunResponse, TestCase, TestRunResult } from '@clg/core';
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { showWhitespace } from '../../quiz/variant.ts';
 import { isSkipped, lineDiff, outcomeText, TIMEOUT_OUTPUT_NOTE, type LineDiff } from '../../runner/results.ts';
 import './mission.css';
@@ -109,6 +109,8 @@ export interface TestResultsProps {
   running?: boolean;
   /** Drawn under the tests, inside the same region (the mission's seal cell). */
   children?: ReactNode;
+  /** The grading page's section, for the screen to bring it into view. */
+  ref?: Ref<HTMLElement>;
 }
 
 /**
@@ -116,7 +118,7 @@ export interface TestResultsProps {
  * A failed public test opens to why: how the run ended, or its differing lines with the first
  * different character stamped. Hidden tests only say how many passed.
  */
-export function TestResults({ tests, response, running = false, children }: TestResultsProps) {
+export function TestResults({ tests, response, running = false, children, ref }: TestResultsProps) {
   const titleId = useId();
   const graded = !running && response !== null && response.compile.ok ? response : null;
   const publicTests = tests.flatMap((test, i) => (test.visible ? [{ test, result: graded?.results[i] }] : []));
@@ -124,7 +126,7 @@ export function TestResults({ tests, response, running = false, children }: Test
   const hiddenPassed = hidden.filter((r) => r?.passed === true).length;
 
   return (
-    <section className="page test-results" aria-labelledby={titleId}>
+    <section ref={ref} className="page test-results" aria-labelledby={titleId}>
       <h2 id={titleId} className="test-results__title">
         채점 결과
       </h2>

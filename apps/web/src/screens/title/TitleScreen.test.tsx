@@ -15,6 +15,9 @@ const daysAgo = (days: number): Date => new Date(NOW.getTime() - days * DAY_MS);
 const NEW_GAME_WARNING = '지금 진행도를 지우고 새로 시작합니다. 먼저 내보내기로 백업하십시오.';
 const NEVER_EXPORTED = '아직 내보낸 적이 없습니다. 세이브를 내보내 백업하십시오.';
 
+/** The menu's notice line (the compiler band has a status line of its own). */
+const menuNotice = (): HTMLElement => within(screen.getByRole('navigation')).getByRole('status');
+
 function saveFrom(daysOld: number, name = TEST_PLAYER): SaveData {
   return newSave(name, fixedClock(daysAgo(daysOld).toISOString()));
 }
@@ -132,7 +135,8 @@ describe('TitleScreen', () => {
       await user.type(within(nameDialog).getByRole('textbox', { name: '이름' }), '새내기');
       await user.click(within(nameDialog).getByRole('button', { name: '시작하기' }));
       const confirm = screen.getByRole('dialog', { name: '새로 시작하기' });
-      expect(confirm).toHaveTextContent(NEW_GAME_WARNING);
+      // Focus starts on 취소, so the dialog itself must say what it asks.
+      expect(confirm).toHaveAccessibleDescription(NEW_GAME_WARNING);
       return confirm;
     };
 
@@ -183,7 +187,7 @@ describe('TitleScreen', () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.ok && parsed.save.settings.lastExportAt).toBe(NOW.toISOString());
     expect(store.getState().save?.settings.lastExportAt).toBe(NOW.toISOString());
-    expect(screen.getByRole('status')).toHaveTextContent('세이브를 내보냈습니다.');
+    expect(menuNotice()).toHaveTextContent('세이브를 내보냈습니다.');
     expect(screen.queryByText(NEVER_EXPORTED)).toBeNull();
   });
 
@@ -208,8 +212,7 @@ describe('TitleScreen', () => {
     const before = store.getState().save;
     await user.upload(screen.getByLabelText('가져올 세이브 파일'), jsonFile('not json'));
     const dialog = await screen.findByRole('dialog', { name: '세이브를 가져오지 못했습니다' });
-    expect(dialog).toHaveTextContent('JSON 형식이 아닙니다');
-    expect(dialog).toHaveTextContent('지금 세이브는 그대로입니다.');
+    expect(dialog).toHaveAccessibleDescription(/JSON 형식이 아닙니다.*지금 세이브는 그대로입니다\.$/);
     await user.click(within(dialog).getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(store.getState().save).toBe(before);
@@ -228,20 +231,22 @@ describe('TitleScreen', () => {
 
     await user.upload(fileInput, jsonFile(serializeSave(incoming)));
     dialog = await screen.findByRole('dialog', { name: '세이브 가져오기' });
+    expect(dialog).toHaveAccessibleDescription('지금 진행도를 이 파일의 진행도로 바꿉니다.');
     expect(dialog).toHaveTextContent('수습공');
     expect(dialog).toHaveTextContent('레벨 2');
     expect(dialog).toHaveTextContent(formatSavedAt(incoming.updatedAt));
     await user.click(within(dialog).getByRole('button', { name: '가져오기' }));
     expect(store.getState().save).toEqual(incoming);
-    expect(screen.getByRole('status')).toHaveTextContent('세이브를 가져왔습니다.');
+    expect(menuNotice()).toHaveTextContent('세이브를 가져왔습니다.');
     expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('수습공')).toBeInTheDocument();
   });
 
-  it('shows why the stored save could not be read', () => {
+  it('shows why the stored save could not be read, and where its original is kept', () => {
     renderApp(<App />, { raw: '{x' });
+    const key = `clg:save:unreadable:${NOW.toISOString()}`;
     expect(
       screen.getByText(
-        '저장된 진행도를 읽지 못했습니다: JSON 형식이 아닙니다. 세이브 파일을 가져오거나 새로 시작하십시오.',
+        `저장된 진행도를 읽지 못했습니다: JSON 형식이 아닙니다. 세이브 파일을 가져오거나 새로 시작하십시오. 어느 쪽이든 원래 내용은 지우지 않고 이 브라우저의 localStorage에 ${key} 키로 남겨 둡니다.`,
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '새로 시작하기' })).toHaveClass('btn--ink');
@@ -266,8 +271,10 @@ describe('CompilerBand', () => {
     expect(screen.getByText(COMPILER_TEXT.failedDetail)).toBeInTheDocument();
     expect(health).toHaveBeenCalledTimes(1);
 
+    // It stays put, pressed and focused, while the compiler loads again (and fails again here).
     await user.click(screen.getByRole('button', { name: COMPILER_TEXT.retry }));
     expect(health).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: COMPILER_TEXT.retry })).toHaveFocus();
   });
 
   it('announces every compiler state through one live region that stays mounted', async () => {
@@ -276,6 +283,7 @@ describe('CompilerBand', () => {
     const { user } = renderApp(<App />, { runner });
     const live = screen.getByText(COMPILER_TEXT.loading).closest('[aria-live]');
     expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveAttribute('role', 'status');
 
     await waitFor(() => expect(live).toHaveTextContent(COMPILER_TEXT.failed));
     runner.setHealth({ ok: true, compiler: FAKE_COMPILER });

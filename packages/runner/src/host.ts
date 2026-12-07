@@ -26,6 +26,10 @@ const EXEC_TIMEOUT_MESSAGE = '실행 시간 제한을 넘었습니다.';
 const INTERNAL_ERROR_MESSAGE = '내부 오류가 발생했습니다.';
 // Starts the crashReason of a run the executor itself failed (see executorCrash).
 const EXECUTOR_ERROR_PREFIX = '실행기 오류: ';
+// Start the line-0 message of a compile the compiler itself failed (see failedCompile): it was stopped
+// at its time limit, or its worker failed. clang's own messages are English, so neither can clash.
+const COMPILE_TIMEOUT_PREFIX = '컴파일이 ';
+const COMPILER_ERROR_PREFIX = '컴파일러 오류: ';
 const TIMED_OUT = { outcome: 'timeout', stdout: '', stderr: '', exitCode: null } as const;
 
 // A reply is `unknown` until checked: it crossed a thread boundary.
@@ -202,6 +206,21 @@ export function isExecutorFailure(result: Pick<TestRunResult, 'outcome' | 'crash
   return result.outcome === 'crash' && result.crashReason?.startsWith(EXECUTOR_ERROR_PREFIX) === true;
 }
 
+/**
+ * True when a compile failed because of the compiler itself (stopped at its time limit, or its worker
+ * failed, died, sent a bad reply or was disposed) rather than because of the code. The compiler worker
+ * is gone after such a failure and the next compile loads it again from scratch.
+ */
+export function isCompilerFailure(resp: Pick<RunResponse, 'compile'>): boolean {
+  return (
+    !resp.compile.ok &&
+    resp.compile.diagnostics.some(
+      (d) =>
+        d.line === 0 && (d.message.startsWith(COMPILE_TIMEOUT_PREFIX) || d.message.startsWith(COMPILER_ERROR_PREFIX)),
+    )
+  );
+}
+
 // Implements CodeRunner on two workers: a reused compiler and an executor that is terminated
 // (and respawned on demand) whenever a user program overruns its time limit or a run is aborted.
 export class WasmCodeRunner implements CodeRunner {
@@ -330,15 +349,15 @@ export class WasmCodeRunner implements CodeRunner {
     );
     const durationMs = performance.now() - started;
     if (outcome.kind === 'timeout') {
-      const message = `컴파일이 ${this.#compileTimeoutMs / 1000}초 안에 끝나지 않아 중단했습니다.`;
+      const message = `${COMPILE_TIMEOUT_PREFIX}${this.#compileTimeoutMs / 1000}초 안에 끝나지 않아 중단했습니다.`;
       this.#compiler.kill(message);
       return failedCompile(message, durationMs);
     }
-    if (outcome.kind === 'failed') return failedCompile(`컴파일러 오류: ${outcome.message}`, durationMs);
+    if (outcome.kind === 'failed') return failedCompile(`${COMPILER_ERROR_PREFIX}${outcome.message}`, durationMs);
     const checked = checkCompiled(outcome.msg);
     if (!checked.ok) {
       logInternal('compiler', checked.detail);
-      return failedCompile(`컴파일러 오류: ${INTERNAL_ERROR_MESSAGE}`, durationMs);
+      return failedCompile(`${COMPILER_ERROR_PREFIX}${INTERNAL_ERROR_MESSAGE}`, durationMs);
     }
     const { compile, wasm } = checked.value;
     return { compile: { ...compile, durationMs }, wasm };

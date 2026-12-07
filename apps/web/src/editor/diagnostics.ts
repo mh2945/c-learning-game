@@ -2,6 +2,12 @@ import type { Diagnostic } from '@clg/core';
 import type { Diagnostic as CmDiagnostic } from '@codemirror/lint';
 import type { Text } from '@codemirror/state';
 
+/**
+ * No diagnostics, as one array: the editor re-marks the code whenever its `diagnostics` prop changes
+ * identity, so a caller with none passes this rather than a new `[]` on every render.
+ */
+export const NO_DIAGNOSTICS: readonly Diagnostic[] = [];
+
 const SEVERITY = {
   error: 'error',
   warning: 'warning',

@@ -6,31 +6,32 @@ import {
   missionXp,
   suppressesDiagnostics,
   type ContentBundle,
-  type Diagnostic,
   type MapNode,
   type Mission,
-  type MissionId,
   type NodeId,
   type RunResponse,
   type SaveData,
 } from '@clg/core';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { usePrefs } from '../../app/AppProviders.tsx';
 import { LockedNotice } from '../../app/LockedNotice.tsx';
+import { ReasonButton } from '../../app/ReasonButton.tsx';
 import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
 import { CodeEditor } from '../../editor/CodeEditor.tsx';
+import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { COMPILER_TEXT, runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
+import { CompilerRetry } from '../../runner/CompilerRetry.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
 import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
-import type { GameStore } from '../../state/store.ts';
 import { HintPanel } from './HintPanel.tsx';
 import { ProofSlips } from './ProofSlips.tsx';
 import { RunWithInput } from './RunWithInput.tsx';
 import { TestResults } from './TestResults.tsx';
+import { useDraft } from './useDraft.ts';
 import './mission.css';
 
 type MissionNode = Extract<MapNode, { kind: 'mission' }>;
@@ -39,20 +40,6 @@ const RUN_BUSY = '실행이 끝나면 다시 누를 수 있습니다.';
 const SEALED = '경고 없이 통과해 무결 인장을 받았습니다.';
 const DIRECTIVE_BLOCKED = '진단을 끄는 지시문이 있어 무결 인장을 받을 수 없습니다.';
 const ALREADY_DONE = '이미 완료한 미션입니다.';
-const NO_DIAGNOSTICS: readonly Diagnostic[] = [];
-
-// Drafts live in memory for the page's lifetime, one set per store (a test's store is its own session),
-// so leaving a mission and coming back finds the code as it was left.
-const draftsByStore = new WeakMap<GameStore, Map<MissionId, string>>();
-
-function draftsOf(store: GameStore): Map<MissionId, string> {
-  let drafts = draftsByStore.get(store);
-  if (drafts === undefined) {
-    drafts = new Map();
-    draftsByStore.set(store, drafts);
-  }
-  return drafts;
-}
 
 /**
  * How many nodes are still to do before this node's chapter boss: the boss's requirements, followed
@@ -110,7 +97,11 @@ function sealText(stamped: boolean, graded: Graded | null, completed: boolean): 
 function CleanSeal({ stamped, fresh, text }: { stamped: boolean; fresh: boolean; text: string }) {
   return (
     <div className="mission-seal" data-stamped={stamped}>
-      <span className="mission-seal__stamp" data-fresh={fresh} aria-hidden="true">
+      <span
+        className={stamped ? 'mission-seal__stamp seal-mark' : 'mission-seal__stamp'}
+        data-fresh={fresh}
+        aria-hidden="true"
+      >
         무결
       </span>
       <p className="mission-seal__text">{text}</p>
@@ -148,37 +139,15 @@ function MissionDone({ graded, onMap }: { graded: Graded | null; onMap(): void }
   );
 }
 
-interface ReasonButtonProps {
-  label: string;
-  className: string;
-  reasons: readonly string[];
-  onClick(): void;
-}
-
-/** A run button that stays focusable while it cannot run: aria-disabled and described by why. */
-function ReasonButton({ label, className, reasons, onClick }: ReasonButtonProps) {
-  const inert = reasons.length > 0;
-  return (
-    <button
-      type="button"
-      className={className}
-      aria-disabled={inert ? true : undefined}
-      aria-describedby={inert ? reasons.join(' ') : undefined}
-      onClick={inert ? undefined : onClick}
-    >
-      {label}
-    </button>
-  );
-}
-
 function MissionView({ node, mission }: { node: MissionNode; mission: Mission }) {
   const store = useGameStore();
   const save = useGame((s) => s.save);
   const [prefs] = usePrefs();
-  const { state: compiler, runner, retry, noteResponse } = useCompiler();
+  const { state: compiler, runner, noteResponse } = useCompiler();
+  const runRef = useRef<HTMLButtonElement>(null);
   const run = useRun(runner, noteResponse);
 
-  const [code, setCode] = useState(() => draftsOf(store).get(mission.id) ?? mission.starter);
+  const [code, onCodeChange] = useDraft(mission.id, mission.starter);
   const [stdin, setStdin] = useState('');
   // The last response of either kind: its diagnostics stay on the slips and in the code until the next.
   const [latest, setLatest] = useState<RunResponse | null>(null);
@@ -192,13 +161,13 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
     };
   }, []);
 
-  const onCodeChange = useCallback(
-    (next: string) => {
-      setCode(next);
-      draftsOf(store).set(mission.id, next);
-    },
-    [store, mission.id],
-  );
+  // Below 1600px the grading page sits under the editor, often below the fold: bring a graded submission
+  // into view (instantly, which also suits reduced motion). A compile failure is read on the proof slips
+  // under the code, so the page stays put for it.
+  const gradingRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (graded?.response.compile.ok === true) gradingRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [graded]);
 
   const briefId = useId();
   const compilerId = useId();
@@ -287,13 +256,15 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
             <span className="mission-editor__compiler" data-status={compiler.status}>
               {COMPILER_TEXT[compiler.status]}
             </span>
-            {compiler.status === 'failed' && (
-              <button type="button" className="btn" onClick={retry}>
-                {COMPILER_TEXT.retry}
-              </button>
-            )}
+            <CompilerRetry readyFocus={runRef} />
             <span className="mission-editor__actions">
-              <ReasonButton label="실행하기" className="btn" reasons={runBlockers} onClick={runWithInput} />
+              <ReasonButton
+                label="실행하기"
+                className="btn"
+                reasons={runBlockers}
+                onClick={runWithInput}
+                buttonRef={runRef}
+              />
               <ReasonButton
                 label="제출하기"
                 className="btn btn--seal"
@@ -330,6 +301,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
           />
           <RunOutput response={output} error={run.state.error} running={running} listDiagnostics={false} />
           <TestResults
+            ref={gradingRef}
             tests={mission.tests}
             response={graded?.response ?? null}
             running={running && run.state.kind === 'submit'}

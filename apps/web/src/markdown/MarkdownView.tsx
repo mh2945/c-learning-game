@@ -1,5 +1,6 @@
-import { createContext, useContext, useId, useMemo, type ComponentProps } from 'react';
+import { createContext, memo, useContext, useId, useMemo, type ComponentProps } from 'react';
 import Markdown, { type Components, type ExtraProps, type Options } from 'react-markdown';
+import { ReasonButton } from '../app/ReasonButton.tsx';
 import './markdown.css';
 
 const RUN_LABEL = '직접 실행해 보기';
@@ -79,17 +80,17 @@ function Example({ code, example, examples }: { code: string; example: number; e
       </div>
       {onRunCode !== undefined && (
         <div className="md-example__run">
-          {/* aria-disabled rather than disabled: a disabled button drops the focus of whoever pressed it. */}
-          <button
-            type="button"
+          <ReasonButton
+            label={
+              <>
+                {RUN_LABEL}
+                {examples > 1 && <span className="visually-hidden">{`, 예제 ${example}`}</span>}
+              </>
+            }
             className="btn"
-            aria-disabled={reason === null ? undefined : true}
-            aria-describedby={reason === null ? undefined : reasonId}
-            onClick={reason === null ? () => onRunCode(code) : undefined}
-          >
-            {RUN_LABEL}
-            {examples > 1 && <span className="visually-hidden">{`, 예제 ${example}`}</span>}
-          </button>
+            reasons={reason === null ? [] : [reasonId]}
+            onClick={() => onRunCode(code)}
+          />
           {reason !== null && (
             <p id={reasonId} className="md-example__reason">
               {reason}
@@ -146,8 +147,15 @@ export interface MarkdownViewProps {
  * Lesson Markdown as CommonMark only (no GFM: the same grammar as the M3 verifier). Raw HTML is
  * dropped, images are not drawn (a remote image would be a network call), links open in a new tab
  * without a referrer, and react-markdown's default URL filter keeps `javascript:` and `data:` out.
+ * Memoized: a lesson is parsed again only when its props change, not on every render of the screen
+ * around it (a typed key in the mission editor, a tick of the battle).
  */
-export function MarkdownView({ source, onRunCode, runDisabledReason = null, omitHeading }: MarkdownViewProps) {
+export const MarkdownView = memo(function MarkdownView({
+  source,
+  onRunCode,
+  runDisabledReason = null,
+  omitHeading,
+}: MarkdownViewProps) {
   const run = useMemo<RunApi>(() => ({ onRunCode, reason: runDisabledReason }), [onRunCode, runDisabledReason]);
   const rehypePlugins = useMemo<Options['rehypePlugins']>(
     () => [[rehypeLesson, { omitHeading: omitHeading ?? null }]],
@@ -162,4 +170,4 @@ export function MarkdownView({ source, onRunCode, runDisabledReason = null, omit
       </div>
     </RunContext>
   );
-}
+});

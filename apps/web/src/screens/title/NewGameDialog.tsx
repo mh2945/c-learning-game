@@ -30,6 +30,7 @@ export function NewGameDialog({
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
+  const warningId = useId();
 
   const start = (): void => {
     store.newGame(name);
@@ -52,8 +53,10 @@ export function NewGameDialog({
   // Separate keys: the confirm step is a fresh dialog that takes focus on its own first button.
   if (confirming) {
     return (
-      <Modal key="confirm" title="새로 시작하기" onClose={onClose} returnFocus={returnFocus}>
-        <p className="modal__text">{NEW_GAME_WARNING}</p>
+      <Modal key="confirm" title="새로 시작하기" onClose={onClose} returnFocus={returnFocus} describedBy={warningId}>
+        <p id={warningId} className="modal__text">
+          {NEW_GAME_WARNING}
+        </p>
         <div className="modal__actions">
           <button type="button" className="btn" onClick={onClose}>
             취소

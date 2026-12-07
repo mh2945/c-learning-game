@@ -2,7 +2,15 @@ import type { RunnerHealth } from '@clg/core';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { FAKE_COMPILER, FakeRunner, compileFailure, okResponse } from '../test/fake-runner.ts';
+import { isCompilerFailure } from '@clg/runner/browser';
+import {
+  FAKE_COMPILER,
+  FakeRunner,
+  compileFailure,
+  compileTimedOut,
+  compilerLost,
+  okResponse,
+} from '../test/fake-runner.ts';
 import {
   COMPILER_TEXT,
   CompilerProvider,
@@ -64,18 +72,20 @@ describe('CompilerProvider', () => {
     await waitFor(() => expect(result.current.state).toEqual({ status: 'failed' }));
   });
 
-  it('reloads after a response that says the compiler worker was lost', async () => {
+  it('reloads after a response that the runner marks as a lost compiler worker', async () => {
     const runner = new FakeRunner();
     const health = vi.spyOn(runner, 'health');
     const { result } = renderCompiler(runner);
     await waitFor(() => expect(result.current.state).toEqual(READY));
+    expect(isCompilerFailure(compileTimedOut())).toBe(true);
+    expect(isCompilerFailure(compilerLost())).toBe(true);
 
-    act(() => result.current.noteResponse(lineZero('컴파일이 15초 안에 끝나지 않아 중단했습니다.')));
+    act(() => result.current.noteResponse(compileTimedOut()));
     expect(result.current.state).toEqual({ status: 'loading' });
     expect(health).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(result.current.state).toEqual(READY));
 
-    act(() => result.current.noteResponse(lineZero('컴파일러 오류: 내부 오류가 났습니다.')));
+    act(() => result.current.noteResponse(compilerLost()));
     expect(result.current.state).toEqual({ status: 'loading' });
     expect(health).toHaveBeenCalledTimes(3);
     await waitFor(() => expect(result.current.state).toEqual(READY));
