@@ -18,6 +18,7 @@ export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
 export { loadContent } from './source/load.ts';
 export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
 export {
+  PLACEHOLDER_SOURCE,
   TemplateError,
   drawAssignments,
   evalCondition,
@@ -39,6 +40,7 @@ export {
   hasForbiddenDirective,
   normalizeForDirectives,
 } from './verify/forbidden.ts';
+export { PARTICLE_MESSAGE, checkParticles, placeholderParticles } from './verify/particles.ts';
 export type { JobProgram, RunJob } from './verify/jobs.ts';
 export { evaluate } from './verify/evaluate.ts';
 export type { Evaluation } from './verify/evaluate.ts';

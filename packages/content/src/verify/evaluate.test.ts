@@ -99,7 +99,7 @@ describe('predict-output', () => {
 
   it('warns when two variants have the same answer, without dropping the template', () => {
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c1', 1), predict('c2', 2)]), () => ok('7\n'));
-    expect(msgs(e, 'warning')).toEqual(['변형 0와 1의 정답이 같습니다']);
+    expect(msgs(e, 'warning')).toEqual(['변형 0, 1의 정답이 같습니다']);
     expect(e.templates[T('t-p')]).toBeDefined();
   });
 
@@ -109,7 +109,7 @@ describe('predict-output', () => {
       tpl('t-p', 'predict-output', [predict('k0', 0), predict('k1', 1), predict('k2', 2)]),
       (id) => ok(id.startsWith('t-p#0') ? '' : '7' + String.fromCharCode(10)),
     );
-    expect(msgs(e, 'warning')).toEqual(['변형 1와 2의 정답이 같습니다']);
+    expect(msgs(e, 'warning')).toEqual(['변형 1, 2의 정답이 같습니다']);
   });
 
   it('rejects #pragma in the code', () => {
@@ -161,14 +161,14 @@ describe('fill-blank', () => {
 
   it('warns on identical variants', () => {
     const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb(), fb()]), byId(ok('6\n')));
-    expect(msgs(e, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
+    expect(msgs(e, 'warning')).toEqual(['같은 문항입니다: 변형 0, 1']);
   });
 
   it('does not call variants that differ only in stdin the same item', () => {
     const e = run(emptyContent(), tpl('t-f', 'fill-blank', [withStdin(fb(), '1\n'), withStdin(fb(), '2\n')]), byId(ok('6\n')));
     expect(msgs(e, 'warning')).toEqual([]);
     const same = run(emptyContent(), tpl('t-f', 'fill-blank', [withStdin(fb(), '1\n'), withStdin(fb(), '1\n')]), byId(ok('6\n')));
-    expect(msgs(same, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
+    expect(msgs(same, 'warning')).toEqual(['같은 문항입니다: 변형 0, 1']);
   });
 
   it('rejects a pragma brought in by the answer option', () => {
@@ -221,7 +221,7 @@ describe('find-bug', () => {
     const differ = run(emptyContent(), tpl('t-b', 'find-bug', [withStdin(v, '1\n'), withStdin(v, '2\n')]), byId(ok('9\n')));
     expect(msgs(differ, 'warning')).toEqual([]);
     const same = run(emptyContent(), tpl('t-b', 'find-bug', [withStdin(v, '1\n'), withStdin(v, '1\n')]), byId(ok('9\n')));
-    expect(msgs(same, 'warning')).toEqual(['변형 0와 1가 같은 문항입니다']);
+    expect(msgs(same, 'warning')).toEqual(['같은 문항입니다: 변형 0, 1']);
   });
 
   it('flags a buggy program with the same output, but accepts one that fails to compile', () => {
@@ -307,7 +307,7 @@ describe('missions', () => {
   it('warns about tests with equal stdin', () => {
     const t = { stdin: 's', expected: '1', visible: true, mode: 'lenient' as const };
     const e = run(mission('sol', [t, t]), {}, (id) => good(id, 2));
-    expect(msgs(e, 'warning')).toEqual(['테스트 0와 1의 입력이 같습니다']);
+    expect(msgs(e, 'warning')).toEqual(['테스트 0, 1의 입력이 같습니다']);
   });
 
   it('rejects _Pragma in the solution', () => {

@@ -161,13 +161,13 @@ function evaluateTemplate(
       const a = t.variants[i] as DraftVariant;
       const b = t.variants[j] as DraftVariant;
       if (t.type === 'predict-output') {
-        if (expecteds[i] !== undefined && expecteds[i] === expecteds[j]) warn(`변형 ${i}와 ${j}의 정답이 같습니다`);
+        if (expecteds[i] !== undefined && expecteds[i] === expecteds[j]) warn(`변형 ${i}, ${j}의 정답이 같습니다`);
       } else if (t.type === 'fill-blank' && a.type === 'fill-blank' && b.type === 'fill-blank') {
         if (a.code === b.code && a.options[a.answer] === b.options[b.answer] && a.stdin === b.stdin) {
-          warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
+          warn(`같은 문항입니다: 변형 ${i}, ${j}`);
         }
       } else if (a.type === 'find-bug' && b.type === 'find-bug' && a.code === b.code && a.stdin === b.stdin) {
-        warn(`변형 ${i}와 ${j}가 같은 문항입니다`);
+        warn(`같은 문항입니다: 변형 ${i}, ${j}`);
       }
     }
   }
@@ -218,7 +218,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
 
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      if (m.tests[i]?.stdin === m.tests[j]?.stdin) push('warning', `테스트 ${i}와 ${j}의 입력이 같습니다`);
+      if (m.tests[i]?.stdin === m.tests[j]?.stdin) push('warning', `테스트 ${i}, ${j}의 입력이 같습니다`);
     }
   }
 

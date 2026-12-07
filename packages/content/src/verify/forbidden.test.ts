@@ -37,6 +37,32 @@ describe('hasForbiddenDirective', () => {
     expect(hasForbiddenDirective(code)).toBe(true);
   });
 
+  // Clang ends a line at a lone CR and at LF CR as well as at LF and CRLF, so each of these hides a
+  // pragma (or ##) from a check that only knows LF. A YAML "\r" escape puts a lone CR into content code.
+  it.each([
+    ['a // comment ended by a lone CR before %:pragma', `// x\r%:pragma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['a splice made of backslash + CR', `#pr\\\ragma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['a splice made of backslash + LF CR', `#pr\\\n\ragma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['## after a // comment ended by a lone CR', `// x\r#define C(a, b) a##b\n${body}`],
+  ])('rejects %s', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(FORBIDDEN_MESSAGE);
+  });
+
+  // Clang also splices a backslash followed by horizontal white space and a newline (with a warning
+  // that -O0 code never turns into an error).
+  it.each([
+    ['spaces', `%:pr\\  \nagma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['a tab', `%:pr\\\t\nagma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['a form feed and a vertical tab', `%:pr\\\f\v\nagma clang diagnostic ignored "-Wunused-variable"\n${body}`],
+    ['a space (CRLF line ends)', `%:pr\\ \r\nagma clang diagnostic ignored "-Wunused-variable"\r\n${body}`],
+  ])('rejects a splice of backslash + %s + newline', (_name, code) => {
+    expect(forbiddenReason(code)).toBe(FORBIDDEN_MESSAGE);
+  });
+
+  it('still accepts code whose lines end in CRLF or a lone CR', () => {
+    expect(forbiddenReason('int main(void) {\r\n  return 0; // ok\r}\r\n')).toBeUndefined();
+  });
+
   it.each([
     ['an ordinary program', '#include <stdio.h>\n\nint main(void) {\n  printf("%d\\n", 1 + 2);\n  return 0;\n}'],
     ['#define, #if and stringizing #', '#define STR(x) #x\n#if 1\n#endif\nint main(void) { return sizeof STR(a); }'],
@@ -136,5 +162,11 @@ describe('normalizeForDirectives', () => {
 
   it('ends an unterminated literal at the end of its line', () => {
     expect(normalizeForDirectives("#error don't\n%:pragma x")).toBe("#error don''\n#pragma x");
+  });
+
+  it('reads CRLF, a lone CR and LF CR as one line end each, and joins backslash + blanks + newline', () => {
+    expect(normalizeForDirectives('a\r\nb\rc\n\rd\n\ne')).toBe('a\nb\nc\nd\n\ne');
+    expect(normalizeForDirectives("// x\r'y")).toBe(" \n''");
+    expect(normalizeForDirectives('#pr\\\ragma #pr\\\n\ragma #pr\\ \t\nagma')).toBe('#pragma #pragma #pragma');
   });
 });

@@ -267,6 +267,17 @@ describe('expandAll with stdin', () => {
     expect(errorsOf(filled)).toEqual([`치환한 stdin이 ${RUN_LIMITS.stdinMaxChars}자를 넘습니다`]);
   });
 
+  it('requires the substituted stdin to end in exactly one newline', () => {
+    // The shown input drops trailing newlines, so "5", "5\n" and "5\n\n" would all look the same.
+    const message = '치환한 stdin은 줄바꿈 하나로 끝나야 합니다(prompt에 보이는 입력에는 끝 줄바꿈이 드러나지 않습니다)';
+    expect(errorsOf(code({ stdin: '{{a}}', prompt: shown }))).toEqual([message]);
+    expect(errorsOf(code({ stdin: '{{a}}\n\n', prompt: shown }))).toEqual([message]);
+    expect(errorsOf(code({ stdin: '', prompt: shown }))).toEqual([message]);
+    const word = { a: { int: [1, 20] as [number, number] }, w: { pick: ['ink\n', 'tray\n'] } };
+    expect(errorsOf(code({ stdin: '{{a}} {{w}}\n', prompt: shown, params: word }))).toEqual([message]);
+    expect(errorsOf(code({ stdin: '{{a}}\n\n  {{a}}\n', prompt: shown }))).toEqual([]);
+  });
+
   it('adds no stdin key to variants of a template without stdin', () => {
     const { expanded } = expandAll(content({ 't-ok': code({}) }));
     for (const v of expanded['t-ok' as TemplateId]!.value.variants) expect('stdin' in v).toBe(false);

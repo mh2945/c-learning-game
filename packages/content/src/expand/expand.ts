@@ -9,8 +9,12 @@ import type { ParamValues } from './expr.ts';
 export { TemplateError, evalCondition } from './expr.ts';
 export type { ParamValues } from './expr.ts';
 
-const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)(?::(hex|bin))?\s*\}\}/g;
+/** `{{name}}`, `{{name:hex}}` or `{{name:bin}}`, white space allowed inside the braces; groups: name, format. */
+export const PLACEHOLDER_SOURCE = String.raw`\{\{\s*([a-z][a-z0-9_]*)(?::(hex|bin))?\s*\}\}`;
+const PLACEHOLDER = new RegExp(PLACEHOLDER_SOURCE, 'g');
 const LEFTOVER = /\{\{[^{}]*\}\}/;
+const STDIN_END_MESSAGE =
+  '치환한 stdin은 줄바꿈 하나로 끝나야 합니다(prompt에 보이는 입력에는 끝 줄바꿈이 드러나지 않습니다)';
 
 /** UTF-8 바이트에 대한 FNV-1a 32비트(부호 없음). */
 export function seedFor(id: string): number {
@@ -181,6 +185,10 @@ function expandTemplate(src: TemplateSource): ExpandedTemplate {
     const stdin = src.stdin === undefined ? undefined : sub(src.stdin, params);
     if (stdin !== undefined && stdin.length > RUN_LIMITS.stdinMaxChars) {
       throw new TemplateError(`치환한 stdin이 ${RUN_LIMITS.stdinMaxChars}자를 넘습니다`);
+    }
+    // fillInput drops trailing newlines, so the learner could not tell "5", "5\n" and "5\n\n" apart.
+    if (stdin !== undefined && (!stdin.endsWith('\n') || stdin.endsWith('\n\n'))) {
+      throw new TemplateError(STDIN_END_MESSAGE);
     }
     // {{output}}은 판정 단계에서 채운다. {{input}}은 여기에서 이 변형의 입력으로 채운다.
     const shown = (text: string): string => {

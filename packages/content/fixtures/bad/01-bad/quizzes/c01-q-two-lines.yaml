@@ -2,7 +2,7 @@ id: c01-q-two-lines
 type: find-bug
 concepts: [c01.basics]
 prompt: 버그가 있는 줄을 찾으십시오.
-explain: 두 줄이 다릅니다.
+explain: 값 {{a}}에서 두 줄이 다릅니다. 두 줄은 {{a}}를 서로 다르게 씁니다.
 template: |
   #include <stdio.h>
   int main(void) {
