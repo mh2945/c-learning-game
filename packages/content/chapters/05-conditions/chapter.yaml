@@ -9,6 +9,8 @@ concepts:
     name: else와 else if
   - id: c05.compare
     name: 비교 연산자
+  - id: c05.logical
+    name: 논리 연산자
 nodes:
   - id: c05-lesson-if
     kind: lesson
@@ -34,3 +36,27 @@ nodes:
     title: 관람료
     requires: [c05-quiz-if]
     missionId: c05-m-ticket-price
+  - id: c05-lesson-logic
+    kind: lesson
+    title: 조건 엮기
+    requires: [c05-quiz-if]
+    file: lessons/02-logic.md
+  - id: c05-quiz-logic
+    kind: quiz
+    title: 논리 연습
+    requires: [c05-lesson-logic]
+    templateIds:
+      - c05-q-short-circuit
+      - c05-q-dangling-else
+      - c05-q-range-check
+      - c05-q-not-or
+      - c05-q-short-circuit-run
+      - c05-q-logic-fill
+      - c05-q-chained-compare-bug
+      - c05-q-and-or-bug
+    setSize: 5
+  - id: c05-mission-leap-year
+    kind: mission
+    title: 윤년 판정
+    requires: [c05-quiz-logic]
+    missionId: c05-m-leap-year

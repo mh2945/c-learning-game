@@ -1,0 +1,24 @@
+id: c05-q-range-check
+type: predict-output
+concepts: [c05.logical, c05.compare]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `low <= heat && heat <= high`는 온도가 `low` 이상이면서 `high` 이하인지 검사합니다. 두 비교가 모두 1일 때만 `&&`의 값이 1이고, 하나라도 0이면 0입니다. `<=`는 경계와 같은 값도 참으로 보므로 280도와 320도는 범위 안입니다. 그 값이 `inRange`에 들어가 `%d`로 찍히므로 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int low = 280;
+      int high = 320;
+      int heat = {{x}};
+      int inRange = low <= heat && heat <= high;
+      printf("가마 %d도: %d\n", heat, inRange);
+      return 0;
+  }
+params:
+  x: { pick: [279, 280, 300, 320, 321, 250, 350, 299] }
+variants: 8

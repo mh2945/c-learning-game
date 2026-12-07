@@ -1,0 +1,49 @@
+id: c05-q-and-or-bug
+type: find-bug
+concepts: [c05.logical, c05.else]
+prompt: |
+  다음 프로그램은 종이가 {{p}}장 이상이고 잉크도 {{q}}병 이상일 때만 `인쇄 시작`을, 그렇지 않으면 `재료 부족`을 찍어야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  두 조건을 모두 만족해야 할 때는 `&&`로 이어야 합니다. 이 프로그램은 `||`로 이어 두 조건 가운데 하나만 참이어도 `if` 쪽 블록을 실행합니다. 종이 {{a}}장과 잉크 {{b}}병은 두 기준 가운데 하나만 채우므로, 버그 코드는 `else` 쪽이 아니라 `if` 쪽의 `인쇄 시작`을 찍습니다. 그 줄의 `||`를 `&&`로 고치면 하나라도 모자랄 때 `else` 쪽이 실행되어 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int paper = {{a}};
+      int ink = {{b}};
+      if (paper >= {{p}} || ink >= {{q}}) {
+          printf("종이 %d장, 잉크 %d병: 인쇄 시작\n", paper, ink);
+      } else {
+          printf("종이 %d장, 잉크 %d병: 재료 부족\n", paper, ink);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int paper = {{a}};
+      int ink = {{b}};
+      if (paper >= {{p}} && ink >= {{q}}) {
+          printf("종이 %d장, 잉크 %d병: 인쇄 시작\n", paper, ink);
+      } else {
+          printf("종이 %d장, 잉크 %d병: 재료 부족\n", paper, ink);
+      }
+      return 0;
+  }
+params:
+  a: { int: [10, 120] }
+  b: { int: [1, 12] }
+  p: { pick: [40, 60, 80] }
+  q: { pick: [4, 6, 8] }
+# 두 기준 가운데 정확히 하나만 채워야 ||와 &&의 출력이 갈린다.
+constraints: ['(a >= p) + (b >= q) == 1']
+variants: 8
