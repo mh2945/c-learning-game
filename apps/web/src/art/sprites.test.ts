@@ -1,11 +1,26 @@
 import { FACTION_IDS, type BossId, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { actorFromSprite } from '../fx/actor.ts';
+import * as C01 from './bosses/c01.ts';
+import * as C02 from './bosses/c02.ts';
+import * as C03 from './bosses/c03.ts';
+import * as C04 from './bosses/c04.ts';
+import * as C05 from './bosses/c05.ts';
+import * as C06 from './bosses/c06.ts';
 import { HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite } from './sprites.ts';
 
 /** A boss that has no drawing of its own yet. */
 const UNDRAWN = 'c07-boss' as BossId;
+
+/** Each chapter's boss, a fighter of 혼돈문, drawn in its own module. */
+const BOSS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
+
+/** The six chapters' bosses. */
+const BOSS_IDS = Object.keys(BOSS_MODULES) as (keyof typeof BOSS_MODULES)[];
+
+/** 혼돈문's verdigris neon (direction §11.1): the light in every boss's knot. */
+const KNOT_NEON = '#41E0A8';
 
 /** How many cells of a drawing are filled. */
 const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
@@ -156,18 +171,14 @@ describe('heroSprite', () => {
 });
 
 describe('bossSprite', () => {
-  it("draws the first chapter's boss with its own drawing", () => {
-    const own = BOSS_SPRITES['c01-boss'];
-    expect(own).toBeDefined();
-    expect(bossSprite('c01-boss')).toEqual(own);
-  });
-
-  it("draws every chapter's boss with its own drawing", () => {
-    const ids = ['c01-boss', 'c02-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c06-boss'] as const;
-    const drawn = ids.map((id) => {
+  it("draws every chapter's boss in its own module", () => {
+    const drawn = BOSS_IDS.map((id) => {
+      const own = BOSS_MODULES[id];
       const sprite = bossSprite(id);
+      // BOSS_SPRITES gathers the chapter's module.
+      expect(sprite).toEqual({ rows: own.ROWS, pal: own.PAL });
       expect(sprite).toEqual(BOSS_SPRITES[id]);
-      // 40 x 38 like 먹물 도깨비, so the stage places every boss alike.
+      // 40 x 38, so the stage places every boss alike.
       expect(sprite.rows).toHaveLength(38);
       for (const row of sprite.rows) expect(row).toHaveLength(40);
       // Every key has a colour: the stage can use the drawing.
@@ -180,13 +191,42 @@ describe('bossSprite', () => {
     });
   });
 
-  it('draws a boss with no drawing of its own (a later chapter) with the default drawing (R11b)', () => {
+  it("draws a boss with no drawing of its own (a later chapter) as the first chapter's boss (R11b)", () => {
     const fallback = bossSprite(UNDRAWN);
-    expect(fallback).toEqual(BOSS_SPRITES['c01-boss']);
+    expect(fallback).toEqual({ rows: C01.ROWS, pal: C01.PAL });
     // A name on Object.prototype is not a drawing either.
     expect(bossSprite('constructor')).toEqual(fallback);
     // It is a drawing the stage can use.
     expect(() => actorFromSprite(fallback.rows, fallback.pal)).not.toThrow();
+  });
+
+  it('keeps the face in the upper two thirds', () => {
+    // The casting plate covers the boss's lower third during a finisher, so the eyes (key `e`, ruling R5) sit above it.
+    for (const id of BOSS_IDS) {
+      const eyes = bossSprite(id).rows.findIndex((row) => row.includes('e'));
+      expect(eyes, id).toBeGreaterThanOrEqual(0);
+      expect(eyes, id).toBeLessThan(25);
+    }
+  });
+
+  it('marks every boss with the glowing 혼돈문 knot', () => {
+    for (const id of BOSS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const glow = keysOf(pal, KNOT_NEON);
+      expect(glow, id).not.toHaveLength(0);
+      // The light is drawn, not only listed.
+      for (const key of glow) expect(rows.join(''), `${id} ${key}`).toContain(key);
+    }
+  });
+
+  it("keeps the heroes' neons off the bosses, but for 쌍갈래 검마's seal-neon sword", () => {
+    for (const id of BOSS_IDS) {
+      const { pal } = bossSprite(id);
+      for (const faction of FACTION_IDS) {
+        const allowed = id === 'c05-boss' && faction === 'magyo';
+        if (!allowed) expect(keysOf(pal, FACTION_NEON[faction]), `${id} has ${faction}'s neon`).toHaveLength(0);
+      }
+    }
   });
 
   it('hands out copies, so a caller cannot change the drawing', () => {
