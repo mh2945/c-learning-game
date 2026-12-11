@@ -1,9 +1,10 @@
-import type { BattleEvent } from '@clg/core';
+import { FACTION_IDS, type BattleEvent, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossSprite } from '../art/sprites.ts';
 import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { PAL } from '../fx/pixelfx.ts';
-import { SEAL_RAMP, STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from './choreography.ts';
+import { FX_REGISTRY } from '../fx/registry.ts';
+import { FACTION_RAMPS, SEAL_RAMP, STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from './choreography.ts';
 import { paintStage } from './stage-bg.ts';
 
 const { groundY, heroX, bossX } = STAGE_LAYOUT;
@@ -27,14 +28,14 @@ describe('cuesFor', () => {
     expect(motion([{ type: 'questionRequested' }])).toEqual({ cues: [], overlays: [], lockMs: 0 });
   });
 
-  it('hit: a spark on the boss, the number 50 ms later, locked 500 ms', () => {
+  it('hit: the 무당 blade (no faction yet) on the boss, the number 50 ms later, locked 500 ms', () => {
     const { cues, overlays, lockMs } = motion([{ type: 'hit', damage: 10 }]);
     expect(where(cues)).toEqual([
-      [0, 'hit-spark', bossX, groundY - 20],
+      [0, 'sword-slash', bossX - 58, groundY],
       [50, 'damage-number', bossX, groundY - 40],
     ]);
     expect(cues[1]?.opts.text).toBe('-10');
-    expect(cues[0]?.opts.palette).toEqual(PAL.gold);
+    expect(cues[0]?.opts.palette).toEqual(FACTION_RAMPS.mudang);
     expect(overlays).toEqual([]);
     expect(lockMs).toBe(500);
   });
@@ -185,5 +186,53 @@ describe('paintStage', () => {
     // something else.
     expect(row(OLD_FLOOR_TOP)).toEqual(new Set([packColor('#403A52')]));
     expect(row(OLD_FLOOR_TOP - 1)).not.toEqual(row(OLD_FLOOR_TOP));
+  });
+});
+
+describe('faction attack effects', () => {
+  const as = (faction: FactionId | null, events: readonly BattleEvent[]) =>
+    cuesFor(events, { reducedMotion: false, bossActor, faction });
+  const hit: BattleEvent[] = [{ type: 'hit', damage: 10 }];
+
+  it("picks the faction's attack effect", () => {
+    const ids = FACTION_IDS.map((f) => as(f, hit).cues[0]?.fx);
+    expect(ids).toEqual(['sword-slash', 'hit-spark', 'claw-strike']);
+    expect(new Set(ids).size).toBe(3);
+    expect(as(null, hit).cues[0]?.fx).toBe('sword-slash');
+    for (const f of FACTION_IDS) expect(as(f, hit).cues[0]?.opts.palette).toEqual(FACTION_RAMPS[f]);
+  });
+
+  it('keeps the hit-stop and the lock the same for every faction', () => {
+    for (const f of FACTION_IDS) {
+      const { cues, lockMs } = as(f, hit);
+      const fx = cues[0]?.fx;
+      expect(fx).toBeDefined();
+      if (fx === undefined) continue;
+      expect(FX_REGISTRY[fx].hits.map(({ freeze, shake, amp }) => ({ freeze, shake, amp }))).toEqual([
+        { freeze: 0.07, shake: 0.14, amp: 2 },
+      ]);
+      expect(lockMs).toBe(500);
+    }
+  });
+
+  it('gives the crit the faction ramp too', () => {
+    for (const f of FACTION_IDS) {
+      const { cues } = as(f, [{ type: 'crit', damage: 20 }]);
+      expect(cues[0]?.fx).toBe('crit-hit');
+      expect(cues[0]?.opts.palette).toEqual(FACTION_RAMPS[f]);
+    }
+  });
+
+  it("keeps 혼돈문 green out of the heroes' effects", () => {
+    const green = '#41E0A8';
+    for (const f of FACTION_IDS) {
+      expect(FACTION_RAMPS[f].map((c) => c.toUpperCase())).not.toContain(green);
+      for (const type of ['hit', 'crit'] as const) {
+        for (const c of as(f, [{ type, damage: 5 }]).cues) {
+          expect((c.opts.palette ?? []).map((x) => x.toUpperCase())).not.toContain(green);
+          expect((c.opts.sparks ?? []).map((x) => x.toUpperCase())).not.toContain(green);
+        }
+      }
+    }
   });
 });

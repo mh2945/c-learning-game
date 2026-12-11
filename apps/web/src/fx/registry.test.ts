@@ -11,6 +11,8 @@ const ALL_IDS: readonly FxId[] = [
   'crit-number',
   'shield-block',
   'claw-swipe',
+  'sword-slash',
+  'claw-strike',
   'spell-charge',
   'rune-circle',
   'holy-smite',
@@ -21,6 +23,14 @@ const ALL_IDS: readonly FxId[] = [
 ];
 
 describe('FX_REGISTRY', () => {
+  it("gives the hero's faction blows the hit-spark's hit-stop values", () => {
+    const spark = FX_REGISTRY['hit-spark'].hits[0];
+    for (const id of ['sword-slash', 'claw-strike'] as const) {
+      const [hit] = FX_REGISTRY[id].hits;
+      expect({ freeze: hit?.freeze, shake: hit?.shake, amp: hit?.amp }).toEqual({ freeze: spark?.freeze, shake: spark?.shake, amp: spark?.amp });
+    }
+  });
+
   it("takes the level-up hit-stop from the effect's own act", () => {
     expect(FX_REGISTRY['level-up'].hits).toEqual([{ t: 0.28, freeze: 0.05, shake: 0.14, amp: 2 }]);
   });

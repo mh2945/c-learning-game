@@ -10,6 +10,7 @@ import * as hitSpark from '../vendor/pixelfx/fx/impacts/hit-spark.js';
 import * as impactFrame from '../vendor/pixelfx/fx/impacts/impact-frame.js';
 import * as shieldBlock from '../vendor/pixelfx/fx/impacts/shield-block.js';
 import * as clawSwipe from '../vendor/pixelfx/fx/melee/claw-swipe.js';
+import * as swordSlash from '../vendor/pixelfx/fx/melee/sword-slash.js';
 import * as holySmite from '../vendor/pixelfx/fx/moves/holy-smite.js';
 import * as disintegrate from '../vendor/pixelfx/fx/spawn/disintegrate.js';
 import * as poof from '../vendor/pixelfx/fx/spawn/poof.js';
@@ -107,6 +108,7 @@ export const FX_MODULES = {
   'impacts/shield-block': shieldBlock as unknown as FxModule,
   'impacts/impact-frame': impactFrame as unknown as FxModule,
   'melee/claw-swipe': clawSwipe as unknown as FxModule,
+  'melee/sword-slash': swordSlash as unknown as FxModule,
   'arcane/spell-charge': spellCharge as unknown as FxModule,
   'arcane/rune-circle': runeCircle as unknown as FxModule,
   /** The whole move (raise both hands, bring the bolt down 118 px ahead); read for its act's hit-stops. */

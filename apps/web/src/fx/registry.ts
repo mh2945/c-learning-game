@@ -9,6 +9,8 @@ export type FxId =
   | 'crit-number'
   | 'shield-block'
   | 'claw-swipe'
+  | 'sword-slash'
+  | 'claw-strike'
   | 'spell-charge'
   | 'rune-circle'
   | 'holy-smite'
@@ -33,6 +35,12 @@ function entry(mod: FxModule, hostHits: readonly HitTiming[] = [], extra: Pick<F
   return { mod, hits: actTimingHits(mod) ?? hostHits, ...extra };
 }
 
+/**
+ * The hero's basic blow, in host values for every faction (design §12.6): the hit-spark's freeze, shake and
+ * amplitude, so the faction's effect never changes the hit-stop. Only the instant moves, to the effect's contact.
+ */
+const blow = (t: number): HitTiming[] => [{ t, freeze: 0.07, shake: 0.14, amp: 2 }];
+
 export const FX_REGISTRY: Record<FxId, FxEntry> = {
   'level-up': entry(FX_MODULES['ui/level-up']),
   // A blow lands: the host's hit-stop, since these have no act (design §8 table).
@@ -42,6 +50,10 @@ export const FX_REGISTRY: Record<FxId, FxEntry> = {
   'crit-number': entry(FX_MODULES['ui/crit-number']),
   'shield-block': entry(FX_MODULES['impacts/shield-block']),
   'claw-swipe': entry(FX_MODULES['melee/claw-swipe']),
+  // 무당's light-sword cut and 마교's mechanical claw, as the hero's blow (not the boss's own claw above):
+  // the module's act would bring its own hit-stops, the host's values replace them.
+  'sword-slash': { mod: FX_MODULES['melee/sword-slash'], hits: blow(0.06) },
+  'claw-strike': { mod: FX_MODULES['melee/claw-swipe'], hits: blow(0.12) },
   'spell-charge': entry(FX_MODULES['arcane/spell-charge']),
   'rune-circle': entry(FX_MODULES['arcane/rune-circle']),
   // The bolt is played itself (F9: the move's chain drops the palette, and the finisher is seal red),
