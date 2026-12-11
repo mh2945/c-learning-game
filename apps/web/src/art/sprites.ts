@@ -344,11 +344,208 @@ const JUPANAL_DOKKAEBI_PAL: Readonly<Record<string, string>> = {
   t: '#F6F0E2', // tusks (한지 밝은 면)
 };
 
+/**
+ * 개행 유령, the chapter 4 boss (the newline left in the input buffer): a teal-grey ghost whose body bends like the
+ * return sign ↵, facing left at the hero, 40 x 38. A big round head leans at the hero and tapers into one teardrop of
+ * mist that turns at the floor and sweeps left into a tail ending in a barbed point. Slanted glowing eyes, a taunting
+ * grin with the tongue out; one arm holds up a torn input slip with a line of ink and the leftover return mark in red.
+ * Lit from the top left. Drawn for this game.
+ */
+const GAEHAENG_YURYEONG_ROWS: readonly string[] = [
+  '........................................',
+  '......................kkkk..............',
+  '...................kkkwwwwkkk...........',
+  '..................kwwwccccwwwk..........',
+  '.................kwccccccccccwk.........',
+  '.................kwccccccccccCk.........',
+  '................kwkkccccccckkcwk........',
+  '................kwkeekccckeekcCk........',
+  '................kwkeeekckeeekcCk........',
+  '...............kwcckkkccckkkcccwk.......',
+  '........kkkkkk..kwccccccccccccCk........',
+  '...kkkkkppppPk..kwckcccccckccccwk.......',
+  '..kpppppppppPk..kwcckvvvvkcccccCk.......',
+  '..kptttpttppPk..kwccckmmkccccCCCk.......',
+  '..kppppppprpPk...kwcckmmkccccCCCk.......',
+  '..kppppppprpkk...kwccckkcccccCCCk.......',
+  '..kpppprpprpwckkkkkkkcccccccccCCk.......',
+  '..kppprrrrrpkkwwwwwwwkccccccccCCk.......',
+  '..kpppprppppPkkwccccCkccccccccCCk.......',
+  '..kppppppppPPk.kwCCCCkccccccccCCwk......',
+  '..kpPkpppkpPk...kkwCCkccccccccCCCk......',
+  '...kk.kpk.kk......kkkwccccccccCCk.......',
+  '.......k.............kwcccccccCCk.......',
+  '.....................kwcccccccCCk.......',
+  '......................kwccccccCCk.......',
+  '......................kwcccccccDk.......',
+  '......................kwcccccCCDk.......',
+  '........k.............kwcccccCCDk.......',
+  '.......kk...........kkwcccccCCCDk.......',
+  '......kwk.........kkwwcccccCCCDk........',
+  '.....kwck.....kkkkwwcccccccCCDk.........',
+  '...kkwccwkkkkkwwwwccccccccCCDk..........',
+  '..kwwccccwwwwwccccccccccCCCDk...........',
+  '..kwcccccccccccccccccCCCDDDk............',
+  '...kwcccckwcccccccDDDDDDkkk.............',
+  '....kwcck.kkkkkkkkkkkkkk................',
+  '.....kwck...............................',
+  '......kkk...............................',
+];
+
+/** 개행 유령's colours: teal-grey mist, glowing mint eyes, a red tongue, and the slip's 한지 paper, ink and seal red. */
+const GAEHAENG_YURYEONG_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  w: '#CFE6E2', // ghost, lit
+  c: '#97B9B6', // ghost (청록빛 회색)
+  C: '#6A8D8D', // ghost, shaded
+  D: '#47666A', // ghost, deep
+  v: '#122426', // mouth
+  e: '#9FFFEA', // glowing eyes
+  m: '#D9584A', // tongue
+  p: '#F6F0E2', // slip (한지 밝은 면)
+  P: '#D8CDB2', // slip, shaded
+  t: '#4F5463', // ink on the slip
+  r: '#A82A20', // the return mark on the slip (인주)
+};
+
+/**
+ * 갈림길 문지기, the chapter 5 boss (conditionals): a gatekeeper carved from a standing log like a 장승, facing left at
+ * the hero, 40 x 38. A lumpy cushion of moss on its crown drips down its sides, and moss creeps over the shaded side and
+ * the roots. Red-painted brows meet in an angry V over two round staring eyes, a big nose, a wide red mouth with square
+ * teeth and two fangs; a red cord is tied round the waist. A stubby branch arm grips a signpost whose two red boards
+ * point left and right. Lit from the top left. Drawn for this game.
+ */
+const GALLIMGIL_MUNJIGI_ROWS: readonly string[] = [
+  '.........................kkkk..k........',
+  '.....kkkkkk...........kkkyyyykkykk......',
+  '.....kllllk..........kyyyggggyygyyk.....',
+  '...k..klOk..........kyggggggggggggykk...',
+  '..kRkkkkkkkkk......kyggggggggggggggyk...',
+  '.kRrRRRRRRRRk.......kyGggggggggggggGk...',
+  '.kRrqqqqqqqqk.......kykyGGGGGGGGGGGGk...',
+  '..kRkkkkkkkkk.......kklkkkkkkkkkkyGGk...',
+  '...k..klOk..........kkloooooooOOOkyGk...',
+  '......klOk..........kllkkoooooOOkkkkk...',
+  '......klOk..k.......kllkRRkoookRRkOOk...',
+  '......klOk..kk......kllokrRRkokRrkdgk...',
+  '...kkkkkkkkkRRk.....kllookqqkokqkOdGk...',
+  '...kRRRRRRRRrrRk....kllkkkkkookkkkdGk...',
+  '...kRrrrrrrrrrrRkk..klkkkwwwkokkwwkGk...',
+  '...kRqqqqqqqrrqk....klkkkwwwkokkwwkGk...',
+  '...kkkkkkkkkRqk.....kllkkkkkolOkkkdGk...',
+  '......klOk..kk......kllooooolokOOOdGk...',
+  '......klOk..k.......klloooolloOkOOOGk...',
+  '......klOk..........kllooookdkdkOOOGk...',
+  '......klOk..........kllkkkkkkkkkkkOOk...',
+  '......klOk..........klkRrrrrrrrrrqkOk...',
+  '......klOk..........klkwkwwkwwkwkwkOk...',
+  '......klOk..........kllkwkokkkkOkwkOk...',
+  '......klOk..........kllokoooooOOkOdOk...',
+  '......kkkk..........klloooookkOOOOdOk...',
+  '.....kllllkkkkkk....krrrrrrkRrkrrrrrk...',
+  '.....kOooOklllllkkkkkqqqqqqkqrkqqqqqk...',
+  '.....kloOOkloooollllkkkoooookRkOOOOgk...',
+  '.....kOOOOkklOOOoooolllkooookrkdOOgGk...',
+  '......kkkk..kkkklOOOOOOkdooookOdOGGGk...',
+  '......klOk......kkklOOOkdoooooOdOOGGk...',
+  '......klOk.........kkkkodoooooOdOOOGk...',
+  '......klOk.........klllodoooooOdOOOGk...',
+  '......klOk.........klllkdoooooOdOkkkk...',
+  '......klOk.........kkkkykoooooOdOkyyyk..',
+  '......klOk........kyyyyGkoooooOOOkyGGk..',
+  '......kkkk........kkkkkkkkkkkkkkkkkkkkk.',
+];
+
+/** 갈림길 문지기's colours: moss-grey wood, moss greens, seal-red paint and 한지-white eyes and teeth. */
+const GALLIMGIL_MUNJIGI_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  l: '#A68B62', // wood, lit
+  o: '#7A6246', // wood (이끼 낀 나무)
+  O: '#52412E', // wood, shaded
+  d: '#35291D', // cracks and carved hollows
+  y: '#9BB65A', // moss, lit
+  g: '#6E8C3A', // moss
+  G: '#4A6428', // moss, shaded
+  R: '#D9584A', // red paint, lit
+  r: '#A82A20', // red paint (인주)
+  q: '#74201A', // red paint, shaded
+  w: '#F6F0E2', // eyes and teeth (한지 밝은 면)
+};
+
+/**
+ * 끝없는 윤전기, the chapter 6 boss (loops): a printing-press monster, facing left at the hero, 40 x 38. Two steel
+ * rollers with toothed brass rims turn against each other in a dark cast-iron frame on two clawed feet; a band of
+ * printed paper runs between them and is thrown up in an endless loop over the back roller. At the front roller's hub
+ * one great eye glares at the hero under a lowered steel lid. Lit from the top left. Drawn for this game.
+ */
+const KKEUTEOMNEUN_YUNJEONGI_ROWS: readonly string[] = [
+  '........................................',
+  '........................kkkkkkkk........',
+  '......................kkwwttttwwkk......',
+  '.....................kwttppppppptwk.....',
+  '....................kwtpppptttppptwk....',
+  '...................kwppptPPPPPPtpptwk...',
+  '...................ktpptPkkkkkkwtppPk...',
+  '..................kwpppPk......kwpppwk..',
+  '..................ktptPk........kwtptk..',
+  '.................kwppPkkkk.......kwppwk.',
+  '...........kkkkkkkwppPkssskkk....kwtpPk.',
+  '.........kkaggYYakkptPkSSSssskkkkkwpptk.',
+  '........kaYYgssYggakPkSSSSSSSsssskkwptk.',
+  '.......kggkkkkkkksYYkkSSSSkkkkkSxkkwptk.',
+  '......kYYkasssssSksggkSSkkYgYYgkkskwpPk.',
+  '.....kaYkkkkkkkkkkksgakkaYYsssggakkwptk.',
+  '.....kggkwwEEEwwwwksYYkkgsssssssYkkwptk.',
+  '.....kYskwEWkeEwwwkssGkaYsskkkssgaktptk.',
+  '.....kYskwEkkeEwwwksSGkYYsskgksSGGkppPk.',
+  '.....kYskwwEEEwwwwkSSYkggsskgkSSYYkppPk.',
+  '.....kgsskwwwwwwwkSSSYkagsskkkSSYSkptk..',
+  '.....kgssskkkkkkkSSSSYkkYssSSSSSGkPPPk..',
+  '.....kYYssssssSSSSSSGGkkaGGSSSYYSkPtkk..',
+  '.....kagsssssSSSSSSSYSkpkkGYYGYkkPPPkk..',
+  '......kggsssSSSSSSSYYktppwkkkkkPPtPkxk..',
+  '.......kYYsSSSSSSSGGkkwttpppppPttPkSxk..',
+  '......kskaGGYSSGYYSkSSkkwPttttPPkkSSxk..',
+  '......ksSkkaYYGGSkkSSSSSkkkkkkkkSSSxxk..',
+  '......ksSSSkkkkkkSSSSSSSSSSSSSSSSSxxxk..',
+  '......ksSSSSSSSSSSSSSSSSSSSSSSSSSxxxxk..',
+  '......kggggggggggggggggggggggggggggggk..',
+  '......kGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGk..',
+  '......ksSSSSSSSSxkkkkkkkkkksxxxxxxxxxk..',
+  '.......ksSSSSSSxk..........ksxxxxxxxk...',
+  '.......ksSSSSSSSsk........ksxxxxxxxxk...',
+  '.......ksSSSSSSSxk........ksxxxxxxxxk...',
+  '......ksxxkxxkxxxk........ksxkxxkxxxsk..',
+  '......kkkkkkkkkkkk........kkkkkkkkkkkk..',
+];
+
+/** 끝없는 윤전기's colours: steel grey, brass, 한지 paper with grey print, and a seal-red eye. */
+const KKEUTEOMNEUN_YUNJEONGI_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  a: '#C9D0DA', // steel, lit
+  s: '#8E98A8', // steel (강철 회색)
+  S: '#5F6878', // steel, shaded
+  x: '#3C4350', // steel, deep
+  g: '#E7B743', // brass (금박)
+  G: '#B08A43', // brass, shaded (놋쇠)
+  Y: '#7E6230', // brass, deep: the gear teeth
+  w: '#F6F0E2', // paper, lit (한지 밝은 면)
+  p: '#E2D8BE', // paper
+  P: '#B9AA86', // paper, shaded
+  t: '#4F5463', // printed lines
+  e: '#FF7A6B', // the eye's iris (밝은 인주)
+  E: '#A82A20', // the eye's iris, dark (인주)
+  W: '#FFFFFF', // the glint in the eye
+};
+
 /** Each boss's drawing, by boss id. */
 export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
   'c01-boss': { rows: MEOKMUL_DOKKAEBI_ROWS, pal: MEOKMUL_DOKKAEBI_PAL },
   'c02-boss': { rows: BIN_SANGJA_GWISIN_ROWS, pal: BIN_SANGJA_GWISIN_PAL },
   'c03-boss': { rows: JUPANAL_DOKKAEBI_ROWS, pal: JUPANAL_DOKKAEBI_PAL },
+  'c04-boss': { rows: GAEHAENG_YURYEONG_ROWS, pal: GAEHAENG_YURYEONG_PAL },
+  'c05-boss': { rows: GALLIMGIL_MUNJIGI_ROWS, pal: GALLIMGIL_MUNJIGI_PAL },
+  'c06-boss': { rows: KKEUTEOMNEUN_YUNJEONGI_ROWS, pal: KKEUTEOMNEUN_YUNJEONGI_PAL },
 };
 
 /** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 먹물 도깨비. */

@@ -13,20 +13,22 @@ describe('bossSprite', () => {
     expect(bossSprite('c01-boss')).toEqual(own);
   });
 
-  it('draws the chapter 2 and 3 bosses with their own drawings', () => {
-    const meokmul = BOSS_SPRITES['c01-boss']!;
-    const drawn = (['c02-boss', 'c03-boss'] as const).map((id) => {
+  it("draws every chapter's boss with its own drawing", () => {
+    const ids = ['c01-boss', 'c02-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c06-boss'] as const;
+    const drawn = ids.map((id) => {
       const sprite = bossSprite(id);
       expect(sprite).toEqual(BOSS_SPRITES[id]);
-      expect(sprite.rows).not.toEqual(meokmul.rows);
       // 40 x 38 like 먹물 도깨비, so the stage places every boss alike.
       expect(sprite.rows).toHaveLength(38);
       for (const row of sprite.rows) expect(row).toHaveLength(40);
       // Every key has a colour: the stage can use the drawing.
       expect(() => actorFromSprite(sprite.rows, sprite.pal)).not.toThrow();
-      return sprite;
+      return sprite.rows;
     });
-    expect(drawn[0]!.rows).not.toEqual(drawn[1]!.rows);
+    // No two bosses share a drawing.
+    drawn.forEach((rows, i) => {
+      drawn.slice(i + 1).forEach((other) => expect(rows).not.toEqual(other));
+    });
   });
 
   it('draws a boss with no drawing of its own (a later chapter) with the default drawing (R11b)', () => {
