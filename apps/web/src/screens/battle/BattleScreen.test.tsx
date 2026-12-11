@@ -297,7 +297,9 @@ describe('BattleScreen', () => {
     }
     await user.click(screen.getByRole('button', { name: '계속하기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(button('지도로')).toHaveFocus();
+    expect(
+      within(screen.getByRole('region', { name: '전투에서 이겼습니다.' })).getByRole('button', { name: '지도로' }),
+    ).toHaveFocus();
   });
 
   it('shows a held level-up on the map when the learner leaves during the victory effects', async () => {
@@ -306,7 +308,8 @@ describe('BattleScreen', () => {
     try {
       await castUnderFakeTimeouts();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      act(() => button('물러나기').click());
+      // The top bar already reads "지도로" while the victory effects play.
+      act(() => button('지도로').click());
       expect(store.getState().screen).toEqual({ name: 'map' });
       expect(screen.getByRole('dialog', { name: '레벨이 올랐습니다. 이제 레벨 3입니다.' })).toBeInTheDocument();
     } finally {
@@ -327,6 +330,25 @@ describe('BattleScreen', () => {
     const banner = await screen.findByRole('region', { name: '전투에서 이겼습니다.' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(within(banner).getByRole('button', { name: '지도로' })).toHaveFocus();
+  });
+
+  it('offers the way back to the map once the boss is beaten', async () => {
+    const runner = new FakeRunner();
+    const { user, bundle } = renderBattle({ runner, save: readySave({ totalXp: 50 }) });
+    await compilerReady();
+    expect(button('물러나기')).toBeInTheDocument();
+    expect(screen.getByText('져도 진행도는 그대로 남습니다.')).toBeInTheDocument();
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
+    await user.click(button(CAST));
+    const banner = await screen.findByRole('region', { name: '전투에서 이겼습니다.' });
+    const back = screen.getAllByRole('button', { name: '지도로' });
+    expect(back.length).toBeGreaterThan(1);
+    expect(back.some((b) => !banner.contains(b))).toBe(true);
+    expect(screen.queryByRole('button', { name: '물러나기' })).not.toBeInTheDocument();
+    expect(screen.queryByText('져도 진행도는 그대로 남습니다.')).not.toBeInTheDocument();
   });
 
   it('says a boss beaten before gives nothing more', async () => {

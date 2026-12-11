@@ -184,6 +184,18 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       await expect(attack).toBeEnabled();
       if (await finisher.isEnabled()) {
         await finisher.click();
+        // While casting, the two HUD plates must not overlap on the narrowed stage.
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect(page.locator('.battle[data-phase="casting"]')).toBeVisible();
+        const heroBox = await page.locator('.battle-hud--hero').boundingBox();
+        const bossBox = await page.locator('.battle-hud--boss').boundingBox();
+        if (heroBox === null || bossBox === null) throw new Error('a HUD plate has no box');
+        const apart =
+          heroBox.x + heroBox.width <= bossBox.x ||
+          bossBox.x + bossBox.width <= heroBox.x ||
+          heroBox.y + heroBox.height <= bossBox.y ||
+          bossBox.y + bossBox.height <= heroBox.y;
+        expect(apart, 'the HUD plates overlap while casting').toBe(true);
         await solveMission(page, bundle, boss.finisherMissionId, '시전하기');
         // The cast ends back at the choice, or in the win.
         await expect(attack.or(levelUp)).toBeVisible({ timeout: RUN_TIMEOUT_MS });
