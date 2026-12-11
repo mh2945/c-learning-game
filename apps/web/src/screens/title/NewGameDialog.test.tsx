@@ -25,6 +25,12 @@ describe('NewGameDialog faction choice', () => {
     expect(store.getState().save).toBeNull();
   });
 
+  it('moves the focus to the faction shelf on Enter with no faction chosen', async () => {
+    const { user, dialog } = await openDialog();
+    await user.type(within(dialog).getByRole('textbox', { name: '이름' }), '견습생{Enter}');
+    expect(within(dialog).getByRole('radio', { name: '무당' })).toHaveFocus();
+  });
+
   it("starts with the chosen faction on the first chapter's prologue, then the map", async () => {
     const { user, store, dialog } = await openDialog(makeBundleWithPrologues());
     await user.type(within(dialog).getByRole('textbox', { name: '이름' }), '견습생');

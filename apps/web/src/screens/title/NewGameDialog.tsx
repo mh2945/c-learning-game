@@ -55,8 +55,11 @@ export function NewGameDialog({
       inputRef.current?.focus();
       return;
     }
-    // The start button says why it waits; Enter in the name field does nothing until a faction is chosen.
-    if (faction === null) return;
+    // No faction yet: Enter moves the focus to the shelf (its tabbable book), where the line under it says to choose.
+    if (faction === null) {
+      formRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+      return;
+    }
     if (hasSave) setConfirming(true);
     else start();
   };
