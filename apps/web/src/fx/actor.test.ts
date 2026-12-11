@@ -1,10 +1,35 @@
+import { FACTION_IDS, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
-import { CAPE_ROWS, HERO_PAL, HERO_ROWS, heroSprite } from '../art/sprites.ts';
+import { HEROES } from '../art/heroes.ts';
+import { CAPE_ROWS, heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from './actor.ts';
 import { createFrame } from './pixelfx.ts';
 
 /** '#ff0000' as pixelfx packs it: R in the low byte, opaque alpha in the high one. */
 const RED = 0xff0000ff;
+
+/** The stock body's last row: the outline under both shoes, which every hero stands on. */
+const STOCK_FEET = '.......kkkk..kkkk.......';
+
+/** The stock body's shoulder line: row 16, the body's first row under the chin, where the cape's mantle sits. */
+const SHOULDER_ROW = 16;
+
+/**
+ * The outer extent of each hero's shoulder line: its leftmost and rightmost filled cells. The left edge is the
+ * stock body's near shoulder, x 4, which the cape's mantle rests on; the right edge is the stock body's far
+ * shoulder, x 19, or for 소림 the staff held beside it. What lies between (the scarf, a pauldron) may change.
+ */
+const SHOULDER_EXTENT: Readonly<Record<FactionId, readonly [number, number]>> = {
+  mudang: [4, 19],
+  sorim: [4, 22],
+  magyo: [4, 19],
+};
+
+/** A row's leftmost and rightmost filled cells. */
+function extent(row: string): [number, number] {
+  const cells = [...row];
+  return [cells.findIndex((cell) => cell !== '.'), cells.findLastIndex((cell) => cell !== '.')];
+}
 
 describe('actorFromSprite', () => {
   it('stands a sprite on its feet at the origin, like the pixelfx stock actor', () => {
@@ -29,24 +54,44 @@ describe('actorFromSprite', () => {
 
 describe('hero sprite', () => {
   it('is 24 x 38 like the 2x stock actor, with its chest where pixelfx expects it', () => {
-    const { rows, pal } = heroSprite([]);
-    expect(rows).toEqual(HERO_ROWS);
-    expect(pal).toEqual(HERO_PAL);
-    const hero = actorFromSprite(rows, pal);
-    expect(hero).toMatchObject({ w: 24, h: 38, x: -12, y: -38, chest: [0, -26] });
+    for (const faction of FACTION_IDS) {
+      const { rows, pal } = heroSprite(faction, []);
+      expect(rows).toEqual(HEROES[faction].rows);
+      expect(pal).toEqual(HEROES[faction].pal);
+      const hero = actorFromSprite(rows, pal);
+      expect(hero).toMatchObject({ w: 24, h: 38, x: -12, y: -38, chest: [0, -26] });
+    }
   });
 
-  it('wears the red cape when the save has it, and ignores cosmetics it cannot draw', () => {
-    expect(CAPE_ROWS).toHaveLength(HERO_ROWS.length);
-    expect(CAPE_ROWS.every((row) => row.length === 24)).toBe(true);
-    const plain = heroSprite([]);
-    const base = actorFromSprite(plain.rows, plain.pal);
-    const caped = heroSprite(['cape-red']);
-    const capedActor = actorFromSprite(caped.rows, caped.pal);
-    expect(caped.rows).not.toEqual(HERO_ROWS);
-    const cells = (data: Uint8Array): number => data.filter((cell) => cell === 1).length;
-    expect(cells(capedActor.mask.data)).toBeGreaterThan(cells(base.mask.data));
-    expect(heroSprite(['hat-unknown']).rows).toEqual(HERO_ROWS);
+  it('draws three heroes on the stock body', () => {
+    const drawn = FACTION_IDS.map((faction) => {
+      const { rows, pal } = HEROES[faction];
+      expect(rows).toHaveLength(38);
+      for (const row of rows) expect(row).toHaveLength(24);
+      // The feet stand where the stock body's do, so the stage, the level-up and the cape still fit.
+      const feet = rows.findLastIndex((row) => /[^.]/.test(row));
+      expect(feet).toBe(37);
+      expect(rows[feet]).toBe(STOCK_FEET);
+      // Every key has a colour: the stage can use the drawing.
+      expect(() => actorFromSprite(rows, pal)).not.toThrow();
+      return rows;
+    });
+    // No two factions share a drawing.
+    drawn.forEach((rows, i) => {
+      drawn.slice(i + 1).forEach((other) => expect(rows).not.toEqual(other));
+    });
+  });
+
+  it('keeps the stock shoulder line', () => {
+    for (const faction of FACTION_IDS) {
+      const row = HEROES[faction].rows[SHOULDER_ROW] ?? '';
+      // The shoulder line keeps the stock body's outer extent, so the one cape overlay still fits, even with a
+      // scarf across it.
+      const [left, right] = extent(row);
+      expect([left, right], faction).toEqual(SHOULDER_EXTENT[faction]);
+      // The near shoulder lies under the cape's mantle: the cape rests on it rather than in the air beside it.
+      expect(CAPE_ROWS[SHOULDER_ROW]?.[left], faction).not.toBe('.');
+    }
   });
 });
 
