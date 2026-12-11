@@ -244,7 +244,8 @@ describe('bossSprite', () => {
   });
 
   it('keeps the face in the upper two thirds', () => {
-    // The casting plate covers the boss's lower third during a finisher, so the eyes (key `e`, ruling R5) sit above it.
+    // A composition rule: the face and the weapon stay in the upper two thirds, where the eye goes first. (The casting plate no
+    // longer covers the boss; it hangs above the head line, see the golden path.) The eyes are key `e` (ruling R5).
     for (const id of BOSS_IDS) {
       const eyes = bossSprite(id).rows.findIndex((row) => row.includes('e'));
       expect(eyes, id).toBeGreaterThanOrEqual(0);
