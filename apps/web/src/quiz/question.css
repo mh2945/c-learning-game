@@ -143,7 +143,10 @@
 
 .question__field {
   width: 100%;
-  min-height: calc(3 * var(--lh-editor) + 2 * var(--s-2));
+  /* Starts at rows=3 and grows with what is written (where field-sizing is supported). */
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 12lh;
   margin: 0;
   padding: var(--s-2) var(--s-3);
   font: var(--fs-editor)/var(--lh-editor) var(--font-code);

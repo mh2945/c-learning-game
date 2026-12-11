@@ -161,7 +161,7 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
       <textarea
         id={fieldId}
         className="question__field"
-        rows={4}
+        rows={3}
         value={text}
         readOnly={locked}
         aria-describedby={noticeId}

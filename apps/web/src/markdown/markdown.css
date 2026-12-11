@@ -54,10 +54,10 @@
   text-underline-offset: 3px;
 }
 
-/* Inline code: a slug of type on brighter paper. */
+/* Inline code: a slug of type on brighter paper, at the body size so it reads as part of the line. */
 .md :not(pre) > code {
   padding: 0 var(--s-1);
-  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  font: var(--fs-body)/var(--lh-body) var(--font-code);
   background-color: var(--paper-hi);
   border: 1px solid var(--paper-deep);
 }

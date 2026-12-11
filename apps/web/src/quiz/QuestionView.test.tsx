@@ -227,6 +227,11 @@ describe('QuestionView', () => {
       expect(screen.getByRole('figure', { name: '정답 출력' })).toHaveTextContent('40↵');
     });
 
+    it('starts the answer box at three rows', () => {
+      renderQuestion(PREDICT);
+      expect(outputBox()).toHaveAttribute('rows', '3');
+    });
+
     it('keeps 답하기 inert, focused and saying why, until the output is written; a space counts', async () => {
       const { user, onAnswered } = renderQuestion(PREDICT);
       const answer = screen.getByRole('button', { name: '답하기' });
