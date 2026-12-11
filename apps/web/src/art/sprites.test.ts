@@ -16,11 +16,54 @@ const UNDRAWN = 'c07-boss' as BossId;
 /** Each chapter's boss, a fighter of 혼돈문, drawn in its own module. */
 const BOSS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
 
+type BossKey = keyof typeof BOSS_MODULES;
+
 /** The six chapters' bosses. */
-const BOSS_IDS = Object.keys(BOSS_MODULES) as (keyof typeof BOSS_MODULES)[];
+const BOSS_IDS = Object.keys(BOSS_MODULES) as BossKey[];
 
 /** 혼돈문's verdigris neon (direction §11.1): the light in every boss's knot. */
 const KNOT_NEON = '#41E0A8';
+
+/** The verdigris cloth of 혼돈문's knot, lit, plain and shaded (녹청, direction §2 and §12.3). */
+const KNOT_CLOTH = ['#3E8C6E', '#256A52', '#18473A'];
+
+/**
+ * Each boss's waist: the rows of its sash or belt with two to spare either way, where 혼돈문's knot is tied.
+ * A band, not a cell, so a redraw may move the knot a row or two.
+ */
+const WAIST_ROWS: Readonly<Record<BossKey, readonly [number, number]>> = {
+  'c01-boss': [21, 26], // the verdigris sash, rows 23-24
+  'c02-boss': [20, 25], // the verdigris sash, rows 22-23
+  'c03-boss': [21, 27], // the belt of cables, rows 23-25
+  'c04-boss': [16, 21], // the verdigris sash, rows 18-19
+  'c05-boss': [19, 24], // the ink belt, rows 21-22
+  'c06-boss': [22, 27], // the verdigris sash, rows 24-25
+};
+
+/**
+ * The knot lights at the waist, as [x, y]: each a `KNOT_NEON` cell within `waist` whose four neighbours are all
+ * the knot's verdigris cloth, a light tied inside the knot. The bosses' other verdigris lights (a blade's
+ * edge, shards, abacus beads, a hat's rim, a drop, a ring's studs, a lining's line) are never wrapped so.
+ */
+function knotsAtWaist(
+  rows: readonly string[],
+  pal: Readonly<Record<string, string>>,
+  [top, bottom]: readonly [number, number],
+): [number, number][] {
+  const colour = (x: number, y: number): string | undefined => {
+    const key = rows[y]?.[x];
+    return key === undefined || key === '.' ? undefined : pal[key]?.toUpperCase();
+  };
+  const knots: [number, number][] = [];
+  for (let y = top; y <= bottom; y++) {
+    for (let x = 0; x < (rows[y]?.length ?? 0); x++) {
+      if (colour(x, y) !== KNOT_NEON) continue;
+      const around = [colour(x - 1, y), colour(x + 1, y), colour(x, y - 1), colour(x, y + 1)];
+      if (around.every((c) => c !== undefined && KNOT_CLOTH.includes(c))) knots.push([x, y]);
+    }
+  }
+  return knots;
+}
 
 /** How many cells of a drawing are filled. */
 const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
@@ -216,6 +259,21 @@ describe('bossSprite', () => {
       expect(glow, id).not.toHaveLength(0);
       // The light is drawn, not only listed.
       for (const key of glow) expect(rows.join(''), `${id} ${key}`).toContain(key);
+    }
+  });
+
+  it("ties each boss's glowing knot at its waist", () => {
+    for (const id of BOSS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const knots = knotsAtWaist(rows, pal, WAIST_ROWS[id]);
+      expect(knots, id).not.toHaveLength(0);
+      // With the knot's light cut out (cloth in its place), no knot is found, though the boss's other
+      // verdigris lights are still drawn: the check guards the knot itself.
+      const cloth = keysOf(pal, '#256A52')[0] ?? '.';
+      const cut = rows.map((row, y) =>
+        [...row].map((cell, x) => (knots.some(([kx, ky]) => kx === x && ky === y) ? cloth : cell)).join(''),
+      );
+      expect(knotsAtWaist(cut, pal, WAIST_ROWS[id]), `${id} without its knot`).toHaveLength(0);
     }
   });
 
