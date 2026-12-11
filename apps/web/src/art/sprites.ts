@@ -8,10 +8,12 @@ const EMPTY_ROW = '........................';
 
 /**
  * The red cape (붉은 피풍의), the size of a hero, with only the cape's cells filled. It fits every hero in
- * `HEROES`, as they share the stock body's shoulder line: fastened with a gold clasp at the neck, it lies over
- * the near shoulder and falls behind the back (left, as the heroes face right) to the shins. Laid over the
- * hero, its cells win, so it covers whatever of the hero it overlaps (마교's long hair down the back; the
- * top of 소림's mala under the clasp; 소림's kasaya hangs from the far shoulder, clear of it).
+ * `HEROES`, as they share the stock body's shoulder line (from the near shoulder at x 4): fastened with a gold
+ * clasp at the neck, it lies over the near shoulder and falls behind the back (left, as the heroes face right)
+ * to the shins. Laid over the hero, its cells win, so it covers whatever of the hero it overlaps: each hero's
+ * scarf tail, which flies back inside the cape's cells, and the near shoulder's steel (무당's and 소림's
+ * pauldrons, the plate of 마교's machine arm). The scarf wound at the neck stays in sight beside the clasp,
+ * 마교's short spiky hair stays above the cape's rows, and 마교's forearm and hand stay clear of it.
  */
 export const CAPE_ROWS: readonly string[] = [
   ...Array.from({ length: 16 }, () => EMPTY_ROW),

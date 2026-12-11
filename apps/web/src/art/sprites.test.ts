@@ -24,6 +24,19 @@ const FACTION_SCARF: Readonly<Record<FactionId, readonly string[]>> = {
   magyo: ['#C94650', '#AE3E49', '#6B3642', '#39232F'],
 };
 
+/**
+ * Each hero's neon family as direction §12.2 counts it: the deep step, the neon, the light between them that
+ * §12.2 counts with it (무당's blade, 소림's staff line), and last the white-hot core.
+ */
+const NEON_FAMILY: Readonly<Record<FactionId, readonly string[]>> = {
+  mudang: ['#2B8CE3', '#6FC3FF', '#C3E7FC', '#F4F2EF'],
+  sorim: ['#D26220', '#D07B41', '#FFB938', '#FFF6D8'],
+  magyo: ['#C42A36', '#FF4A5C', '#FFE4E0'],
+};
+
+/** The most cells of its neon family a hero may light (direction §12.2: "그림 하나에 20칸 이하"). */
+const NEON_BUDGET = 20;
+
 /** The C언어 비급서 every hero carries at the belt (direction §12.2): a 3 x 4 block from (9, 24), its C at (10, 25). */
 const BOOK = { x: 9, y: 24, w: 3, h: 4, c: [10, 25], colour: '#E5C28C' } as const;
 
@@ -52,6 +65,19 @@ describe('the heroes', () => {
           expect(keysOf(pal, colour), `${faction} has ${other}'s ${colour}`).toHaveLength(0);
         }
       }
+    }
+  });
+
+  it('keeps its neon within the budget, with one white-hot cell', () => {
+    for (const faction of FACTION_IDS) {
+      const { rows, pal } = HEROES[faction];
+      const family = NEON_FAMILY[faction];
+      const colours = [...rows.join('')].map((key) => pal[key]?.toUpperCase());
+      const lit = colours.filter((colour) => colour !== undefined && family.includes(colour));
+      expect(lit.length, `${faction} neon cells`).toBeLessThanOrEqual(NEON_BUDGET);
+      // The white-hot core is used for the focal's hottest cell only (§12.2).
+      const core = family.at(-1);
+      expect(colours.filter((colour) => colour === core), `${faction} white-hot cells`).toHaveLength(1);
     }
   });
 

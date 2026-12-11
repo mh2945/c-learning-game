@@ -45,7 +45,9 @@ const STEEL = {
  * monocle visor of sky-indigo neon over the near eye, wired to the receiver at the ear; an indigo-violet
  * scarf, its tail behind the near shoulder; a steel pauldron on that shoulder; a cool white 도포 with wide
  * sleeves over an indigo-violet under-skirt; the far hand, in a black gauntlet, holds a drawn light-sword low
- * toward the boss, its blade a 2px line of light past a brass guard. What must read: the light-sword.
+ * toward the boss, its blade a 2px line of light past a brass guard with an ink edge under it, so it reads
+ * on the paper of the shelf and the character screen as well as on the dark stage. What must read: the
+ * light-sword.
  */
 const MUDANG_ROWS: readonly string[] = [
   '........kkkk............',
@@ -71,14 +73,14 @@ const MUDANG_ROWS: readonly string[] = [
   'kiiIkWwwkwwwwwvwDDDk....',
   'kiIkkWwwkwwwwwvkSsk.....',
   'kIk.kWwwkDDDDDDkkg......',
-  'kk..kWwvkTDDDDDk..b.....',
-  '....kWwvkgpBkiik..Ob....',
-  '...kWWwvkgaBkIik...Ob...',
-  '...kWwwvkgBBkIik....ob..',
-  '...kIiiIkgBUkIik.....ob.',
-  '...kkkkkkkkkkIik......ox',
-  '....kWwwvIiiiiik.......O',
-  '....kWwwvIiiiiik........',
+  'kk..kWwvkTDDDDDk..o.....',
+  '....kWwvkgpBkiik..Oo....',
+  '...kWWwvkgaBkIik..kOo...',
+  '...kWwwvkgBBkIik...kOo..',
+  '...kIiiIkgBUkIik....kOo.',
+  '...kkkkkkkkkkIik.....kOx',
+  '....kWwwvIiiiiik......kO',
+  '....kWwwvIiiiiik.......k',
   '....kWwwvIiiiIik........',
   '....kWvvvIIIIIIk........',
   '....kkkkkkkkkkkk........',
@@ -102,9 +104,9 @@ const MUDANG_PAL: Readonly<Record<string, string>> = {
   i: '#625B95', // scarf and under-skirt (쪽빛 보라)
   I: '#413C69', // scarf, shaded
   n: '#312E43', // trousers
-  o: '#6FC3FF', // the visor, the gem, the pauldron's light and the blade's glow (청람 네온)
-  O: '#2B8CE3', // the neon's deep step
-  b: '#C3E7FC', // the blade's core, and the eye seen through the visor
+  o: '#6FC3FF', // the visor, the gem, the pauldron's light and the blade (청람 네온)
+  O: '#2B8CE3', // the neon's deep step: the visor's lower row and the blade's lower edge
+  b: '#C3E7FC', // the eye seen through the visor
   x: '#F4F2EF', // the blade's tip, its hottest cell
   f: '#3B3F4D', // shoes
   F: '#2A2D38', // shoes, shaded
@@ -216,8 +218,8 @@ const MAGYO_ROWS: readonly string[] = [
   '......kjiiSsssssSk......',
   '.....kjjiiiiiiiiIk......',
   '....kttTkiiiiiiIlduk....',
-  '..kjktToDkZldddddZXk....',
-  '.kjikTTODkZldddddZXk....',
+  '..kjktToDkzldddddzXk....',
+  '.kjikTTODkZldddddzXk....',
   '.kiiktTDkZlddddddZXk....',
   'kiiIkDDDkZlddddddZXk....',
   'kIkIkTxTkZlddddddZXk....',
