@@ -114,7 +114,7 @@ const CAPE_PAL: Readonly<Record<string, string>> = {
 };
 
 /** What each cosmetic is called on screen. A cosmetic missing here is shown by its id. */
-export const COSMETIC_NAMES: Record<string, string> = { 'cape-red': '붉은 망토' };
+export const COSMETIC_NAMES: Record<string, string> = { 'cape-red': '붉은 피풍의' };
 
 /** `top` laid over `base`, cell by cell: a filled cell of `top` wins. */
 function overlay(base: readonly string[], top: readonly string[]): string[] {

@@ -108,7 +108,7 @@ export function TitleArt() {
       width={WIDTH}
       height={HEIGHT}
       role="img"
-      aria-label="C를 좌우로 뒤집어 새긴 납 활자 하나와, 그 활자로 종이에 바로 찍어 낸 C 한 글자"
+      aria-label="실로 꿰맨 C언어 비급서 한 권과 붓"
     />
   );
 }

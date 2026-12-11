@@ -37,7 +37,7 @@ export function App() {
   return (
     <div className="app">
       {/* The tab always shows the game's name (index.html has it too; React keeps it in <head>). */}
-      <title>C활자공방</title>
+      <title>C언어 비급서</title>
       {staleTab && (
         <p role="alert" className="app-alert">
           <span aria-hidden="true">■ </span>

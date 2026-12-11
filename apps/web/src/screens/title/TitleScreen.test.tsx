@@ -51,8 +51,17 @@ function captureDownloads(): { blobs: Blob[]; names: string[] } {
 describe('TitleScreen', () => {
   it('names the browser tab after the game', () => {
     renderApp(<App />);
-    expect(document.title).toBe('C활자공방');
-    expect(screen.getByRole('heading', { level: 1, name: 'C활자공방' })).toHaveFocus();
+    expect(document.title).toBe('C언어 비급서');
+    expect(screen.getByRole('heading', { level: 1, name: 'C언어 비급서' })).toHaveFocus();
+  });
+
+  it('shows the manual motto, the explanation and the menu heading', () => {
+    renderApp(<App />);
+    expect(screen.getByText('비급을 한 장씩 넘기며 C를 익힙니다')).toBeInTheDocument();
+    expect(
+      screen.getByText('비급은 읽기만 해서는 몸에 붙지 않습니다. 한 줄씩 직접 써 보아야 초식이 됩니다.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '수련 고르기' })).toBeInTheDocument();
   });
 
   it('draws the title picture as a described image', () => {
@@ -154,15 +163,15 @@ describe('TitleScreen', () => {
 
   it('continues the saved game, showing who and how far', async () => {
     const save = equipTitle(
-      { ...saveFrom(0), player: { ...saveFrom(0).player, titles: ['좀 잡는 식자공'] } },
-      '좀 잡는 식자공',
+      { ...saveFrom(0), player: { ...saveFrom(0).player, titles: ['무성객 격파자'] } },
+      '무성객 격파자',
     );
     const progressed = { ...save, progress: { ...save.progress, completedNodes: ['c01-lesson-a'] } };
     const { user, store } = renderApp(<App />, { save: progressed });
     const resume = screen.getByRole('button', { name: '이어서 하기' });
     expect(resume).toHaveClass('btn--ink');
     expect(within(resume).getByText(TEST_PLAYER)).toBeInTheDocument();
-    expect(within(resume).getByText('좀 잡는 식자공')).toBeInTheDocument();
+    expect(within(resume).getByText('무성객 격파자')).toBeInTheDocument();
     expect(within(resume).getByText('레벨 1')).toBeInTheDocument();
     expect(within(resume).getByText('노드 5개 중 1개 완료')).toBeInTheDocument();
     expect(resume).toHaveAccessibleDescription(/견습생.*레벨 1/);
@@ -182,7 +191,7 @@ describe('TitleScreen', () => {
     expect(screen.getByText(NEVER_EXPORTED)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '세이브 내보내기' }));
-    expect(downloads.names).toEqual(['c-hwalja-gongbang-2026-12-06.json']);
+    expect(downloads.names).toEqual(['c-bigeupseo-2026-12-06.json']);
     const parsed = parseSave(await (downloads.blobs[0] as Blob).text());
     expect(parsed.ok).toBe(true);
     expect(parsed.ok && parsed.save.settings.lastExportAt).toBe(NOW.toISOString());

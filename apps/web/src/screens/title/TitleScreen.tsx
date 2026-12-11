@@ -152,16 +152,15 @@ export function TitleScreen() {
 
       <div className="title-cover__slip slip">
         <h1 ref={headingRef} tabIndex={-1} className="title-cover__name">
-          C활자공방
+          C언어 비급서
         </h1>
-        <p className="title-cover__motto">활자를 짜듯 C를 한 줄씩 익힙니다</p>
+        <p className="title-cover__motto">비급을 한 장씩 넘기며 C를 익힙니다</p>
       </div>
 
       <figure className="title-cover__hero">
         <TitleArt />
         <figcaption className="title-cover__caption">
-          활자는 거꾸로 새겨야 종이에 바로 찍힙니다. 이 공방에서 처음 짜는 활자는 <code>printf</code> 한
-          줄입니다.
+          비급은 읽기만 해서는 몸에 붙지 않습니다. 한 줄씩 직접 써 보아야 초식이 됩니다.
         </figcaption>
       </figure>
 
@@ -176,7 +175,7 @@ export function TitleScreen() {
           </p>
         )}
         <h2 id={menuHeadingId} className="title-menu__heading">
-          작업 고르기
+          수련 고르기
         </h2>
         <ul className="title-menu__list">
           {save !== null && (

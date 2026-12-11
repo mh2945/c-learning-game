@@ -53,7 +53,7 @@ const LUNGE_PX = 60;
 /** With reduced motion the lunge is a short step (design §8). */
 const LUNGE_PX_REDUCED = 16;
 /** The compiling notice over the canvas while a cast runs (design §7). */
-const COMPILING = '조판 중: 코드를 컴파일하고 있습니다';
+const COMPILING = '운기 중: 코드를 컴파일하고 있습니다';
 const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니다.';
 const WRONG = '오답입니다.';
 const NO_COSMETICS: readonly string[] = [];

@@ -26,7 +26,7 @@ if (!parsed.ok) {
     <StrictMode>
       <main className="app">
         <section className="page">
-          <h1>C활자공방</h1>
+          <h1>C언어 비급서</h1>
           <p role="alert">{parsed.error}</p>
         </section>
       </main>

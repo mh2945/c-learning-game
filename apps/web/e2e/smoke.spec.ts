@@ -12,7 +12,7 @@ test('loads with its own fonts and no outside requests', async ({ page, context,
   context.on('request', (request) => urls.push(request.url()));
 
   await page.goto('/');
-  await expect(page).toHaveTitle('C활자공방');
+  await expect(page).toHaveTitle('C언어 비급서');
 
   // Nothing on this page is set in Galmuri11 yet, so load the face explicitly.
   const galmuri11 = await page.evaluate(async () => {

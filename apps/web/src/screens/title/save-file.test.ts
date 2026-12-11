@@ -4,8 +4,8 @@ import { daysSince, exportFileName, formatSavedAt, readImportFile } from './save
 
 describe('exportFileName', () => {
   it('names the file after the local date, in ASCII', () => {
-    expect(exportFileName(new Date(2026, 11, 6, 23, 59))).toBe('c-hwalja-gongbang-2026-12-06.json');
-    expect(exportFileName(new Date(2027, 0, 2, 0, 0))).toBe('c-hwalja-gongbang-2027-01-02.json');
+    expect(exportFileName(new Date(2026, 11, 6, 23, 59))).toBe('c-bigeupseo-2026-12-06.json');
+    expect(exportFileName(new Date(2027, 0, 2, 0, 0))).toBe('c-bigeupseo-2027-01-02.json');
   });
 });
 

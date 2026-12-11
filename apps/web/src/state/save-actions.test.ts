@@ -43,15 +43,15 @@ describe('setReducedMotion', () => {
 
 describe('equipTitle', () => {
   it('equips an owned title and can take it off again', () => {
-    const save = frozenSave(['좀 잡는 식자공']);
-    const equipped = equipTitle(save, '좀 잡는 식자공');
-    expect(equipped.player.equippedTitle).toBe('좀 잡는 식자공');
+    const save = frozenSave(['무성객 격파자']);
+    const equipped = equipTitle(save, '무성객 격파자');
+    expect(equipped.player.equippedTitle).toBe('무성객 격파자');
     expect(save.player.equippedTitle).toBeNull();
     expect(equipTitle(equipped, null).player.equippedTitle).toBeNull();
   });
 
   it('returns the input itself for a title the player does not own', () => {
-    const save = frozenSave(['좀 잡는 식자공']);
+    const save = frozenSave(['무성객 격파자']);
     expect(equipTitle(save, '없는 칭호')).toBe(save);
   });
 });

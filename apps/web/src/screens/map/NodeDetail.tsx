@@ -59,7 +59,7 @@ export function NodeDetail({ node, status, bundle, save }: NodeDetailProps) {
           )}
           {preview !== null && (
             <figure className="map-detail__preview">
-              <figcaption>찍어 내야 할 결과</figcaption>
+              <figcaption>출력해야 할 결과</figcaption>
               <pre className="plate">{preview}</pre>
             </figure>
           )}

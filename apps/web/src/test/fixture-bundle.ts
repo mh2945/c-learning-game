@@ -124,7 +124,7 @@ export function makeTestBundle(): ContentBundle {
             setSize: 4,
           },
           { id: 'c01-mission-a', kind: 'mission', title: '첫 미션', requires: ['c01-quiz-a'], missionId: 'c01-m-a' },
-          { id: 'c01-boss-node', kind: 'boss', title: '글자좀 토벌', requires: ['c01-mission-a'], bossId: 'c01-boss' },
+          { id: 'c01-boss-node', kind: 'boss', title: '무성객 토벌', requires: ['c01-mission-a'], bossId: 'c01-boss' },
         ],
       },
       {
@@ -159,12 +159,12 @@ export function makeTestBundle(): ContentBundle {
     bosses: {
       'c01-boss': {
         id: 'c01-boss',
-        name: '글자좀',
+        name: '무성객',
         hp: 60,
         attack: 50,
         templateIds: ['c01-q-mcq', 'c01-q-predict', 'c01-q-fill', 'c01-q-bug'],
         finisherMissionId: 'c01-m-boss',
-        reward: { title: '좀 잡는 식자공', cosmetic: 'cape-red', titleAliases: [] },
+        reward: { title: '무성객 격파자', cosmetic: 'cape-red', titleAliases: [] },
       },
     },
   };
