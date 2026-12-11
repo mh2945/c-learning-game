@@ -50,6 +50,9 @@ async function newGame(page: Page): Promise<void> {
   await dialog.getByRole('textbox', { name: '이름' }).fill('견습생');
   await dialog.getByRole('radio', { name: '무당', exact: true }).click();
   await dialog.getByRole('button', { name: '시작하기', exact: true }).click();
+  // A new game opens the first chapter's prologue; skipping it goes to the map.
+  await expect(screenTitle(page)).toHaveText(bundle.chapters[0]?.prologue?.title ?? '지도');
+  if (bundle.chapters[0]?.prologue !== undefined) await page.getByRole('button', { name: '건너뛰기', exact: true }).click();
   await expect(screenTitle(page)).toHaveText('지도');
 }
 

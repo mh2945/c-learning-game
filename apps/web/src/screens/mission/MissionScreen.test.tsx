@@ -6,6 +6,7 @@ import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, compileFailure, compileTimedOut, okResponse, runResult } from '../../test/fake-runner.ts';
+import { makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
@@ -155,6 +156,26 @@ describe('MissionScreen', () => {
 
     await user.click(next);
     expect(store.getState().screen).toStrictEqual({ name: 'battle', nodeId: 'c01-boss-node' });
+  });
+
+  it("opens the next chapter's prologue first when the next node starts a chapter not seen yet", async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const save = saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-boss-node'], { seenPrologues: ['c01'] });
+    const { user, store } = renderApp(<App />, { screen: MISSION, save, runner, bundle: makeBundleWithPrologues() });
+    await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+    const openNode = vi.spyOn(store, 'openNode');
+
+    await user.click(button(SUBMIT));
+    await user.click(await screen.findByRole('button', { name: '다음: 변수' }));
+    expect(openNode).toHaveBeenCalledWith('c02-lesson-a');
+    expect(store.getState().screen).toStrictEqual({
+      name: 'prologue',
+      chapterId: 'c02',
+      next: 'c02-lesson-a',
+      replay: false,
+    });
+    expect(screen.getByRole('heading', { level: 1, name: '둘째 장의 서막' })).toBeInTheDocument();
   });
 
   it('hides the next button when nothing is open', async () => {

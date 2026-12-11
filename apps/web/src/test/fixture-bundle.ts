@@ -1,4 +1,4 @@
-import type { ContentBundle, Mission, QuizTemplate } from '@clg/core';
+import type { ContentBundle, Mission, Prologue, QuizTemplate } from '@clg/core';
 
 const HELLO = '#include <stdio.h>\nint main(void) {\n  printf("hello\\n");\n  return 0;\n}';
 
@@ -167,5 +167,62 @@ export function makeTestBundle(): ContentBundle {
         reward: { title: '무성객 격파자', cosmetic: 'cape-red', titleAliases: [] },
       },
     },
+  };
+}
+
+/** A scene that holds code: it must show exactly as written, backslash and angle brackets included. */
+export const CODE_SCENE = '첫 초식은 <stdio.h>를 들이고 printf("%d\\n")로 수를 찍습니다.';
+
+/**
+ * Chapter 1's prologue: shared scenes around one spoken scene for each faction, a shared narration that
+ * holds code, and a shared spoken scene last. Its history cites three sites.
+ */
+function chapterOnePrologue(): Prologue {
+  return {
+    title: '첫 장의 서막',
+    scenes: [
+      { for: 'shared', text: '강호에 C 검법이 전해집니다.' },
+      { for: 'mudang', speaker: '청운 검선', text: '왔는가. 첫 초식은 인사일세.' },
+      { for: 'sorim', speaker: '혜각 대사', text: '어서 오시오. 첫 초식은 인사요.' },
+      { for: 'magyo', speaker: '흑염 장로', text: '왔느냐. 첫 초식은 인사다.' },
+      { for: 'shared', text: CODE_SCENE },
+      { for: 'shared', speaker: '무성객', text: '그 인사, 내가 삼켜 주마.' },
+    ],
+    history: [
+      {
+        year: 1972,
+        fact: '1972년, 새 언어가 C 언어라는 이름을 얻었습니다.',
+        source: 'https://en.wikipedia.org/wiki/C_(programming_language)',
+      },
+      {
+        year: 1974,
+        fact: '1974년, 벨 연구소 메모에 hello, world 예제가 실렸습니다.',
+        source: 'https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html',
+      },
+      {
+        year: 1978,
+        fact: '1978년, C 언어를 소개하는 책이 나왔습니다.',
+        source: 'https://en.cppreference.com/w/c/language/history',
+      },
+    ],
+  };
+}
+
+/** `makeTestBundle()` with a prologue on each chapter. Every call returns a new object. */
+export function makeBundleWithPrologues(): ContentBundle {
+  const bundle = makeTestBundle();
+  const [first, second] = bundle.chapters;
+  if (first === undefined || second === undefined) throw new Error('the test bundle has two chapters');
+  const chapterTwoPrologue: Prologue = {
+    title: '둘째 장의 서막',
+    scenes: [{ for: 'shared', text: '변수라는 그릇을 배웁니다.' }],
+    history: [{ year: 1978, fact: '1978년, 변수 선언이 책에 실렸습니다.', source: 'https://en.cppreference.com/w/c/language/history' }],
+  };
+  return {
+    ...bundle,
+    chapters: [
+      { ...first, prologue: chapterOnePrologue() },
+      { ...second, prologue: chapterTwoPrologue },
+    ],
   };
 }

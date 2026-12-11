@@ -28,7 +28,10 @@ function progressText(chapter: Chapter, statuses: ReadonlyMap<NodeId, NodeStatus
   return `노드 ${chapter.nodes.length}개 중 ${done}개 완료`;
 }
 
-/** The open chapter: its heading, the node graph and the mastery of each of its concepts. */
+/**
+ * The open chapter: its heading (with a way to read its prologue again, when it has one), the node
+ * graph and the mastery of each of its concepts.
+ */
 function ChapterPage({
   chapter,
   statuses,
@@ -48,6 +51,7 @@ function ChapterPage({
   allDone: boolean;
   focusOnMount: boolean;
 }) {
+  const store = useGameStore();
   const headingId = useId();
   const masteryId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -64,6 +68,15 @@ function ChapterPage({
           {chapterName(chapter)}
         </h2>
         <p className="map-chapter__progress">{progressText(chapter, statuses)}</p>
+        {chapter.prologue !== undefined && (
+          <button
+            type="button"
+            className="btn map-chapter__prologue"
+            onClick={() => store.openPrologue(chapter.id, 'map', true)}
+          >
+            서막 다시 보기
+          </button>
+        )}
       </header>
       {allDone && (
         <p className="map-chapter__complete">

@@ -1,3 +1,4 @@
+import { prologueScenes } from '@clg/core';
 import { expect, test, type Page } from '@playwright/test';
 import {
   COMPILER_TIMEOUT_MS,
@@ -98,11 +99,28 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await page.getByRole('button', { name: '새로 시작하기', exact: true }).click();
   });
 
-  await test.step('names the player and lands on the map', async () => {
+  await test.step("names the player, reads into chapter 1's prologue, skips it and lands on the map", async () => {
     const dialog = page.getByRole('dialog', { name: '이름 정하기' });
     await dialog.getByRole('textbox', { name: '이름' }).fill('견습생');
     await dialog.getByRole('radio', { name: '무당', exact: true }).click();
     await dialog.getByRole('button', { name: '시작하기', exact: true }).click();
+
+    const first = bundle.chapters[0];
+    if (first?.prologue === undefined) throw new Error('the first chapter has no prologue');
+    const scenes = prologueScenes(first.prologue, 'mudang');
+    await expect(screenTitle(page)).toHaveText(first.prologue.title);
+    const next = page.getByRole('button', { name: '다음', exact: true });
+    await expect(next).toBeFocused();
+    // Two scenes on with 다음, each shown in its turn, then the rest skipped.
+    const sceneText = page.locator('.prologue [aria-live="polite"]');
+    const [shown, ...rest] = scenes.slice(0, 3);
+    if (shown === undefined || rest.length < 2) throw new Error('the first prologue has fewer than three scenes');
+    await expect(sceneText).toContainText(shown.text);
+    for (const scene of rest) {
+      await next.click();
+      await expect(sceneText).toContainText(scene.text);
+    }
+    await page.getByRole('button', { name: '건너뛰기', exact: true }).click();
     await expect(screenTitle(page)).toHaveText('지도');
     await expect(mapNodeButton(page, bundle, 'c01-lesson-first-program')).toHaveAccessibleDescription('다음');
   });
@@ -263,6 +281,18 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     });
     if (bundle.chapters.length > 1) await fold.click();
     await expect(mapNodeButton(page, bundle, 'c01-boss-node')).toHaveAccessibleName(/, 완료$/);
+  });
+
+  await test.step("opens chapter 2's prologue before its first node", async () => {
+    const second = [...bundle.chapters].sort((a, b) => a.order - b.order)[1];
+    const firstNode = second?.nodes[0];
+    if (second?.prologue === undefined || firstNode === undefined) throw new Error('chapter 2 has no prologue or no node');
+    await page.getByRole('button', { name: new RegExp(`^${second.order}장 ${escapeRegExp(second.title)} `) }).click();
+    await mapNodeButton(page, bundle, firstNode.id).click();
+    await page.getByRole('complementary', { name: '노드 상세' }).getByRole('button', { name: '시작하기', exact: true }).click();
+    await expect(screenTitle(page)).toHaveText(second.prologue.title);
+    await page.getByRole('button', { name: '건너뛰기', exact: true }).click();
+    await expect(screenTitle(page)).toHaveText(firstNode.title);
   });
 
   await test.step('reviews the next day and keeps the streak going', async () => {
