@@ -139,78 +139,85 @@ export function heroSprite(cosmetics: readonly string[]): { rows: string[]; pal:
 }
 
 /**
- * 글자좀, the chapter 1 boss: a silverfish with a body of paper that eats printed letters, rearing up
- * and facing left at the hero, 40 x 38. Its body is overlapping paper plates from the tail (bottom right) to
- * the head (top left), each with a dark fold on its tail side, bitten notches and a few ink strokes of the
- * letters it ate; two antennae sweep back, three bristles trail from the tail, six legs reach the floor.
- * A seal-red eye with a white glint and dark-red jaws. Lit from the top left. Drawn for this game.
+ * 먹물 도깨비, the chapter 1 boss: a dokkaebi made of spilled ink, facing left at the hero, 40 x 38. A big
+ * round head with two bone horns curving forward, heavy brows over two round seal-red eyes with a glint, a
+ * bulb nose and a wide grin of fangs and tusks; a splash of wet ink for a mane, sweeping up and back. One arm
+ * reaches at the hero with three bone claws; the other holds a brass-studded 도깨비 방망이 up behind the head.
+ * A 한지 wrap round the hips, tied with a seal-red cord and inked with a few strokes; short legs in a puddle
+ * of its own ink. The ink has a violet sheen so it reads on the dark stage. Lit from the top left. Drawn for
+ * this game.
  */
-const GEULJAJOM_ROWS: readonly string[] = [
-  '.........aaaaa..........................',
-  '.....aaaa.....aaaa......................',
-  '....a.............aa....................',
-  '....a........aaa....a...................',
-  '...a.....aaaa...aa...aa.................',
-  '....a....a........aa...a................',
-  '....a.kka...........aa..................',
-  '....kawwakk...........a.................',
-  '...kwwwwwwwk...........a................',
-  '..kkWewwwwwwk..........a................',
-  '..kkEewwwwwwkk..........a...............',
-  '.kwwwwwwwwwwSpk.........................',
-  '.kwwwwwwwvwSSppk........................',
-  '..mwwwwwwwwSwpppk.......................',
-  '.mkmwwwwwwSSpppppk......................',
-  'k..msssssSSpvppppkk.....................',
-  '.km.kpSSSpppppppSddk....................',
-  '....kpppppppppppSddk....................',
-  '.....kpppppgggpkkdddk...................',
-  '.....kpppppppgSSvddSpk..................',
-  '......kssssssgSddddSppk.................',
-  '.......kdSSSSSdddddSpppk................',
-  '.......kdddddddgdddSvpSwk...............',
-  '........kddddddgddSpppSwdk..............',
-  '.........ksssssgggSpppSkddkk............',
-  '..........kssSSSSppgggSdvSSpk..........a',
-  '...........kpppppppgpgSdddSppkk.......a.',
-  '...........akssssssgggddgdSppSwk......a.',
-  '..........a..kssssSSSddgdgSppSwdkkk..a..',
-  '.........a....kaSSSdddddgSpgpgddSwpka...',
-  '........a.....a.ksssssssSppgggddSppSak..',
-  '.......a.....a...kksssSSppppSSddSppSdSaa',
-  '.......a....a.....akkksssssSSdddSppSdSk.',
-  '.......a....a....a....kkssSssssSpppddSk.',
-  '.......a....a....a.....akkkksskssSkska..',
-  '......a....a.....a.....a....ak.kka.k..a.',
-  '......a....a....a.....a.....a.....a....a',
-  '......a....a....a.....a.....a.....a.....',
+const MEOKMUL_DOKKAEBI_ROWS: readonly string[] = [
+  '....kkk..........kkk...............kk...',
+  '.....kwkk........kwk..k..........kkllkk.',
+  '.....kwwwk..k...kwk..kJk....k....kloolg.',
+  '......kwbwk.kk..kwwkkJiJ..kkk...klogoOkG',
+  '......kwBBk.kkkkkwBkJjik.kJJ....klooGOk.',
+  '......kwBBwkjjjjkkkkkkjJkJik....kloooOk.',
+  '.......kkkkkiiiiiiijjjkkJjik....klooogk.',
+  '......kJjiiiiiiiiiiiiijjkjjJkkkkkloooOG.',
+  '....kkkkkkkiikkkkkkiiiiijkjjJJJJklgooOk.',
+  '....kEEeEEkkiEEeEEiiiiiiIkjiiik.kloGoOk.',
+  '....kEWWeEkikEeWeEkiiiiiIjkiik.kloooOk..',
+  '....EeeeeeEikEeekEkiiiiIIIkiik.klooogk..',
+  '....kEeekEkiiEEeEEiiiIIIIIkiiJkkloooOG..',
+  '....kEEeEEkiikkEkkiIIIIIIIkiiiJklooOk...',
+  '....kkkEkkjjjiiiiIIIIIIIIIkiikkklooOk...',
+  '....kjiiikiiIkiiIIIIIkIIIIkik..kloOk....',
+  '.....kjiiikkkiIIIIIIkIIIIkiiJk.kloOk....',
+  '.....kkkkkkkkkkkkkkkIIIIIkiiiJkkloOk....',
+  '.....wwwmwmmwwmwmwkIIIIIkkkkkkkloOk.....',
+  '.....b.bkmmmmbmmmbIIIIkkkkkkk.kloOk.....',
+  '.........kkmmmmmmkIkkkjkkkjjjkkloOk.....',
+  '.......kkkkkkkkkkkkiiiijjjkiijjkOk......',
+  '....kkkjijjjkiiiiiiiiiiiiijkiiIjkk......',
+  'wbBkjjJJiiiIkiiiiiiiiiiiiiijkIIIkk......',
+  '..kjiiiiIIIIkiiiiiiiiiiiiiIIkIIIk.......',
+  'wbBjiiIIkkkkkiiiiiiiiiiIIIIIjkkkk.......',
+  '..kjIIkkkkkkkkkkkkkkkkkkkkkkk...........',
+  'wbBkkk...kEEEEEEEEEEEEEEEEEEk...........',
+  '.........kwbssbbbsbbbbssbBEBk...........',
+  '.........kwBsbbbBssBBBBsBBBEk...........',
+  '.........kkkwBBBkkkkkwBBBBEkk...........',
+  '..........kjkkkkkkkkkkkkkk..............',
+  '..........kjiIIk....kjiiIk..............',
+  '.........kjJIIIk....kJiiIjk.............',
+  '.......kkjIIIIIk....kjIIIIjkk...........',
+  '......kkkkkkkkkkkkkkkkkkkkkkkkkkk.......',
+  '....kkkkjJJJJjjjjjjjjjjjjjjjjjjkkkk.....',
+  '........kkkkkkkkkkkkkkkkkkkkkkk.........',
 ];
 
-/** 글자좀's colours: paper and its folds from the 한지 tokens, ink strokes, a seal-red eye and jaws. */
-const GEULJAJOM_PAL: Readonly<Record<string, string>> = {
+/** 먹물 도깨비's colours: violet-sheened ink, bone and 한지 from the paper tokens, seal-red eyes, wood and brass. */
+const MEOKMUL_DOKKAEBI_PAL: Readonly<Record<string, string>> = {
   k: '#1F2430', // outline (먹)
-  W: '#FFFFFF', // the glint in the eye
-  w: '#F6F0E2', // paper, lit (한지 밝은 면)
-  p: '#EDE6D4', // paper (한지)
-  d: '#DCD2BA', // paper, shaded
-  s: '#B8AE95', // the underside
-  S: '#8F8672', // folds between the plates
-  g: '#4F5463', // ink strokes of eaten letters
-  v: '#A3A9B8', // silver scales (lead)
-  e: '#FF7A6B', // eye (밝은 인주)
-  E: '#A82A20', // eye, shaded (인주)
-  m: '#74201A', // jaws
-  a: '#9A9078', // antennae, bristles and legs
+  I: '#2B2442', // ink, shaded
+  i: '#3D3460', // ink
+  j: '#6A5CA6', // ink, lit edge
+  J: '#B7ABEE', // wet gloss on the ink
+  w: '#F6F0E2', // horns, teeth, claws and the wrap, lit (한지 밝은 면)
+  b: '#DCD2BA', // horns, teeth, claws and the wrap
+  B: '#A89E86', // horns, teeth, claws and the wrap, shaded
+  s: '#4F5463', // ink strokes on the wrap
+  e: '#FF7A6B', // eyes (밝은 인주)
+  E: '#A82A20', // eye rims and the wrap's cord (인주)
+  W: '#FFFFFF', // the glint in the eyes
+  m: '#74201A', // mouth
+  l: '#B98C5C', // club, lit
+  o: '#8A6340', // club (wood)
+  O: '#5E4229', // club, shaded
+  g: '#E7B743', // brass studs (금박)
+  G: '#B08A43', // brass studs, shaded (놋쇠)
 };
 
 /** Each boss's drawing, by boss id. */
 export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
-  'c01-boss': { rows: GEULJAJOM_ROWS, pal: GEULJAJOM_PAL },
+  'c01-boss': { rows: MEOKMUL_DOKKAEBI_ROWS, pal: MEOKMUL_DOKKAEBI_PAL },
 };
 
-/** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 글자좀. */
+/** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 먹물 도깨비. */
 export function bossSprite(id: BossId): { rows: string[]; pal: Record<string, string> } {
   const sprite = Object.hasOwn(BOSS_SPRITES, id) ? BOSS_SPRITES[id] : undefined;
-  const { rows, pal } = sprite ?? { rows: GEULJAJOM_ROWS, pal: GEULJAJOM_PAL };
+  const { rows, pal } = sprite ?? { rows: MEOKMUL_DOKKAEBI_ROWS, pal: MEOKMUL_DOKKAEBI_PAL };
   return { rows: [...rows], pal: { ...pal } };
 }
