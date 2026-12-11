@@ -1,11 +1,69 @@
 import { FACTION_IDS, type BossId, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { actorFromSprite } from '../fx/actor.ts';
+import * as C01 from './bosses/c01.ts';
+import * as C02 from './bosses/c02.ts';
+import * as C03 from './bosses/c03.ts';
+import * as C04 from './bosses/c04.ts';
+import * as C05 from './bosses/c05.ts';
+import * as C06 from './bosses/c06.ts';
 import { HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite } from './sprites.ts';
 
 /** A boss that has no drawing of its own yet. */
 const UNDRAWN = 'c07-boss' as BossId;
+
+/** Each chapter's boss, a fighter of 혼돈문, drawn in its own module. */
+const BOSS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
+
+type BossKey = keyof typeof BOSS_MODULES;
+
+/** The six chapters' bosses. */
+const BOSS_IDS = Object.keys(BOSS_MODULES) as BossKey[];
+
+/** 혼돈문's verdigris neon (direction §11.1): the light in every boss's knot. */
+const KNOT_NEON = '#41E0A8';
+
+/** The verdigris cloth of 혼돈문's knot, lit, plain and shaded (녹청, direction §2 and §12.3). */
+const KNOT_CLOTH = ['#3E8C6E', '#256A52', '#18473A'];
+
+/**
+ * Each boss's waist: the rows of its sash or belt with two to spare either way, where 혼돈문's knot is tied.
+ * A band, not a cell, so a redraw may move the knot a row or two.
+ */
+const WAIST_ROWS: Readonly<Record<BossKey, readonly [number, number]>> = {
+  'c01-boss': [21, 26], // the verdigris sash, rows 23-24
+  'c02-boss': [20, 25], // the verdigris sash, rows 22-23
+  'c03-boss': [21, 27], // the belt of cables, rows 23-25
+  'c04-boss': [16, 21], // the verdigris sash, rows 18-19
+  'c05-boss': [19, 24], // the ink belt, rows 21-22
+  'c06-boss': [22, 27], // the verdigris sash, rows 24-25
+};
+
+/**
+ * The knot lights at the waist, as [x, y]: each a `KNOT_NEON` cell within `waist` whose four neighbours are all
+ * the knot's verdigris cloth, a light tied inside the knot. The bosses' other verdigris lights (a blade's
+ * edge, shards, abacus beads, a hat's rim, a drop, a ring's studs, a lining's line) are never wrapped so.
+ */
+function knotsAtWaist(
+  rows: readonly string[],
+  pal: Readonly<Record<string, string>>,
+  [top, bottom]: readonly [number, number],
+): [number, number][] {
+  const colour = (x: number, y: number): string | undefined => {
+    const key = rows[y]?.[x];
+    return key === undefined || key === '.' ? undefined : pal[key]?.toUpperCase();
+  };
+  const knots: [number, number][] = [];
+  for (let y = top; y <= bottom; y++) {
+    for (let x = 0; x < (rows[y]?.length ?? 0); x++) {
+      if (colour(x, y) !== KNOT_NEON) continue;
+      const around = [colour(x - 1, y), colour(x + 1, y), colour(x, y - 1), colour(x, y + 1)];
+      if (around.every((c) => c !== undefined && KNOT_CLOTH.includes(c))) knots.push([x, y]);
+    }
+  }
+  return knots;
+}
 
 /** How many cells of a drawing are filled. */
 const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
@@ -156,18 +214,14 @@ describe('heroSprite', () => {
 });
 
 describe('bossSprite', () => {
-  it("draws the first chapter's boss with its own drawing", () => {
-    const own = BOSS_SPRITES['c01-boss'];
-    expect(own).toBeDefined();
-    expect(bossSprite('c01-boss')).toEqual(own);
-  });
-
-  it("draws every chapter's boss with its own drawing", () => {
-    const ids = ['c01-boss', 'c02-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c06-boss'] as const;
-    const drawn = ids.map((id) => {
+  it("draws every chapter's boss in its own module", () => {
+    const drawn = BOSS_IDS.map((id) => {
+      const own = BOSS_MODULES[id];
       const sprite = bossSprite(id);
+      // BOSS_SPRITES gathers the chapter's module.
+      expect(sprite).toEqual({ rows: own.ROWS, pal: own.PAL });
       expect(sprite).toEqual(BOSS_SPRITES[id]);
-      // 40 x 38 like 먹물 도깨비, so the stage places every boss alike.
+      // 40 x 38, so the stage places every boss alike.
       expect(sprite.rows).toHaveLength(38);
       for (const row of sprite.rows) expect(row).toHaveLength(40);
       // Every key has a colour: the stage can use the drawing.
@@ -180,13 +234,60 @@ describe('bossSprite', () => {
     });
   });
 
-  it('draws a boss with no drawing of its own (a later chapter) with the default drawing (R11b)', () => {
+  it("draws a boss with no drawing of its own (a later chapter) as the first chapter's boss (R11b)", () => {
     const fallback = bossSprite(UNDRAWN);
-    expect(fallback).toEqual(BOSS_SPRITES['c01-boss']);
+    expect(fallback).toEqual({ rows: C01.ROWS, pal: C01.PAL });
     // A name on Object.prototype is not a drawing either.
     expect(bossSprite('constructor')).toEqual(fallback);
     // It is a drawing the stage can use.
     expect(() => actorFromSprite(fallback.rows, fallback.pal)).not.toThrow();
+  });
+
+  it('keeps the face in the upper two thirds', () => {
+    // A composition rule: the face and the weapon stay in the upper two thirds, where the eye goes first. (The casting plate no
+    // longer covers the boss; it hangs above the head line, see the golden path.) The eyes are key `e` (ruling R5).
+    for (const id of BOSS_IDS) {
+      const eyes = bossSprite(id).rows.findIndex((row) => row.includes('e'));
+      expect(eyes, id).toBeGreaterThanOrEqual(0);
+      expect(eyes, id).toBeLessThan(25);
+    }
+  });
+
+  it('marks every boss with the glowing 혼돈문 knot', () => {
+    for (const id of BOSS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const glow = keysOf(pal, KNOT_NEON);
+      expect(glow, id).not.toHaveLength(0);
+      // The light is drawn, not only listed.
+      for (const key of glow) expect(rows.join(''), `${id} ${key}`).toContain(key);
+    }
+  });
+
+  it("ties each boss's glowing knot at its waist", () => {
+    for (const id of BOSS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const knots = knotsAtWaist(rows, pal, WAIST_ROWS[id]);
+      expect(knots, id).not.toHaveLength(0);
+      // With the knot's light cut out (cloth in its place), no knot is found, though the boss's other
+      // verdigris lights are still drawn: the check guards the knot itself.
+      const cloth = keysOf(pal, '#256A52')[0] ?? '.';
+      const cut = rows.map((row, y) =>
+        [...row].map((cell, x) => (knots.some(([kx, ky]) => kx === x && ky === y) ? cloth : cell)).join(''),
+      );
+      expect(knotsAtWaist(cut, pal, WAIST_ROWS[id]), `${id} without its knot`).toHaveLength(0);
+    }
+  });
+
+  it("keeps the heroes' neons off the bosses, but for 쌍갈래 검마's seal-neon sword", () => {
+    for (const id of BOSS_IDS) {
+      const { pal } = bossSprite(id);
+      for (const faction of FACTION_IDS) {
+        for (const colour of FACTION_NEON[faction]) {
+          const allowed = id === 'c05-boss' && faction === 'magyo' && colour === '#FF4A5C';
+          if (!allowed) expect(keysOf(pal, colour), `${id} has ${faction}'s ${colour}`).toHaveLength(0);
+        }
+      }
+    }
   });
 
   it('hands out copies, so a caller cannot change the drawing', () => {

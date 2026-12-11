@@ -19,6 +19,9 @@ const SAVE_KEY = 'clg:save';
 /** 50 (quiz) + 35 (mission, clean) + 50 + 35 + 100 (boss). */
 const CHAPTER_ONE_XP = 270;
 const MAX_TURNS = 20;
+/** The stage is 180 rows tall; the tallest boss's head is at row 112 of them (STAGE_LAYOUT's ground 150 - 38). */
+const STAGE_HEIGHT = 180;
+const HEAD_ROW = 112;
 
 /** The level-up dialog for `level`: checked, then closed with 계속하기. */
 async function continueAfterLevelUp(page: Page, level: number): Promise<void> {
@@ -200,7 +203,8 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       if (await finisher.isEnabled()) {
         await finisher.click();
         // While casting, the two HUD plates must stay apart on the narrowed stage, even at the narrowest
-        // two-column width (1024px), and from 1024px up the boss plate sits in the stage's bottom corner.
+        // two-column width (1024px), and the boss plate must not cover the boss: its bottom edge stays above
+        // the boss's head line.
         const original = page.viewportSize();
         if (original === null) throw new Error('the page has no viewport size');
         for (const size of [
@@ -221,13 +225,15 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
             apart,
             `the HUD plates overlap at ${size.width}x${size.height}: ${JSON.stringify({ heroBox, bossBox })}`,
           ).toBe(true);
-          const screenBox = await page.locator('.battle-stage__screen').boundingBox();
-          if (screenBox === null) throw new Error('the stage screen has no box');
-          const gap = screenBox.y + screenBox.height - (bossBox.y + bossBox.height);
+          // The boss stands from row HEAD_ROW of the 180-row canvas down (its tallest sprite, STAGE_LAYOUT's
+          // ground at 150 minus 38), so the boss plate's bottom edge must be above that line on the screen.
+          const canvasBox = await page.locator('.battle-stage__canvas').boundingBox();
+          if (canvasBox === null) throw new Error('the stage canvas has no box');
+          const headLine = canvasBox.y + (canvasBox.height * HEAD_ROW) / STAGE_HEIGHT;
           expect(
-            Math.abs(gap),
-            `the boss plate is not at the stage's bottom at ${size.width}x${size.height}: ${JSON.stringify({ screenBox, bossBox })}`,
-          ).toBeLessThanOrEqual(4);
+            bossBox.y + bossBox.height,
+            `the boss plate covers the boss at ${size.width}x${size.height}: ${JSON.stringify({ canvasBox, bossBox, headLine })}`,
+          ).toBeLessThanOrEqual(headLine);
         }
         await page.setViewportSize(original);
         await solveMission(page, bundle, boss.finisherMissionId, '시전하기');

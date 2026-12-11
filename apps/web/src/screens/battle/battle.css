@@ -37,7 +37,10 @@
   .battle[data-phase='casting'] {
     grid-template-columns: minmax(372px, 1fr) minmax(0, 820px);
   }
-  /* The HUD plates move closer to the corners, so they keep a gap over the small stage. */
+  /* The HUD plates move closer to the corners, so they keep a gap over the small stage. They must also
+     clear the boss, whose head is at row 112 of the 180 (STAGE_LAYOUT): the boss's plate hangs at the
+     top right just under the hero's (70px tall: its name, its health and its focus), one row instead
+     of two, so its bottom edge stays above that line even at the narrowest two-column width. */
   .battle[data-phase='casting'] .battle-hud {
     top: var(--s-1);
   }
@@ -45,9 +48,11 @@
     left: var(--s-1);
   }
   .battle[data-phase='casting'] .battle-hud--boss {
-    top: auto;
+    top: calc(var(--s-1) + 70px + var(--s-1));
     right: var(--s-1);
-    bottom: var(--s-1);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--s-2);
   }
 }
 
