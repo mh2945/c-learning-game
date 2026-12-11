@@ -1,5 +1,6 @@
 import type { MapNode, NodeId } from '@clg/core';
-import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { KIND_NAMES, STATUS_NAMES, type NodeStatus } from '../../state/selectors.ts';
 import { layoutChapter, neighbor, type ArrowKey } from './layout.ts';
 
@@ -83,6 +84,18 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
   const buttons = useRef(new Map<NodeId, HTMLButtonElement>());
   const hintId = useId();
   const nextMarkId = useId();
+  const reducedMotion = useReducedMotion();
+
+  // Keep the chosen node in view as the selection changes (the first choice included); a change of the
+  // motion setting alone does not scroll. jsdom has no scrollIntoView.
+  const scrollToChosen = useEffectEvent((nodeId: NodeId) => {
+    const button = buttons.current.get(nodeId);
+    if (typeof button?.scrollIntoView !== 'function') return;
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+  useEffect(() => {
+    scrollToChosen(selectedId);
+  }, [selectedId]);
 
   const cols = Math.max(0, ...cells.map((c) => c.col)) + 1;
   const rows = Math.max(0, ...cells.map((c) => c.row)) + 1;

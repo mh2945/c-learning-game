@@ -1,6 +1,6 @@
 import { fixedClock, newSave, type SaveData } from '@clg/core';
 import { act, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
@@ -212,5 +212,44 @@ describe('WorldMapScreen', () => {
     expect(screen.getByText(ALL_CHAPTERS_DONE)).toBeInTheDocument();
     expect(screen.queryByText(LOCKED_CHAPTER)).toBeNull();
     expect(screen.queryByText('다음')).toBeNull();
+  });
+
+  describe('scrolls the chosen node into view', () => {
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    afterEach(() => {
+      if (original === undefined) delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      else Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+    });
+
+    function stubScroll() {
+      const calls: { element: Element; options: unknown }[] = [];
+      Object.defineProperty(Element.prototype, 'scrollIntoView', {
+        configurable: true,
+        writable: true,
+        value: vi.fn(function (this: Element, options?: unknown) {
+          calls.push({ element: this, options });
+        }),
+      });
+      return calls;
+    }
+
+    it('on open and on each new choice, smoothly', async () => {
+      const calls = stubScroll();
+      const { user } = renderMap(saveWith(['c01-lesson-a']));
+      const options = { block: 'nearest', inline: 'nearest', behavior: 'smooth' };
+      expect(calls).toEqual([{ element: node('출력 퀴즈, 퀴즈, 열림'), options }]);
+
+      await user.click(node('첫 출력, 레슨, 완료'));
+      expect(calls).toHaveLength(2);
+      expect(calls[1]).toEqual({ element: node('첫 출력, 레슨, 완료'), options });
+    });
+
+    it('without animation when motion is reduced', () => {
+      const calls = stubScroll();
+      const save = saveWith(['c01-lesson-a']);
+      renderMap({ ...save, settings: { ...save.settings, reducedMotion: 'on' } });
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.options).toEqual({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+    });
   });
 });
