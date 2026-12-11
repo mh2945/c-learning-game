@@ -319,6 +319,34 @@ describe('creditStudyDay', () => {
     const b = applyQuizResult(a, ctx, 'c01-quiz-1', items(ids5, all)).save;
     expect(b.review.streak.count).toBe(1);
   });
+  it('counts the day through a quiz result', () => {
+    const r = applyQuizResult(withQuest('2026-12-06', []), ctx, 'c01-quiz-1', items(ids5, all));
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a first mission pass', () => {
+    const r = applyMissionResult(withQuest('2026-12-06', []), ctx, 'c01-mission-1', { passed: true, clean: false });
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a seal on an already completed mission', () => {
+    const base = withQuest('2026-12-06', []);
+    const done = { ...base, progress: { ...base.progress, completedNodes: ['c01-mission-1'] } };
+    const r = applyMissionResult(done, ctx, 'c01-mission-1', { passed: true, clean: true });
+    expect(r.reward.xp).toBe(5);
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a boss victory', () => {
+    const r = applyBossVictory(withQuest('2026-12-06', []), ctx, 'c01-boss-node');
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('does not count the day when the action changes nothing', () => {
+    const s = withQuest('2026-12-06', []);
+    const failed = applyMissionResult(s, ctx, 'c01-mission-1', { passed: false, clean: false });
+    expect(failed.save).toBe(s);
+    expect(failed.save.review.streak.count).toBe(0);
+    const base = { ...s, progress: { ...s.progress, completedNodes: ['c01-mission-1'], cleanMissions: ['c01-m-hello'] } };
+    const repeat = applyMissionResult(base, ctx, 'c01-mission-1', { passed: true, clean: true });
+    expect(repeat.save.review.streak.count).toBe(0);
+  });
   it('counts a finished quest and a missing template as done', () => {
     const done = creditStudyDay(withQuest('2026-12-06', ['c01-q-t1', 'c01-q-gone'], ['c01-q-t1']), ctx);
     expect(done.review.streak.count).toBe(1);
