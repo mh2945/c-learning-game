@@ -27,6 +27,7 @@ import { RunOutput } from '../../runner/RunOutput.tsx';
 import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
+import { nextNodeId } from '../map/layout.ts';
 import { HintPanel } from './HintPanel.tsx';
 import { ProofSlips } from './ProofSlips.tsx';
 import { RunWithInput } from './RunWithInput.tsx';
@@ -61,6 +62,13 @@ function nodesBeforeBoss(nodeId: NodeId, bundle: ContentBundle, save: SaveData):
   return [...needed].filter((id) => !completed.has(id)).length;
 }
 
+/** The node to offer after a pass, from the save as it stands then (so the node just finished is never it). */
+function nextNodeOf(bundle: ContentBundle, save: SaveData): { id: NodeId; title: string } | null {
+  const id = nextNodeId(bundle, new Set(save.progress.completedNodes));
+  const node = id === null ? undefined : allNodes(bundle).find((n) => n.id === id);
+  return node === undefined ? null : { id: node.id, title: node.title };
+}
+
 /** A submission's grade, kept for the grading page until the next one. */
 interface Graded {
   response: RunResponse;
@@ -75,6 +83,8 @@ interface Graded {
   /** The clean bonus a completed mission paid for its first warning-free pass; 0 otherwise. */
   sealBonus: number;
   bossLeft: number | null;
+  /** The node to do next, taken from the save after this pass; null when nothing is open. */
+  next: { id: NodeId; title: string } | null;
 }
 
 /** The submit request's view for the result plate: the first public test's run only (never a hidden one). */
@@ -115,8 +125,9 @@ function CleanSeal({ stamped, fresh, text }: { stamped: boolean; fresh: boolean;
  * The 미션 완료 block. Its status region is always mounted (empty until a pass), so a screen reader
  * hears it fill; the way back to the map sits outside it.
  */
-function MissionDone({ graded, onMap }: { graded: Graded | null; onMap(): void }) {
+function MissionDone({ graded, onMap, onNext }: { graded: Graded | null; onMap(): void; onNext(id: NodeId): void }) {
   const shown = graded?.passed === true;
+  const next = shown ? graded.next : null;
   return (
     <div className="mission-done" data-shown={shown}>
       <div role="status" className="mission-done__text">
@@ -135,9 +146,16 @@ function MissionDone({ graded, onMap }: { graded: Graded | null; onMap(): void }
         )}
       </div>
       {shown && (
-        <button type="button" className="btn" data-autofocus onClick={onMap}>
-          지도로
-        </button>
+        <div className="mission-done__actions">
+          {next !== null && (
+            <button type="button" className="btn btn--seal" data-autofocus onClick={() => onNext(next.id)}>
+              {`다음: ${next.title}`}
+            </button>
+          )}
+          <button type="button" className="btn" data-autofocus={next === null ? true : undefined} onClick={onMap}>
+            지도로
+          </button>
+        </div>
       )}
     </div>
   );
@@ -219,6 +237,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
       reward: firstPass && result !== null ? { xp: result.reward.xp, base: result.reward.xp - bonus, bonus } : null,
       sealBonus: firstPass ? 0 : (result?.reward.xp ?? 0),
       bossLeft: after === null ? null : nodesBeforeBoss(node.id, store.context().bundle, after),
+      next: judged.passed && after !== null ? nextNodeOf(store.context().bundle, after) : null,
     });
   };
 
@@ -316,7 +335,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
               fresh={stamped && graded?.newlySealed === true}
               text={sealText(stamped, graded, completed)}
             />
-            <MissionDone graded={graded} onMap={toMap} />
+            <MissionDone graded={graded} onMap={toMap} onNext={(id) => store.openNode(id)} />
           </TestResults>
         </div>
       </div>

@@ -4,15 +4,15 @@
  * the learner's own input on a plate, the result plate, and the grading page with the 무결 seal, the one
  * moment that moves.
  *
- * The editor gets the width first: 56 columns of the default 24px code need about 780px. So from 720 to
+ * The editor gets the width first: 56 columns of the default 24px code need about 780px. So from 1024 to
  * 1599px there are two columns, the problem and the editor, with the run column laid under the editor in
  * two halves (input and result at the left, the grading page at the right). From 1600px the middle holds
  * 56 columns beside the design's 368px right column, so the three columns of §7 return; with 12px code
- * they already fit from 1240px. At 719px and below everything is one column (design §6.3). Two classes
+ * they already fit from 1240px. At 1023px and below everything is one column (design §6.3). Two classes
  * where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads before frames.css.
  */
 
-/* 720–1599px: a long problem page grows the lower row, never the editor's. */
+/* 1024–1599px: a long problem page grows the lower row, never the editor's. */
 .mission {
   display: grid;
   grid-template-columns: 336px minmax(0, 1fr);
@@ -540,6 +540,12 @@
   margin: 0;
 }
 
+.mission-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
 .mission-done__title {
   font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
   color: var(--gold);
@@ -577,7 +583,9 @@
   }
 }
 
-@media (max-width: 719px) {
+/* 1023px and below: one column, in reading order (problem, editor, my input and its result, grading), so
+   the editor keeps the full width: 40 columns of 24px code need about 700px. */
+@media (max-width: 1023px) {
   .mission {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;

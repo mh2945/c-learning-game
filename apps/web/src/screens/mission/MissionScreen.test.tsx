@@ -63,6 +63,8 @@ const grading = (): HTMLElement => screen.getByRole('region', { name: '채점 �
 const results = (): HTMLElement => screen.getByRole('region', { name: '실행 결과' });
 const slips = (): HTMLElement => screen.getByRole('region', { name: /^교정 쪽지/ });
 const done = (): HTMLElement => screen.getByRole('status');
+/** The whole 미션 완료 block: the status text and the buttons beside it. */
+const doneBlock = (): HTMLElement => done().closest<HTMLElement>('.mission-done') ?? done();
 
 const pass = (opts: { warnings?: number } = {}): RunResponse => okResponse(['hi\n', 'hi\n'], { passed: [true, true], ...opts });
 
@@ -138,6 +140,33 @@ describe('MissionScreen', () => {
     expect(done()).toHaveTextContent('보스까지 남은 노드: 0개');
     expect(within(grading()).getByText('공개 테스트 1')).toBeInTheDocument();
     expect(within(grading()).getByText('숨김 테스트 1개 중 1개 통과')).toBeInTheDocument();
+  });
+
+  it('offers the next node after a pass', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner });
+    expect(screen.queryByRole('button', { name: /^다음:/ })).toBeNull();
+
+    await user.click(button(SUBMIT));
+    const next = await screen.findByRole('button', { name: '다음: 글자좀 토벌' });
+    expect(within(doneBlock()).getByRole('button', { name: '지도로' })).toBeInTheDocument();
+    expect(next).toHaveAttribute('data-autofocus');
+
+    await user.click(next);
+    expect(store.getState().screen).toStrictEqual({ name: 'battle', nodeId: 'c01-boss-node' });
+  });
+
+  it('hides the next button when nothing is open', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const everything = saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-boss-node', 'c02-lesson-a']);
+    const { user } = await renderReady({ runner, save: everything });
+
+    await user.click(button(SUBMIT));
+    const toMap = await within(doneBlock()).findByRole('button', { name: '지도로' });
+    expect(screen.queryByRole('button', { name: /^다음:/ })).toBeNull();
+    expect(toMap).toHaveAttribute('data-autofocus');
   });
 
   // From 720 to 1599px the grading page sits under the editor, below the fold of a 1280×800 window.
