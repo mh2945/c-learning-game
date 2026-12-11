@@ -17,7 +17,7 @@ interface SaveOptions {
 }
 
 function saveWith(opts: SaveOptions = {}): SaveData {
-  const base = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
+  const base = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
   return {
     ...base,
     player: {
@@ -82,7 +82,7 @@ describe('CharacterScreen', () => {
 
   it('draws the hero large, as a labelled picture', () => {
     renderCharacter(saveWith());
-    const hero = screen.getByRole('img', { name: '주인공' });
+    const hero = screen.getByRole('img', { name: '주인공, 무당 제자' });
     expect(hero.tagName).toBe('CANVAS');
     expect(hero).toHaveAttribute('width', '24');
     expect(hero).toHaveAttribute('height', '38');
@@ -143,7 +143,7 @@ describe('CharacterScreen', () => {
     expect(cape).toHaveTextContent('보스 보상');
     expect(cape).toHaveAttribute('data-boss-reward', 'true');
     expect(screen.queryByText(EMPTY)).toBeNull();
-    expect(screen.getByRole('img', { name: '주인공. 입은 외형: 붉은 피풍의' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '주인공, 무당 제자. 입은 외형: 붉은 피풍의' })).toBeInTheDocument();
   });
 
   it('copes with bosses that give no cosmetic: the empty state, without a crash', () => {
