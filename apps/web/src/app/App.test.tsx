@@ -87,7 +87,7 @@ describe('TopBar', () => {
   });
 
   it('has no back button unless asked', () => {
-    renderApp(<TopBar title="C활자공방" />);
+    renderApp(<TopBar title="C언어 비급서" />);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['설정']);
   });
 

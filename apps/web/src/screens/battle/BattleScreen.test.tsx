@@ -146,9 +146,9 @@ describe('BattleScreen', () => {
 
   it('builds the battle from battleConfigFor(boss)', () => {
     renderBattle();
-    expect(screen.getByRole('heading', { level: 1, name: '글자좀 토벌' })).toHaveFocus();
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuemax', '60');
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '60');
+    expect(screen.getByRole('heading', { level: 1, name: '무성객 토벌' })).toHaveFocus();
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuemax', '60');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '60');
     expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuemax', '100');
     expect(meter('집중력')).toHaveAttribute('aria-valuemax', '3');
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '0');
@@ -164,10 +164,10 @@ describe('BattleScreen', () => {
 
     await answer(user, bundle, true);
     // Judged before "전투로": the boss has already lost 10.
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '50');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '50');
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '1');
     expect(within(log()).getByText(/^정답입니다\./)).toBeInTheDocument();
-    expect(within(log()).getByText('정답입니다. 글자좀에게 10의 피해를 주었습니다.')).toBeInTheDocument();
+    expect(within(log()).getByText('정답입니다. 무성객에게 10의 피해를 주었습니다.')).toBeInTheDocument();
     // The verdict shows in the question, but only the log speaks: one live record of the fight.
     const verdict = screen.getByText('정답입니다.');
     expect(verdict).toBeInTheDocument();
@@ -185,8 +185,8 @@ describe('BattleScreen', () => {
     const { user, bundle } = renderBattle({ seed: CRIT_SEED });
     await user.click(button(ATTACK));
     await answer(user, bundle, true);
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
-    expect(within(log()).getByText('치명타입니다. 글자좀에게 20의 피해를 주었습니다.')).toBeInTheDocument();
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(within(log()).getByText('치명타입니다. 무성객에게 20의 피해를 주었습니다.')).toBeInTheDocument();
     // The Korean word goes over the canvas in the DOM, hidden from screen readers (the log says it).
     const words = document.querySelector('.battle-fx');
     expect(words).toHaveAttribute('aria-hidden', 'true');
@@ -213,7 +213,7 @@ describe('BattleScreen', () => {
     await answer(user, bundle, false);
     expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuenow', '50');
     expect(within(log()).getByText('오답입니다. 공격이 막혔습니다.')).toBeInTheDocument();
-    expect(within(log()).getByText(/반격/)).toHaveTextContent('글자좀의 반격으로 50의 피해를 입었습니다.');
+    expect(within(log()).getByText(/반격/)).toHaveTextContent('무성객의 반격으로 50의 피해를 입었습니다.');
     expect(screen.getByText('오답입니다.')).toBeInTheDocument();
     // The battle does not schedule reviews, so the question view must not say it did.
     expect(screen.queryByText(/복습에 넣었습니다/)).not.toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('BattleScreen', () => {
     await attack(user, bundle, true);
     await attack(user, bundle, true);
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '2');
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
 
     await user.click(button(FINISHER));
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '0');
@@ -254,15 +254,15 @@ describe('BattleScreen', () => {
     const dialog = await screen.findByRole('dialog', { name: '레벨이 올랐습니다. 이제 레벨 3입니다.' });
     expect(within(log()).getByText('필살기가 적중했습니다. 40의 피해를 주었습니다.')).toBeInTheDocument();
     expect(within(log()).getByText('전투에서 이겼습니다.')).toBeInTheDocument();
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '0');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '0');
     const banner = screen.getByRole('region', { name: '전투에서 이겼습니다.' });
     expect(within(banner).getByText('받은 경험치: 100')).toBeInTheDocument();
-    expect(within(banner).getByText('칭호: 좀 잡는 식자공')).toBeInTheDocument();
-    expect(within(banner).getByText('외형: 붉은 망토')).toBeInTheDocument();
+    expect(within(banner).getByText('칭호: 무성객 격파자')).toBeInTheDocument();
+    expect(within(banner).getByText('외형: 붉은 피풍의')).toBeInTheDocument();
 
     const after = save(store);
     expect(after.progress.completedNodes).toContain('c01-boss-node');
-    expect(after.player.titles).toEqual(['좀 잡는 식자공']);
+    expect(after.player.titles).toEqual(['무성객 격파자']);
     expect(after.player.cosmetics).toEqual(['cape-red']);
     expect(after.player.totalXp).toBe(200);
 
@@ -377,7 +377,7 @@ describe('BattleScreen', () => {
     await user.click(button(CAST));
     expect(await within(log()).findByText('필살기가 불발되었습니다. 테스트 0/1개 통과.')).toBeInTheDocument();
     expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuenow', '50');
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
     const grading = screen.getByRole('region', { name: '채점 결과' });
     expect(within(grading).getByText('테스트 1개 중 0개를 통과했습니다.')).toBeInTheDocument();
     expect(within(grading).getByText('실패')).toBeInTheDocument();
@@ -392,7 +392,7 @@ describe('BattleScreen', () => {
     await user.click(button(FINISHER));
     const held = runner.deferNext();
     await user.click(button(CAST));
-    expect(screen.getByRole('status')).toHaveTextContent('조판 중: 코드를 컴파일하고 있습니다');
+    expect(screen.getByRole('status')).toHaveTextContent('운기 중: 코드를 컴파일하고 있습니다');
     expect(button(CAST)).toHaveAttribute('aria-disabled', 'true');
     await act(async () => {
       held.resolve(okResponse(['boss\n'], { passed: [true] }));
@@ -420,7 +420,7 @@ describe('BattleScreen', () => {
     // The cast neither hit nor missed: still casting, nothing logged, the boss untouched.
     expect(screen.getByRole('textbox', { name: 'main.c' })).toBeInTheDocument();
     expect(within(log()).queryByText(/불발/)).not.toBeInTheDocument();
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
 
     runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
     await user.click(button(CAST));
@@ -461,7 +461,7 @@ describe('BattleScreen', () => {
       held.resolve(okResponse(['boss\n'], { passed: [true] }));
       await Promise.resolve();
     });
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
     expect(screen.queryByRole('region', { name: '전투에서 이겼습니다.' })).not.toBeInTheDocument();
   });
 
@@ -481,7 +481,7 @@ describe('BattleScreen', () => {
 
     await user.click(within(notice).getByRole('button', { name: '다시 도전' }));
     expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuenow', '100');
-    expect(meter('글자좀 체력')).toHaveAttribute('aria-valuenow', '60');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '60');
     expect(meter('집중력')).toHaveAttribute('aria-valuenow', '0');
     expect(button(ATTACK)).not.toHaveAttribute('aria-disabled');
     expect(save(store).progress.completedNodes).not.toContain('c01-boss-node');
@@ -572,7 +572,7 @@ describe('BattleScreen', () => {
     if (boss === undefined) throw new Error('fixture boss missing');
     const chapter = bundle.chapters[0];
     if (chapter === undefined) throw new Error('fixture chapter missing');
-    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '좀 잡는 식자공', cosmetic: null, titleAliases: [] } } };
+    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '무성객 격파자', cosmetic: null, titleAliases: [] } } };
     chapter.nodes = chapter.nodes.map((n) => (n.kind === 'boss' ? { ...n, bossId: 'c05-boss' } : n));
 
     const runner = new FakeRunner();
@@ -584,7 +584,7 @@ describe('BattleScreen', () => {
     runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
     await user.click(button(CAST));
     const banner = await screen.findByRole('region', { name: '전투에서 이겼습니다.' });
-    expect(within(banner).getByText('칭호: 좀 잡는 식자공')).toBeInTheDocument();
+    expect(within(banner).getByText('칭호: 무성객 격파자')).toBeInTheDocument();
     expect(within(banner).queryByText(/^외형/)).not.toBeInTheDocument();
     expect(save(store).player.cosmetics).toEqual([]);
   });

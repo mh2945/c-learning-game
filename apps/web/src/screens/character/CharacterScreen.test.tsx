@@ -6,7 +6,7 @@ import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 import { CharacterScreen } from './CharacterScreen.tsx';
 
 const EMPTY = '1장 보스를 물리치면 첫 칭호를 받습니다.';
-const TITLE = '좀 잡는 식자공';
+const TITLE = '무성객 격파자';
 
 interface SaveOptions {
   totalXp?: number;
@@ -82,7 +82,7 @@ describe('CharacterScreen', () => {
 
   it('draws the hero large, as a labelled picture', () => {
     renderCharacter(saveWith());
-    const hero = screen.getByRole('img', { name: '견습 식자공 주인공' });
+    const hero = screen.getByRole('img', { name: '주인공' });
     expect(hero.tagName).toBe('CANVAS');
     expect(hero).toHaveAttribute('width', '24');
     expect(hero).toHaveAttribute('height', '38');
@@ -110,11 +110,11 @@ describe('CharacterScreen', () => {
     renderCharacter(saveWith({ titles: [TITLE], cosmetics: ['cape-red'] }));
     const cosmetics = screen.getByRole('list', { name: '외형' });
     const cape = within(cosmetics).getByRole('listitem');
-    expect(cape).toHaveTextContent('붉은 망토');
+    expect(cape).toHaveTextContent('붉은 피풍의');
     expect(cape).toHaveTextContent('보스 보상');
     expect(cape).toHaveAttribute('data-boss-reward', 'true');
     expect(screen.queryByText(EMPTY)).toBeNull();
-    expect(screen.getByRole('img', { name: '견습 식자공 주인공. 입은 외형: 붉은 망토' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '주인공. 입은 외형: 붉은 피풍의' })).toBeInTheDocument();
   });
 
   it('copes with bosses that give no cosmetic: the empty state, without a crash', () => {
@@ -125,7 +125,7 @@ describe('CharacterScreen', () => {
   it('shows a cosmetic it has no name for by its id, without a boss mark', () => {
     renderCharacter(saveWith({ cosmetics: ['cape-red', 'hat-unknown'] }), bundleWithoutCosmetics());
     const items = within(screen.getByRole('list', { name: '외형' })).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual(['붉은 망토', 'hat-unknown']);
+    expect(items.map((item) => item.textContent)).toEqual(['붉은 피풍의', 'hat-unknown']);
     for (const item of items) expect(item).toHaveAttribute('data-boss-reward', 'false');
     expect(screen.queryByText('보스 보상')).toBeNull();
     // Cosmetics but no title: no title choice, and no empty-state line either.

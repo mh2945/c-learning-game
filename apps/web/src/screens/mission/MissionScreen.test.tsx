@@ -61,7 +61,7 @@ function setCode(code: string): void {
 const totalXp = (store: { getState(): { save: SaveData | null } }): number => store.getState().save?.player.totalXp ?? -1;
 const grading = (): HTMLElement => screen.getByRole('region', { name: '채점 결과' });
 const results = (): HTMLElement => screen.getByRole('region', { name: '실행 결과' });
-const slips = (): HTMLElement => screen.getByRole('region', { name: /^교정 쪽지/ });
+const slips = (): HTMLElement => screen.getByRole('region', { name: /^사부의 쪽지/ });
 const done = (): HTMLElement => screen.getByRole('status');
 /** The whole 미션 완료 block: the status text and the buttons beside it. */
 const doneBlock = (): HTMLElement => done().closest<HTMLElement>('.mission-done') ?? done();
@@ -149,7 +149,7 @@ describe('MissionScreen', () => {
     expect(screen.queryByRole('button', { name: /^다음:/ })).toBeNull();
 
     await user.click(button(SUBMIT));
-    const next = await screen.findByRole('button', { name: '다음: 글자좀 토벌' });
+    const next = await screen.findByRole('button', { name: '다음: 무성객 토벌' });
     expect(within(doneBlock()).getByRole('button', { name: '지도로' })).toBeInTheDocument();
     expect(next).toHaveAttribute('data-autofocus');
 

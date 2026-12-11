@@ -12,9 +12,9 @@ function localDate(d: Date): string {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
-/** The exported file's name: the game's name in ASCII and the local date, e.g. `c-hwalja-gongbang-2026-12-06.json`. */
+/** The exported file's name: the game's name in ASCII and the local date, e.g. `c-bigeupseo-2026-12-06.json`. */
 export function exportFileName(now: Date): string {
-  return `c-hwalja-gongbang-${localDate(now)}.json`;
+  return `c-bigeupseo-${localDate(now)}.json`;
 }
 
 /** Reads a chosen file as a save. Never throws: a file too big, unreadable or not a save is a failed result. */

@@ -53,7 +53,7 @@ describe('WorldMapScreen', () => {
     expect(node('첫 출력, 레슨, 열림')).toBeInTheDocument();
     expect(node('출력 퀴즈, 퀴즈, 잠김')).toBeInTheDocument();
     expect(node('첫 미션, 미션, 잠김')).toBeInTheDocument();
-    expect(node('글자좀 토벌, 보스, 잠김')).toBeInTheDocument();
+    expect(node('무성객 토벌, 보스, 잠김')).toBeInTheDocument();
   });
 
   it('calls a finished lesson done and opens the quiz after it', () => {
@@ -102,9 +102,9 @@ describe('WorldMapScreen', () => {
     const { user } = renderMap();
     const region = detail();
     expect(region).toHaveAttribute('aria-live', 'polite');
-    await user.click(node('글자좀 토벌, 보스, 잠김'));
+    await user.click(node('무성객 토벌, 보스, 잠김'));
     expect(detail()).toBe(region);
-    expect(region).toHaveTextContent('글자좀 토벌');
+    expect(region).toHaveTextContent('무성객 토벌');
   });
 
   it('tells the reward of each kind and previews what a mission must print', async () => {
@@ -114,10 +114,10 @@ describe('WorldMapScreen', () => {
 
     await user.click(node('첫 미션, 미션, 열림'));
     expect(detail()).toHaveTextContent('경험치 30, 경고 없이 통과하면 5 더');
-    expect(within(detail()).getByText('찍어 내야 할 결과')).toBeInTheDocument();
+    expect(within(detail()).getByText('출력해야 할 결과')).toBeInTheDocument();
     expect(detail().querySelector('pre.plate')?.textContent).toBe('hi\n');
 
-    await user.click(node('글자좀 토벌, 보스, 잠김'));
+    await user.click(node('무성객 토벌, 보스, 잠김'));
     expect(detail()).toHaveTextContent('경험치 100과 보상');
     expect(detail().querySelector('pre')).toBeNull();
   });

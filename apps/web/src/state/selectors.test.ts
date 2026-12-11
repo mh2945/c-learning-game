@@ -48,7 +48,7 @@ describe('lockedReason', () => {
   });
 
   it('names a requirement from another chapter', () => {
-    expect(lockedReason('c02-lesson-a', bundle, saveWith(['c01-lesson-a']))).toBe('먼저 끝낼 노드: 글자좀 토벌');
+    expect(lockedReason('c02-lesson-a', bundle, saveWith(['c01-lesson-a']))).toBe('먼저 끝낼 노드: 무성객 토벌');
   });
 
   it('lists only the requirements still unfinished, in the order the node gives them', () => {

@@ -9,7 +9,7 @@ const SEVERITY_NAMES = {
 } as const satisfies Record<Diagnostic['severity'], string>;
 
 /**
- * 교정 쪽지: every diagnostic of the last compile, under the editor on the same plate. Each slip names
+ * 사부의 쪽지: every diagnostic of the last compile, under the editor on the same plate. Each slip names
  * its kind (with a square, triangle or hollow square mark, not colour alone) and its place, then the
  * Korean explanation, then clang's own words in small code type. `null`: nothing compiled yet.
  */
@@ -19,7 +19,7 @@ export function ProofSlips({ diagnostics }: { diagnostics: readonly Diagnostic[]
   return (
     <section className="proof-slips" aria-labelledby={titleId}>
       <h2 id={titleId} className="proof-slips__title">
-        {count === 0 ? '교정 쪽지' : `교정 쪽지 ${count}개`}
+        {count === 0 ? '사부의 쪽지' : `사부의 쪽지 ${count}개`}
       </h2>
       {diagnostics === null ? (
         <p className="proof-slips__empty">실행하거나 제출하면 컴파일러가 살펴본 내용을 여기에 적습니다.</p>

@@ -8,7 +8,7 @@ import { equipTitle } from '../../state/save-actions.ts';
 import './character.css';
 
 const EMPTY = '1장 보스를 물리치면 첫 칭호를 받습니다.';
-const HERO_LABEL = '견습 식자공 주인공';
+const HERO_LABEL = '주인공';
 /** The sprite's zoom on this screen (design §7 Character). */
 const PORTRAIT_SCALE = 6;
 const XP_CELLS = Array.from({ length: 12 }, (_, i) => i);
