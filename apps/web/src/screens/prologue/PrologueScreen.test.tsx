@@ -82,6 +82,15 @@ describe('PrologueScreen', () => {
     expect(within(region).getByText('왔는가. 첫 초식은 인사일세.')).toBeInTheDocument();
   });
 
+  it('describes 다음 by the scene in view, so a screen reader hears the first scene too', async () => {
+    const { user } = renderPrologue();
+    // The live region announces only what changes; the first scene is read from the focused button.
+    expect(button('다음')).toHaveFocus();
+    expect(button('다음')).toHaveAccessibleDescription('강호에 C 검법이 전해집니다.');
+    await user.click(button('다음'));
+    expect(button('다음')).toHaveAccessibleDescription('청운 검선의 말 왔는가. 첫 초식은 인사일세.');
+  });
+
   it('shows code in a scene literally', async () => {
     const { user } = renderPrologue();
     await user.click(button('다음'));

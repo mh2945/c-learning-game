@@ -23,15 +23,15 @@ const UNROLL_ANIMATION = 'prologue-roll-down';
  * One scene. A spoken one has the speaker's slip beside it (no quotation marks) and is named "<이름>의
  * 말"; the slip says so too, so the live region reads who speaks. Narration has no slip.
  */
-function Scene({ scene }: { scene: PrologueScene }) {
-  if (scene.speaker === undefined) return <p className="prologue__text">{scene.text}</p>;
+function Scene({ scene, slipId, textId }: { scene: PrologueScene; slipId: string; textId: string }) {
+  if (scene.speaker === undefined) return <p id={textId} className="prologue__text">{scene.text}</p>;
   return (
     <figure className="prologue__said" aria-label={`${scene.speaker}의 말`}>
-      <figcaption className="slip prologue__slip">
+      <figcaption id={slipId} className="slip prologue__slip">
         {scene.speaker}
         <span className="visually-hidden">의 말</span>
       </figcaption>
-      <p className="prologue__text">{scene.text}</p>
+      <p id={textId} className="prologue__text">{scene.text}</p>
     </figure>
   );
 }
@@ -79,6 +79,8 @@ function PrologueScroll({ chapter, prologue }: { chapter: Chapter; prologue: Pro
   const atHistory = scene === undefined;
   const pages = scenes.length + 1;
   const titleId = useId();
+  const slipId = useId();
+  const textId = useId();
   const nextRef = useRef<HTMLButtonElement>(null);
   const historyRef = useRef<HTMLHeadingElement>(null);
 
@@ -87,7 +89,8 @@ function PrologueScroll({ chapter, prologue }: { chapter: Chapter; prologue: Pro
   const [unrolled, setUnrolled] = useState(reducedMotion);
   const open = unrolled || reducedMotion;
 
-  // Focus starts on 다음. When 다음 gives way to the history, its heading takes the focus.
+  // Focus starts on 다음, which is described by the scene in view (the live region announces only the
+  // scenes that come after, not the one it mounts with). When 다음 gives way to the history, its heading takes the focus.
   useEffect(() => {
     if (atHistory) historyRef.current?.focus();
     else nextRef.current?.focus();
@@ -132,7 +135,7 @@ function PrologueScroll({ chapter, prologue }: { chapter: Chapter; prologue: Pro
         <div className="prologue__sheet">
           <div className="prologue__paper">
             <div className="prologue__page" aria-live="polite">
-              {scene !== undefined && <Scene scene={scene} />}
+              {scene !== undefined && <Scene scene={scene} slipId={slipId} textId={textId} />}
             </div>
             {atHistory && <History entries={prologue.history} headingRef={historyRef} />}
             <div className="prologue__actions">
@@ -144,7 +147,13 @@ function PrologueScroll({ chapter, prologue }: { chapter: Chapter; prologue: Pro
                   비급 펼치기
                 </button>
               ) : (
-                <button ref={nextRef} type="button" className="btn btn--ink" onClick={goOn}>
+                <button
+                  ref={nextRef}
+                  type="button"
+                  className="btn btn--ink"
+                  aria-describedby={scene?.speaker === undefined ? textId : `${slipId} ${textId}`}
+                  onClick={goOn}
+                >
                   다음
                 </button>
               )}
