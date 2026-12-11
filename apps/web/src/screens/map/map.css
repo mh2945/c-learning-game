@@ -9,7 +9,7 @@
 
 .worldmap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 336px;
+  grid-template-columns: minmax(0, 1fr) 288px;
   align-items: start;
   gap: var(--s-4);
 }
@@ -84,7 +84,7 @@
 .map-fold--shut,
 .map-fold--locked {
   flex: none;
-  width: 72px;
+  width: 56px;
   contain: size;
   background-color: var(--paper-deep);
   box-shadow: inset 6px 0 0 color-mix(in srgb, var(--ink) 10%, transparent);

@@ -17,7 +17,7 @@
   --font-code: 'GalmuriMono11', Consolas, 'Courier New', monospace;
   --fs-micro: 10px; --lh-micro: 12px;
   --fs-ui: 12px; --lh-ui: 16px; --lh-ui-loose: 20px;
-  --fs-code: 12px; --lh-code: 20px;      /* 본문 속 코드 조각, 콘솔 */
+  --fs-code: 12px; --lh-code: 20px;      /* 콘솔, 지도·미션의 작은 코드 */
   --fs-editor: 24px; --lh-editor: 36px;  /* 미션 편집기 기본(2배). 설정에서 12px/20px로 바꿀 수 있음 */
   --fs-body: 15px; --lh-body: 24px;
   --fs-h2: 24px; --lh-h2: 32px;

@@ -63,6 +63,8 @@ const grading = (): HTMLElement => screen.getByRole('region', { name: '채점 �
 const results = (): HTMLElement => screen.getByRole('region', { name: '실행 결과' });
 const slips = (): HTMLElement => screen.getByRole('region', { name: /^교정 쪽지/ });
 const done = (): HTMLElement => screen.getByRole('status');
+/** The whole 미션 완료 block: the status text and the buttons beside it. */
+const doneBlock = (): HTMLElement => done().closest<HTMLElement>('.mission-done') ?? done();
 
 const pass = (opts: { warnings?: number } = {}): RunResponse => okResponse(['hi\n', 'hi\n'], { passed: [true, true], ...opts });
 
@@ -140,6 +142,33 @@ describe('MissionScreen', () => {
     expect(within(grading()).getByText('숨김 테스트 1개 중 1개 통과')).toBeInTheDocument();
   });
 
+  it('offers the next node after a pass', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner });
+    expect(screen.queryByRole('button', { name: /^다음:/ })).toBeNull();
+
+    await user.click(button(SUBMIT));
+    const next = await screen.findByRole('button', { name: '다음: 글자좀 토벌' });
+    expect(within(doneBlock()).getByRole('button', { name: '지도로' })).toBeInTheDocument();
+    expect(next).toHaveAttribute('data-autofocus');
+
+    await user.click(next);
+    expect(store.getState().screen).toStrictEqual({ name: 'battle', nodeId: 'c01-boss-node' });
+  });
+
+  it('hides the next button when nothing is open', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const everything = saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-boss-node', 'c02-lesson-a']);
+    const { user } = await renderReady({ runner, save: everything });
+
+    await user.click(button(SUBMIT));
+    const toMap = await within(doneBlock()).findByRole('button', { name: '지도로' });
+    expect(screen.queryByRole('button', { name: /^다음:/ })).toBeNull();
+    expect(toMap).toHaveAttribute('data-autofocus');
+  });
+
   // From 720 to 1599px the grading page sits under the editor, below the fold of a 1280×800 window.
   it('brings the grading page into view after a graded submit, but not after a compile failure', async () => {
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
@@ -214,6 +243,11 @@ describe('MissionScreen', () => {
     expect(done()).not.toHaveTextContent('이미 완료한 미션입니다.');
     expect(store.getState().save?.progress.cleanMissions).toContain('c01-m-a');
     expect(within(grading()).getByText(SEALED)).toBeInTheDocument();
+  });
+
+  it('names the clean bonus on a completed mission that is not sealed yet', async () => {
+    await renderReady({ save: saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a']) });
+    expect(within(grading()).getByText('경고 없이 통과하면 무결 인장이 찍히고 경험치가 5 더 붙습니다.')).toBeInTheDocument();
   });
 
   it('pays nothing for a pass of a finished, already sealed mission', async () => {

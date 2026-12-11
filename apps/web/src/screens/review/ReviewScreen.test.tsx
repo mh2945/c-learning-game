@@ -150,8 +150,8 @@ describe('ReviewScreen', () => {
     expect(quest?.date).toBe('2026-12-07');
     expect(quest?.templateIds).toHaveLength(4);
 
-    // The title keeps the focus the screen change gave it; the slip tells the day.
-    expect(screen.getByRole('heading', { level: 1, name: '오늘의 복습' })).toHaveFocus();
+    // The first question takes the focus, so the number keys work with no Tab; the slip tells the day.
+    expect(question()).toHaveFocus();
     expect(screen.getByText('연속 학습 0일')).toBeInTheDocument();
     expect(screen.getByText('보호권 0개')).toBeInTheDocument();
     expect(screen.getByText('오늘의 문항 4개')).toBeInTheDocument();
@@ -190,6 +190,20 @@ describe('ReviewScreen', () => {
     expect(toMap).toHaveFocus();
     await user.click(toMap);
     expect(store.getState().screen).toEqual({ name: 'map' });
+  });
+
+  it('answers the first question by number key, with no Tab', async () => {
+    // A quest of one choice question, set for the day, so the first question is that one.
+    const base = passedQuiz();
+    const save = { ...base, review: { ...base.review, quest: { date: '2026-12-07', templateIds: ['c01-q-mcq'], answered: [] } } };
+    const { user } = renderReview({ now: NEXT_DAY, save });
+    expect(question()).toHaveFocus();
+    const options = question().querySelector('.question__options');
+    expect(options).not.toBeNull();
+    await user.keyboard('2');
+    const buttons = options?.querySelectorAll('button') ?? [];
+    expect(buttons[1]).toHaveAttribute('data-mark');
+    expect(buttons[0]).toBeDisabled();
   });
 
   it('says a wrong answer sends its card back to box 1, for no XP', async () => {

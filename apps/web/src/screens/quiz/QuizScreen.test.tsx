@@ -1,5 +1,5 @@
 import { fixedClock, newSave, type ContentBundle, type SaveData } from '@clg/core';
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
@@ -74,11 +74,29 @@ const progress = (name: string): HTMLElement => screen.getByRole('list', { name 
 describe('QuizScreen', () => {
   it('titles the screen with the quiz and starts at the first of four questions', () => {
     renderQuiz();
-    expect(screen.getByRole('heading', { level: 1, name: '출력 퀴즈' })).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 1, name: '출력 퀴즈' })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     const cells = within(progress('4문항 중 1번째')).getAllByRole('listitem');
     expect(cells).toHaveLength(4);
     expect(cells[0]).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('answers the first question by number key', async () => {
+    // The set's order is random: enter again until the first question is a choice question.
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const { user } = renderQuiz();
+      expect(question()).toHaveFocus();
+      const first = question().querySelector('.question__options');
+      if (first !== null) {
+        await user.keyboard('2');
+        const buttons = first.querySelectorAll('button');
+        expect(buttons[1]).toHaveAttribute('data-mark');
+        expect(buttons[0]).toBeDisabled();
+        return;
+      }
+      cleanup();
+    }
+    throw new Error('no choice question came first in 40 sets');
   });
 
   it('passes with every answer right: applyQuizResult once, 40 XP, and the way on to the mission', async () => {

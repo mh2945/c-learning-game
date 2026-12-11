@@ -27,18 +27,6 @@ async function continueAfterLevelUp(page: Page, level: number): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
-/**
- * The way on from a result panel: its primary button, the one carrying `data-autofocus` (the top bar
- * can have a button with the same name).
- */
-async function pressPanelButton(page: Page, name: string): Promise<void> {
-  await page
-    .getByRole('main')
-    .getByRole('button', { name, exact: true })
-    .and(page.locator('[data-autofocus]'))
-    .click();
-}
-
 /** Opens a node: the screen may already show it (a lesson goes on to its quiz); otherwise via the map. */
 async function reach(page: Page, nodeId: string): Promise<void> {
   const { title } = nodeOf(bundle, nodeId);
@@ -60,15 +48,23 @@ async function lessonThenQuiz(page: Page, lessonId: string, quizId: string): Pro
   await expect(result).toContainText(`받은 경험치: ${quiz.setSize * 10}`);
 }
 
-/** A mission solved warning-free from the map or the quiz result before it, for 30 + 5. */
-async function cleanMission(page: Page, missionNodeId: string): Promise<void> {
+/**
+ * A mission solved warning-free from the map or the quiz result before it, for 30 + 5. It then goes on
+ * `after` the result: back to the map, or to the next node the result offers. Either way the next
+ * button is the primary one, so it must hold the focus.
+ */
+async function cleanMission(page: Page, missionNodeId: string, after: 'map' | 'next'): Promise<void> {
   await reach(page, missionNodeId);
   const node = nodeOf(bundle, missionNodeId);
   if (node.kind !== 'mission') throw new Error(`${missionNodeId} is not a mission`);
   await solveMission(page, bundle, node.missionId, '제출하기');
   const done = page.getByRole('status').filter({ hasText: '미션 완료' });
   await expect(done).toContainText('받은 경험치: 35 (기본 30, 클린 코드 5)', { timeout: RUN_TIMEOUT_MS });
-  await pressPanelButton(page, '지도로');
+  const grading = page.getByRole('region', { name: '채점 결과' });
+  const next = grading.getByRole('button', { name: /^다음: / });
+  await expect(next).toHaveAttribute('data-autofocus', /.*/);
+  if (after === 'next') await next.click();
+  else await grading.getByRole('button', { name: '지도로', exact: true }).click();
 }
 
 test('plays chapter 1 from a new game to a review on the next day', async ({ page, context, baseURL }) => {
@@ -153,7 +149,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await page.keyboard.press('Tab');
     await expect(editor).toBeFocused();
 
-    await cleanMission(page, 'c01-mission-intro');
+    await cleanMission(page, 'c01-mission-intro', 'map');
   });
 
   await test.step('passes the second lesson, quiz and mission', async () => {
@@ -164,7 +160,8 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       .getByRole('region', { name: '통과' })
       .getByRole('button', { name: /^(미션으로|지도로)$/ })
       .click();
-    await cleanMission(page, 'c01-mission-radix');
+    // The result offers the boss next; following it needs no trip through the map.
+    await cleanMission(page, 'c01-mission-radix', 'next');
   });
 
   await test.step('beats the boss without a wrong answer', async () => {
@@ -172,10 +169,9 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     if (node.kind !== 'boss') throw new Error('c01-boss-node is not a boss');
     const boss = bundle.bosses[node.bossId];
     if (boss === undefined) throw new Error(`the bundle has no boss ${node.bossId}`);
-    await openFromMap(page, bundle, 'c01-boss-node');
-
     const attack = page.getByRole('button', { name: '기본 공격', exact: true });
     const finisher = page.getByRole('button', { name: '필살기', exact: true });
+    await expect(attack).toBeVisible();
     // The win's level-up: 170 + 100 = 270 experience is level 3. With reduced motion it opens at once.
     const levelUp = page.getByRole('dialog', { name: /이제 레벨 3입니다\.$/ });
     let wonBy: 'attack' | 'finisher' | null = null;
@@ -184,6 +180,37 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
       await expect(attack).toBeEnabled();
       if (await finisher.isEnabled()) {
         await finisher.click();
+        // While casting, the two HUD plates must stay apart on the narrowed stage, even at the narrowest
+        // two-column width (1024px), and from 1024px up the boss plate sits in the stage's bottom corner.
+        const original = page.viewportSize();
+        if (original === null) throw new Error('the page has no viewport size');
+        for (const size of [
+          { width: 1280, height: 800 },
+          { width: 1024, height: 768 },
+        ]) {
+          await page.setViewportSize(size);
+          await expect(page.locator('.battle[data-phase="casting"]')).toBeVisible();
+          const heroBox = await page.locator('.battle-hud--hero').boundingBox();
+          const bossBox = await page.locator('.battle-hud--boss').boundingBox();
+          if (heroBox === null || bossBox === null) throw new Error('a HUD plate has no box');
+          const apart =
+            heroBox.x + heroBox.width <= bossBox.x ||
+            bossBox.x + bossBox.width <= heroBox.x ||
+            heroBox.y + heroBox.height <= bossBox.y ||
+            bossBox.y + bossBox.height <= heroBox.y;
+          expect(
+            apart,
+            `the HUD plates overlap at ${size.width}x${size.height}: ${JSON.stringify({ heroBox, bossBox })}`,
+          ).toBe(true);
+          const screenBox = await page.locator('.battle-stage__screen').boundingBox();
+          if (screenBox === null) throw new Error('the stage screen has no box');
+          const gap = screenBox.y + screenBox.height - (bossBox.y + bossBox.height);
+          expect(
+            Math.abs(gap),
+            `the boss plate is not at the stage's bottom at ${size.width}x${size.height}: ${JSON.stringify({ screenBox, bossBox })}`,
+          ).toBeLessThanOrEqual(4);
+        }
+        await page.setViewportSize(original);
         await solveMission(page, bundle, boss.finisherMissionId, '시전하기');
         // The cast ends back at the choice, or in the win.
         await expect(attack.or(levelUp)).toBeVisible({ timeout: RUN_TIMEOUT_MS });

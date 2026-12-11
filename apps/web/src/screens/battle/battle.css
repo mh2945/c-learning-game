@@ -45,7 +45,9 @@
     left: var(--s-1);
   }
   .battle[data-phase='casting'] .battle-hud--boss {
+    top: auto;
     right: var(--s-1);
+    bottom: var(--s-1);
   }
 }
 

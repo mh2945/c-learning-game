@@ -146,6 +146,17 @@ function DailyReview({ save }: { save: SaveData }) {
     setPhase(nextPhase(store.update(ensureDailyQuest), bundle, rng));
   }, [store, bundle, rng]);
 
+  // The first question takes focus when it first appears, so its number keys work at once. Later ones
+  // take it themselves (QuestionView). This runs after the TopBar's own effect, so it wins over the <h1>.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const focusedFirst = useRef(false);
+  const asking = phase.kind === 'question';
+  useEffect(() => {
+    if (!asking || focusedFirst.current) return;
+    focusedFirst.current = true;
+    pageRef.current?.querySelector<HTMLElement>('.question')?.focus();
+  }, [asking]);
+
   const toMap = (): void => store.go({ name: 'map' });
 
   const onAnswered = ({ correct }: { correct: boolean }): void => {
@@ -188,7 +199,7 @@ function DailyReview({ save }: { save: SaveData }) {
             <li>{`보호권 ${streak.shields}개`}</li>
             <li>{`오늘의 문항 ${total}개`}</li>
           </ul>
-          <div className="page review-page" data-phase={phase.kind}>
+          <div ref={pageRef} className="page review-page" data-phase={phase.kind}>
             {phase.kind === 'question' && (
               <QuestionView
                 key={`${phase.step.date}:${phase.step.template.id}`}

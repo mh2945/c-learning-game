@@ -166,6 +166,13 @@ function Quiz({ node }: { node: QuizNode }) {
     setRun(newRun(node, bundle, historyNow(), run.round + 1));
   };
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  // On entry the first question takes focus, as each next question does, so its number keys work at once.
+  // This runs after the TopBar's own effect (it is the parent's), so it wins over the <h1> focus.
+  useEffect(() => {
+    pageRef.current?.querySelector<HTMLElement>('.question')?.focus();
+  }, []);
+
   const toMap = (): void => store.go({ name: 'map' });
   const item = run.items[run.index];
   const template = item === undefined ? undefined : bundle.templates[item.templateId];
@@ -191,7 +198,7 @@ function Quiz({ node }: { node: QuizNode }) {
             onMap={toMap}
           />
         ) : item !== undefined && template !== undefined ? (
-          <div className="page quiz-page">
+          <div ref={pageRef} className="page quiz-page">
             <QuestionView
               key={`${run.round}:${run.index}`}
               template={template}
