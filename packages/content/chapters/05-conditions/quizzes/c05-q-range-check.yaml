@@ -16,7 +16,7 @@ template: |
       int high = 320;
       int heat = {{x}};
       int inRange = low <= heat && heat <= high;
-      printf("가마 %d도: %d\n", heat, inRange);
+      printf("약탕기 %d도: %d\n", heat, inRange);
       return 0;
   }
 params:

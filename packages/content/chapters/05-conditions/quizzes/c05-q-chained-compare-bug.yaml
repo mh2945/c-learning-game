@@ -2,7 +2,7 @@ id: c05-q-chained-compare-bug
 type: find-bug
 concepts: [c05.compare, c05.logical]
 prompt: |
-  활자 상자의 칸은 1번부터 {{hi}}번까지 있습니다. 다음 프로그램은 칸 번호가 이 범위 안이면 `활자를 꽂습니다`를, 밖이면 `칸이 없습니다`를 찍어야 하는데, 기대 출력대로 동작하지 않습니다. 원인이 있는 줄을 찾으십시오.
+  약재 서랍장의 칸은 1번부터 {{hi}}번까지 있습니다. 다음 프로그램은 칸 번호가 이 범위 안이면 `약재를 넣습니다`라고, 밖이면 `칸이 없습니다`라고 찍어야 하는데, 기대 출력대로 동작하지 않습니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
@@ -19,7 +19,7 @@ template: |
   int main(void) {
       int slot = {{x}};
       if (1 <= slot <= {{hi}}) {
-          printf("%d번 칸: 활자를 꽂습니다\n", slot);
+          printf("%d번 칸: 약재를 넣습니다\n", slot);
       } else {
           printf("%d번 칸: 칸이 없습니다\n", slot);
       }
@@ -31,7 +31,7 @@ fixed: |
   int main(void) {
       int slot = {{x}};
       if (1 <= slot && slot <= {{hi}}) {
-          printf("%d번 칸: 활자를 꽂습니다\n", slot);
+          printf("%d번 칸: 약재를 넣습니다\n", slot);
       } else {
           printf("%d번 칸: 칸이 없습니다\n", slot);
       }

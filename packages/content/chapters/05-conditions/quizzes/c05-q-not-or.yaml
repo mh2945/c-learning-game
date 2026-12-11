@@ -3,7 +3,7 @@ type: predict-output
 concepts: [c05.logical]
 prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
 explain: |
-  `!`는 바로 뒤의 피연산자 하나에만 붙어 0이면 1, 0이 아니면 0을 냅니다. `&&`와 `||`는 피연산자가 0이 아니면 참으로 보고 1이나 0을 냅니다. 그래서 `!paper && ink`는 `(!paper) && ink`이고, 괄호로 묶은 `!(paper && ink)`와는 다른 식입니다. `paper || !ink`는 `paper`가 0이 아니거나 `ink`가 0이면 1입니다. 종이와 잉크의 값을 넣어 세 식을 차례로 계산하면 출력은 다음과 같습니다.
+  `!`는 바로 뒤의 피연산자 하나에만 붙어 0이면 1, 0이 아니면 0을 냅니다. `&&`와 `||`는 피연산자가 0이 아니면 참으로 보고 1이나 0을 냅니다. 그래서 `!herbs && qi`는 `(!herbs) && qi`와 같고, 괄호로 묶은 `!(herbs && qi)`와는 다른 식입니다. `herbs || !qi`의 결과는 약재 쪽이 참이거나 내공 쪽이 거짓일 때 1입니다. 약재와 내공의 값을 넣어 세 식을 차례로 계산하면 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -12,12 +12,12 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int paper = {{a}};
-      int ink = {{b}};
-      printf("종이 %d, 잉크 %d\n", paper, ink);
-      printf("%d ", !paper && ink);
-      printf("%d ", !(paper && ink));
-      printf("%d\n", paper || !ink);
+      int herbs = {{a}};
+      int qi = {{b}};
+      printf("약재 %d, 내공 %d\n", herbs, qi);
+      printf("%d ", !herbs && qi);
+      printf("%d ", !(herbs && qi));
+      printf("%d\n", herbs || !qi);
       return 0;
   }
 params:

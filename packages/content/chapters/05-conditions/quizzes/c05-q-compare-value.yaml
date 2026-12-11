@@ -8,22 +8,22 @@ variants:
       #include <stdio.h>
 
       int main(void) {
-          int typeCount = 12;
-          int result = typeCount > 10;
+          int scrollCount = 12;
+          int result = scrollCount > 10;
           printf("%d\n", result);
           return 0;
       }
     explain: |
-      비교식도 값을 가집니다. 비교가 맞으면 `int` 값 1이고, 틀리면 0입니다. `typeCount`는 12이므로 `typeCount > 10`은 맞는 비교이고, 그 값 1이 `result`에 들어갑니다. 그래서 `%d`로 찍으면 1이 나옵니다. C의 비교식은 `true` 같은 글자를 내놓지 않고, 비교한 수 12나 10을 내놓지도 않습니다.
+      비교식도 값을 가집니다. 비교가 맞으면 `int` 값 1이고, 틀리면 0입니다. 변수 `scrollCount`의 값은 12입니다. 그래서 `scrollCount > 10`은 맞는 비교이고, `result`에는 정수 1 하나가 들어갑니다. 그래서 `%d`로 찍으면 1이 나옵니다. C의 비교식은 `true` 같은 글자를 내놓지 않고, 비교한 수 자체를 내놓지도 않습니다.
     options:
       - '1'
       - '12'
       - '0'
       - 'true'
     answer: 0
-  - prompt: '`int inkLevel = 40;`일 때 비교식 `inkLevel == 40`에 대해 옳은 것은 무엇입니까?'
+  - prompt: '`int qiLevel = 40;`일 때 비교식 `qiLevel == 40`에 대해 옳은 것은 무엇입니까?'
     explain: |
-      같음을 묻는 `==`와 크기를 견주는 `<`, `>`, `<=`, `>=`, 다름을 묻는 `!=`는 모두 `int` 자료형의 값을 내놓습니다. 비교가 맞으면 1, 틀리면 0입니다. `inkLevel`이 40이므로 `inkLevel == 40`은 `int` 값 1입니다. 비교식은 비교한 값 40을 내놓지 않으며, 값이 있는 식이므로 `if`의 괄호 밖에서도 변수에 대입하거나 `printf`로 찍을 수 있습니다.
+      같음을 묻는 `==`와 크기를 견주는 `<`, `>`, `<=`, `>=`, 다름을 묻는 `!=`는 모두 `int` 자료형의 값을 내놓습니다. 비교가 맞으면 1, 틀리면 0입니다. 변수 `qiLevel`의 값은 40입니다. 그래서 이 비교식의 값은 `int` 1입니다. 비교식은 비교한 값 자체를 내놓지 않으며, 값이 있는 식이므로 `if`의 괄호 밖에서도 변수에 대입하거나 `printf`로 찍을 수 있습니다.
     options:
       - '`int` 자료형의 값이고, 값은 1입니다'
       - '`int` 자료형의 값이고, 값은 비교한 수인 40입니다'
@@ -35,13 +35,13 @@ variants:
       #include <stdio.h>
 
       int main(void) {
-          int sheets = 6;
-          int score = (sheets > 2) + (sheets > 5) + (sheets > 8);
+          int pages = 6;
+          int score = (pages > 2) + (pages > 5) + (pages > 8);
           printf("%d\n", score);
           return 0;
       }
     explain: |
-      비교식의 값은 `int` 1이나 0이므로 다른 정수처럼 더할 수 있습니다. `sheets`가 6이므로 `sheets > 2`는 1, `sheets > 5`도 1, `sheets > 8`은 0입니다. 세 값을 더한 2가 `score`에 들어가 2가 찍힙니다. 비교식은 비교한 수 6을 내놓지 않습니다.
+      비교식의 값은 `int` 1이나 0이므로 다른 정수처럼 더할 수 있습니다. 변수 `pages`의 값은 6입니다. 그래서 `pages > 2`의 결과는 1, `pages > 5`의 결과도 1, `pages > 8`의 결과는 0입니다. 세 값을 더한 2가 `score`에 들어가 2가 찍힙니다. 비교식은 비교한 수 자체를 내놓지 않습니다.
     options:
       - '2'
       - '3'

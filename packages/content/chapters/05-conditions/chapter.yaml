@@ -61,6 +61,6 @@ nodes:
     missionId: c05-m-leap-year
   - id: c05-boss-node
     kind: boss
-    title: 갈림길 문지기
+    title: 쌍갈래 검마
     requires: [c05-mission-ticket-price, c05-mission-leap-year]
     bossId: c05-boss

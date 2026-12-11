@@ -8,15 +8,15 @@ prompt: |
   {{output}}
   ```
 explain: |
-  종이가 {{a}}장, 잉크가 {{b}}병이므로 `paper > 0`과 `ink > 0` 가운데 정확히 하나만 참(1)이고 다른 하나는 거짓(0)입니다. `&&`는 둘 다 참일 때만 1이므로 이 경우 0을 내고, `||`는 하나라도 참이면 1이므로 1을 냅니다. 목표 출력의 마지막 수를 보면 들어갈 연산자는 `{{good}}`입니다.
+  약재가 {{a}}근, 내공이 {{b}}점이므로 `herbs > 0`과 `qi > 0` 가운데 정확히 하나만 참(1)이고 다른 하나는 거짓(0)입니다. `&&`는 둘 다 참일 때만 1이므로 이 경우 0을 내고, `||`는 하나라도 참이면 1이므로 1을 냅니다. 목표 출력의 마지막 수를 보면 들어갈 연산자는 `{{good}}`입니다.
 template: |
   #include <stdio.h>
 
   int main(void) {
-      int paper = {{a}};
-      int ink = {{b}};
-      int ready = paper > 0 ____ ink > 0;
-      printf("종이 %d장, 잉크 %d병: %d\n", paper, ink, ready);
+      int herbs = {{a}};
+      int qi = {{b}};
+      int ready = herbs > 0 ____ qi > 0;
+      printf("약재 %d근, 내공 %d점: %d\n", herbs, qi, ready);
       return 0;
   }
 params:
