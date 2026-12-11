@@ -38,11 +38,13 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
   const worn = cosmetics.filter((id) => Object.hasOwn(COSMETIC_NAMES, id)).map(cosmeticName);
   const who = faction === null ? HERO_LABEL : `${HERO_LABEL}, ${FACTIONS[faction].name} 제자`;
   const label = worn.length === 0 ? who : `${who}. 입은 외형: ${worn.join(', ')}`;
-  const [notice, setNotice] = useState('');
+  // Counts faction changes; it keys the announcement so each change mounts a new node in the live region
+  // (the text is the same every time, and a screen reader only speaks what changes).
+  const [changes, setChanges] = useState(0);
   const changeFaction = (next: FactionId): void => {
     if (next === faction) return;
     store.update((s) => setFaction(s, next));
-    setNotice('문파를 바꿨습니다');
+    setChanges((n) => n + 1);
   };
   const nothingYet = titles.length === 0 && cosmetics.length === 0;
 
@@ -66,7 +68,7 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
         </h3>
         <FactionShelf value={faction} onChange={changeFaction} scale={2} />
         <p className="character-card__note" role="status">
-          {notice}
+          {changes > 0 && <span key={changes}>문파를 바꿨습니다</span>}
         </p>
       </section>
 

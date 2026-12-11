@@ -105,6 +105,19 @@ describe('CharacterScreen', () => {
     expect(screen.getByText('마교 신입 교도')).toBeInTheDocument();
   });
 
+  it('announces every faction change again, not only the first', async () => {
+    const base = saveWith();
+    const { user } = renderCharacter({ ...base, player: { ...base.player, faction: 'mudang' } });
+    const status = screen.getByRole('status');
+    await user.click(screen.getByRole('radio', { name: '마교' }));
+    const first = within(status).getByText('문파를 바꿨습니다');
+    await user.click(screen.getByRole('radio', { name: '무당' }));
+    const second = within(status).getByText('문파를 바꿨습니다');
+    // A new node inside the same live region, so screen readers speak it again.
+    expect(second).not.toBe(first);
+    expect(screen.getByRole('status')).toBe(status);
+  });
+
   it('equips an owned title and takes it off again', async () => {
     const { user, store } = renderCharacter(saveWith({ titles: [TITLE] }));
     const group = screen.getByRole('radiogroup', { name: '칭호' });
