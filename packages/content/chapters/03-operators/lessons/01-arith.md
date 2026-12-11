@@ -43,7 +43,7 @@ int main(void) {
 
 피연산자 하나가 `double`이고 다른 하나가 정수이면, 정수 쪽을 `double`로 바꾼 뒤 계산하고 결과도 `double`이 됩니다. 그래서 `7 / 2`는 3이지만 `7.0 / 2`는 3.5입니다.
 
-`int` 변수 둘을 실수로 나누려면 1장에서 본 캐스트를 씁니다. 캐스트는 바로 뒤의 값 하나에만 붙습니다. 그래서 `(double)parcelCount / perCrate` 식은 `parcelCount`의 값을 `double`로 바꾼 다음 나눕니다. 반면 `(double)(parcelCount / perCrate)` 식은 괄호 안의 정수 나눗셈으로 7을 먼저 만들고 그것을 바꾸므로 결과는 7.000000입니다. 결과가 `double`이면 `%d`가 아니라 `%f`로 찍습니다.
+`int` 변수 둘을 실수로 나누려면 1장에서 본 캐스트를 씁니다. 캐스트는 바로 뒤의 값 하나에만 붙습니다. 그래서 `(double)parcelCount / perCrate` 식은 `parcelCount`의 값을 `double`로 바꾼 다음 나눕니다. 반면 `(double)(parcelCount / perCrate)` 식은 괄호 안의 정수 나눗셈으로 7이라는 값을 먼저 만들고 그것을 바꾸므로 결과는 7.000000입니다. 결과가 `double`이면 `%d`가 아니라 `%f`로 찍습니다.
 
 ## 우선순위와 결합 방향
 
