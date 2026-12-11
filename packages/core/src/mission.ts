@@ -1,3 +1,4 @@
+import { isDirectiveLine } from './directive-line.ts';
 import type { RunResponse } from './schema/run.ts';
 
 export function judgeMission(resp: RunResponse, testCount: number): { passed: boolean; clean: boolean } {
@@ -31,20 +32,11 @@ const TOKEN_PASTE = /##/;
 const HAS_INCLUDE = /\b__has_(?:include_next|include|embed)\b/;
 /**
  * The same trick through `#include <…>`: `/*` or `//` between `<` and `>` on one (splice-joined) line.
- * Checked on directive lines only (`DIRECTIVE_LINE`): a header name exists only there (`#include`,
+ * Checked on directive lines only (`isDirectiveLine`): a header name exists only there (`#include`,
  * `#include_next`, `#import`, `#embed`, `#if __has_include(…)`), and elsewhere `a < b // a -> b` is
  * ordinary code with an ordinary comment, which must keep the clean bonus.
  */
 const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
-/**
- * A directive line of the splice-joined text: `#` or `%:` (a `??=` is already `#`) after optional
- * whitespace and comments. A line that ends a comment begun on an earlier line counts from its `*\/`,
- * since that comment is whitespace too and the `#` after it can still start a directive. A comment
- * here cannot run past its own `*\/` (no lazy `.*?`): a line of adjacent comments then has one reading
- * instead of exponentially many, and code between two comments is never taken for a comment.
- */
-const DIRECTIVE_LINE = /(?:^|\*\/)(?:[ \t\f\v]|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:#|%:)/;
-
 /** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
 const TRIGRAPHS: Readonly<Record<string, string>> = {
   '??=': '#',
@@ -113,7 +105,7 @@ function normalizeForDirectives(code: string): string {
 function hasHeaderNameComment(code: string): boolean {
   return physicalToLogical(code)
     .split('\n')
-    .some((line) => DIRECTIVE_LINE.test(line) && HEADER_NAME_COMMENT.test(line));
+    .some((line) => isDirectiveLine(line) && HEADER_NAME_COMMENT.test(line));
 }
 
 /**
