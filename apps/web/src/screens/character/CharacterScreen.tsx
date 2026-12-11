@@ -28,8 +28,8 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
   const headingId = useId();
   const cosmeticsId = useId();
   const titleGroup = useId();
-  const { name, titles, cosmetics, equippedTitle } = save.player;
-  const sprite = useMemo(() => heroSprite(cosmetics), [cosmetics]);
+  const { name, faction, titles, cosmetics, equippedTitle } = save.player;
+  const sprite = useMemo(() => heroSprite(faction, cosmetics), [faction, cosmetics]);
   const fromBosses = useMemo(() => bossCosmetics(bundle), [bundle]);
   const worn = cosmetics.filter((id) => Object.hasOwn(COSMETIC_NAMES, id)).map(cosmeticName);
   const label = worn.length === 0 ? HERO_LABEL : `${HERO_LABEL}. 입은 외형: ${worn.join(', ')}`;

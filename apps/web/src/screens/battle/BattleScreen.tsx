@@ -120,6 +120,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const { state, boss, lastEvents, releaseLevelUp } = battle;
   const [prefs] = usePrefs();
   const playerName = useGame((s) => s.save?.player.name) ?? '';
+  const faction = useGame((s) => s.save?.player.faction) ?? null;
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
   const mastery = useGame((s) => s.save?.progress.mastery);
   const { state: compiler, runner, noteResponse } = useCompiler();
@@ -155,9 +156,9 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   // --- The stage -------------------------------------------------------------------------------
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroActor = useMemo(() => {
-    const { rows, pal } = heroSprite(cosmetics);
+    const { rows, pal } = heroSprite(faction, cosmetics);
     return actorFromSprite(rows, pal);
-  }, [cosmetics]);
+  }, [faction, cosmetics]);
   const bossActor = useMemo(() => {
     const { rows, pal } = bossSprite(boss.id);
     return actorFromSprite(rows, pal);

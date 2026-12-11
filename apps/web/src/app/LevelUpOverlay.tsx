@@ -1,4 +1,4 @@
-import { heroMaxHp } from '@clg/core';
+import { heroMaxHp, type FactionId } from '@clg/core';
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from '../fx/actor.ts';
@@ -36,12 +36,12 @@ function paintStage(): Uint32Array {
 const STAGE_BACKGROUND = paintStage();
 
 /** The pixelfx level-up round the hero, on a canvas in a plate. Mounted only when motion is not reduced. */
-function LevelUpStage({ cosmetics }: { cosmetics: readonly string[] }) {
+function LevelUpStage({ faction, cosmetics }: { faction: FactionId | null; cosmetics: readonly string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const actor = useMemo(() => {
-    const { rows, pal } = heroSprite(cosmetics);
+    const { rows, pal } = heroSprite(faction, cosmetics);
     return actorFromSprite(rows, pal);
-  }, [cosmetics]);
+  }, [faction, cosmetics]);
   const stage = usePixelStage(canvasRef, {
     background: STAGE_BACKGROUND,
     reducedMotion: false,
@@ -73,6 +73,7 @@ function LevelUpStage({ cosmetics }: { cosmetics: readonly string[] }) {
 export function LevelUpOverlay({ level }: { level: number }) {
   const store = useGameStore();
   const reducedMotion = useReducedMotion();
+  const faction = useGame((s) => s.save?.player.faction) ?? null;
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
   const hpId = useId();
   const dismiss = (): void => store.dismissLevelUp();
@@ -80,7 +81,7 @@ export function LevelUpOverlay({ level }: { level: number }) {
   return (
     <Modal title={`레벨이 올랐습니다. 이제 레벨 ${level}입니다.`} onClose={dismiss} preferScreenAutofocus describedBy={hpId}>
       <div className="levelup">
-        {!reducedMotion && <LevelUpStage cosmetics={cosmetics} />}
+        {!reducedMotion && <LevelUpStage faction={faction} cosmetics={cosmetics} />}
         <p id={hpId} className="levelup__hp">{`전투 체력 ${heroMaxHp(level - 1)} → ${heroMaxHp(level)}`}</p>
         <div className="modal__actions">
           <button type="button" className="btn btn--ink" data-autofocus onClick={dismiss}>

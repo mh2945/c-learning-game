@@ -1,10 +1,44 @@
-import type { BossId } from '@clg/core';
+import { FACTION_IDS, type BossId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { actorFromSprite } from '../fx/actor.ts';
-import { BOSS_SPRITES, bossSprite } from './sprites.ts';
+import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite } from './sprites.ts';
 
 /** A boss that has no drawing of its own yet. */
 const UNDRAWN = 'c07-boss' as BossId;
+
+/** How many cells of a drawing are filled. */
+const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
+
+describe('heroSprite', () => {
+  it('falls back to the mudang hero without a faction', () => {
+    expect(heroSprite(null, [])).toEqual(heroSprite('mudang', []));
+    expect(heroSprite(null, ['cape-red'])).toEqual(heroSprite('mudang', ['cape-red']));
+  });
+
+  it('fits the cape on every hero', () => {
+    expect(CAPE_ROWS).toHaveLength(38);
+    expect(CAPE_ROWS.every((row) => row.length === 24)).toBe(true);
+    for (const faction of FACTION_IDS) {
+      const plain = heroSprite(faction, []);
+      const caped = heroSprite(faction, ['cape-red']);
+      expect(caped.rows).not.toEqual(plain.rows);
+      // The cape hangs outside the body as well as over it.
+      expect(filled(caped.rows)).toBeGreaterThan(filled(plain.rows));
+      expect(() => actorFromSprite(caped.rows, caped.pal)).not.toThrow();
+      // The cape's colours never recolour the hero's own cells.
+      for (const [key, colour] of Object.entries(plain.pal)) expect(caped.pal[key]).toBe(colour);
+      // A cosmetic this art cannot draw changes nothing.
+      expect(heroSprite(faction, ['hat-unknown'])).toEqual(plain);
+    }
+  });
+
+  it('hands out copies, so a caller cannot change the drawing', () => {
+    const first = heroSprite('sorim', []);
+    first.rows[0] = 'x';
+    first.pal['k'] = '#000000';
+    expect(heroSprite('sorim', [])).not.toEqual(first);
+  });
+});
 
 describe('bossSprite', () => {
   it("draws the first chapter's boss with its own drawing", () => {
