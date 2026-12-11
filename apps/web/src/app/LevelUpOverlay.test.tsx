@@ -105,6 +105,12 @@ describe('LevelUpOverlay', () => {
     expect(screen.getByText('전투 체력 110 → 120')).toBeInTheDocument();
   });
 
+  it('describes the dialog with the battle hp line', () => {
+    const { store } = renderApp(<Behind />);
+    reachLevel(store, 3);
+    expect(screen.getByRole('dialog', { name: levelText(3) })).toHaveAccessibleDescription(/전투 체력/);
+  });
+
   it('shows the battle hp line when motion is reduced', () => {
     const { store } = renderApp(<Behind />, { save: reducedMotionSave() });
     reachLevel(store, 3);

@@ -94,15 +94,14 @@ function firstPublicRun(response: RunResponse, mission: Mission): RunResponse {
   return { ...response, results: result === undefined ? [] : [result] };
 }
 
-function sealText(stamped: boolean, graded: Graded | null, completed: boolean): string {
+function sealText(stamped: boolean, graded: Graded | null): string {
   if (stamped) return SEALED;
   if (graded?.directiveBlocked === true) return DIRECTIVE_BLOCKED;
   if (graded?.passed === true && graded.warnings > 0) {
     return `경고 ${graded.warnings}개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 무결 인장이 찍히고 경험치가 ${XP.cleanCode} 더 붙습니다.`;
   }
-  return completed
-    ? '경고 없이 통과하면 무결 인장이 찍힙니다.'
-    : `경고 없이 통과하면 무결 인장이 찍히고 경험치가 ${XP.cleanCode} 더 붙습니다.`;
+  // Also for a mission completed without its seal: its first warning-free pass pays the bonus too.
+  return `경고 없이 통과하면 무결 인장이 찍히고 경험치가 ${XP.cleanCode} 더 붙습니다.`;
 }
 
 /** The 무결 seal cell: an empty dashed square until a warning-free pass stamps it. */
@@ -333,7 +332,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
             <CleanSeal
               stamped={stamped}
               fresh={stamped && graded?.newlySealed === true}
-              text={sealText(stamped, graded, completed)}
+              text={sealText(stamped, graded)}
             />
             <MissionDone graded={graded} onMap={toMap} onNext={(id) => store.openNode(id)} />
           </TestResults>

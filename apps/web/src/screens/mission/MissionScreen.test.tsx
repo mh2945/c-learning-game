@@ -245,6 +245,11 @@ describe('MissionScreen', () => {
     expect(within(grading()).getByText(SEALED)).toBeInTheDocument();
   });
 
+  it('names the clean bonus on a completed mission that is not sealed yet', async () => {
+    await renderReady({ save: saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a']) });
+    expect(within(grading()).getByText('경고 없이 통과하면 무결 인장이 찍히고 경험치가 5 더 붙습니다.')).toBeInTheDocument();
+  });
+
   it('pays nothing for a pass of a finished, already sealed mission', async () => {
     const runner = new FakeRunner();
     runner.respondWith(pass());

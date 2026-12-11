@@ -46,7 +46,7 @@ function Lesson({ node }: { node: LessonNode }) {
 
   const onRunCode = useCallback((code: string) => void start('input', { code }), [start]);
 
-const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
+  const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
 
   const finish = (): void => {
     store.apply((s, c) => completeLesson(s, c, node.id));
