@@ -1,0 +1,132 @@
+# C 역사 사실 목록
+
+서막 두루마리의 장면과 실제 역사 상자(`history`)가 쓰는 C 역사 사실을 모은 문서입니다(설계 §6.3).
+
+- 출처 페이지를 직접 열어 확인한 사실만 적습니다. 출처는 cppreference, 위키백과, 그리고 Bell Labs나 저자 본인이 펴낸 1차 자료입니다.
+- 한 줄에 사실 하나를 `id | 연도 | 사실 | 출처 URL | 확인일` 꼴로 적습니다.
+- 사실 칸의 글은 `history.fact`에 그대로 옮겨 쓸 수 있게 썼습니다. 합니다체이고, 비유를 쓰지 않으며, 숫자나 이름 바로 뒤에 받침에 따라 바뀌는 조사를 붙이지 않았습니다.
+- `history.source` 칸에는 같은 줄의 출처 주소를 그대로 씁니다.
+- 표 안의 `\|` 표기는 세로 막대(`|`) 하나입니다. 표의 칸 구분과 겹치지 않게 이스케이프했습니다. `history.fact` 칸에 옮길 때는 `\` 문자를 뺍니다.
+- 같은 사실을 여러 장에서 써도 됩니다. 장별로 쓸 수 있는 사실은 문서 끝에 모았습니다.
+
+## 출처
+
+| 출처 | URL | 메모 |
+|---|---|---|
+| cppreference, C 역사 | https://en.cppreference.com/w/c/language/history | 연도별 연표입니다. 인물 이름은 거의 없습니다. |
+| 위키백과, C (영어판) | https://en.wikipedia.org/wiki/C_(programming_language) | History 절의 Early developments, K&R C, C99, C11, C17, C23 부분을 봤습니다. |
+| 위키백과, ANSI C (영어판) | https://en.wikipedia.org/wiki/ANSI_C | 표준의 연도와 번호를 봤습니다. |
+| 위키백과, "Hello, World!" program (영어판) | https://en.wikipedia.org/wiki/%22Hello,_World!%22_program | History 절을 봤습니다. |
+| 위키백과, B (영어판) | https://en.wikipedia.org/wiki/B_(programming_language) | 목록에는 쓰지 않았습니다. 아래 "뺀 사실" 절을 보십시오. |
+| 데니스 리치, 「The Development of the C Language」 | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 저자가 공개한 전자 사본입니다(1993년 HOPL-II 발표). `https://www.bell-labs.com/usr/dmr/www/chist.html` 주소는 이 주소로 넘어갑니다. 일부 자동 수집 도구에는 403 오류를 돌려주지만, 브라우저와 curl로는 열립니다. |
+
+## 1장 — C의 세계로
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-b-1969 | 1969 | 1969년, 유닉스의 시스템 프로그래밍 언어로 PDP-7 어셈블리어를 대신할 B 언어가 나왔습니다. BCPL 언어를 바탕으로 만든 언어입니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-b-thompson | 1969 | B 언어를 만든 사람은 켄 톰슨입니다. 당시 새로 나온 시스템 프로그래밍 언어인 BCPL 언어를 줄여서 만들었습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-c-1972 | 1972 | 1972년, 벨 연구소에서 데니스 리치의 새 언어가 C 언어라는 이름을 얻었습니다. B 언어의 뒤를 잇는 언어입니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-c-letter | 1972 | 새 언어의 이름은 B 언어처럼 글자 한 자를 따랐습니다. 알파벳의 다음 글자를 뜻하는지, BCPL의 다음 글자를 뜻하는지는 데니스 리치 본인도 답을 열어 두었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-hello-1972 | 1972 | 알려진 가장 오래된 hello, world 프로그램은 1972년 브라이언 커니핸의 입문서 「A Tutorial Introduction to the Language B」에 실렸습니다. | https://en.wikipedia.org/wiki/%22Hello,_World!%22_program | 2026-12-11
+f-hello-1978 | 1978 | 1978년 책 『The C Programming Language』의 hello, world 예제는 브라이언 커니핸의 1974년 벨 연구소 내부 메모에서 이어졌습니다. 이 예제는 hello, world 문구가 시험용 출력으로 널리 쓰이는 데 영향을 주었습니다. | https://en.wikipedia.org/wiki/%22Hello,_World!%22_program | 2026-12-11
+
+- f-b-1969: cppreference 연표의 1969년 항목 원문은 "B created, based on BCPL, to replace PDP-7 assembler as the system programming language for Unix"입니다. 만든 사람은 적혀 있지 않아서 f-b-thompson 줄에 따로 적었습니다.
+- f-b-thompson: 위키백과 C 문서의 원문은 "Thompson ... created a cut-down version of the recently developed systems programming language called BCPL. He called the result B"입니다. 연도는 f-b-1969 줄을 따릅니다. 리치의 논문에서도 B 언어는 켄 톰슨의 언어입니다("he created instead a language of his own, which he called B").
+- f-c-1972: 위키백과 C 문서의 "created in 1972 by Dennis Ritchie", "developed as a successor to the B programming language at Bell Labs by Ritchie between 1972 and 1973", "the language was renamed C" 세 대목을 묶었습니다. cppreference 연표의 1972년 항목에도 "Language renamed to C"가 있습니다.
+- f-c-letter: 리치의 논문 "Embryonic C" 절 끝의 문장입니다. 연도는 f-c-1972 줄을 따릅니다.
+- f-hello-1972: 위키백과 원문의 표현은 "the first known version of the program"입니다. 최초라고 단정하지 않으므로, 장면에서도 "알려진 것 가운데 가장 오래된" 정도로만 씁니다.
+- f-hello-1978: 위키백과 원문은 "The book's example was inherited from a 1974 Bell Laboratories internal memorandum by Brian Kernighan, *Programming in C: A Tutorial*", 그리고 시험용 문구로 쓰이게 된 일이 "influenced by an example program in the 1978 book"이라는 대목입니다. 메모의 제목은 「Programming in C: A Tutorial」입니다.
+
+## 2장 — 변수
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-b-typeless | 1969 | B 언어는 BCPL 언어처럼 자료형이 없는 언어였습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-b-word | 1969 | BCPL 언어와 B 언어에는 자료형이 사실상 하나뿐이었습니다. 정해진 길이의 비트 묶음인 '워드'(또는 '셀')입니다. 셀에 든 값의 뜻은 그 값에 쓰는 연산이 정했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-nb-1971 | 1971 | 1971년, B 언어를 PDP-11에 옮기면서 NB(New B) 언어가 나왔습니다. NB 언어에는 int, char, 배열, 포인터라는 자료형이 있었습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-nb-char | 1971 | 1971년, 데니스 리치의 B 언어 개선 작업이 시작되었습니다. 더 강력한 PDP-11의 기능을 쓰려는 것이었고, 중요한 추가 사항은 문자 자료형이었습니다. 이 언어의 이름은 NB(New B)입니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-types-1972 | 1972 | 1972년까지 NB 언어에 더 풍부한 자료형이 더해졌습니다. int 배열과 char 배열에 포인터 등이 더해졌습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-types-1973 | 1973 | 1973년부터 1980년 사이에 C 언어의 자료형에 unsigned, long, union, 열거형이 더해졌습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+
+- f-b-typeless, f-b-word: 연도는 B 언어가 나온 해(f-b-1969 줄)입니다. cppreference 연표의 원문은 "remained a typeless language like BCPL", 리치의 논문 원문은 "Both languages are typeless, or rather have a single data type, the 'word,' or 'cell'"입니다.
+- f-types-1973: cppreference 연표에서는 같은 자료형들이 1973년 항목 한곳에 있습니다. 이 목록은 기간을 밝힌 리치의 논문("During 1973-1980") 쪽을 따랐습니다.
+
+## 3장 — 연산자
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-b-ops-1969 | 1969 | B 언어에서 증가 연산자(++), 감소 연산자(--), 복합 대입 연산자가 생겼습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-incdec-thompson | 1969 | ++ 연산자, -- 연산자를 만든 사람은 켄 톰슨입니다. B 언어의 맨 처음 판에는 없었고 개발 도중에 생겼습니다. PDP-11의 자동 증가·감소 주소 지정 방식을 쓰려고 만들었다는 말은 사실이 아닙니다. B 언어가 나왔을 때는 PDP-11 기계가 아직 없었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-assign-1976 | 1976 | B 언어와 초기 C 언어에서는 복합 대입 연산자를 =+ 꼴로 썼습니다. 이 꼴은 1976년에 지금의 += 꼴로 고쳐졌습니다. 처음의 =+ 꼴은 B 언어의 어휘 분석기에서 다루기 쉬워서 생긴 것이었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-assign-why | 1976 | =op 꼴을 op= 꼴로 바꾼 것은 모호함을 없애기 위해서였습니다. 옛 꼴에서 i=-10 식은 i =- 10, 곧 i의 값을 10만큼 줄이는 식으로 읽혔습니다. i에 -10 값을 넣으려던 뜻과 달랐습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-thompson-1972 | 1972 | 1972년, 구조체가 생기기 전의 이른 C 언어로 시스템을 짜 보려는 켄 톰슨의 짧은 시도가 있었지만 곧 그만두었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-kernel-1973 | 1973 | 1973년 초에 지금 C 언어의 핵심이 갖춰졌고, 그해 여름 PDP-11용 유닉스 커널이 C 언어로 다시 쓰였습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-v4-1973 | 1973 | 1973년 11월에 나온 Version 4 유닉스에서는 유닉스 커널이 C 언어로 폭넓게 다시 구현되었습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+
+- f-b-ops-1969: cppreference 연표에서는 이 연산자들이 1969년 B 항목에 있습니다. 리치의 논문에 따르면 ++ 연산자, -- 연산자는 B 언어의 맨 처음 판에는 없었으므로(f-incdec-thompson 줄), 장면에서 "1969년에 바로 생겼다"고 쓰지 않습니다.
+- f-assign-1976: 리치의 논문 원문은 "In B and early C, the operator was spelled =+ instead of +=; this mistake, repaired in 1976, was induced by a seductively easy way of handling the first form in B's lexical analyzer."입니다.
+- f-assign-why: 위키백과 C 문서의 K&R C 절에서는 이 변화가 K&R C의 새 기능 목록에 있고, 까닭으로 i=-10 식의 모호함을 듭니다. 고친 해는 1차 자료인 리치의 논문(f-assign-1976 줄)을 따랐습니다.
+- f-kernel-1973, f-v4-1973: 리치의 논문 원문은 "rewrite the Unix kernel for the PDP-11 in C during the summer of that year", 위키백과 원문은 "At Version 4 Unix, released in November 1973, the Unix kernel was extensively re-implemented in C"입니다. cppreference 연표의 1973년 항목에도 "Unix re-written in C"가 있습니다.
+
+## 4장 — 입력
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-portable-io-1972 | 1972 | 1972년, C 언어에 구조체(struct), && 연산자, \|\| 연산자, 전처리기, 이식 가능한 입출력이 더해졌습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-lesk-io | 1973 | 나중에 C 언어의 표준 입출력 루틴으로 다시 만들어진 것은 마이크 레스크(M. E. Lesk)의 이식 가능한 입출력 패키지입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-kr-1978 | 1978 | 1978년, 브라이언 커니핸, 데니스 리치 두 사람의 책 『The C Programming Language』 초판이 나왔습니다. 이 책은 오랫동안 C 언어의 사실상 표준이었습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-kr-stdio | 1978 | K&R C의 새 기능 가운데 하나가 표준 입출력 라이브러리입니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-kr-roles | 1978 | 『The C Programming Language』의 설명 글은 거의 모두 브라이언 커니핸의 몫이었고, 참조 설명서 부록과 유닉스 시스템 연동 장은 데니스 리치의 몫이었습니다. 이 책은 10년 넘게 뒤에 정식 표준이 나올 때까지 언어의 기준 문서였습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+
+- f-lesk-io: 리치의 논문 "Portability" 절 원문은 "Lesk wrote a 'portable I/O package' [Lesk 72] that was later reworked to become the C 'standard I/O' routines"입니다. 본문의 인용 표기는 [Lesk 72]이지만 참고문헌 목록에는 "[Lesk 73] M. E. Lesk, 'A Portable I/O Package,' AT&T Bell Laboratories internal memorandum ca. 1973"이 있습니다. 연도는 참고문헌을 따라 1973년으로 두었습니다. 장면이나 사실 글에 연도를 쓸 때는 "1973년 무렵" 꼴로 씁니다.
+- f-kr-stdio: 위키백과 C 문서의 K&R C 절 "K&R introduced several language features: Standard I/O library, ..."입니다.
+
+## 5장 — 조건문
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-andor-snyder | 1972 | && 연산자와 \|\| 연산자는 앨런 스나이더의 제안으로 생겼습니다. 그전의 BCPL 언어와 B 언어에서는 & 연산자와 \| 연산자가 if 문 같은 조건 자리에서는 단락 평가를 하고, 다른 자리에서는 비트 연산을 했습니다. 그래서 설명하기도 쓰기도 어려웠습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-x3j11-1983 | 1983 | 1983년, 미국 국가 표준 협회(ANSI)에서 C 언어의 표준 명세를 만들 X3J11 위원회를 꾸렸습니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
+f-c89-1989 | 1989 | 1989년, C 언어의 ANSI 표준이 완성되어 ANSI X3.159-1989 「Programming Language C」 표준으로 비준되었습니다. 흔히 부르는 이름은 ANSI C, C89입니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
+f-c90-1990 | 1990 | 1990년, 같은 표준이 서식만 바뀐 채 ISO/IEC 9899:1990 표준으로 비준되었습니다. 그래서 C89, C90 두 이름은 사실상 같은 언어를 가리킵니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
+
+- f-andor-snyder: 리치의 논문 "Neonatal C" 절입니다. 논문에 따르면 이 변화는 언어가 C 언어라는 이름을 얻은 뒤의 일입니다. 연도는 cppreference 연표의 1972년 항목(f-portable-io-1972 줄)을 따랐습니다.
+- f-portable-io-1972 줄도 && 연산자와 \|\| 연산자를 다루므로 5장에서 쓸 수 있습니다.
+
+## 6장 — 반복문
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-c99-for | 1999 | 1999년에 나온 C99(ISO/IEC 9899:1999)에서 for 문의 첫 절에 선언을 쓸 수 있게 되었습니다. 코드 사이에 선언을 섞어 쓰는 것과 함께 C++ 언어에서 가져온 기능입니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-c99-more | 1999 | C99에서 // 기호로 시작하는 한 줄 주석, long long 자료형, bool 자료형도 들어왔습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-c11-2011 | 2011 | 2011년 12월 8일, ISO/IEC 9899:2011 표준, 곧 C11 표준이 공식 발행되었습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+f-c17-2018 | 2018 | 2018년, ISO/IEC 9899:2018 표준, 곧 C17 표준이 나왔습니다. 결함 보고 54건을 고친 판입니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 발행되었습니다. 지금 C 언어의 최신 표준입니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
+
+- f-c99-for, f-c99-more: cppreference 연표의 1999년 항목에서 새 기능 목록에는 "bool, long long"이, C++ 언어에서 가져온 기능 목록에는 "mix declarations and code, declarations in the init-clause of the for loop, // comments"가 있습니다.
+- f-c17-2018: 위키백과 C 문서에도 C17 표준이 새 언어 기능 없이 기술적 수정만 담았다는 설명이 있습니다.
+- f-c23-2024: cppreference 연표에서는 C23 표준이 2023년 항목에 있고, 번호는 ISO/IEC 9899:2024입니다. 발행 연월은 위키백과("published in October 2024 as ISO/IEC 9899:2024")를 따랐습니다.
+
+## 뺀 사실
+
+- **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
+- **hello, world 문구가 1967년 BCPL 언어에서 비롯했다는 설:** 위키백과에는 Jargon File의 이 주장이 소개되어 있지만, 어느 쪽이 맞는지 결론이 없습니다. 확인할 수 없으므로 뺍니다. 같은 까닭으로 1972년 입문서를 최초의 판으로 단정하지 않습니다.
+- **유닉스의 첫 실행이 1969년 PDP-7에서였다는 연도:** 리치의 논문 문장("Not long after Unix first ran on the PDP-7, in 1969, Doug McIlroy created ...")에서 1969년이 유닉스의 첫 실행에 붙는지, 더글러스 매킬로이의 TMG 구현에 붙는지 분명하지 않습니다. 확인할 수 없으므로 뺍니다.
+- **& 연산자와 == 연산자의 우선순위 문제:** 리치의 논문에 나오지만, 장면과 역사 상자에 쓸 연도가 없습니다. 연도를 지어내지 않으려고 뺍니다.
+- **확인하지 못한 상태였던 두 사실은 확인해서 넣었습니다:** 3장의 `=+` → `+=`(연도와 경위)와 4장의 이식 가능한 입출력 라이브러리를 만든 사람입니다. 둘 다 리치의 논문에서 확인했습니다(f-assign-1976 줄, f-lesk-io 줄). 경위의 다른 쪽 설명은 위키백과에서 확인했습니다(f-assign-why 줄).
+
+## 장별 쓸 수 있는 사실
+
+| 장 | 개수 | id |
+|---|---|---|
+| 1 | 6 | f-b-1969, f-b-thompson, f-c-1972, f-c-letter, f-hello-1972, f-hello-1978 |
+| 2 | 6 | f-b-typeless, f-b-word, f-nb-1971, f-nb-char, f-types-1972, f-types-1973 |
+| 3 | 7 | f-b-ops-1969, f-incdec-thompson, f-assign-1976, f-assign-why, f-thompson-1972, f-kernel-1973, f-v4-1973 |
+| 4 | 5 | f-portable-io-1972, f-lesk-io, f-kr-1978, f-kr-stdio, f-kr-roles |
+| 5 | 5 | f-andor-snyder, f-x3j11-1983, f-c89-1989, f-c90-1990, f-portable-io-1972 |
+| 6 | 5 | f-c99-for, f-c99-more, f-c11-2011, f-c17-2018, f-c23-2024 |
+
+모든 장에 쓸 수 있는 사실이 2개 이상입니다.
+
+- 장면에서 실존 인물은 설계 §6.3의 별호로만 부릅니다(벨 연구문 리치 대사부, 톰슨 노사, 커니핸 서생, X3J11 맹약회). 마이크 레스크, 앨런 스나이더 두 사람은 아직 별호가 없습니다. 장면에 넣으려면 먼저 별호를 정해야 하고, 그전에는 역사 상자에만 씁니다.
