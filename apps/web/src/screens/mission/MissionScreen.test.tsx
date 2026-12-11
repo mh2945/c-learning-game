@@ -206,7 +206,7 @@ describe('MissionScreen', () => {
     await user.click(button(SUBMIT));
     expect(totalXp(store)).toBe(0);
     expect(done()).toHaveTextContent('이미 완료한 미션입니다.');
-    expect(within(grading()).getByText(/경고 2개가 남아 .*인장과 경험치 \+5를 받습니다\./)).toBeInTheDocument();
+    expect(within(grading()).getByText('경고 2개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 무결 인장이 찍히고 경험치가 5 더 붙습니다.')).toBeInTheDocument();
     runner.respondWith(pass());
     await user.click(button(SUBMIT));
     expect(totalXp(store)).toBe(5);
