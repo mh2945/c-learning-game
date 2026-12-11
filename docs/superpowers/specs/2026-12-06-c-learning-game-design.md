@@ -2,6 +2,7 @@
 
 - 작성일: 2026-12-06
 - 상태: 사용자 승인 (인터뷰 + 계획 승인), builder-check 반영 완료 (§13)
+- M7 변경(2026-12-11): 무대 설정(활자 공방)은 [C언어 비급서 컨셉 전환 설계](2026-12-11-bigeupseo-concept-design.md)가 대신합니다. 성장, 전투, 채점, 저장, 검증 규칙은 이 문서가 그대로 기준입니다.
 - 관련 ADR: [0001 스택](../../adr/0001-web-react-canvas-monorepo.md), [0002 gcc 실행기](../../adr/0002-local-gcc-runner.md), [0003 저장 방식](../../adr/0003-localstorage-save.md), [0004 WebAssembly 실행기](../../adr/0004-wasm-sandbox-runner.md) (0002 대체)
 - 구현 계획: [M0+M1 기반·core](../plans/2026-12-06-m0-m1-foundation-core.md), [M2 WebAssembly 실행기](../plans/2026-12-06-m2-wasm-runner.md), [M3 콘텐츠 파이프라인 + 1장](../plans/2026-12-06-m3-content.md), [M4 웹 앱(1장 수직 슬라이스)](../plans/2026-12-06-m4-web.md), [M5 2~6장 콘텐츠 + 파이프라인 보강](../plans/2026-12-06-m5-content.md)
 
