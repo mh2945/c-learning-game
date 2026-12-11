@@ -1,6 +1,9 @@
 import { heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
-import { useId, useMemo } from 'react';
+import { setFaction, type FactionId } from '@clg/core';
+import { useId, useMemo, useState } from 'react';
+import { FACTIONS, titleText } from '../../app/factions.ts';
 import { SpriteCanvas } from '../../art/SpriteCanvas.tsx';
+import { FactionShelf } from '../title/FactionShelf.tsx';
 import { COSMETIC_NAMES, heroSprite } from '../../art/sprites.ts';
 import { TopBar } from '../../app/TopBar.tsx';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
@@ -27,12 +30,20 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
   const store = useGameStore();
   const headingId = useId();
   const cosmeticsId = useId();
+  const factionId = useId();
   const titleGroup = useId();
   const { name, faction, titles, cosmetics, equippedTitle } = save.player;
   const sprite = useMemo(() => heroSprite(faction, cosmetics), [faction, cosmetics]);
   const fromBosses = useMemo(() => bossCosmetics(bundle), [bundle]);
   const worn = cosmetics.filter((id) => Object.hasOwn(COSMETIC_NAMES, id)).map(cosmeticName);
-  const label = worn.length === 0 ? HERO_LABEL : `${HERO_LABEL}. 입은 외형: ${worn.join(', ')}`;
+  const who = faction === null ? HERO_LABEL : `${HERO_LABEL}, ${FACTIONS[faction].name} 제자`;
+  const label = worn.length === 0 ? who : `${who}. 입은 외형: ${worn.join(', ')}`;
+  const [notice, setNotice] = useState('');
+  const changeFaction = (next: FactionId): void => {
+    if (next === faction) return;
+    store.update((s) => setFaction(s, next));
+    setNotice('문파를 바꿨습니다');
+  };
   const nothingYet = titles.length === 0 && cosmetics.length === 0;
 
   return (
@@ -42,12 +53,22 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
           {name}
         </h2>
         <p className="character-card__title" data-none={equippedTitle === null}>
-          {equippedTitle ?? '칭호 없음'}
+          {titleText(save)}
         </p>
       </header>
       <figure className="character-proof">
         <SpriteCanvas rows={sprite.rows} pal={sprite.pal} scale={PORTRAIT_SCALE} label={label} />
       </figure>
+
+      <section className="character-card__part" aria-labelledby={factionId}>
+        <h3 id={factionId} className="character-card__part-title">
+          문파 바꾸기
+        </h3>
+        <FactionShelf value={faction} onChange={changeFaction} scale={2} />
+        <p className="character-card__note" role="status">
+          {notice}
+        </p>
+      </section>
 
       {nothingYet ? (
         <p className="character-card__empty">{EMPTY}</p>

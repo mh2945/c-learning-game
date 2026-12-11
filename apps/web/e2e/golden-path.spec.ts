@@ -101,6 +101,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
   await test.step('names the player and lands on the map', async () => {
     const dialog = page.getByRole('dialog', { name: '이름 정하기' });
     await dialog.getByRole('textbox', { name: '이름' }).fill('견습생');
+    await dialog.getByRole('radio', { name: '무당', exact: true }).click();
     await dialog.getByRole('button', { name: '시작하기', exact: true }).click();
     await expect(screenTitle(page)).toHaveText('지도');
     await expect(mapNodeButton(page, bundle, 'c01-lesson-first-program')).toHaveAccessibleDescription('다음');

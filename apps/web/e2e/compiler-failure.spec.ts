@@ -48,6 +48,7 @@ async function newGame(page: Page): Promise<void> {
   await page.getByRole('button', { name: '새로 시작하기', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '이름 정하기' });
   await dialog.getByRole('textbox', { name: '이름' }).fill('견습생');
+  await dialog.getByRole('radio', { name: '무당', exact: true }).click();
   await dialog.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(screenTitle(page)).toHaveText('지도');
 }

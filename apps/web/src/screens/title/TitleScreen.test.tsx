@@ -86,6 +86,8 @@ describe('TitleScreen', () => {
     const start = within(dialog).getByRole('button', { name: '시작하기' });
     expect(input).toHaveFocus();
 
+    // The name is checked once a faction is chosen: until then the start button is inert.
+    await user.click(within(dialog).getByRole('radio', { name: '무당' }));
     await user.type(input, '   ');
     await user.click(start);
     expect(within(dialog).getByText('이름을 입력하십시오')).toBeInTheDocument();
@@ -142,6 +144,7 @@ describe('TitleScreen', () => {
       await user.click(newGame);
       const nameDialog = screen.getByRole('dialog', { name: '이름 정하기' });
       await user.type(within(nameDialog).getByRole('textbox', { name: '이름' }), '새내기');
+      await user.click(within(nameDialog).getByRole('radio', { name: '마교' }));
       await user.click(within(nameDialog).getByRole('button', { name: '시작하기' }));
       const confirm = screen.getByRole('dialog', { name: '새로 시작하기' });
       // Focus starts on 취소, so the dialog itself must say what it asks.
@@ -180,9 +183,15 @@ describe('TitleScreen', () => {
     expect(store.getState().screen).toEqual({ name: 'map' });
   });
 
-  it('says when no title is equipped', () => {
+  it('says when no title is equipped and no faction is chosen', () => {
     renderApp(<App />);
     expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('칭호 없음')).toBeInTheDocument();
+  });
+
+  it('shows the faction identity title on continue when no title is worn', () => {
+    const base = saveFrom(0);
+    renderApp(<App />, { save: { ...base, player: { ...base.player, faction: 'sorim' } } });
+    expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('소림 속가제자')).toBeInTheDocument();
   });
 
   it('exports the save as a dated JSON file and clears the backup reminder', async () => {

@@ -1,7 +1,9 @@
-import { playerNameSchema } from '@clg/core';
+import { playerNameSchema, type FactionId } from '@clg/core';
 import { useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Modal } from '../../app/Modal.tsx';
+import { ReasonButton } from '../../app/ReasonButton.tsx';
 import { useGameStore } from '../../state/GameProvider.tsx';
+import { FactionShelf } from './FactionShelf.tsx';
 
 const NEW_GAME_WARNING = '지금 진행도를 지우고 새로 시작합니다. 먼저 내보내기로 백업하십시오.';
 
@@ -21,19 +23,22 @@ export function NewGameDialog({
 }) {
   const store = useGameStore();
   const [name, setName] = useState('');
+  const [faction, setFaction] = useState<FactionId | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Counts failed submits; it keys the error so each failure mounts a new alert, which screen readers
   // announce even when the message is the same as last time (focus may not move: Enter keeps it here).
   const [failures, setFailures] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const blurbId = useId();
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
   const warningId = useId();
 
   const start = (): void => {
-    store.newGame(name, null);
+    store.newGame(name, faction);
     store.go({ name: 'map' });
   };
 
@@ -46,6 +51,8 @@ export function NewGameDialog({
       inputRef.current?.focus();
       return;
     }
+    // The start button says why it waits; Enter in the name field does nothing until a faction is chosen.
+    if (faction === null) return;
     if (hasSave) setConfirming(true);
     else start();
   };
@@ -71,7 +78,7 @@ export function NewGameDialog({
 
   return (
     <Modal key="name" title="이름 정하기" onClose={onClose} returnFocus={returnFocus}>
-      <form className="name-form" onSubmit={onSubmit} noValidate>
+      <form ref={formRef} className="name-form" onSubmit={onSubmit} noValidate>
         <label htmlFor={inputId} className="name-form__label">
           이름
         </label>
@@ -100,13 +107,17 @@ export function NewGameDialog({
             <span>{error}</span>
           </p>
         )}
+        <FactionShelf value={faction} onChange={setFaction} scale={3} blurbId={blurbId} />
         <div className="modal__actions">
           <button type="button" className="btn" onClick={onClose}>
             취소
           </button>
-          <button type="submit" className="btn btn--ink">
-            시작하기
-          </button>
+          <ReasonButton
+            className="btn btn--ink"
+            label="시작하기"
+            reasons={faction === null ? [blurbId] : []}
+            onClick={() => formRef.current?.requestSubmit()}
+          />
         </div>
       </form>
     </Modal>
