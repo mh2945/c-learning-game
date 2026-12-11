@@ -12,6 +12,7 @@ import {
   ensureDailyQuest,
   applyReviewAnswer,
   recordPracticeAnswer,
+  creditStudyDay,
 } from './game.ts';
 
 const bundle = makeBundle();
@@ -280,5 +281,35 @@ describe('daily quest and content changes', () => {
     expect(r.questDone).toBe(true);
     expect(r.save.review.streak.count).toBe(s.review.streak.count + 1);
     expect(applyReviewAnswer(s, ctx, item('c01-q-gone'), true).save).toBe(s);
+  });
+});
+
+describe('creditStudyDay', () => {
+  const withQuest = (date: string, templateIds: string[], answered: string[] = []) => {
+    const s = fresh();
+    return { ...s, review: { ...s.review, quest: { date, templateIds, answered } } };
+  };
+
+  it('starts the streak with a lesson on a day with nothing to review', () => {
+    const r = completeLesson(withQuest('2026-12-06', []), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(1);
+    expect(r.save.review.streak.lastCompleted).toBe('2026-12-06');
+  });
+  it("keeps the streak while today's review is unfinished", () => {
+    const r = completeLesson(withQuest('2026-12-06', ['c01-q-t1']), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(0);
+  });
+  it('ignores a quest built on another day', () => {
+    const r = completeLesson(withQuest('2026-12-05', []), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(0);
+  });
+  it('counts a day once', () => {
+    const a = completeLesson(withQuest('2026-12-06', []), ctx, 'c01-lesson-1').save;
+    const b = applyQuizResult(a, ctx, 'c01-quiz-1', items(ids5, all)).save;
+    expect(b.review.streak.count).toBe(1);
+  });
+  it('counts a finished quest and a missing template as done', () => {
+    const done = creditStudyDay(withQuest('2026-12-06', ['c01-q-t1', 'c01-q-gone'], ['c01-q-t1']), ctx);
+    expect(done.review.streak.count).toBe(1);
   });
 });
