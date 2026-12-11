@@ -9,8 +9,10 @@ import { tags } from '@lezer/highlight';
 import { useEffect, useId, useRef } from 'react';
 import { toCmDiagnostics } from './diagnostics.ts';
 import './editor.css';
+import { currentPlatform, tabFocusKeyLabel } from './keys.ts';
 
-const TAB_NOTICE = 'Esc 다음 Tab을 누르면 편집기를 빠져나갑니다. Ctrl+M을 누르면 다시 누를 때까지 Tab만으로 빠져나갑니다.';
+// Both labels end in "M" (read 엠), so the particle 을 fits either one.
+const TAB_NOTICE = `Esc 다음 Tab을 누르면 편집기를 빠져나갑니다. ${tabFocusKeyLabel(currentPlatform())}을 누르면 다시 누를 때까지 Tab만으로 빠져나갑니다.`;
 const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']);
 
 /** Marks the transactions that bring in a new `value` from outside, so they do not echo to onChange. */

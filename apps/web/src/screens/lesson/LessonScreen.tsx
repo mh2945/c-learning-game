@@ -5,22 +5,21 @@ import {
   type ContentBundle,
   type MapNode,
   type NodeId,
-  type RunResponse,
   type SaveData,
 } from '@clg/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { LockedNotice } from '../../app/LockedNotice.tsx';
 import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
+import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import './lesson.css';
 
 type LessonNode = Extract<MapNode, { kind: 'lesson' }>;
 
-const RUN_FAILED = '실행하지 못했습니다. 다시 시도하십시오.';
 const RUN_BUSY = '실행이 끝나면 다시 누를 수 있습니다.';
 
 /**
@@ -36,54 +35,18 @@ function quizAfter(lessonId: NodeId, bundle: ContentBundle, save: SaveData): Nod
   return quiz?.id ?? null;
 }
 
-interface RunView {
-  running: boolean;
-  response: RunResponse | null;
-  error: string | null;
-}
-
-const IDLE: RunView = { running: false, response: null, error: null };
-
 function Lesson({ node }: { node: LessonNode }) {
   const store = useGameStore();
   const save = useGame((s) => s.save);
   const { bundle } = store.context();
   const { state: compiler, runner, noteResponse } = useCompiler();
-  const [run, setRun] = useState<RunView>(IDLE);
+  const run = useRun(runner, noteResponse);
+  const { start } = run;
+  const running = run.state.status === 'running';
 
-  // Only the latest run of a mounted lesson may show its result: one that settles after the lesson was
-  // left (or after a newer run) is dropped. The run is not aborted, since aborting a compile kills the
-  // compiler worker and the next run would load it all over again.
-  const mounted = useRef(false);
-  const latestRun = useRef(0);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const onRunCode = useCallback((code: string) => void start('input', { code }), [start]);
 
-  const runCode = useCallback(
-    async (code: string) => {
-      const id = ++latestRun.current;
-      const show = (view: RunView): void => {
-        if (mounted.current && id === latestRun.current) setRun(view);
-      };
-      setRun({ running: true, response: null, error: null });
-      try {
-        const response = await runner.run({ code });
-        // Every response, shown or not, tells the compiler whether its worker was lost.
-        noteResponse(response);
-        show({ running: false, response, error: null });
-      } catch {
-        show({ running: false, response: null, error: RUN_FAILED });
-      }
-    },
-    [runner, noteResponse],
-  );
-  const onRunCode = useCallback((code: string) => void runCode(code), [runCode]);
-
-  const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
+const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
 
   const finish = (): void => {
     store.apply((s, c) => completeLesson(s, c, node.id));
@@ -99,7 +62,7 @@ function Lesson({ node }: { node: LessonNode }) {
             source={node.body}
             omitHeading={node.title}
             onRunCode={onRunCode}
-            runDisabledReason={runDisabledReason(compiler) ?? (run.running ? RUN_BUSY : null)}
+            runDisabledReason={runDisabledReason(compiler) ?? (running ? RUN_BUSY : null)}
           />
           <footer className="lesson-page__end">
             <button type="button" className="btn btn--ink" onClick={finish}>
@@ -108,7 +71,7 @@ function Lesson({ node }: { node: LessonNode }) {
           </footer>
         </article>
         <div className="lesson-side">
-          <RunOutput response={run.response} error={run.error} running={run.running} />
+          <RunOutput response={run.state.response} error={run.state.error} running={running} />
         </div>
       </div>
     </>
