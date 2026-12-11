@@ -1,4 +1,4 @@
-import { allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
+import { FACTION_IDS, allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
 import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { findRawHtml, proseLength } from '../source/markdown.ts';
@@ -24,8 +24,6 @@ export const PROLOGUE_LIMITS = {
   historyMin: 2,
   historyMax: 5,
 } as const;
-
-const PROLOGUE_FACTIONS = ['mudang', 'sorim', 'magyo'] as const;
 
 const MIN_PREFIX = '§8.2 최소 구성: ';
 const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
@@ -60,7 +58,7 @@ function checkPrologue(
         error(`${at} scenes.${i}`, '첫 공통 장면과 마지막 공통 장면 사이에는 공통 장면만 둘 수 있습니다');
       }
     });
-    for (const faction of PROLOGUE_FACTIONS) {
+    for (const faction of FACTION_IDS) {
       const own = scenes.flatMap((s, i) => (s.for === faction ? [i] : []));
       const intro = own.filter((i) => i < first).length;
       const outro = own.filter((i) => i > last).length;
