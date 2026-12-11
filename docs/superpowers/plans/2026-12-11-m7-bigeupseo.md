@@ -16,6 +16,8 @@
 
 **선행 조건:** main `55b4920` 위의 `feat/m7-bigeupseo` 브랜치. 설계 문서 커밋은 `5badb8e`이다.
 
+**덧붙임 (2026-12-11, 사용자 결정):** Task 18을 마친 뒤 사용자가 "먼 미래의 사이버 무림"을 얹었다(설계 §14, 화면 방향 §11). 화면의 토큰과 틀은 그대로이고, 미래는 그림과 서막 장면 글에만 들어간다. 그래서 Task 22(서막의 미래 틀)와 Task 23(주인공 사이버 부품)을 더하고, Task 19~21의 그림 방향을 §11로 바꾼다. **실행 순서:** 22 → 23 → 19 → 20 → 21.
+
 ## Global Constraints
 
 - 화면 문구, 콘텐츠(레슨, 문항, 미션), 서막의 해설 장면(`speaker` 없음), 실제 역사 상자는 한국어 합니다체다. 서막에서 `speaker`가 있는 장면의 `text`만 설계 §5.4의 말투를 쓴다: 무당 사부 하게체, 소림 사부 하오체, 마교 사부 해라체, 혼돈문 고수 반말(해라체), 실존 고수 하오체. 주인공은 말하지 않는다.
@@ -40,6 +42,12 @@
 - 게임 규칙은 core의 순수 함수에 두고 TDD로 쓴다. 웹은 core가 돌려준 값을 보여 준다.
 - 스마트 앱 컨트롤 때문에 새로 컴파일한 네이티브 실행 파일은 실행하지 않는다. Playwright 브라우저를 내려받지 않고 시스템 Edge를 쓴다.
 - `eslint.config.js`는 고치지 않는다. lint를 우회하는 주석도 달지 않는다.
+- 사이버 무림(설계 §14, 화면 방향 §11):
+  - 네온 색(청람 `#6FC3FF`, 호박 `#FFB938`, 인주 `#FF4A5C`, 녹청 `#41E0A8`)과 강철 색은 그림 모듈의 팔레트 값으로만 둔다. `tokens.css`에 더하지 않는다.
+  - 녹청 네온 `#41E0A8`은 혼돈문(보스) 전용이다. 주인공과 주인공 효과는 자기 문파의 네온만 쓴다.
+  - 주인공에게 의수와 의족을 주지 않는다. 사슬이나 갈고리가 달린 팔은 아무에게도 그리지 않는다.
+  - 산나비는 분위기만 참고한다. 그 게임의 인물, 도시, 고유 장치, 이야기, 화면 구성, 색 구성은 따오지 않는다.
+  - 미래 이야기는 서막의 장면 글에만 쓴다. 실제 역사 상자(`history`)는 바꾸지 않는다.
 
 ## Review Focus
 
@@ -472,53 +480,98 @@ Task 8은 1장, Task 9는 2장, … Task 13은 6장이다. 단계는 모두 같�
 **Interfaces:**
 - Produces: 각 모듈은 `ROWS: readonly string[]`와 `PAL: Readonly<Record<string, string>>`를 export한다. `BOSS_SPRITES`와 `bossSprite(id)`의 이름과 대체 동작(없으면 1장 보스)은 그대로다.
 
-**그림 방향:** 화면 방향 문서 §7의 표를 따른다.
+**그림 방향:** 화면 방향 문서 §7의 표에 §11.1(네온 색)과 §11.3(기계화)을 더해 따른다.
 - 모두 사람 무인이고, 왼쪽을 보며, 빛은 왼쪽 위에서 받는다.
-- 허리에 혼돈문의 녹청 매듭을 단다.
+- 허리에 혼돈문의 녹청 매듭을 달고, 매듭에 녹청 네온 `#41E0A8` 점이 빛난다.
 - 얼굴과 무기는 위쪽 2/3 안에 둔다. 시전 중에는 보스 패널이 아랫부분을 가리기 때문이다.
+- 눈은 팔레트 키 `e`로 칠한다(판단 R5).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
   - `draws every chapter's boss in its own module`: `c01-boss`~`c06-boss` 여섯 그림이 40×38이고, 서로 모두 다르고, 팔레트가 빠짐없다.
-  - `keeps the face in the upper two thirds`: 각 그림에서 눈 색 키가 처음 나오는 행이 25보다 작다.
+  - `keeps the face in the upper two thirds`: 각 그림에서 키 `e`가 처음 나오는 행이 25보다 작다.
+  - `marks every boss with the glowing 혼돈문 knot`: 각 `PAL`에 값 `#41E0A8`인 키가 있고, 그 키가 `ROWS`에 한 번 이상 나온다.
   - 그림이 없는 보스 ID는 1장 보스로 대체된다.
-- [ ] **Step 2: 그린다** — Task 15와 같은 고리를 보스마다 최소 세 번 돈다. 끝나면 여섯 보스를 한 장에 나란히 렌더해 서로 구별되는지 본다.
+- [ ] **Step 2: 그린다** — Task 15와 같은 고리를 보스마다 최소 세 번 돈다. 끝나면 여섯 보스를 한 장에 나란히 렌더하고, 주인공 셋과도 함께 렌더해 서로 구별되는지 본다. §11.7의 물음("그 게임의 한 장면처럼 보이는가")도 함께 본다.
 - [ ] **Step 3: 통과를 확인한다** — `npm test -w @clg/web -- src/art src/fx src/battle`
 - [ ] **Step 4: 실제 전투에서 본다** — 1장과 6장 보스전의 시전 화면을 1280으로 연다. 세이브의 `completedNodes`를 조작해 열어도 된다.
-- [ ] **Step 5: 커밋한다** — `feat(web): redraw the six bosses as 혼돈문 martial artists`
+- [ ] **Step 5: 커밋한다** — `feat(web): redraw the six bosses as 혼돈문 cyber martial artists`
 
-### Task 20: 산중 연무장 배경, 비급서 표지, favicon
+### Task 20: 네온 도시 옥상 연무장 배경, 비급서 표지, favicon
 
 **Files:**
 - Rename: `apps/web/src/battle/workshop-bg.ts` → `apps/web/src/battle/stage-bg.ts`(`paintWorkshop` → `paintStage`)
-- Modify: `apps/web/src/screens/battle/BattleScreen.tsx`, `apps/web/src/battle/choreography.test.ts`, `apps/web/src/screens/title/TitleArt.tsx`, favicon 파일과 `index.html`
+- Modify: `apps/web/src/screens/battle/BattleScreen.tsx`, `apps/web/src/battle/choreography.test.ts`, `apps/web/src/screens/title/TitleArt.tsx`, `apps/web/src/screens/title/TitleScreen.test.tsx`, favicon 파일과 `index.html`
 - Test: 기존 배경 테스트(있으면), `TitleScreen.test.tsx`(그림의 대체 글)
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
-  - `TitleArt`의 접근 가능한 이름이 "실로 꿰맨 C언어 비급서 한 권과 붓"이다.
+  - `TitleArt`의 접근 가능한 이름이 "네온 불빛 아래 실로 꿰맨 C언어 비급서 한 권과 붓"이다(Task 14의 기대 문자열을 바꾼다).
   - `paintStage`가 320×180을 빈칸 없이 칠한다(옛 `paintWorkshop` 테스트를 옮긴다).
-- [ ] **Step 2: 그린다** — 화면 방향 문서 §8을 따른다.
-  - 배경: 먼 산 두 겹(`--plate`, `--plate-2`), 오른쪽의 정자 지붕 실루엣, 등롱 두 개(`--seal-light`를 약한 가산 광원으로), 돌판 줄눈 바닥. 달은 그리지 않는다.
-  - 표지: 쪽빛 표지에 실 제본, 세로 제첨에 'C', 작은 낙관, 옆에 붓.
-  - favicon: 쪽빛 표지에 C 한 글자.
+  - `keeps the floor where the actors stand`: 배경 바닥의 윗선 행이 옛 `workshop-bg.ts`의 바닥 윗선 행과 같다. 이름을 바꾸기 전에 옛 파일에서 그 값을 숫자 상수로 읽어 둔다.
+- [ ] **Step 2: 그린다** — 화면 방향 문서 §11.4(배경)와 §11.5(표지, favicon)를 따른다.
+  - 배경: 고층 실루엣 두 겹(`--plate`, `--plate-2`)과 드문 창 불빛, 세로 네온 간판 두 개(인주 테, 청람 테, 안은 획 무늬), 오른쪽 옥상의 기와 정자, 네온 등롱 두 개(인주 네온을 약한 가산 광원으로), 돌판 줄눈 바닥과 낮은 난간. 달, 비, 젖은 바닥 반사는 그리지 않는다.
+  - 표지: 쪽빛 표지에 실 제본, 세로 제첨에 'C', 작은 낙관, 옆에 붓. 위쪽에서 청람 네온 빛 1px, 뒤쪽에 인주 네온 간판 조각 하나. 토큰 색은 CSS에서 읽고 네온 두 색만 모듈 상수로 둔다.
+  - favicon: 쪽빛 표지에 C 한 글자(획은 청람 네온이어도 된다).
   - pixelfx 고리를 세 번 이상 돈다.
 - [ ] **Step 3: 통과를 확인한다** — `npm run check`와 `npm run e2e`
-- [ ] **Step 4: 커밋한다** — `feat(web): paint the mountain training ground and the manual cover`
+- [ ] **Step 4: 커밋한다** — `feat(web): paint the neon rooftop training ground and the manual cover`
 
 ### Task 21: (선택) 문파별 공격 연출
 
 **Files:** `apps/web/src/fx/registry.ts`, `apps/web/src/battle/choreography.ts`, 필요하면 `apps/web/src/fx/` 아래 pixelfx 효과 파일(고정 커밋에서 최대 3개 더 가져온다)
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다** — `picks the faction's attack effect`: 무당, 소림, 마교 세이브의 기본 공격 효과 id가 서로 다르다. hit-stop 시간(`act`의 freeze)은 문파와 상관없이 지금 값과 같다. `faction`이 null이면 무당 효과다.
-- [ ] **Step 2: 구현한다** — 화면 방향 문서 §9의 표를 따른다. 이미 가져온 효과의 색을 바꾸는 것을 먼저 쓴다.
+- [ ] **Step 1: 실패하는 테스트를 쓴다**
+  - `picks the faction's attack effect`: 무당, 소림, 마교 세이브의 기본 공격 효과 id가 서로 다르다. hit-stop 시간(`act`의 freeze)은 문파와 상관없이 지금 값과 같다. `faction`이 null이면 무당 효과다.
+  - `keeps 혼돈문 green out of the heroes' effects`: 세 문파 효과의 색 램프에 `#41E0A8`이 없다.
+- [ ] **Step 2: 구현한다** — 화면 방향 문서 §11.6의 표를 따른다. 이미 가져온 효과의 색을 바꾸는 것을 먼저 쓴다.
 - [ ] **Step 3: 통과를 확인한다** — `npm run check`와 `npm run e2e`. 세 문파로 1장 보스전을 한 번씩 본다.
 - [ ] **Step 4: 커밋한다** — `feat(web): give each faction its own attack effect`
+
+### Task 22: 서막에 먼 미래의 틀을 넣는다
+
+**Files:**
+- Modify: `packages/content/chapters/0[1-6]-*/prologue.yaml`의 `scenes`만
+- Test: 콘텐츠 검사(`verify:content --strict`, `verify:originality`)와 `npm test -w @clg/content`
+
+**Interfaces:** 없음. 스키마와 장면 수 규칙은 그대로다.
+
+- [ ] **Step 1: 1장을 고친다** — 설계 §14.4와 §14.6을 따른다.
+  - 세 문파의 첫 도입 해설 장면(`speaker` 없음)을 먼 미래의 무대로 다시 쓴다. 무당산, 소림사, 마교 총단은 그대로이고 그 둘레에 네온의 도시가 섰다. 사부가 종이로 남은 'C언어 비급서'를 건네는 흐름은 남긴다.
+  - 첫 공통 해설 장면이 C의 역사를 '고대의 기록'으로 부르게 한다. 그 장면의 사실(1969년 B, 1972년 C, 톰슨 노사, 리치 대사부)은 바꾸지 않는다.
+  - 대사 장면은 고치지 않는다.
+- [ ] **Step 2: 2~6장에 한 문장씩 넣는다** — 장마다 공통 해설 장면 하나를 골라, 지금이 먼 미래이고 장의 역사가 고대의 일이라는 것을 떠올리게 하는 한 문장을 넣는다. 새 장면을 더하지 않는다(공통 장면은 이미 4개다).
+- [ ] **Step 3: 규칙을 확인한다**
+  - 모든 장면 `text`가 160자(코드 포인트) 이하다.
+  - 해설은 합니다체이고, 숫자나 이름 바로 뒤에 받침에 따라 바뀌는 조사가 없다.
+  - `history` 줄은 하나도 바뀌지 않았다: `git diff -- packages/content/chapters/*/prologue.yaml`에 `history:` 아래 줄이 나오지 않는다.
+  - 실존 인물의 지어낸 대사 줄 수는 바뀌지 않는다.
+- [ ] **Step 4: 통과를 확인한다** — `npm run verify:content -- --strict`, `npm run verify:originality`, `npm run check`
+- [ ] **Step 5: 커밋한다** — `content: frame the prologues in the far-future murim`
+
+### Task 23: 주인공 3종의 사이버 부품
+
+**Files:**
+- Modify: `apps/web/src/art/heroes.ts`
+- Test: `apps/web/src/art/sprites.test.ts`, `apps/web/src/fx/actor.test.ts`
+
+**Interfaces:**
+- Consumes: Task 15의 `HEROES`, `heroSprite(faction, cosmetics)`(이름과 반환 꼴 그대로)
+
+- [ ] **Step 1: 실패하는 테스트를 쓴다**
+  - `gives every hero its faction neon`: 무당 팔레트에 `#6FC3FF`, 소림에 `#FFB938`, 마교에 `#FF4A5C` 값의 키가 있고, 그 키가 각 그림의 행에 한 번 이상 나온다.
+  - `keeps 혼돈문 green off the heroes`: 세 주인공 팔레트에 `#41E0A8`이 없다.
+  - `keeps the stock shoulder line`: 세 주인공의 어깨선 행(Task 15에서 기본 체형으로 정한 행)이 지금 값과 같다. Task 15 리뷰에서 미룬 항목이다.
+  - 기존 검사(38×24, 발 행, 망토가 주인공 색을 바꾸지 않음)는 그대로 통과한다.
+- [ ] **Step 2: 그린다** — 화면 방향 문서 §11.2의 표를 따른다. 문파마다 최소 세 번 돌고, 1배와 6배, 망토를 입은 모습까지 본다. 의수와 의족은 그리지 않는다. 마교 손끝의 녹청은 인주 네온으로 바꾼다.
+- [ ] **Step 3: 통과를 확인한다** — `npm test -w @clg/web -- src/art src/fx src/battle`, 그리고 `npm run check`
+- [ ] **Step 4: 실제 화면에서 본다** — 캐릭터 화면(6배)과 1장 전투(1배)를 세 문파로 1280에서 본다.
+- [ ] **Step 5: 커밋한다** — `feat(web): add each faction's cyber parts to the heroes`
 
 ### 마무리
 
 - [ ] `npm run check`와 `npm run e2e`가 통과한다.
 - [ ] 개발 서버(Chrome DevTools)에서 직접 플레이한다.
-  - 세 문파로 각각 새 게임을 시작해 1장 서막의 말투와 주인공 그림을 본다.
-  - 1장 보스와 6장 보스의 시전 화면을 본다.
+  - 세 문파로 각각 새 게임을 시작해 1장 서막의 말투, 먼 미래의 틀, 주인공 그림(사이버 부품)을 본다.
+  - 1장 보스와 6장 보스의 시전 화면을 네온 옥상 배경 위에서 본다. 어느 화면도 산나비의 한 장면처럼 보이지 않는지 함께 본다.
   - 움직임 줄이기에서 서막을 본다.
   - 기존 세이브로 이어서 하기 → 문파 선택 → 칭호 새 이름을 확인한다.
   - 콘솔 오류는 0이어야 한다.
@@ -526,14 +579,14 @@ Task 8은 1장, Task 9는 2장, … Task 13은 6장이다. 단계는 모두 같�
 
 | PR | 내용 | Task |
 |---|---|---|
-| 1 | 설계 문서, 이 계획 | — |
+| 1 | 설계 문서(덧붙임 §14와 화면 방향 §11 포함), 이 계획 | — |
 | 2 | core: 세이브 v2, 문파, 칭호 별칭, 서막 판정 | 1~3 |
 | 3 | content: 서막 파이프라인과 구조 검사 | 4 |
-| 4 | content: 역사 사실 목록과 서막 6편 | 5~7 |
+| 4 | content: 역사 사실 목록과 서막 6편, 먼 미래의 틀 | 5~7, 22 |
 | 5 | content: 1~6장 소재 다시 쓰기 | 8~13 |
 | 6 | web: 이름과 문구 | 14 |
-| 7 | web: 주인공 3종 | 15 |
+| 7 | web: 주인공 3종과 사이버 부품 | 15, 23 |
 | 8 | web: 문파 선택, 옛 세이브 창, 서막 화면 | 16~18 |
-| 9 | web: 보스 6종, 무대, 표지 | 19, 20 |
+| 9 | web: 보스 6종, 네온 옥상 무대, 표지 | 19, 20 |
 | 10 | (선택) 문파별 공격 연출 | 21 |
 | 11 | 판단 기록 | — |
