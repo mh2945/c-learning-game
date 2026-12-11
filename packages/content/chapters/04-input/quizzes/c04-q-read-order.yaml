@@ -8,7 +8,7 @@ prompt: |
   {{input}}
   ```
 explain: |
-  `scanf`는 읽은 값을 서식 지정자의 순서대로, 그 뒤에 적은 주소의 순서대로 넣습니다. 첫째 `%d`가 읽은 수({{a}})는 첫째 주소인 `&blueInk`로 가고, 둘째 `%d`가 읽은 수({{b}})는 둘째 주소인 `&redInk`로 갑니다. 변수를 선언한 순서나 `printf`에서 찍는 순서는 이 짝짓기와 상관이 없습니다. 그래서 `redInk`는 {{b}}, `blueInk`는 {{a}}이고 출력은 다음과 같습니다.
+  `scanf`는 읽은 값을 서식 지정자의 순서대로, 그 뒤에 적은 주소의 순서대로 넣습니다. 첫째 `%d`가 읽은 값 {{a}}의 자리는 첫째 주소 `&bluePill`입니다. 둘째 `%d`가 읽은 값 {{b}}의 자리는 둘째 주소 `&redPill`입니다. 변수를 선언한 순서나 `printf`에서 찍는 순서는 이 짝짓기와 상관이 없습니다. 그래서 `redPill` 변수의 값은 {{b}}, `bluePill` 변수의 값은 {{a}}입니다. 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -17,10 +17,10 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int redInk = 0;
-      int blueInk = 0;
-      scanf("%d %d", &blueInk, &redInk);
-      printf("빨강 %d병, 파랑 %d병\n", redInk, blueInk);
+      int redPill = 0;
+      int bluePill = 0;
+      scanf("%d %d", &bluePill, &redPill);
+      printf("빨강 %d알, 파랑 %d알\n", redPill, bluePill);
       return 0;
   }
 stdin: "{{a}} {{b}}\n"

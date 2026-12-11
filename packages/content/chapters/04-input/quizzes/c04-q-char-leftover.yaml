@@ -17,11 +17,11 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int sheetCount = 0;
+      int scrollCount = 0;
       char mark = 'x';
-      scanf("%d", &sheetCount);
+      scanf("%d", &scrollCount);
       scanf("%c", &mark);
-      printf("%d %d\n", sheetCount, mark);
+      printf("%d %d\n", scrollCount, mark);
       return 0;
   }
 stdin: "{{a}}\n{{c}}\n"

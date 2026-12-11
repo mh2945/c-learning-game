@@ -215,11 +215,11 @@ flowchart TD
 flowchart TD
   P["c03-boss-node<br/>3장 보스: 역산마"] --> L1["c04-lesson-scanf<br/>레슨: scanf로 입력 받기"]
   L1 --> Q1["c04-quiz-scanf<br/>퀴즈: 입력 연습"]
-  Q1 --> M1["c04-mission-order-total<br/>미션: 주문 합계"]
+  Q1 --> M1["c04-mission-order-total<br/>미션: 약재 주문 합계"]
   Q1 --> L2["c04-lesson-buffer<br/>레슨: 입력 버퍼"]
   L2 --> Q2["c04-quiz-buffer<br/>퀴즈: 버퍼 연습"]
-  Q2 --> M2["c04-mission-grade-card<br/>미션: 등급 카드"]
-  M1 --> B["c04-boss-node<br/>보스: 개행 유령"]
+  Q2 --> M2["c04-mission-grade-card<br/>미션: 제자 등급패"]
+  M1 --> B["c04-boss-node<br/>보스: 잔류객"]
   M2 --> B
 ```
 
@@ -227,10 +227,10 @@ flowchart TD
 |---|---|---|---|
 | `c04-lesson-scanf` | 레슨 | `c03-boss-node` | `lessons/01-scanf.md`: `scanf`와 인자, 주소 연산자 `&`(`&` 누락은 미정의 동작, ` ```text `로만), `%d %c %f %lf`(`scanf`에서 `float`는 `%f`, `double`은 `%lf`, `printf`에서는 둘 다 `%f`), 여러 값을 한 번에 읽기와 서식 안의 `:`, 이 게임의 입력(미리 넣는 입력, 안내 문구 없음, 레슨 예제는 입력 없이 실행되어 초깃값이 찍힘) |
 | `c04-quiz-scanf` | 퀴즈 (5문항 세트) | `c04-lesson-scanf` | 템플릿 8개: `c04-q-ampersand`, `c04-q-lf-vs-f`, `c04-q-read-sum`, `c04-q-read-order`, `c04-q-read-double`, `c04-q-separator-fill`, `c04-q-wrong-target`, `c04-q-separator-bug` |
-| `c04-mission-order-total` | 미션 | `c04-quiz-scanf` | `c04-m-order-total`: 수량(`int`)과 단가(`double`)를 `%d`·`%lf`로 읽어 수량, 단가, 합계를 찍기(단가와 합계는 `%.2f`) |
+| `c04-mission-order-total` | 미션 | `c04-quiz-scanf` | `c04-m-order-total`(약재 주문 합계): 수량(`int`)과 단가(`double`)를 `%d`·`%lf`로 읽어 수량, 단가, 합계를 찍기(단가와 합계는 `%.2f`) |
 | `c04-lesson-buffer` | 레슨 | `c04-quiz-scanf` | `lessons/02-buffer.md`: 입력 버퍼, 공백 문자를 건너뛰는 `%d`·`%f`·`%lf`와 건너뛰지 않는 `%c`, `" %c"`, 서식 안의 공백과 일반 문자, 반환값(값을 넣은 개수, 첫 값 전에 입력이 끝나면 `EOF`) |
 | `c04-quiz-buffer` | 퀴즈 (5문항 세트) | `c04-lesson-buffer` | 템플릿 8개: `c04-q-whitespace-skip`, `c04-q-return-value`, `c04-q-char-leftover`, `c04-q-space-percent-c`, `c04-q-scanf-count`, `c04-q-space-fill`, `c04-q-leftover-bug`, `c04-q-missing-spec-bug` |
-| `c04-mission-grade-card` | 미션 | `c04-quiz-buffer` | `c04-m-grade-card`: 세 줄로 들어온 번호, 등급 글자, 점수를 읽어 카드 세 줄을 찍기. 등급은 `" %c"`로 읽어야 빈 줄과 공백이 섞인 입력도 통과한다 |
+| `c04-mission-grade-card` | 미션 | `c04-quiz-buffer` | `c04-m-grade-card`(제자 등급패): 세 줄로 들어온 번호, 등급 글자, 점수를 읽어 등급패 세 줄을 찍기. 등급은 `" %c"`로 읽어야 빈 줄과 공백이 섞인 입력도 통과한다 |
 | `c04-boss-node` | 보스 | `c04-mission-order-total`, `c04-mission-grade-card` | `c04-boss`: 아래 "보스" 참고 |
 
 두 퀴즈 노드 모두 객관식 2개, 출력 예측 3개, 빈칸 채우기 1개, 버그 찾기 2개로 4종을 섞는다. 코드형 문항은 모두 입력(stdin)을 넣어 실행하고, 그 입력을 문제의 입력 상자로 보여 준다. 4장 미션은 모두 입력을 받으므로 테스트를 3개 이상(공개 1개, 숨김 2개 이상) 둔다.
@@ -248,10 +248,10 @@ flowchart TD
 
 ### 보스
 
-- `c04-boss` 개행 유령: hp 110, attack 20
+- `c04-boss` 잔류객(殘留客): hp 110, attack 20
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
-- 필살기 미션 `c04-m-boss-ticket`(보스 전용, 어느 미션 노드도 쓰지 않는다): `시:분` 꼴의 입장 시각을 `"%d:%d"`로, 좌석 글자를 `" %c"`로, 요금을 `%lf`로 읽어 입장권 세 줄을 찍는다. 숨김 테스트에는 값 앞의 공백과 줄 사이의 빈 줄이 섞여 있다
-- 보상: 칭호 "버퍼 청소부"(외형 없음)
+- 필살기 미션 `c04-m-boss-ticket`(보스 전용, 어느 미션 노드도 쓰지 않는다): `시:분` 꼴의 입장 시각을 `"%d:%d"`로, 좌석 글자를 `" %c"`로, 요금을 `%lf`로 읽어 입장패 세 줄을 찍는다. 숨김 테스트에는 값 앞의 공백과 줄 사이의 빈 줄이 섞여 있다
+- 보상: 칭호 "버퍼를 비우는 자"(옛 칭호 "버퍼 청소부"는 `titleAliases`로 남긴다, 외형 없음)
 
 ## 5장 조건문 (`c05`)
 
@@ -268,7 +268,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  P["c04-boss-node<br/>4장 보스: 개행 유령"] --> L1["c05-lesson-if<br/>레슨: 갈림길 만들기"]
+  P["c04-boss-node<br/>4장 보스: 잔류객"] --> L1["c05-lesson-if<br/>레슨: 갈림길 만들기"]
   L1 --> Q1["c05-quiz-if<br/>퀴즈: 조건 연습"]
   Q1 --> M1["c05-mission-ticket-price<br/>미션: 관람료"]
   Q1 --> L2["c05-lesson-logic<br/>레슨: 조건 엮기"]

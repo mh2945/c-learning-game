@@ -1,8 +1,8 @@
 id: c04-m-order-total
 concepts: [c04.scanf, c04.format, c04.address]
-title: 주문 합계
+title: 약재 주문 합계
 prompt: |
-  공방에 활자 주문이 들어왔습니다. 주문마다 활자 수량과 한 벌의 단가가 다르므로, 두 값을 입력으로 받아 합계를 계산하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+  객잔에 약재 주문이 들어왔습니다. 주문마다 약재 수량과 한 첩의 단가가 다르므로, 두 값을 입력으로 받아 합계를 계산하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
 
   ```text
   12 3.5
@@ -11,7 +11,7 @@ prompt: |
   다음 세 줄을 출력합니다.
 
   ```text
-  수량: 12벌
+  수량: 12첩
   단가: 3.50냥
   합계: 42.00냥
   ```
@@ -29,7 +29,7 @@ starter: |
       double total = 0.0;
       // 여기에 코드를 작성하십시오
 
-      printf("수량: %d벌\n", quantity);
+      printf("수량: %d첩\n", quantity);
       printf("단가: %.2f냥\n", unitPrice);
       printf("합계: %.2f냥\n", total);
       return 0;
@@ -43,7 +43,7 @@ solution: |
       double total = 0.0;
       scanf("%d %lf", &quantity, &unitPrice);
       total = quantity * unitPrice;
-      printf("수량: %d벌\n", quantity);
+      printf("수량: %d첩\n", quantity);
       printf("단가: %.2f냥\n", unitPrice);
       printf("합계: %.2f냥\n", total);
       return 0;
@@ -54,11 +54,11 @@ hints:
   - '합계는 값을 다 읽은 다음에 계산해야 합니다. `scanf` 다음 줄에서 `total`에 두 변수를 곱한 값을 대입하십시오. `int`와 `double`을 곱하면 결과는 `double`입니다.'
 tests:
   - stdin: "12 3.5\n"
-    expected: "수량: 12벌\n단가: 3.50냥\n합계: 42.00냥\n"
+    expected: "수량: 12첩\n단가: 3.50냥\n합계: 42.00냥\n"
     visible: true
   - stdin: "7 1250.25\n"
-    expected: "수량: 7벌\n단가: 1250.25냥\n합계: 8751.75냥\n"
+    expected: "수량: 7첩\n단가: 1250.25냥\n합계: 8751.75냥\n"
   - stdin: "3 0.333\n"
-    expected: "수량: 3벌\n단가: 0.33냥\n합계: 1.00냥\n"
+    expected: "수량: 3첩\n단가: 0.33냥\n합계: 1.00냥\n"
   - stdin: "  40\n  2.04\n"
-    expected: "수량: 40벌\n단가: 2.04냥\n합계: 81.60냥\n"
+    expected: "수량: 40첩\n단가: 2.04냥\n합계: 81.60냥\n"

@@ -1,5 +1,5 @@
 id: c04-boss
-name: 개행 유령
+name: 잔류객(殘留客)
 hp: 110
 attack: 20
 templateIds:
@@ -21,5 +21,7 @@ templateIds:
   - c04-q-missing-spec-bug
 finisherMissionId: c04-m-boss-ticket
 reward:
-  title: 버퍼 청소부
+  title: 버퍼를 비우는 자
+  titleAliases:
+    - 버퍼 청소부
   cosmetic: null
