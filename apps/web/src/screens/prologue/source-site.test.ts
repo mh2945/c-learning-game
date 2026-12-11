@@ -12,4 +12,8 @@ describe('sourceSiteName', () => {
     expect(sourceSiteName('https://www.open-std.org/jtc1/sc22/wg14/')).toBe('open-std.org');
     expect(sourceSiteName('https://gcc.gnu.org/onlinedocs/')).toBe('gcc.gnu.org');
   });
+
+  it('never throws on a source that is not a URL', () => {
+    expect(sourceSiteName('https://[x')).toBe('https://[x');
+  });
 });
