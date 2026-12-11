@@ -2,7 +2,7 @@ id: c03-q-split-bug
 type: find-bug
 concepts: [c03.int-div, c03.arith]
 prompt: |
-  다음 프로그램은 두 작업에 걸린 초를 분과 초로 나눠 아래와 같이 출력해야 하는데, 한 줄이 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 두 수련에 걸린 초를 분과 초로 나눠 아래와 같이 출력해야 하는데, 한 줄이 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
@@ -17,28 +17,28 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int printTime = {{a}};
-      int dryTime = {{b}};
-      int printMin = printTime / 60;
-      int printSec = printTime {{p1}} 60;
-      int dryMin = dryTime / 60;
-      int drySec = dryTime {{p2}} 60;
-      printf("인쇄 %d분 %d초\n", printMin, printSec);
-      printf("건조 %d분 %d초\n", dryMin, drySec);
+      int trainTime = {{a}};
+      int qiTime = {{b}};
+      int trainMin = trainTime / 60;
+      int trainSec = trainTime {{p1}} 60;
+      int qiMin = qiTime / 60;
+      int qiSec = qiTime {{p2}} 60;
+      printf("수련 %d분 %d초\n", trainMin, trainSec);
+      printf("운기 %d분 %d초\n", qiMin, qiSec);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int printTime = {{a}};
-      int dryTime = {{b}};
-      int printMin = printTime / 60;
-      int printSec = printTime % 60;
-      int dryMin = dryTime / 60;
-      int drySec = dryTime % 60;
-      printf("인쇄 %d분 %d초\n", printMin, printSec);
-      printf("건조 %d분 %d초\n", dryMin, drySec);
+      int trainTime = {{a}};
+      int qiTime = {{b}};
+      int trainMin = trainTime / 60;
+      int trainSec = trainTime % 60;
+      int qiMin = qiTime / 60;
+      int qiSec = qiTime % 60;
+      printf("수련 %d분 %d초\n", trainMin, trainSec);
+      printf("운기 %d분 %d초\n", qiMin, qiSec);
       return 0;
   }
 params:

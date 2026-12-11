@@ -150,14 +150,14 @@ flowchart TD
 flowchart TD
   P["c02-boss-node<br/>2장 보스: 허상수"] --> L1["c03-lesson-arith<br/>레슨: 산술 연산"]
   L1 --> Q1["c03-quiz-arith<br/>퀴즈: 산술 연습"]
-  Q1 --> M1["c03-mission-time-split<br/>미션: 작업 시간 나누기"]
+  Q1 --> M1["c03-mission-time-split<br/>미션: 수련 시간 나누기"]
   Q1 --> L2["c03-lesson-assign<br/>레슨: 대입과 증감"]
   L2 --> Q2["c03-quiz-assign<br/>퀴즈: 대입 연습"]
-  Q2 --> M2["c03-mission-stock<br/>미션: 활자 재고"]
+  Q2 --> M2["c03-mission-stock<br/>미션: 약재 재고"]
   Q2 --> L3["c03-lesson-bits<br/>레슨: 비트와 2의 보수"]
   L3 --> Q3["c03-quiz-bits<br/>퀴즈: 비트 연습"]
-  Q3 --> M3["c03-mission-flags<br/>미션: 공방 설정 비트"]
-  M1 --> B["c03-boss-node<br/>보스: 주판알 도깨비"]
+  Q3 --> M3["c03-mission-flags<br/>미션: 무관 규칙 비트"]
+  M1 --> B["c03-boss-node<br/>보스: 역산마"]
   M2 --> B
   M3 --> B
 ```
@@ -166,7 +166,7 @@ flowchart TD
 |---|---|---|---|
 | `c03-lesson-arith` | 레슨 | `c02-boss-node` | `lessons/01-arith.md`: `+ - * / %`, 0 쪽으로 자르는 정수 나눗셈과 나머지의 부호, 정수와 실수 섞기와 `(double)` 캐스트, 우선순위와 결합 방향 |
 | `c03-quiz-arith` | 퀴즈 (5문항 세트) | `c03-lesson-arith` | 템플릿 8개: `c03-q-mod-sign`, `c03-q-precedence-rule`, `c03-q-int-division`, `c03-q-mixed-division`, `c03-q-precedence-eval`, `c03-q-paren-fill`, `c03-q-split-bug`, `c03-q-int-avg-bug` |
-| `c03-mission-time-split` | 미션 | `c03-quiz-arith` | `c03-m-time-split`: 9875초를 `/`와 `%`로 시·분·초로 나누고, 판당 평균을 `(double)`로 나눠 `%.1f`로 찍기 |
+| `c03-mission-time-split` | 미션 | `c03-quiz-arith` | `c03-m-time-split`: 9875초를 `/`와 `%`로 시·분·초로 나누고, 회당 평균을 `(double)`로 나눠 `%.1f`로 찍기 |
 | `c03-lesson-assign` | 레슨 | `c03-quiz-arith` | `lessons/02-assign.md`: 대입식의 값과 오른쪽부터 묶는 대입, 복합 대입(비트 연산자의 복합 대입은 다음 레슨)과 `=+` 함정, 전위·후위 증감, 한 식에서 같은 변수를 두 번 바꾸면 미정의 동작(` ```text `로만) |
 | `c03-quiz-assign` | 퀴즈 (5문항 세트) | `c03-lesson-assign` | 템플릿 8개: `c03-q-incdec-meaning`, `c03-q-unsequenced`, `c03-q-compound`, `c03-q-postfix-print`, `c03-q-assign-chain`, `c03-q-compound-fill`, `c03-q-postfix-bug`, `c03-q-plus-assign-bug` |
 | `c03-mission-stock` | 미션 | `c03-quiz-assign` | `c03-m-stock`: 재고 변수 하나에 `+=`·`--`·`*=`·`/=`·`++`·`%=`를 차례로 적용하며 단계마다 찍기 |
@@ -193,10 +193,10 @@ flowchart TD
 
 ### 보스
 
-- `c03-boss` 주판알 도깨비: hp 100, attack 20
+- `c03-boss` 역산마(逆算魔): hp 100, attack 20
 - 기본 공격 문항 풀: 세 퀴즈 노드의 템플릿 24개 전부
 - 필살기 미션 `c03-m-boss-checksum`(보스 전용, 어느 미션 노드도 쓰지 않는다): `unsigned int` 번호 다섯 개의 합, 5로 나눈 몫과 나머지, `^=`로 겹친 XOR 검사합, 검사합을 8칸 민 값과 합의 아래 8비트를 각각 괄호로 묶어 `|`로 합친 봉인 값을 `%u`와 `0x%x`로 찍는다
-- 보상: 칭호 "셈의 장인"(외형 없음)
+- 보상: 칭호 "셈의 달인"(옛 이름 "셈의 장인"은 별칭으로 남겨 옛 세이브를 새 이름으로 옮긴다, 외형 없음)
 
 ## 4장 입력 받기 (`c04`)
 
@@ -213,7 +213,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  P["c03-boss-node<br/>3장 보스: 주판알 도깨비"] --> L1["c04-lesson-scanf<br/>레슨: scanf로 입력 받기"]
+  P["c03-boss-node<br/>3장 보스: 역산마"] --> L1["c04-lesson-scanf<br/>레슨: scanf로 입력 받기"]
   L1 --> Q1["c04-quiz-scanf<br/>퀴즈: 입력 연습"]
   Q1 --> M1["c04-mission-order-total<br/>미션: 주문 합계"]
   Q1 --> L2["c04-lesson-buffer<br/>레슨: 입력 버퍼"]

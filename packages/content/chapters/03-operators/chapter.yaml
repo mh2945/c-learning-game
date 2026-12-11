@@ -38,7 +38,7 @@ nodes:
     setSize: 5
   - id: c03-mission-time-split
     kind: mission
-    title: 작업 시간 나누기
+    title: 수련 시간 나누기
     requires: [c03-quiz-arith]
     missionId: c03-m-time-split
   - id: c03-lesson-assign
@@ -62,7 +62,7 @@ nodes:
     setSize: 5
   - id: c03-mission-stock
     kind: mission
-    title: 활자 재고
+    title: 약재 재고
     requires: [c03-quiz-assign]
     missionId: c03-m-stock
   - id: c03-lesson-bits
@@ -86,11 +86,11 @@ nodes:
     setSize: 5
   - id: c03-mission-flags
     kind: mission
-    title: 공방 설정 비트
+    title: 무관 규칙 비트
     requires: [c03-quiz-bits]
     missionId: c03-m-flags
   - id: c03-boss-node
     kind: boss
-    title: 주판알 도깨비
+    title: 역산마
     requires: [c03-mission-time-split, c03-mission-stock, c03-mission-flags]
     bossId: c03-boss

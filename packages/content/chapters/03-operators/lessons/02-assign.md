@@ -6,17 +6,17 @@
 #include <stdio.h>
 
 int main(void) {
-    int inkCans = 10;
+    int herbs = 10;
     int shown = 0;
-    inkCans += 5;
-    inkCans *= 2;
-    printf("%d\n", inkCans);
-    shown = inkCans++;
-    printf("%d %d\n", shown, inkCans);
-    shown = ++inkCans;
-    printf("%d %d\n", shown, inkCans);
+    herbs += 5;
+    herbs *= 2;
+    printf("%d\n", herbs);
+    shown = herbs++;
+    printf("%d %d\n", shown, herbs);
+    shown = ++herbs;
+    printf("%d %d\n", shown, herbs);
     int spare = 0;
-    shown = spare = inkCans - 20;
+    shown = spare = herbs - 20;
     printf("%d %d\n", shown, spare);
     return 0;
 }
@@ -28,13 +28,13 @@ int main(void) {
 
 `=`는 오른쪽 값을 왼쪽 변수에 넣는 연산자이고, 대입식 전체도 값을 가집니다. 그 값은 대입을 마친 왼쪽 변수의 값입니다. 대입 연산자는 산술 연산자보다 우선순위가 낮아서 오른쪽 계산을 모두 마친 뒤에 대입합니다.
 
-대입 연산자는 오른쪽부터 묶습니다. 그래서 예제의 `shown = spare = inkCans - 20`은 `shown = (spare = inkCans - 20)`입니다. `spare`에 12를 넣고, 그 대입식의 값 12를 다시 `shown`에 넣습니다.
+대입 연산자는 오른쪽부터 묶습니다. 그래서 예제의 `shown = spare = herbs - 20`의 묶음은 `shown = (spare = herbs - 20)`입니다. `spare`에 12라는 값을 넣고, 그 대입식의 값 12라는 값을 다시 `shown`에 넣습니다.
 
-왼쪽에는 값을 담을 수 있는 변수가 와야 합니다. `10 = inkCans;`나 `inkCans + 1 = 5;`는 컴파일 오류입니다.
+왼쪽에는 값을 담을 수 있는 변수가 와야 합니다. `10 = herbs;` 문장과 `herbs + 1 = 5;` 문장은 컴파일 오류입니다.
 
 ## 복합 대입
 
-`inkCans += 5;`는 `inkCans = inkCans + 5;`와 같습니다. `-=`, `*=`, `/=`, `%=`도 같은 방식으로, 계산한 결과를 왼쪽 변수에 다시 넣습니다(비트 연산자의 복합 대입은 다음 레슨에서 봅니다). 오른쪽 식은 통째로 먼저 계산하므로 `inkCans *= 2 + 3;`은 `inkCans = inkCans * (2 + 3);`입니다.
+`herbs += 5;`의 뜻은 `herbs = herbs + 5;`입니다. `-=`, `*=`, `/=`, `%=`도 같은 방식으로, 계산한 결과를 왼쪽 변수에 다시 넣습니다(비트 연산자의 복합 대입은 다음 레슨에서 봅니다). 오른쪽 식은 통째로 먼저 계산하므로 `herbs *= 2 + 3;`의 뜻은 `herbs = herbs * (2 + 3);`입니다.
 
 두 글자의 순서를 바꿔 `=+`로 쓰면 복합 대입이 아닙니다. 아래 첫 줄은 `total = +price;`로 읽혀 `price`의 값을 그대로 대입합니다.
 
@@ -45,12 +45,12 @@ total += price;  // total = total + price; 와 같습니다
 
 ## 증감 연산자
 
-`++`는 변수에 1을 더하고 `--`는 1을 뺍니다. `inkCans++;`처럼 문장 하나로 쓰면 변수 앞에 붙이든 뒤에 붙이든 결과가 같습니다. 차이는 식 안에서 드러납니다.
+`++`는 변수에 1만큼 더하고 `--`는 1만큼 뺍니다. `herbs++;`처럼 문장 하나로 쓰면 변수 앞에 붙이든 뒤에 붙이든 결과가 같습니다. 차이는 식 안에서 드러납니다.
 
-- 앞에 붙인 전위 `++inkCans`는 1을 더한 뒤의 값을 내놓습니다.
-- 뒤에 붙인 후위 `inkCans++`는 1을 더하기 전의 값을 내놓습니다. 변수는 늦어도 그 문장이 끝나기 전에 1 커집니다.
+- 앞에 붙인 전위 형태 `++herbs`의 값은 1만큼 더한 뒤의 값입니다.
+- 뒤에 붙인 후위 형태 `herbs++`의 값은 1만큼 더하기 전의 값입니다. 변수는 늦어도 그 문장이 끝나기 전에 1 커집니다.
 
-예제에서 `shown = inkCans++;`는 `shown`에 30을 넣고 `inkCans`를 31로 만듭니다. 이어지는 `shown = ++inkCans;`는 `inkCans`를 32로 만들고 32를 넣습니다. `--`도 1을 뺀다는 점만 다르고 같은 규칙을 따릅니다.
+예제에서 `shown = herbs++;` 문장은 `shown`에 30이라는 값을 넣고 `herbs`의 값을 31이라는 값으로 만듭니다. 이어지는 `shown = ++herbs;` 문장은 `herbs`의 값을 32라는 값으로 만들고 그 값을 `shown`에 넣습니다. `--`도 1만큼 뺀다는 점만 다르고 같은 규칙을 따릅니다.
 
 ## 한 식에서 같은 변수를 두 번 바꾸지 않습니다
 
@@ -61,4 +61,4 @@ turn = turn++ + 1;               // 미정의 동작
 printf("%d %d\n", turn++, turn); // 미정의 동작
 ```
 
-`inkCans = inkCans + 5;`처럼 새 값을 계산하려고 읽는 것은 대입보다 먼저 일어나므로 괜찮습니다. 증감 연산자로 바꾸는 변수는 그 식에서 한 번만 쓰고, 필요하면 문장을 둘로 나누십시오.
+`herbs = herbs + 5;`처럼 새 값을 계산하려고 읽는 것은 대입보다 먼저 일어나므로 괜찮습니다. 증감 연산자로 바꾸는 변수는 그 식에서 한 번만 쓰고, 필요하면 문장을 둘로 나누십시오.

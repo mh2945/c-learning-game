@@ -2,7 +2,7 @@ id: c03-q-byte-wrap-bug
 type: find-bug
 concepts: [c03.twos-complement, c03.bitwise]
 prompt: |
-  다음 프로그램은 하루 세 번 찍은 종이의 합계를 100장씩 묶어 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 표국이 하루 세 번 나른 짐 수의 합계를 100개씩 묶어 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
@@ -23,7 +23,7 @@ template: |
       unsigned char total = morning + noon + evening;
       unsigned int bundles = total / 100u;
       unsigned int loose = total % 100u;
-      printf("%u묶음 %u장\n", bundles, loose);
+      printf("%u묶음 %u개\n", bundles, loose);
       return 0;
   }
 fixed: |
@@ -36,7 +36,7 @@ fixed: |
       unsigned int total = morning + noon + evening;
       unsigned int bundles = total / 100u;
       unsigned int loose = total % 100u;
-      printf("%u묶음 %u장\n", bundles, loose);
+      printf("%u묶음 %u개\n", bundles, loose);
       return 0;
   }
 params:

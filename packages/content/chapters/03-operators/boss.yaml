@@ -1,5 +1,5 @@
 id: c03-boss
-name: 주판알 도깨비
+name: 역산마(逆算魔)
 hp: 100
 attack: 20
 templateIds:
@@ -29,5 +29,7 @@ templateIds:
   - c03-q-shift-dir-bug
 finisherMissionId: c03-m-boss-checksum
 reward:
-  title: 셈의 장인
+  title: 셈의 달인
+  titleAliases:
+    - 셈의 장인
   cosmetic: null
