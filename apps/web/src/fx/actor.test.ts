@@ -1,4 +1,4 @@
-import { FACTION_IDS } from '@clg/core';
+import { FACTION_IDS, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { HEROES } from '../art/heroes.ts';
 import { heroSprite } from '../art/sprites.ts';
@@ -10,6 +10,16 @@ const RED = 0xff0000ff;
 
 /** The stock body's last row: the outline under both shoes, which every hero stands on. */
 const STOCK_FEET = '.......kkkk..kkkk.......';
+
+/** The stock body's shoulder line: row 16, the body's first row under the chin, where the cape's mantle sits. */
+const SHOULDER_ROW = 16;
+
+/** Each hero's shoulder line as Task 15 drew it on the stock body. */
+const STOCK_SHOULDERS: Readonly<Record<FactionId, string>> = {
+  mudang: '.....kWWWiiSSwwwwk......',
+  sorim: '.....kaabrSSSrzxxxklOk..',
+  magyo: '..khhhhkllySyddddk.kssk.',
+};
 
 describe('actorFromSprite', () => {
   it('stands a sprite on its feet at the origin, like the pixelfx stock actor', () => {
@@ -60,6 +70,14 @@ describe('hero sprite', () => {
     drawn.forEach((rows, i) => {
       drawn.slice(i + 1).forEach((other) => expect(rows).not.toEqual(other));
     });
+  });
+
+  it('keeps the stock shoulder line', () => {
+    for (const faction of FACTION_IDS) {
+      const { rows } = HEROES[faction];
+      // The shoulder line stays where the stock body has it, so the one cape overlay still fits.
+      expect(rows[SHOULDER_ROW], faction).toBe(STOCK_SHOULDERS[faction]);
+    }
   });
 });
 

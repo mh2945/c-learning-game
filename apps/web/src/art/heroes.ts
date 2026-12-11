@@ -7,6 +7,11 @@ import type { FactionId } from '@clg/core';
 // the feet on the last row. So the stage, the level-up effect and the one cape overlay (sprites.ts) fit
 // them all. Each stands three-quarters on, facing right at the boss, lit from the top left inside a 1px
 // ink outline.
+//
+// The factions rose again under a neon city, so each hero carries a few cyber parts (direction §11.2): steel
+// on the weapon, the mask or a small device at the head, never a machine limb. The parts' light is the
+// faction's own neon (`o` in each palette), drawn only as 1px lines and 1-2px dots; the light on the body
+// still comes from the top left. 혼돈문's verdigris neon is the bosses' and never appears here.
 
 /** The outline, skin and hair every hero shares (the values of the hero these replace). */
 const SKIN = {
@@ -22,8 +27,10 @@ const SKIN = {
 /**
  * 무당: a black topknot tied with an indigo band whose two ends fly back; a white 도포 with an indigo collar
  * and belt, the wide near sleeve lined in indigo; the left hand at the left hip on the mouth of the scabbard,
- * the brass hilt up and forward, the ink scabbard slanting down and back under the sleeve. What must read:
- * the white robe and the slanted sword.
+ * the brass hilt up and forward, the ink scabbard slanting down and back under the sleeve. Cyber parts: a 1px
+ * line of sky-indigo neon down the scabbard from the hilt toward the tip, and behind the ear a small steel
+ * receiver (2 x 2) with one neon dot atop it. What must read: the white robe and the slanted sword with its
+ * line of light.
  */
 const MUDANG_ROWS: readonly string[] = [
   '.........kkkk...........',
@@ -35,9 +42,9 @@ const MUDANG_ROWS: readonly string[] = [
   '...k.khHhhhhhhhhhhk.....',
   '.....khhhhhhhhhsssk.....',
   '.....khhhhhhhsssssk.....',
-  '.....khhhhhsssssssk.....',
-  '.....khhhhsSskssksk.....',
-  '.....khhhhsSskssksk.....',
+  '.....khhhohsssssssk.....',
+  '.....khhtTsSskssksk.....',
+  '.....khhTDsSskssksk.....',
   '.....khhhSssscssSSk.....',
   '......khhSsssssmsSk.....',
   '.......khSssssssSk......',
@@ -50,10 +57,10 @@ const MUDANG_ROWS: readonly string[] = [
   '....kWWwwwkwwwiiwvkkggyk',
   '....kWwwwvvkiiiiiyggGGk.',
   '....kWwwvIIkWwwssGGGkk..',
-  '....kWwvIIkkWNNsSGkk....',
-  '....kwvIkkWNNnnkkkk.....',
-  '....kkkkWNNnnkkwwvk.....',
-  '....kWwNNnnkkvwwwvvk....',
+  '....kWwvIIkkWNosSGkk....',
+  '....kwvIkkWNoonkkkk.....',
+  '....kkkkWNoonkkwwvk.....',
+  '....kWwNoonkkvwwwvvk....',
   '....kGNnnkkwwvwwwvvk....',
   '....kGnkkwwwwvwwwvvk....',
   '....kkkwwwwwwvwwwvvk....',
@@ -66,7 +73,10 @@ const MUDANG_ROWS: readonly string[] = [
   '.......kkkk..kkkk.......',
 ];
 
-/** 무당's colours: 한지 white for the robe, indigo (쪽빛) for the trim, brass and gold for the hilt. */
+/**
+ * 무당's colours: 한지 white for the robe, indigo (쪽빛) for the trim, brass and gold for the hilt, steel for the
+ * receiver and sky-indigo neon (청람) for the light.
+ */
 const MUDANG_PAL: Readonly<Record<string, string>> = {
   ...SKIN,
   W: '#F6F0E2', // robe, lit (한지 밝은 면)
@@ -80,6 +90,10 @@ const MUDANG_PAL: Readonly<Record<string, string>> = {
   y: '#E7B743', // pommel and guard (금박)
   N: '#4F5463', // scabbard, lit
   n: '#3B3F4D', // scabbard (먹색)
+  o: '#6FC3FF', // the line of light down the scabbard and the receiver's dot (청람 네온)
+  t: '#9AA3B0', // receiver, lit (강철)
+  T: '#5B6472', // receiver
+  D: '#2B303B', // receiver, shaded
   f: '#3B3F4D', // shoes
   F: '#2A2D38', // shoes, shaded
 };
@@ -87,8 +101,9 @@ const MUDANG_PAL: Readonly<Record<string, string>> = {
 /**
  * 소림: a shaved head with three marks on the brow; an ochre robe with a dark kasaya over the far shoulder and
  * a seal-red mala round the neck; the right hand, its forearm across the chest in a wide sleeve, holds upright a
- * staff longer than the body, ringed in brass at both ends. What must read: the shaved head and the upright
- * staff.
+ * staff longer than the body, ringed in brass at both ends. Cyber parts: the staff is a steel core with an
+ * amber neon ring a cell inside each brass band; the three brow marks and two beads of the mala glow amber.
+ * What must read: the shaved head and the upright staff with its rings of light.
  */
 const SORIM_ROWS: readonly string[] = [
   '..................kkkk..',
@@ -96,8 +111,8 @@ const SORIM_ROWS: readonly string[] = [
   '........kksssskk..kyGk..',
   '.......ksLLssssSk.kgGk..',
   '......ksLLssssssSkklOk..',
-  '.....ksLssssssssSSklOk..',
-  '.....kssssssdsdsdSklOk..',
+  '.....ksLssssssssSSkook..',
+  '.....kssssssososoSklOk..',
   '.....ksssssssssssSklOk..',
   '.....ksssssssssssSklOk..',
   '.....ksssssssssssSklOk..',
@@ -108,9 +123,9 @@ const SORIM_ROWS: readonly string[] = [
   '.......kSSssssssSkklOk..',
   '........kkSSSkkkk.klOk..',
   '.....kaabrSSSrzxxxklOk..',
-  '....kaaaaebbbexxXbklOk..',
+  '....kaaaaebbboxxXbklOk..',
   '....kaaaabrbrxxXbBklOk..',
-  '....kaaaabbexxXbbBklOk..',
+  '....kaaaabboxxXbbBklOk..',
   '....kaaaakzxxXbbbBkkkk..',
   '....kaaaakkkkkkkkkssSk..',
   '....kaaaaaaaaaaaasssSk..',
@@ -122,7 +137,7 @@ const SORIM_ROWS: readonly string[] = [
   '....kabbbbbbbbbbbBklOk..',
   '....kabbbbbbBbbbbBklOk..',
   '....kabbbbbbBbbbbBklOk..',
-  '....kkkkkkkkkkkkkkklOk..',
+  '....kkkkkkkkkkkkkkkook..',
   '.......kpppkkpppk.klOk..',
   '.......kpPPkkpPPk.kgGk..',
   '.......kpPPkkpPPk.kyGk..',
@@ -131,11 +146,14 @@ const SORIM_ROWS: readonly string[] = [
   '.......kkkk..kkkk.......',
 ];
 
-/** 소림's colours: ochre (the cover's 치자) for the robe, a dark brown kasaya, seal-red beads, wood and brass. */
+/**
+ * 소림's colours: ochre (the cover's 치자) for the robe, a dark brown kasaya, seal-red beads, a steel staff with
+ * brass bands, and amber neon (호박) for the light.
+ */
 const SORIM_PAL: Readonly<Record<string, string>> = {
   ...SKIN,
   L: '#FBE3C4', // the shaved head's shine
-  d: '#B86A55', // the three marks on the brow
+  o: '#FFB938', // the brow's three marks, the staff's two rings and two beads (호박 네온)
   a: '#D4AA52', // robe, lit
   b: '#C2953A', // robe (황토)
   B: '#A97C28', // robe, shaded
@@ -144,8 +162,8 @@ const SORIM_PAL: Readonly<Record<string, string>> = {
   X: '#3A2616', // kasaya, shaded
   r: '#A82A20', // prayer beads (인주)
   e: '#D9584A', // prayer beads, lit
-  l: '#B98C5C', // staff, lit
-  O: '#5E4229', // staff, shaded
+  l: '#9AA3B0', // staff, lit (강철 심대)
+  O: '#5B6472', // staff, shaded
   g: '#B08A43', // staff rings (놋쇠)
   G: '#7E6230', // staff rings, shaded
   y: '#E7B743', // staff rings, glint (금박)
@@ -156,10 +174,11 @@ const SORIM_PAL: Readonly<Record<string, string>> = {
 };
 
 /**
- * 마교: long loose hair down the back; a bone half-mask below the eyes with one seal-red stroke; a black long
- * robe with a seal-red belt, gold only as a 1px trim on the collar; the left palm thrust forward, fingers up,
- * a verdigris glint at the fingertips, the right fist at the hip. What must read: the black silhouette and the
- * red belt.
+ * 마교: long loose hair down the back; a half-mask below the eyes; a black long robe with a seal-red belt, gold
+ * only as a 1px trim on the collar; the left palm thrust forward, fingers up, the right fist at the hip. Cyber
+ * parts: the half-mask is steel, a respirator with two vents at the mouth and a seal-red neon light for its
+ * mark; a 1px seam of the same neon runs from the nape to the jaw; the hand is a human hand, with the force it
+ * gathers a 2px neon glow before the palm. What must read: the black silhouette, the red belt and the lit mask.
  */
 const MAGYO_ROWS: readonly string[] = [
   '........................',
@@ -174,13 +193,13 @@ const MAGYO_ROWS: readonly string[] = [
   '...khHhhhhhsssssssk.....',
   '...khhHhhhhssksskSk.....',
   '...khhHhhhhssksskSk.....',
-  '...khhhHhhhWrWWwwvk.....',
-  '...khhhHhhhWwrwwvvk.....',
-  '...khhhhhhhkwwwvvk......',
-  '...khhhhhhkSSkkkk...kg..',
+  '...khhhHhhhWWWWWwwk.....',
+  '...khhhHhhhWWovWvwk.....',
+  '...khhhhhhhoWWvwvk......',
+  '...khhhhhhkoSkkkk...kk..',
   '..khhhhkllySyddddk.kssk.',
-  '..khhhkllllyddddddkksSk.',
-  '..khhkllllddyddddkkksSk.',
+  '..khhhkllllyddddddkksSko',
+  '..khhkllllddyddddkkksSko',
   '..khhkllldkddydddlllsSk.',
   '..khhkllddkdddydddddsSk.',
   '..khhkllddkddddyduuukk..',
@@ -202,20 +221,23 @@ const MAGYO_ROWS: readonly string[] = [
   '.......kkkk..kkkk.......',
 ];
 
-/** 마교's colours: ink black for the robe, bone for the mask, seal red for the belt and the mark, a gold trim. */
+/**
+ * 마교's colours: ink black for the robe, steel for the mask, seal red for the belt, a gold trim, and seal-red
+ * neon (인주 네온) for the light.
+ */
 const MAGYO_PAL: Readonly<Record<string, string>> = {
   ...SKIN,
-  W: '#F6F0E2', // mask, lit
-  w: '#DCD2BA', // mask (뼈빛)
-  v: '#A89E86', // mask, shaded
+  W: '#9AA3B0', // mask (강철 반가면)
+  w: '#5B6472', // mask, shaded
+  v: '#2B303B', // the respirator's two vents
+  o: '#FF4A5C', // the mask's mark, the seam from nape to jaw and the force before the palm (인주 네온)
   l: '#4F5A70', // robe, lit
   d: '#2E3442', // robe (먹)
   u: '#232835', // robe, shaded
   y: '#E7B743', // collar trim (금박)
-  r: '#A82A20', // belt and the mask's mark (인주)
+  r: '#A82A20', // belt (인주)
   R: '#74201A', // belt, shaded
   e: '#D9584A', // belt, lit
-  g: '#5FD3A8', // the force gathered at the fingertips (녹청 빛)
   p: '#2E3442', // trousers
   P: '#232835', // trousers, shaded
   f: '#3B3F4D', // shoes
