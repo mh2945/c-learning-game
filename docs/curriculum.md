@@ -91,11 +91,11 @@ flowchart TD
 flowchart TD
   P["c01-boss-node<br/>1장 보스: 무성객"] --> L1["c02-lesson-variables<br/>레슨: 변수 만들기"]
   L1 --> Q1["c02-quiz-variables<br/>퀴즈: 변수 연습"]
-  Q1 --> M1["c02-mission-profile<br/>미션: 견습생 명부"]
+  Q1 --> M1["c02-mission-profile<br/>미션: 제자 명부"]
   Q1 --> L2["c02-lesson-types<br/>레슨: 자료형과 서식 지정자"]
   L2 --> Q2["c02-quiz-types<br/>퀴즈: 자료형 연습"]
-  Q2 --> M2["c02-mission-receipt<br/>미션: 활자 주문서"]
-  M1 --> B["c02-boss-node<br/>보스: 빈 상자 귀신"]
+  Q2 --> M2["c02-mission-receipt<br/>미션: 약재 주문서"]
+  M1 --> B["c02-boss-node<br/>보스: 허상수"]
   M2 --> B
 ```
 
@@ -103,7 +103,7 @@ flowchart TD
 |---|---|---|---|
 | `c02-lesson-variables` | 레슨 | `c01-boss-node` | `lessons/01-variables.md`: 선언과 초기화, 변수 이름 규칙(이 게임은 영문자·숫자·밑줄만 쓰고, C11이 다른 글자도 허용함을 밝힘), 다시 대입하기, `int`와 `%d` |
 | `c02-quiz-variables` | 퀴즈 (5문항 세트) | `c02-lesson-variables` | 템플릿 8개: `c02-q-identifier`, `c02-q-init-value`, `c02-q-reassign`, `c02-q-int-args`, `c02-q-copy-value`, `c02-q-arg-order`, `c02-q-wrong-variable`, `c02-q-redeclare` |
-| `c02-mission-profile` | 미션 | `c02-quiz-variables` | `c02-m-profile`: `int` 변수 셋으로 견습생 명부를 찍고, 한 변수에 새 값을 대입해 다시 찍기 |
+| `c02-mission-profile` | 미션 | `c02-quiz-variables` | `c02-m-profile`: `int` 변수 셋으로 제자 명부를 찍고, 한 변수에 새 값을 대입해 다시 찍기 |
 | `c02-lesson-types` | 레슨 | `c02-quiz-variables` | `lessons/02-types.md`: `char`와 문자 코드, `float`·`double`, `%c`·`%f`·`%.Nf`·`%e`, 형에 맞는 서식 지정자 |
 | `c02-quiz-types` | 퀴즈 (5문항 세트) | `c02-lesson-types` | 템플릿 8개: `c02-q-type-choice`, `c02-q-specifier-match`, `c02-q-char-code`, `c02-q-precision`, `c02-q-float-double`, `c02-q-char-specifier`, `c02-q-precision-bug`, `c02-q-char-quote` |
 | `c02-mission-receipt` | 미션 | `c02-quiz-types` | `c02-m-receipt`: `char` 등급, `int` 수량, `double` 단가를 `%c`·`%d`·`%.2f`로 찍는 주문서 |
@@ -125,10 +125,10 @@ flowchart TD
 
 ### 보스
 
-- `c02-boss` 빈 상자 귀신: hp 90, attack 20
+- `c02-boss` 허상수(虛像手): hp 90, attack 20
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c02-m-boss-ledger`(보스 전용, 어느 미션 노드도 쓰지 않는다): 시작 코드에 남은 `int` 변수 옆에 `char`·`float`·`double` 변수를 다시 만들어 네 자료형을 모두 쓰고, `%d`·`%c`·`%.1f`·`%f`·`%e` 다섯 서식 지정자와 `%%`로 장부 다섯 줄을 출력한다
-- 보상: 칭호 "변수 상자지기"(외형 없음)
+- 보상: 칭호 "그릇을 다스리는 자"(옛 이름 "변수 상자지기"는 별칭으로 남겨 옛 세이브를 새 이름으로 옮긴다, 외형 없음)
 
 ## 3장 계산하기 (`c03`)
 
@@ -148,7 +148,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  P["c02-boss-node<br/>2장 보스: 빈 상자 귀신"] --> L1["c03-lesson-arith<br/>레슨: 산술 연산"]
+  P["c02-boss-node<br/>2장 보스: 허상수"] --> L1["c03-lesson-arith<br/>레슨: 산술 연산"]
   L1 --> Q1["c03-quiz-arith<br/>퀴즈: 산술 연습"]
   Q1 --> M1["c03-mission-time-split<br/>미션: 작업 시간 나누기"]
   Q1 --> L2["c03-lesson-assign<br/>레슨: 대입과 증감"]

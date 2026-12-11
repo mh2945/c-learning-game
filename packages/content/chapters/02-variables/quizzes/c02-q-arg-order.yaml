@@ -8,24 +8,24 @@ prompt: |
   {{output}}
   ```
 explain: |
-  `%d`가 둘이면 쉼표 뒤의 값이 왼쪽부터 하나씩 들어갑니다. 그러니 목표 출력의 첫 수와 둘째 수가 각각 어느 변수의 값인지 보고 그 순서대로 적어야 합니다. `paperWidth`의 값은 {{w}}, `paperHeight`의 값은 {{h}}이므로 답은 `{{good}}`입니다. 순서를 거꾸로 적으면 두 수가 자리를 바꿔 찍히고, 같은 변수를 두 번 적으면 같은 수가 두 번 찍힙니다.
+  `%d`가 둘이면 쉼표 뒤의 값이 왼쪽부터 하나씩 들어갑니다. 그러니 목표 출력의 첫 수와 둘째 수가 각각 어느 변수의 값인지 보고 그 순서대로 적어야 합니다. `hallWidth`의 값은 {{w}}, `hallHeight`의 값은 {{h}}이므로 답은 `{{good}}`입니다. 순서를 거꾸로 적으면 두 수가 자리를 바꿔 찍히고, 같은 변수를 두 번 적으면 같은 수가 두 번 찍힙니다.
 template: |
   #include <stdio.h>
 
   int main(void) {
-      int paperWidth = {{w}};
-      int paperHeight = {{h}};
+      int hallWidth = {{w}};
+      int hallHeight = {{h}};
       printf("%d x %d\n", ____);
       return 0;
   }
 params:
   w: { int: [100, 400] }
   h: { int: [100, 400] }
-  good: { pick: ['paperWidth, paperHeight', 'paperHeight, paperWidth'] }
-  bad: { pick: ['paperWidth, paperHeight', 'paperHeight, paperWidth'] }
+  good: { pick: ['hallWidth, hallHeight', 'hallHeight, hallWidth'] }
+  bad: { pick: ['hallWidth, hallHeight', 'hallHeight, hallWidth'] }
 constraints:
   - w != h
   - good != bad
-options: ['{{good}}', '{{bad}}', 'paperWidth, paperWidth', 'paperHeight, paperHeight']
+options: ['{{good}}', '{{bad}}', 'hallWidth, hallWidth', 'hallHeight, hallHeight']
 answer: 0
 variants: 8

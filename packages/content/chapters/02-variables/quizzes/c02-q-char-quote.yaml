@@ -17,24 +17,24 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      char inkGrade = {{q1}}{{c1}}{{q1}};
-      char paperGrade = {{q2}}{{c2}}{{q2}};
-      char glueGrade = {{q3}}{{c3}}{{q3}};
-      printf("잉크 %c\n", inkGrade);
-      printf("종이 %c\n", paperGrade);
-      printf("아교 %c\n", glueGrade);
+      char swordGrade = {{q1}}{{c1}}{{q1}};
+      char bowGrade = {{q2}}{{c2}}{{q2}};
+      char spearGrade = {{q3}}{{c3}}{{q3}};
+      printf("검 %c\n", swordGrade);
+      printf("활 %c\n", bowGrade);
+      printf("창 %c\n", spearGrade);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      char inkGrade = '{{c1}}';
-      char paperGrade = '{{c2}}';
-      char glueGrade = '{{c3}}';
-      printf("잉크 %c\n", inkGrade);
-      printf("종이 %c\n", paperGrade);
-      printf("아교 %c\n", glueGrade);
+      char swordGrade = '{{c1}}';
+      char bowGrade = '{{c2}}';
+      char spearGrade = '{{c3}}';
+      printf("검 %c\n", swordGrade);
+      printf("활 %c\n", bowGrade);
+      printf("창 %c\n", spearGrade);
       return 0;
   }
 params:

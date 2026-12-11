@@ -4,7 +4,7 @@ concepts: [c02.int]
 prompt: |
   다음 프로그램의 출력은 무엇입니까?
 explain: |
-  `printf`는 큰따옴표 안의 `%d`를 왼쪽부터 차례로, 쉼표 뒤에 적은 값과 하나씩 짝지어 찍습니다. 짝은 변수 이름이나 `%d` 앞에 적은 글자가 아니라 순서로 정해집니다. 쉼표 뒤의 변수가 `{{order}}` 순서로 적혀 있으므로, 첫째 변수의 값이 `상자` 뒤에, 둘째 변수의 값이 `줄` 뒤에, 셋째 변수의 값이 `칸` 뒤에 찍힙니다. 따라서 출력은 다음과 같습니다.
+  `printf`는 큰따옴표 안의 `%d`를 왼쪽부터 차례로, 쉼표 뒤에 적은 값과 하나씩 짝지어 찍습니다. 짝은 변수 이름이나 `%d` 앞에 적은 글자가 아니라 순서로 정해집니다. 쉼표 뒤의 변수가 `{{order}}` 순서로 적혀 있으므로, 첫째 변수의 값이 `서가` 뒤에, 둘째 변수의 값이 `단` 뒤에, 셋째 변수의 값이 `칸` 뒤에 찍힙니다. 따라서 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -13,10 +13,10 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int caseNo = {{a}};
+      int shelfNo = {{a}};
       int rowNo = {{b}};
       int slotNo = {{c}};
-      printf("상자 %d, 줄 %d, 칸 %d\n", {{order}});
+      printf("서가 %d, 단 %d, 칸 %d\n", {{order}});
       return 0;
   }
 params:
@@ -25,10 +25,10 @@ params:
   c: { int: [50, 99] }
   order:
     pick:
-      - caseNo, rowNo, slotNo
-      - caseNo, slotNo, rowNo
-      - rowNo, caseNo, slotNo
-      - rowNo, slotNo, caseNo
-      - slotNo, caseNo, rowNo
-      - slotNo, rowNo, caseNo
+      - shelfNo, rowNo, slotNo
+      - shelfNo, slotNo, rowNo
+      - rowNo, shelfNo, slotNo
+      - rowNo, slotNo, shelfNo
+      - slotNo, shelfNo, rowNo
+      - slotNo, rowNo, shelfNo
 variants: 8
