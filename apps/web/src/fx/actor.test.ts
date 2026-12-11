@@ -1,7 +1,7 @@
 import { FACTION_IDS, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { HEROES } from '../art/heroes.ts';
-import { heroSprite } from '../art/sprites.ts';
+import { CAPE_ROWS, heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from './actor.ts';
 import { createFrame } from './pixelfx.ts';
 
@@ -14,12 +14,22 @@ const STOCK_FEET = '.......kkkk..kkkk.......';
 /** The stock body's shoulder line: row 16, the body's first row under the chin, where the cape's mantle sits. */
 const SHOULDER_ROW = 16;
 
-/** Each hero's shoulder line as Task 15 drew it on the stock body. */
-const STOCK_SHOULDERS: Readonly<Record<FactionId, string>> = {
-  mudang: '.....kWWWiiSSwwwwk......',
-  sorim: '.....kaabrSSSrzxxxklOk..',
-  magyo: '..khhhhkllySyddddk.kssk.',
+/**
+ * The outer extent of each hero's shoulder line: its leftmost and rightmost filled cells. The left edge is the
+ * stock body's near shoulder, x 4, which the cape's mantle rests on; the right edge is the stock body's far
+ * shoulder, x 19, or for 소림 the staff held beside it. What lies between (the scarf, a pauldron) may change.
+ */
+const SHOULDER_EXTENT: Readonly<Record<FactionId, readonly [number, number]>> = {
+  mudang: [4, 19],
+  sorim: [4, 22],
+  magyo: [4, 19],
 };
+
+/** A row's leftmost and rightmost filled cells. */
+function extent(row: string): [number, number] {
+  const cells = [...row];
+  return [cells.findIndex((cell) => cell !== '.'), cells.findLastIndex((cell) => cell !== '.')];
+}
 
 describe('actorFromSprite', () => {
   it('stands a sprite on its feet at the origin, like the pixelfx stock actor', () => {
@@ -74,9 +84,13 @@ describe('hero sprite', () => {
 
   it('keeps the stock shoulder line', () => {
     for (const faction of FACTION_IDS) {
-      const { rows } = HEROES[faction];
-      // The shoulder line stays where the stock body has it, so the one cape overlay still fits.
-      expect(rows[SHOULDER_ROW], faction).toBe(STOCK_SHOULDERS[faction]);
+      const row = HEROES[faction].rows[SHOULDER_ROW] ?? '';
+      // The shoulder line keeps the stock body's outer extent, so the one cape overlay still fits, even with a
+      // scarf across it.
+      const [left, right] = extent(row);
+      expect([left, right], faction).toEqual(SHOULDER_EXTENT[faction]);
+      // The near shoulder lies under the cape's mantle: the cape rests on it rather than in the air beside it.
+      expect(CAPE_ROWS[SHOULDER_ROW]?.[left], faction).not.toBe('.');
     }
   });
 });

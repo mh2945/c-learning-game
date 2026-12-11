@@ -10,8 +10,22 @@ const UNDRAWN = 'c07-boss' as BossId;
 /** How many cells of a drawing are filled. */
 const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
 
-/** Each faction's neon (direction §11.1): the light of its hero's cyber parts. */
-const FACTION_NEON: Readonly<Record<FactionId, string>> = { mudang: '#6FC3FF', sorim: '#FFB938', magyo: '#FF4A5C' };
+/** Each faction's neon and its deep step (direction §12.2): the light of its hero's cyber parts. */
+const FACTION_NEON: Readonly<Record<FactionId, readonly string[]>> = {
+  mudang: ['#6FC3FF', '#2B8CE3'],
+  sorim: ['#FFB938', '#D26220'],
+  magyo: ['#FF4A5C', '#C42A36'],
+};
+
+/** Each faction's scarf (direction §12.2), lit, mid and shaded; 마교's has a deepest fold too. */
+const FACTION_SCARF: Readonly<Record<FactionId, readonly string[]>> = {
+  mudang: ['#7074AD', '#625B95', '#413C69'],
+  sorim: ['#F4B85C', '#D99960', '#905D3D'],
+  magyo: ['#C94650', '#AE3E49', '#6B3642', '#39232F'],
+};
+
+/** The C언어 비급서 every hero carries at the belt (direction §12.2): a 3 x 4 block from (9, 24), its C at (10, 25). */
+const BOOK = { x: 9, y: 24, w: 3, h: 4, c: [10, 25], colour: '#E5C28C' } as const;
 
 /** 혼돈문's verdigris neon, and the verdigris glint 마교's hand had before it: the bosses' colour, never a hero's. */
 const VERDIGRIS = ['#41E0A8', '#5FD3A8'];
@@ -26,15 +40,52 @@ describe('the heroes', () => {
   it('gives every hero its faction neon', () => {
     for (const faction of FACTION_IDS) {
       const { rows, pal } = HEROES[faction];
-      const neon = keysOf(pal, FACTION_NEON[faction]);
-      expect(neon, faction).not.toHaveLength(0);
-      // The neon is drawn, not only listed.
-      for (const key of neon) expect(rows.join(''), `${faction} ${key}`).toContain(key);
+      for (const colour of FACTION_NEON[faction]) {
+        const neon = keysOf(pal, colour);
+        expect(neon, `${faction} ${colour}`).not.toHaveLength(0);
+        // The neon is drawn, not only listed.
+        for (const key of neon) expect(rows.join(''), `${faction} ${key}`).toContain(key);
+      }
       // Each hero lights only its own faction's neon.
       for (const other of FACTION_IDS.filter((id) => id !== faction)) {
-        expect(keysOf(pal, FACTION_NEON[other]), `${faction} has ${other}'s neon`).toHaveLength(0);
+        for (const colour of FACTION_NEON[other]) {
+          expect(keysOf(pal, colour), `${faction} has ${other}'s ${colour}`).toHaveLength(0);
+        }
       }
     }
+  });
+
+  it('wears the faction scarf', () => {
+    for (const faction of FACTION_IDS) {
+      const { rows, pal } = HEROES[faction];
+      const [, mid] = FACTION_SCARF[faction];
+      const scarf = keysOf(pal, mid ?? '');
+      expect(scarf, faction).not.toHaveLength(0);
+      // It is wound round the neck: under the head, on the shoulders (rows 14 to 17).
+      const neck = rows.slice(14, 18).join('');
+      expect(scarf.some((key) => neck.includes(key)), faction).toBe(true);
+      // Its tail flies back inside the cape's cells, so the cape hides it cleanly and nothing pokes out.
+      const scarfKeys = new Set(FACTION_SCARF[faction].flatMap((colour) => keysOf(pal, colour)));
+      for (let y = 16; y <= 23; y++) {
+        for (let x = 0; x <= 9; x++) {
+          const key = rows[y]?.[x] ?? '.';
+          if (scarfKeys.has(key)) expect(CAPE_ROWS[y]?.[x], `${faction} scarf at (${x}, ${y})`).not.toBe('.');
+        }
+      }
+    }
+  });
+
+  it('carries the same 비급서 at the belt', () => {
+    const books = FACTION_IDS.map((faction) => {
+      const { rows, pal } = HEROES[faction];
+      const [cx, cy] = BOOK.c;
+      expect(pal[rows[cy]?.[cx] ?? '.']?.toUpperCase(), faction).toBe(BOOK.colour);
+      // The block as colours, so the three heroes can name the keys as they like.
+      return rows.slice(BOOK.y, BOOK.y + BOOK.h).map((row) =>
+        [...row.slice(BOOK.x, BOOK.x + BOOK.w)].map((key) => pal[key]?.toUpperCase()).join(' '),
+      );
+    });
+    for (const book of books.slice(1)) expect(book).toEqual(books[0]);
   });
 
   it('keeps 혼돈문 green off the heroes', () => {
