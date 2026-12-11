@@ -67,7 +67,9 @@ describe('TitleScreen', () => {
 
   it('draws the title picture as a described image', () => {
     renderApp(<App />);
-    const art = screen.getByRole('img', { name: /C/ });
+    const art = screen.getByRole('img', {
+      name: '네온 도시의 어둠 앞에 비스듬히 놓인 C언어 비급서 한 권. 놋쇠 모서리를 댄 짙은 표지에서 금빛 C 글자가 빛납니다.',
+    });
     expect(art).toHaveAttribute('width', '128');
     expect(art).toHaveAttribute('height', '80');
   });

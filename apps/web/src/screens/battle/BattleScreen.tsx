@@ -16,7 +16,7 @@ import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { bossSprite, heroSprite } from '../../art/sprites.ts';
 import { STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from '../../battle/choreography.ts';
 import { useBattle } from '../../battle/useBattle.ts';
-import { paintWorkshop } from '../../battle/workshop-bg.ts';
+import { paintStage } from '../../battle/stage-bg.ts';
 import { actorFromSprite, drawActorPixels, packColor, type PixelActor } from '../../fx/actor.ts';
 import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import type { Frame } from '../../fx/pixelfx.ts';
@@ -41,7 +41,7 @@ type BossNode = Extract<MapNode, { kind: 'boss' }>;
 
 const { width: WIDTH, height: HEIGHT, groundY, heroX, bossX } = STAGE_LAYOUT;
 /** Painted once for every battle. */
-const WORKSHOP = paintWorkshop(WIDTH, HEIGHT);
+const STAGE_BG = paintStage(WIDTH, HEIGHT);
 /** A 1px rim that lifts the sprites' ink outlines off the dark stage (as in the level-up). */
 const RIM = packColor('#4A5366');
 /** How long the boss shows the seal-red flash when a blow lands (two frames or so). */
@@ -179,7 +179,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     const dx = claw === undefined ? 0 : lungeAt(claw.t, motion.current ? LUNGE_PX_REDUCED : LUNGE_PX);
     drawActorPixels(frame, s.flash ? bossFlash : bossActor, bossX + dx, groundY, { outline: RIM });
   };
-  const stage = usePixelStage(canvasRef, { background: WORKSHOP, reducedMotion, drawActors });
+  const stage = usePixelStage(canvasRef, { background: STAGE_BG, reducedMotion, drawActors });
 
   // Timers for later cues, the flash and the words; all cancelled when the screen goes.
   const timers = useRef(new Set<number>());
