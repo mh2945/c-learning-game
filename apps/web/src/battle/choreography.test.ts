@@ -235,4 +235,21 @@ describe('faction attack effects', () => {
       }
     }
   });
+
+  it("draws every colour of the hero's blow from that faction's own ramp, module defaults included", () => {
+    for (const f of FACTION_IDS) {
+      const own = FACTION_RAMPS[f].map((c) => c.toUpperCase());
+      for (const type of ['hit', 'crit'] as const) {
+        for (const c of as(f, [{ type, damage: 5 }]).cues) {
+          if (c.fx === 'damage-number' || c.fx === 'crit-number') {
+            expect((c.opts.palette ?? []).map((x) => x.toUpperCase()), `${f} ${c.fx}`).toEqual(own);
+            continue;
+          }
+          const defaults = FX_REGISTRY[c.fx].mod.meta as unknown as { options?: { sparks?: string[] } };
+          const sparks = c.opts.sparks ?? defaults.options?.sparks ?? [];
+          for (const x of [...(c.opts.palette ?? []), ...sparks]) expect(own, `${f} ${c.fx} ${x}`).toContain(x.toUpperCase());
+        }
+      }
+    }
+  });
 });

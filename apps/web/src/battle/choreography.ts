@@ -78,7 +78,8 @@ function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId): 
                 x: bossX - CLAW_REACH,
                 y: groundY,
                 palette: ramp,
-                ...(faction === 'mudang' ? { sparks: ramp.slice(2) } : {}),
+                // The module's own spark colours are another faction's; the claw and the blade use the ramp's bright end.
+                sparks: ramp.slice(2),
               }),
           cue(50, 'damage-number', { x: bossX, y: NUMBER_Y, text: `-${event.damage}`, palette: ramp }),
         ],
