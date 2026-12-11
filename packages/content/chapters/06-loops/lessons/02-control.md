@@ -6,20 +6,20 @@
 #include <stdio.h>
 
 int main(void) {
-    for (int plate = 1; plate <= 10; plate++) {
-        if (plate % 3 == 0) {
+    for (int move = 1; move <= 10; move++) {
+        if (move % 3 == 0) {
             continue;
         }
-        if (plate > 7) {
+        if (move > 7) {
             break;
         }
-        printf("%d번 판\n", plate);
+        printf("%d번 초식\n", move);
     }
     return 0;
 }
 ```
 
-이 예제는 1, 2, 4, 5, 7번 판을 찍습니다. 3과 6은 `continue`로 건너뛰고, 8에서 `break`로 반복을 끝내므로 9와 10은 살피지도 않습니다.
+이 예제는 1, 2, 4, 5, 7번 초식을 출력합니다. 3번과 6번은 `continue`로 건너뛰고, 8번에서 `break`로 반복을 끝내므로 9번과 10번은 살피지도 않습니다.
 
 ## break
 
@@ -27,22 +27,22 @@ int main(void) {
 
 ## continue
 
-`continue`를 만나면 이번 바퀴에서 몸통의 남은 문장을 건너뜁니다. 반복은 끝나지 않고 다음 바퀴로 갑니다. `while`과 `do-while`에서는 곧바로 조건식 검사로 가고, `for`에서는 증감식을 먼저 실행한 뒤 조건식을 검사합니다. 그래서 예제의 `plate`는 `continue` 뒤에도 1씩 커집니다.
+`continue`를 만나면 이번 바퀴에서 몸통의 남은 문장을 건너뜁니다. 반복은 끝나지 않고 다음 바퀴로 갑니다. `while`과 `do-while`에서는 곧바로 조건식 검사로 가고, `for`에서는 증감식을 먼저 실행한 뒤 조건식을 검사합니다. 그래서 예제의 `move` 값은 `continue` 뒤에도 1씩 커집니다.
 
 `while`에서는 조심해야 합니다. 조건에 쓰인 변수를 바꾸는 문장이 `continue`보다 아래에 있으면, `continue`가 그 문장까지 건너뜁니다.
 
 ```text
-int plate = 1;
-while (plate <= 10) {
-    if (plate % 3 == 0) {
-        continue;    // plate++를 건너뜁니다
+int move = 1;
+while (move <= 10) {
+    if (move % 3 == 0) {
+        continue;    // 아래의 move++ 문장을 건너뜁니다
     }
-    printf("%d번 판\n", plate);
-    plate++;
+    printf("%d번 초식\n", move);
+    move++;
 }
 ```
 
-`plate`가 3이 되면 `plate++`에 닿지 못해 3인 채로 같은 검사를 되풀이하므로 반복이 끝나지 않습니다. `while`에서 `continue`를 쓸 때는 값을 바꾸는 문장을 `continue`보다 앞에 두십시오.
+`move` 값이 3에 이르면 `move++` 문장에 닿지 못하고 값이 3에 머물러 같은 검사를 되풀이하므로 반복이 끝나지 않습니다. `while`에서 `continue`를 쓸 때는 값을 바꾸는 문장을 `continue`보다 앞에 두십시오.
 
 ## 중첩 반복
 

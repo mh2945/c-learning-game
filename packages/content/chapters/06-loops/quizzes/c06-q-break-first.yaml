@@ -3,7 +3,7 @@ type: predict-output
 concepts: [c06.break-continue, c06.for]
 prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
 explain: |
-  `for`문은 {{a}}부터 번호를 1씩 키우며 하나씩 찍습니다. 방금 찍은 번호가 {{k}}의 배수이면, 곧 `typeNo % {{k}}`의 값이 0이면 그 번호를 `found`에 넣고 `break`로 반복을 곧바로 끝냅니다. `break`를 만나면 증감식도 조건식도 다시 실행하지 않으므로 그 뒤의 번호는 살피지 않습니다. 처음 만난 배수에서 끝나므로 반복은 조건식의 100에 닿기 훨씬 전에 끝납니다. 따라서 출력은 다음과 같습니다.
+  `for`문은 {{a}}부터 번호를 1씩 키우며 하나씩 찍습니다. 방금 찍은 번호가 {{k}}의 배수이면, 곧 `moveNo % {{k}}`의 값이 0이면 그 번호를 `found`에 넣고 `break`로 반복을 곧바로 끝냅니다. `break`를 만나면 증감식도 조건식도 다시 실행하지 않으므로 그 뒤의 번호는 살피지 않습니다. 처음 만난 배수에서 끝나므로 반복은 조건식의 100에 닿기 훨씬 전에 끝납니다. 따라서 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -14,17 +14,17 @@ template: |
   int main(void) {
       int found = 0;
       printf("살핀 번호:");
-      for (int typeNo = {{a}}; typeNo < 100; typeNo++) {
-          printf(" %d", typeNo);
-          if (typeNo % {{k}} == 0) {
-              found = typeNo;
+      for (int moveNo = {{a}}; moveNo < 100; moveNo++) {
+          printf(" %d", moveNo);
+          if (moveNo % {{k}} == 0) {
+              found = moveNo;
               break;
           }
       }
       printf("\n처음 만난 %d의 배수: %d\n", {{k}}, found);
       return 0;
   }
-# 연속한 k개의 수 가운데 하나는 k의 배수이므로 반복은 많아야 k바퀴(9바퀴), typeNo는 많아야 48에서 끝난다.
+# 연속한 k개의 수 가운데 하나는 k의 배수이므로 반복은 많아야 k바퀴(9바퀴), moveNo 값은 많아야 48에서 끝난다.
 params:
   a: { int: [10, 40] }
   k: { pick: [4, 6, 7, 9] }
