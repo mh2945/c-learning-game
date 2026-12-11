@@ -281,8 +281,10 @@ describe('bossSprite', () => {
     for (const id of BOSS_IDS) {
       const { pal } = bossSprite(id);
       for (const faction of FACTION_IDS) {
-        const allowed = id === 'c05-boss' && faction === 'magyo';
-        if (!allowed) expect(keysOf(pal, FACTION_NEON[faction]), `${id} has ${faction}'s neon`).toHaveLength(0);
+        for (const colour of FACTION_NEON[faction]) {
+          const allowed = id === 'c05-boss' && faction === 'magyo' && colour === '#FF4A5C';
+          if (!allowed) expect(keysOf(pal, colour), `${id} has ${faction}'s ${colour}`).toHaveLength(0);
+        }
       }
     }
   });
