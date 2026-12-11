@@ -1,10 +1,13 @@
 import {
   allNodes,
+  markPrologueSeen,
   newSave,
   normalizeTitles,
   parseSave,
+  pendingPrologue,
   serializeSave,
   type ActionResult,
+  type ChapterId,
   type Clock,
   type ContentBundle,
   type FactionId,
@@ -21,7 +24,9 @@ export type Screen =
   | { name: 'map' }
   | { name: 'character' }
   | { name: 'review' }
-  | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId };
+  | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId }
+  /** A chapter's prologue, then `next`. A replay (from the map) records nothing. */
+  | { name: 'prologue'; chapterId: ChapterId; next: NodeId | 'map'; replay: boolean };
 
 export type SaveStatus = 'saved' | 'pending' | 'error' | 'unavailable';
 
@@ -50,8 +55,18 @@ export interface GameStore {
   apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
   update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
   go(screen: Screen): void;
-  /** Goes to the node's screen if the node is open or done. Locked or unknown: false, screen unchanged. */
+  /**
+   * Goes to the node's screen if the node is open or done, by way of its chapter's prologue when that
+   * has not been seen yet. Locked or unknown: false, screen unchanged.
+   */
   openNode(nodeId: NodeId): boolean;
+  /** Shows the chapter's prologue before `next`; a chapter without one goes to `next` at once. */
+  openPrologue(chapterId: ChapterId, next: NodeId | 'map', replay: boolean): void;
+  /**
+   * Ends the prologue on screen (it does nothing on any other screen): records it as seen unless it is
+   * a replay, then goes to its `next`, the map or that node's screen.
+   */
+  finishPrologue(): void;
   dismissLevelUp(): void;
   /**
    * Holds the level-up dialog back while a screen plays something it would cover (the boss's fall). The
@@ -176,6 +191,18 @@ export function createGameStore(deps: {
     if (timer !== null) write();
   };
 
+  // The screen for an open or done node; null without a save, for an unknown node, or a locked one.
+  const nodeScreen = (nodeId: NodeId): Screen | null => {
+    const save = state.save;
+    const node = allNodes(bundle).find((n) => n.id === nodeId);
+    if (save === null || node === undefined || statusOf(nodeId, bundle, save) === 'locked') return null;
+    return { name: SCREEN_FOR_KIND[node.kind], nodeId };
+  };
+
+  // Where a prologue leads: the map, or the node's screen (the map if that node cannot be opened).
+  const screenAfterPrologue = (next: NodeId | 'map'): Screen =>
+    (next === 'map' ? null : nodeScreen(next)) ?? { name: 'map' };
+
   // Titles renamed while loading: write the new names back instead of waiting for the next change.
   if (parsed !== null && parsed.ok && state.save !== parsed.save && canWrite()) {
     set({ saveStatus: 'pending' });
@@ -234,10 +261,28 @@ export function createGameStore(deps: {
     },
     openNode(nodeId) {
       const save = state.save;
-      const node = allNodes(bundle).find((n) => n.id === nodeId);
-      if (save === null || node === undefined || statusOf(nodeId, bundle, save) === 'locked') return false;
-      set({ screen: { name: SCREEN_FOR_KIND[node.kind], nodeId } });
+      const screen = nodeScreen(nodeId);
+      if (save === null || screen === null) return false;
+      const chapter = bundle.chapters.find((c) => c.nodes.some((n) => n.id === nodeId));
+      if (chapter !== undefined && pendingPrologue(save, bundle, chapter.id)) {
+        set({ screen: { name: 'prologue', chapterId: chapter.id, next: nodeId, replay: false } });
+      } else {
+        set({ screen });
+      }
       return true;
+    },
+    openPrologue(chapterId, next, replay) {
+      const chapter = bundle.chapters.find((c) => c.id === chapterId);
+      set({
+        screen: chapter?.prologue === undefined ? screenAfterPrologue(next) : { name: 'prologue', chapterId, next, replay },
+      });
+    },
+    finishPrologue() {
+      const { screen, save } = state;
+      if (screen.name !== 'prologue') return;
+      const after = screenAfterPrologue(screen.next);
+      if (screen.replay || save === null) set({ screen: after });
+      else change(markPrologueSeen(save, screen.chapterId), { screen: after });
     },
     dismissLevelUp() {
       if (state.levelUp !== null) set({ levelUp: null });

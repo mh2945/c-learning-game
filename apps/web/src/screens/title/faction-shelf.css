@@ -1,0 +1,100 @@
+/*
+ * Faction shelf (design §5): three thread-bound manuals stood spine-out on a plank. Each spine is a
+ * paper page frame turned upright: a stitched left edge, a slip in the faction's colour on top with its
+ * name set top to bottom, and the faction's hero below. The chosen book is drawn out 4px.
+ */
+
+.faction-shelf {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.faction-shelf__books {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--s-3);
+  /* The plank the books stand on. */
+  padding: var(--s-3) var(--s-3) 0;
+  border-bottom: var(--s-2) solid var(--cover-shade);
+  box-shadow: 0 var(--bw) 0 var(--ink);
+}
+
+.faction-book {
+  --faction: var(--ink);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) calc(var(--s-2) + 10px);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--ink);
+  cursor: pointer;
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-bottom: 0;
+  transition: transform var(--dur-quick) steps(2, end);
+}
+
+/* The stitched edge, as on .page but upright and narrower. */
+.faction-book::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  border-right: 1px solid var(--ink-soft);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--seal), var(--seal)) 4px 50% / 2px 84% no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 8% / 8px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 29% / 8px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 50% / 8px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 71% / 8px 2px no-repeat,
+    linear-gradient(var(--seal), var(--seal)) 0 92% / 8px 2px no-repeat,
+    var(--paper-deep);
+}
+
+.faction-book:hover {
+  background-color: var(--paper-hi);
+}
+
+/* Not colour alone: the chosen book also stands 4px proud, and its frame turns the faction's colour. */
+.faction-book[data-checked='true'] {
+  transform: translateY(-4px);
+  border-color: var(--faction);
+  box-shadow: 0 0 0 var(--bw) var(--faction);
+  background-color: var(--paper-hi);
+}
+
+/* 제첨: the faction's slip. Its text colour is chosen per faction for contrast on that colour. */
+.faction-book__slip {
+  padding: var(--s-2) var(--s-1);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: var(--s-1);
+  color: var(--paper-hi);
+  background-color: var(--faction);
+  border: var(--bw) solid var(--ink);
+}
+.faction-book[data-faction='sorim'] .faction-book__slip {
+  color: var(--ink);
+}
+
+.faction-book__hero {
+  display: block;
+  line-height: 0;
+}
+
+.faction-shelf__blurb {
+  margin: 0;
+  min-height: calc(2 * var(--lh-body));
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+@media (max-width: 600px) {
+  .faction-shelf__books {
+    gap: var(--s-2);
+    padding-inline: 0;
+  }
+}

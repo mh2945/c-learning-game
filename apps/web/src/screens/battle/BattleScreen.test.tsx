@@ -27,7 +27,7 @@ const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니�
 
 /** A save that has finished everything before the chapter boss, with reduced motion on. */
 function readySave(opts: { totalXp?: number; completed?: string[]; motion?: boolean } = {}): SaveData {
-  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
   return {
     ...save,
     player: { ...save.player, totalXp: opts.totalXp ?? 0 },

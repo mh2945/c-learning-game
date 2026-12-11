@@ -2,6 +2,7 @@ import { fixedClock, newSave, type SaveData } from '@clg/core';
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
+import { makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const C01_ALL = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
@@ -10,7 +11,7 @@ const LOCKED_CHAPTER = '앞 장의 보스를 물리치면 열립니다';
 const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
 
 function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
-  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes, ...patch } };
 }
 
@@ -46,6 +47,34 @@ describe('WorldMapScreen', () => {
     expect(startButton()).toBeEnabled();
     await user.click(startButton());
     expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+  });
+
+  it("opens the chapter's prologue first when it was never seen", async () => {
+    const { user, store } = renderApp(<App />, {
+      save: saveWith([]),
+      screen: { name: 'map' },
+      bundle: makeBundleWithPrologues(),
+    });
+    await user.click(node('첫 출력, 레슨, 열림'));
+    await user.click(startButton());
+    expect(store.getState().screen).toEqual({ name: 'prologue', chapterId: 'c01', next: 'c01-lesson-a', replay: false });
+    expect(screen.getByRole('heading', { level: 1, name: '첫 장의 서막' })).toBeInTheDocument();
+  });
+
+  it("replays the open chapter's prologue, which leaves the save as it is", async () => {
+    const save = saveWith([], { seenPrologues: ['c01'] });
+    const { user, store } = renderApp(<App />, { save, screen: { name: 'map' }, bundle: makeBundleWithPrologues() });
+    const before = store.getState().save;
+    await user.click(screen.getByRole('button', { name: '서막 다시 보기' }));
+    expect(store.getState().screen).toEqual({ name: 'prologue', chapterId: 'c01', next: 'map', replay: true });
+    await user.click(screen.getByRole('button', { name: '건너뛰기' }));
+    expect(store.getState().screen).toEqual({ name: 'map' });
+    expect(store.getState().save?.progress).toEqual(before?.progress);
+  });
+
+  it('offers no prologue replay for a chapter without one', () => {
+    renderMap();
+    expect(screen.queryByRole('button', { name: '서막 다시 보기' })).toBeNull();
   });
 
   it('names each node by title, kind and status', () => {

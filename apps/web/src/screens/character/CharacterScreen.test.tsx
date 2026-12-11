@@ -17,7 +17,7 @@ interface SaveOptions {
 }
 
 function saveWith(opts: SaveOptions = {}): SaveData {
-  const base = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
+  const base = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
   return {
     ...base,
     player: {
@@ -82,11 +82,40 @@ describe('CharacterScreen', () => {
 
   it('draws the hero large, as a labelled picture', () => {
     renderCharacter(saveWith());
-    const hero = screen.getByRole('img', { name: '주인공' });
+    const hero = screen.getByRole('img', { name: '주인공, 무당 제자' });
     expect(hero.tagName).toBe('CANVAS');
     expect(hero).toHaveAttribute('width', '24');
     expect(hero).toHaveAttribute('height', '38');
     expect(hero).toHaveStyle({ width: '144px', height: '228px' });
+  });
+
+  it('shows the faction identity title when no title is worn, and the faction in the hero label', () => {
+    const base = saveWith();
+    renderCharacter({ ...base, player: { ...base.player, faction: 'mudang' } });
+    expect(screen.getByText('무당 견습 검객')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '주인공, 무당 제자' })).toBeInTheDocument();
+  });
+
+  it('changes the faction from the shelf and announces it', async () => {
+    const base = saveWith();
+    const { user, store } = renderCharacter({ ...base, player: { ...base.player, faction: 'mudang' } });
+    await user.click(screen.getByRole('radio', { name: '마교' }));
+    expect(store.getState().save?.player.faction).toBe('magyo');
+    expect(screen.getByRole('status')).toHaveTextContent('문파를 바꿨습니다');
+    expect(screen.getByText('마교 신입 교도')).toBeInTheDocument();
+  });
+
+  it('announces every faction change again, not only the first', async () => {
+    const base = saveWith();
+    const { user } = renderCharacter({ ...base, player: { ...base.player, faction: 'mudang' } });
+    const status = screen.getByRole('status');
+    await user.click(screen.getByRole('radio', { name: '마교' }));
+    const first = within(status).getByText('문파를 바꿨습니다');
+    await user.click(screen.getByRole('radio', { name: '무당' }));
+    const second = within(status).getByText('문파를 바꿨습니다');
+    // A new node inside the same live region, so screen readers speak it again.
+    expect(second).not.toBe(first);
+    expect(screen.getByRole('status')).toBe(status);
   });
 
   it('equips an owned title and takes it off again', async () => {
@@ -103,7 +132,7 @@ describe('CharacterScreen', () => {
   it('shows the empty state when there is no title and no cosmetic yet', () => {
     renderCharacter(saveWith());
     expect(screen.getByText(EMPTY)).toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: '칭호' })).toBeNull();
   });
 
   it('names the red cape and marks it as the boss reward it is', () => {
@@ -114,7 +143,7 @@ describe('CharacterScreen', () => {
     expect(cape).toHaveTextContent('보스 보상');
     expect(cape).toHaveAttribute('data-boss-reward', 'true');
     expect(screen.queryByText(EMPTY)).toBeNull();
-    expect(screen.getByRole('img', { name: '주인공. 입은 외형: 붉은 피풍의' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '주인공, 무당 제자. 입은 외형: 붉은 피풍의' })).toBeInTheDocument();
   });
 
   it('copes with bosses that give no cosmetic: the empty state, without a crash', () => {
@@ -129,7 +158,7 @@ describe('CharacterScreen', () => {
     for (const item of items) expect(item).toHaveAttribute('data-boss-reward', 'false');
     expect(screen.queryByText('보스 보상')).toBeNull();
     // Cosmetics but no title: no title choice, and no empty-state line either.
-    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: '칭호' })).toBeNull();
     expect(screen.queryByText(EMPTY)).toBeNull();
     expect(screen.getByText('받은 칭호가 없습니다.')).toBeInTheDocument();
   });

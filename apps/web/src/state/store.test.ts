@@ -5,10 +5,11 @@ import {
   serializeSave,
   type ActionResult,
   type Clock,
+  type ContentBundle,
   type SaveData,
 } from '@clg/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeTestBundle } from '../test/fixture-bundle.ts';
+import { makeBundleWithPrologues, makeTestBundle } from '../test/fixture-bundle.ts';
 import { MemorySaves } from '../test/memory-saves.ts';
 import { setReducedMotion } from './save-actions.ts';
 import { createGameStore, type GameStore } from './store.ts';
@@ -21,13 +22,13 @@ const BACKUP_KEY = `clg:save:unreadable:${T1}`;
 
 const stores: GameStore[] = [];
 
-function setup(opts: { raw?: string | null; available?: boolean; clock?: Clock } = {}): {
+function setup(opts: { raw?: string | null; available?: boolean; clock?: Clock; bundle?: ContentBundle } = {}): {
   store: GameStore;
   saves: MemorySaves;
 } {
   const saves = new MemorySaves(opts.raw ?? null);
   if (opts.available === false) saves.available = false;
-  const store = createGameStore({ bundle: makeTestBundle(), clock: opts.clock ?? clock, saves });
+  const store = createGameStore({ bundle: opts.bundle ?? makeTestBundle(), clock: opts.clock ?? clock, saves });
   stores.push(store);
   return { store, saves };
 }
@@ -317,6 +318,87 @@ describe('createGameStore: navigation', () => {
     stop();
     store.go({ name: 'review' });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createGameStore: prologue', () => {
+  const seen = (chapters: string[]): SaveData => {
+    const save = saveWith();
+    return { ...save, progress: { ...save.progress, seenPrologues: chapters } };
+  };
+  const withPrologues = (save: SaveData) => setup({ raw: serializeSave(save), bundle: makeBundleWithPrologues() });
+
+  it('opens the chapter prologue before its first node', () => {
+    const { store } = withPrologues(saveWith());
+    expect(store.openNode('c01-lesson-a')).toBe(true);
+    expect(store.getState().screen).toEqual({ name: 'prologue', chapterId: 'c01', next: 'c01-lesson-a', replay: false });
+    // A locked node still opens nothing, prologue or not.
+    store.go({ name: 'map' });
+    expect(store.openNode('c01-quiz-a')).toBe(false);
+    expect(store.getState().screen).toEqual({ name: 'map' });
+  });
+
+  it('opens the node directly once the prologue is seen', () => {
+    const { store } = withPrologues(seen(['c01']));
+    expect(store.openNode('c01-lesson-a')).toBe(true);
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+  });
+
+  it('finishPrologue marks the chapter seen and goes on to the node', () => {
+    const { store, saves } = withPrologues(saveWith());
+    store.openNode('c01-lesson-a');
+    store.finishPrologue();
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+    expect(store.getState().save?.progress.seenPrologues).toEqual(['c01']);
+    vi.advanceTimersByTime(300);
+    expect(parseSave(saves.raw ?? '')).toMatchObject({ ok: true, save: { progress: { seenPrologues: ['c01'] } } });
+    // Seen now: the next node of the chapter opens directly.
+    store.go({ name: 'map' });
+    store.openNode('c01-lesson-a');
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+  });
+
+  it('finishPrologue goes to the map when that is next', () => {
+    const { store } = withPrologues(saveWith());
+    store.openPrologue('c01', 'map', false);
+    expect(store.getState().screen).toEqual({ name: 'prologue', chapterId: 'c01', next: 'map', replay: false });
+    store.finishPrologue();
+    expect(store.getState().screen).toEqual({ name: 'map' });
+    expect(store.getState().save?.progress.seenPrologues).toEqual(['c01']);
+  });
+
+  it('a replay changes nothing and returns to the map', () => {
+    for (const before of [[], ['c01']]) {
+      const { store, saves } = withPrologues(seen(before));
+      const save = store.getState().save;
+      const written = saves.raw;
+      store.openPrologue('c01', 'map', true);
+      expect(store.getState().screen).toEqual({ name: 'prologue', chapterId: 'c01', next: 'map', replay: true });
+      store.finishPrologue();
+      expect(store.getState().screen).toEqual({ name: 'map' });
+      expect(store.getState().save).toBe(save);
+      vi.advanceTimersByTime(300);
+      expect(saves.raw).toBe(written);
+      expect(store.getState().saveStatus).toBe('saved');
+    }
+  });
+
+  it('goes straight on when the chapter has no prologue', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    store.openPrologue('c01', 'map', false);
+    expect(store.getState().screen).toEqual({ name: 'map' });
+    store.openPrologue('c01', 'c01-lesson-a', false);
+    expect(store.getState().screen).toEqual({ name: 'lesson', nodeId: 'c01-lesson-a' });
+    expect(store.getState().save?.progress.seenPrologues).toEqual([]);
+  });
+
+  it('finishPrologue does nothing on any other screen', () => {
+    const { store } = withPrologues(saveWith());
+    const save = store.getState().save;
+    store.go({ name: 'map' });
+    store.finishPrologue();
+    expect(store.getState().screen).toEqual({ name: 'map' });
+    expect(store.getState().save).toBe(save);
   });
 });
 

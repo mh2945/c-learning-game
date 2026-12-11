@@ -248,3 +248,16 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Modal without onClose', () => {
+  it('stays open on Escape', async () => {
+    const user = userEvent.setup();
+    render(
+      <Modal title="고정">
+        <button type="button">확인</button>
+      </Modal>,
+    );
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: '고정' })).toBeInTheDocument();
+  });
+});

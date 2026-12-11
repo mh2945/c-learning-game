@@ -1,0 +1,280 @@
+/*
+ * Prologue (direction §4): one hanji scroll hangs between two rollers on the dark plate. It opens
+ * once, the gap between the rollers widening in eight steps; turning a scene changes only the words.
+ * A speaker's name stands on a vertical slip beside them; the real history is a separate box on the
+ * last page. Two classes where a frame class (.slip, .plate) is overridden: App, and so this file,
+ * loads before frames.css.
+ */
+
+.prologue {
+  --scroll-w: min(640px, 100% - 2 * var(--s-5));
+  --slip-w: 48px;
+  --rod-h: 16px;
+  /* How far each roller reaches past the paper's edge. */
+  --rod-over: var(--s-3);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-4);
+  min-height: calc(100vh - 2 * var(--s-4));
+  padding: var(--s-6) 0;
+}
+
+/* Inside the paper the focus ring is the paper's indigo, not the plate's gold. */
+.prologue.plate .prologue__paper :focus-visible { outline-color: var(--indigo); }
+
+.prologue__head {
+  display: grid;
+  gap: var(--s-1);
+  width: var(--scroll-w);
+}
+
+.prologue__chapter {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--plate-muted);
+}
+
+.prologue__title {
+  margin: 0;
+  font: var(--fs-h1)/var(--lh-h1) var(--font-body);
+  /* Galmuri14 has no bold face, and a faked one smears the pixels: draw the regular face. */
+  font-synthesis: none;
+  color: var(--plate-text);
+}
+
+/* The upper roller, then the sheet with the lower roller hanging under it. The sheet keeps its full
+   height from the start, so nothing around the scroll moves while it opens. */
+.prologue__scroll {
+  display: grid;
+  width: var(--scroll-w);
+  filter: drop-shadow(6px 6px 0 var(--ink-deep));
+}
+
+/* Opening: the lower roller drops from the upper one to the sheet's foot in eight even steps, and the
+   paper shows down to it. Both run on the same clock, so the roller always covers the paper's edge. */
+.prologue__scroll--unroll .prologue__paper {
+  animation: prologue-reveal var(--dur-slow) steps(8, end) both;
+}
+.prologue__scroll--unroll .prologue__rod--lower {
+  animation: prologue-roll-down var(--dur-slow) steps(8, end) both;
+}
+
+@keyframes prologue-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes prologue-roll-down {
+  from { top: 0; }
+  to { top: 100%; }
+}
+
+/* A wooden roller: a lit top edge, the grain, a shaded underside; brass caps on both ends. */
+.prologue__rod {
+  --rod-lit: 2px;
+  --rod-shade: 4px;
+  position: relative;
+  z-index: 1;
+  height: var(--rod-h);
+  margin-inline: calc(-1 * var(--rod-over));
+  border: var(--bw) solid var(--ink);
+  background: linear-gradient(
+    var(--cover-hi) 0 var(--rod-lit),
+    var(--cover-deep) var(--rod-lit) calc(100% - var(--rod-shade)),
+    var(--cover-shade) calc(100% - var(--rod-shade))
+  );
+}
+
+.prologue__rod::before,
+.prologue__rod::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--s-1) - var(--bw));
+  bottom: calc(-1 * var(--s-1) - var(--bw));
+  width: 12px;
+  border: var(--bw) solid var(--ink);
+  background: linear-gradient(90deg, var(--gold) 0 2px, var(--brass) 2px calc(100% - 2px), var(--cover-shade) calc(100% - 2px));
+}
+.prologue__rod::before { left: calc(-1 * var(--s-2)); }
+.prologue__rod::after { right: calc(-1 * var(--s-2)); }
+
+/* Room below the paper for the lower roller, which is placed against the paper's height. */
+.prologue__sheet {
+  position: relative;
+  margin-bottom: var(--rod-h);
+}
+
+.prologue__rod--lower {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
+/* The hanji, framed in ink at the sides, with a band of mounting paper under each roller. */
+.prologue__paper {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  color: var(--ink);
+  background-color: var(--paper);
+  border-inline: var(--bw) solid var(--ink);
+  box-shadow:
+    inset 0 var(--s-2) 0 var(--paper-deep),
+    inset 0 calc(-1 * var(--s-2)) 0 var(--paper-deep);
+}
+
+/* Room for the longest slip (a six-character name) and the longest scene, so turning a scene leaves
+   the rollers where they are. */
+.prologue__page {
+  min-height: calc(10 * var(--lh-body));
+}
+.prologue__page:empty {
+  display: none;
+}
+
+/* The words: about 34 characters a line, left-aligned, in the column right of the slip. */
+.prologue__text {
+  max-width: 34em;
+  margin: 0 0 0 calc(var(--slip-w) + var(--s-4));
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+
+.prologue__said {
+  display: grid;
+  grid-template-columns: var(--slip-w) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--s-4);
+  margin: 0;
+}
+.prologue__said .prologue__text {
+  margin-left: 0;
+}
+
+/* The speaker's slip, read top to bottom. */
+.slip.prologue__slip {
+  justify-self: center;
+  padding: var(--s-2) var(--s-1);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: var(--s-1);
+  /* Galmuri11 has a real bold face; never let the browser fake one. */
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+  font-synthesis: none;
+}
+
+.prologue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+
+/* Where the scene is: one square a page, the history last. Done ones filled, the current one sealed. */
+.prologue__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  width: var(--scroll-w);
+}
+
+.prologue__dot {
+  width: 10px;
+  height: 10px;
+  border: var(--bw) solid var(--plate-muted);
+}
+.prologue__dot[data-state='past'] {
+  background-color: var(--plate-muted);
+}
+.prologue__dot[data-state='current'] {
+  background-color: var(--seal);
+  border-color: var(--paper-hi);
+}
+
+/* The real history: brighter paper in a 1px ink rule, no slip; years down the left in seal red. */
+.prologue-history {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  background-color: var(--paper-hi);
+  border: 1px solid var(--ink);
+}
+
+.prologue-history__title {
+  margin: 0;
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+
+.prologue-history__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prologue-history__entry {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--s-3);
+}
+
+.prologue-history__year {
+  grid-row: span 2;
+  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--seal);
+}
+
+.prologue-history__fact {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+
+.prologue-history__source {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+.prologue-history__source a {
+  color: var(--indigo);
+}
+
+/* Narrow: the slip moves above the words on one line, and the rollers thin to 8px. */
+@media (max-width: 600px) {
+  .prologue {
+    --rod-h: 8px;
+    --rod-over: var(--s-2);
+    padding: var(--s-4) 0;
+  }
+  .prologue__rod {
+    --rod-lit: 1px;
+    --rod-shade: 1px;
+  }
+  .prologue__rod::before,
+  .prologue__rod::after {
+    width: 8px;
+  }
+  .prologue__rod::before { left: calc(-1 * var(--s-1)); }
+  .prologue__rod::after { right: calc(-1 * var(--s-1)); }
+  .prologue__paper {
+    padding: var(--s-4) var(--s-3) var(--s-3);
+  }
+  .prologue__text {
+    margin-left: 0;
+  }
+  .prologue__said {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2);
+  }
+  .slip.prologue__slip {
+    justify-self: start;
+    padding: 0 var(--s-2);
+    writing-mode: horizontal-tb;
+    letter-spacing: 0;
+  }
+  .prologue-history {
+    padding: var(--s-3);
+  }
+}

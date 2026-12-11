@@ -8,6 +8,7 @@ import {
   type SaveData,
 } from '@clg/core';
 import { Fragment, useEffect, useId, useRef, useState, type ChangeEvent, type Ref } from 'react';
+import { titleText } from '../../app/factions.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { markExported } from '../../state/save-actions.ts';
 import { statusOf } from '../../state/selectors.ts';
@@ -185,7 +186,7 @@ export function TitleScreen() {
                 primary
                 lines={[
                   save.player.name,
-                  save.player.equippedTitle ?? '칭호 없음',
+                  titleText(save),
                   `레벨 ${levelInfo(save.player.totalXp).level}`,
                   progressLine(bundle, save),
                 ]}

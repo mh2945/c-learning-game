@@ -4,6 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import type { Screen } from '../../state/store.ts';
+import { makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const QUIZ: Screen = { name: 'quiz', nodeId: 'c01-quiz-a' };
@@ -12,7 +13,7 @@ const RETRY = '다른 문제로 다시 풀기';
 const ALREADY_PASSED = '이미 통과한 퀴즈라 경험치는 없습니다.';
 
 function saveWith(completedNodes: string[], totalXp = 0): SaveData {
-  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
   return { ...save, player: { ...save.player, totalXp }, progress: { ...save.progress, completedNodes } };
 }
 
@@ -186,6 +187,25 @@ describe('QuizScreen', () => {
     expect(screen.getByText(ALREADY_PASSED)).toBeInTheDocument();
     expect(screen.queryByText(/받은 경험치/)).toBeNull();
     expect(store.getState().save?.player.totalXp).toBe(0);
+  });
+
+  it("opens the chapter's prologue before the mission when it was never seen", async () => {
+    const { user, store } = renderApp(<App />, {
+      save: saveWith(['c01-lesson-a']),
+      screen: QUIZ,
+      bundle: makeBundleWithPrologues(),
+    });
+    const openNode = vi.spyOn(store, 'openNode');
+    await answerAll(user, store.context().bundle, [true, true, true, true]);
+    await user.click(screen.getByRole('button', { name: '미션으로' }));
+    expect(openNode).toHaveBeenCalledWith('c01-mission-a');
+    expect(store.getState().screen).toEqual({
+      name: 'prologue',
+      chapterId: 'c01',
+      next: 'c01-mission-a',
+      replay: false,
+    });
+    expect(screen.getByRole('heading', { level: 1, name: '첫 장의 서막' })).toBeInTheDocument();
   });
 
   it('goes back to the map when the mission after the quiz is already done', async () => {
