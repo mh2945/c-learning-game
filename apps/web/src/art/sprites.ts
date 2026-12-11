@@ -210,9 +210,145 @@ const MEOKMUL_DOKKAEBI_PAL: Readonly<Record<string, string>> = {
   G: '#B08A43', // brass studs, shaded (놋쇠)
 };
 
+/**
+ * 빈 상자 귀신, the chapter 2 boss (a variable used before it is given a value): a white cloth ghost rising out
+ * of an empty wooden type box, facing left at the hero, 40 x 38. A domed sheet whose tip curls back, two
+ * slanted empty eye holes and a hollow wailing mouth; one ragged sleeve reaches at the hero, folds fall back
+ * into the box. The box's lid stands open behind it, brass at the corners and an open latch; inside it is dark
+ * and bare. Three meaningless digits (garbage values) float round it. Lit from the top left. Drawn for this game.
+ */
+const BIN_SANGJA_GWISIN_ROWS: readonly string[] = [
+  '.....................kkkk...............',
+  '...................kkwwk................',
+  '.nnn.......kkkkkkkkwwCk.................',
+  '...n......kwwwwwwwwccCk.................',
+  '..n......kwwccccccccCk...........nnn....',
+  '..N.....kwcccccccccCk..............n....',
+  '..N....kwcccccccccccwk............nn....',
+  '.......kwkkccccckkccCk.............N....',
+  '.......kkvvkkcckvkccCk...........NNN....',
+  '.......kkvvvkckvvkccCk..................',
+  '.......kkvvvkckvvkccCk..................',
+  '.......kwkkkccckkcccCk..................',
+  '.......kwccckkcccccccwkkkkkkkkkkkkkkkk..',
+  '.......kwcckvvkcccccccwklllllllllllllg..',
+  '.......kwcckvvkcccccccCkooooooooooooOk..',
+  '.......kwccckkcccccccccwkoooooooooooOk..',
+  '......kkkkkccccccccCcccCkoooooooooooOk..',
+  '....kkwwwwkccccccccCccccwkoooooooooOk...',
+  '..kkwwwccCkccccccccCccccCkoooooooooOk...',
+  '.kwwcccccCkcccCccccCccccCwkkkkkkkkkkk...',
+  'kwccccccCCkcccCccccCccccCCkOOOOOOOOOk...',
+  'kwcccccCCCkcccCccccDcccCCCkOOOOOOOOOk...',
+  'kwCccCCCCCkcccCccccDccCCCCkOOOOOOOOk....',
+  'kkkwCCkwCkkwcCcccccDcCCCCCkOOOOOOOOk....',
+  'k..kwk.kkkkwcDcccccDcCCCCDkOOOOOOOOk....',
+  '....k....kkkwDcccccDCCCCCDkkkkkkkkkk....',
+  '.........kOkwDcccccDCCCCCDOOOOOOOk......',
+  '........kdddkDkccckDCCCCCkDdddddk.......',
+  '.nnn....kkkkkkkcCckkkkkkkkkkkkkkk.......',
+  '.n.n....kgGllllkCklkgkllllllllGgk.......',
+  '.nnn....kGooooookookGkoooooooooGk.......',
+  '...N....klooooooooookooooooooooOk.......',
+  '.NN.....kOOOOOOOOOOOOOOOOOOOOOOOk.......',
+  '........kloooooooooooooooooooooOk.......',
+  '........kloooooooooooooooooooOOOk.......',
+  '........kGooooooooooooooooOOOOOGk.......',
+  '........kgGOOOOOOOOOOOOOOOOOOOGgk.......',
+  '........kkkkkkkkkkkkkkkkkkkkkkkkk.......',
+];
+
+/** 빈 상자 귀신's colours: bluish white cloth, wood brown, brass fittings and the pale cyan of the stray digits. */
+const BIN_SANGJA_GWISIN_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  w: '#F4F8FF', // cloth, lit
+  c: '#D3DEEF', // cloth (푸른 기 도는 흰색)
+  C: '#9CAFCB', // cloth, shaded
+  D: '#64789A', // cloth, deep folds
+  v: '#0B0E15', // the empty eye holes and mouth
+  l: '#B98C5C', // box wood, lit
+  o: '#8A6340', // box wood
+  O: '#5E4229', // box wood, shaded
+  d: '#33241A', // inside the box
+  g: '#E7B743', // brass fittings (금박)
+  G: '#B08A43', // brass fittings, shaded (놋쇠)
+  n: '#8FD8EA', // garbage digits
+  N: '#4E8FAE', // garbage digits, shaded
+};
+
+/**
+ * 주판알 도깨비, the chapter 3 boss (operators): a rust-orange dokkaebi, facing left at the hero, 40 x 38. Its
+ * horns are two stacks of brass abacus beads on brass rods, the near one bigger; heavy brows dip over two
+ * yellow eyes, a bulb nose, a wide mouth with two tusks up from the jaw; a bristling shock of dark hair behind.
+ * It holds an abacus up in front like a shield (a dark wood frame, a beam, brass beads on four rods, some
+ * pushed to the beam), grips its corner, and raises the other fist with a brass cuff. A string of brass beads
+ * round the neck, a dark wood kilt with brass studs, stocky legs. Lit from the top left. Drawn for this game.
+ */
+const JUPANAL_DOKKAEBI_ROWS: readonly string[] = [
+  '........................................',
+  '...............k......k.................',
+  '..............kyk....kyk................',
+  '.............kygGk..kygGk.k.............',
+  '..............kGk....kGk.kk.............',
+  '.............kygGk..kygGkllk.kkk........',
+  '............kyggGGkkkGGYkoolkllk........',
+  '.............kGGYkaaakYkakoolOk.........',
+  '.............kkYkssssssssakooOk...kkkkk.',
+  '...........kkasssssskkssssakoolkkkaaaaak',
+  '............kkkkskkkksssssSkooolkkasssSk',
+  '...........kkeeksskeeksssSkkkoOk.kSSssSk',
+  '..........kkaSSssssSSsssSSaSkOk..kasSSSk',
+  '.........kaaskssssssssSSSSsSkolk.kSSSSSk',
+  '.........kssSkssssssSSSSSSkkOOOk..kkkkk.',
+  '..........kkkktkkkkktkkSSSSkkkkkkkkkkkk.',
+  '............kmtmmmmmtmkSSSk......kggggk.',
+  '............kmtmmmmmtmkSSkkk.....kGGGGk.',
+  '.............kkkkkkkkkkkkaaakkk..kassSk.',
+  '...kkkkkkkkkkkkkkkkkkkkkssssaaakkasssSk.',
+  '...kllllllllllllllkasasakssssssakssSSSk.',
+  '...klygGxxYxxxYxxykSsSsSksssssssgkSSSSk.',
+  '...klGGYxygGxygGxGGkkkkksssssssGSkSSSSk.',
+  '...klxYxxGGYxGGYxxYxOksGgGssgGgsSakSSSk.',
+  '...klllllllllllllllllkssssgGssSSSSkSSSk.',
+  '...klygGxxYxxygGxygGOkssssssSSSSSSkkkk..',
+  '...klGGYxxYxxGGYxGGYOksssssSSSSSSSk.....',
+  '...klygGxygGxygGxxYxOksssSSSSSSSSk......',
+  '...klGGYxGGYxGGYxxYxOkssSSSSSSSSSk......',
+  '...klxYxxygGxygGxygGOkkkkkkkkkkkk.......',
+  '...klxYxxGGYxGGYxGGYOklglllglllglk......',
+  '...klygGxygGxxYxxygGOkOOOOOOOOOOOk......',
+  '...klGGYxGGYxxYxxGGYOkkkkkkkkkkkkk......',
+  '...klygGxygGxygGxygGOk..kassssak........',
+  '...klGGYxGGYxGGYxGGYOk..kassssSk........',
+  '...klOOOOOOOOOOOOOOOOk..kasssSSakk......',
+  '...kkkkkaassSkkkkkkkkk..kaSSSSSSaak.....',
+  '.......kkkkkkk..........kkkkkkkkkkk.....',
+];
+
+/** 주판알 도깨비's colours: rust-orange skin, brass, dark wood, yellow eyes and 한지-white tusks. */
+const JUPANAL_DOKKAEBI_PAL: Readonly<Record<string, string>> = {
+  k: '#1F2430', // outline (먹)
+  a: '#EE9A5E', // skin, lit
+  s: '#C8622E', // skin (녹슨 주황)
+  S: '#8C3D1C', // skin, shaded
+  y: '#F6DA86', // brass, glint
+  g: '#E7B743', // brass (금박)
+  G: '#B08A43', // brass, shaded (놋쇠)
+  Y: '#7E6230', // brass, deep
+  l: '#7A5434', // dark wood, lit
+  o: '#553820', // dark wood
+  O: '#3A2616', // dark wood, shaded
+  x: '#1E140C', // behind the abacus beads
+  e: '#FFE27A', // eyes
+  m: '#5A1A10', // mouth
+  t: '#F6F0E2', // tusks (한지 밝은 면)
+};
+
 /** Each boss's drawing, by boss id. */
 export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
   'c01-boss': { rows: MEOKMUL_DOKKAEBI_ROWS, pal: MEOKMUL_DOKKAEBI_PAL },
+  'c02-boss': { rows: BIN_SANGJA_GWISIN_ROWS, pal: BIN_SANGJA_GWISIN_PAL },
+  'c03-boss': { rows: JUPANAL_DOKKAEBI_ROWS, pal: JUPANAL_DOKKAEBI_PAL },
 };
 
 /** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 먹물 도깨비. */
