@@ -28,15 +28,18 @@ export const PROLOGUE_LIMITS = {
 const MIN_PREFIX = '§8.2 최소 구성: ';
 const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
 
-/** Scene order is faction intros, then shared scenes only, then faction outros. */
+/** Every chapter checked here needs a prologue. Scene order is faction intros, then shared scenes only, then faction outros. */
 function checkPrologue(
   chapter: Chapter,
   error: (where: string, message: string) => void,
 ): void {
   const prologue = chapter.prologue;
-  if (prologue === undefined) return;
-  const L = PROLOGUE_LIMITS;
   const at = `${chapter.id} prologue`;
+  if (prologue === undefined) {
+    error(at, '서막(prologue.yaml)이 없습니다');
+    return;
+  }
+  const L = PROLOGUE_LIMITS;
   const { scenes } = prologue;
 
   scenes.forEach((s, i) => {

@@ -89,11 +89,13 @@ f-kr-roles | 1978 | 『The C Programming Language』의 설명 글은 거의 모
 id | 연도 | 사실 | 출처 URL | 확인일
 ---|---|---|---|---
 f-andor-snyder | 1972 | && 연산자와 \|\| 연산자는 앨런 스나이더의 제안으로 생겼습니다. 그전의 BCPL 언어와 B 언어에서는 & 연산자와 \| 연산자가 if 문 같은 조건 자리에서는 단락 평가를 하고, 다른 자리에서는 비트 연산을 했습니다. 그래서 설명하기도 쓰기도 어려웠습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
+f-std-need-1982 | 1982 | 1982년에는 이미 C 언어에 정식 표준이 필요하다는 것이 분명했습니다. 표준에 가장 가까웠던 K&R 초판은 더는 실제로 쓰이는 언어를 그대로 설명하지 못했고, void 자료형과 enum 자료형도 언급하지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
 f-x3j11-1983 | 1983 | 1983년, 미국 국가 표준 협회(ANSI)에서 C 언어의 표준 명세를 만들 X3J11 위원회를 꾸렸습니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
 f-c89-1989 | 1989 | 1989년, C 언어의 ANSI 표준이 완성되어 ANSI X3.159-1989 「Programming Language C」 표준으로 비준되었습니다. 흔히 부르는 이름은 ANSI C, C89입니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
 f-c90-1990 | 1990 | 1990년, 같은 표준이 서식만 바뀐 채 ISO/IEC 9899:1990 표준으로 비준되었습니다. 그래서 C89, C90 두 이름은 사실상 같은 언어를 가리킵니다. | https://en.wikipedia.org/wiki/ANSI_C | 2026-12-11
 
-- f-andor-snyder: 리치의 논문 "Neonatal C" 절입니다. 논문에 따르면 이 변화는 언어가 C 언어라는 이름을 얻은 뒤의 일입니다. 연도는 cppreference 연표의 1972년 항목(f-portable-io-1972 줄)을 따랐습니다.
+- f-andor-snyder: 리치의 논문 "Neonatal C" 절입니다. 논문에 따르면 이 변화는 언어가 C 언어라는 이름을 얻은 뒤의 일입니다("Rapid changes continued after the language had been named"). 논문은 이 변화의 연도를 밝히지 않습니다. `year`의 1972년은 cppreference 연표의 1972년 항목에 && 연산자와 \|\| 연산자가 적혀 있어서(f-portable-io-1972 줄) 그 해를 따른 것입니다.
+- f-std-need-1982: 리치의 논문 "Standardization" 절 첫머리입니다. 원문은 "By 1982 it was clear that C needed formal standardization. The best approximation to a standard, the first edition of K&R, no longer described the language in actual use; in particular, it mentioned neither the void or enum types."입니다. 연도는 원문에 있습니다. 같은 절의 "ANSI established the X3J11 committee ... in the summer of 1983" 대목은 f-x3j11-1983 줄과 맞습니다. 웨이백 머신의 사본에도 같은 대목이 있습니다.
 - f-portable-io-1972 줄도 && 연산자와 \|\| 연산자를 다루므로 5장에서 쓸 수 있습니다.
 
 ## 6장 — 반복문
@@ -126,9 +128,9 @@ f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 �
 | 2 | 7 | f-b-typeless, f-b-word, f-nb-1971, f-why-types, f-nb-char, f-types-1972, f-types-1973 |
 | 3 | 7 | f-b-ops-1969, f-incdec-thompson, f-assign-1976, f-assign-why, f-thompson-1972, f-kernel-1973, f-v4-1973 |
 | 4 | 5 | f-portable-io-1972, f-lesk-io, f-kr-1978, f-kr-stdio, f-kr-roles |
-| 5 | 5 | f-andor-snyder, f-x3j11-1983, f-c89-1989, f-c90-1990, f-portable-io-1972 |
+| 5 | 6 | f-andor-snyder, f-std-need-1982, f-x3j11-1983, f-c89-1989, f-c90-1990, f-portable-io-1972 |
 | 6 | 5 | f-c99-for, f-c99-more, f-c11-2011, f-c17-2018, f-c23-2024 |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 
-- 장면에서 실존 인물은 설계 §6.3의 별호로만 부릅니다(벨 연구문 리치 대사부, 톰슨 노사, 커니핸 서생, X3J11 맹약회). 마이크 레스크, 앨런 스나이더 두 사람은 아직 별호가 없습니다. 장면에 넣으려면 먼저 별호를 정해야 하고, 그전에는 역사 상자에만 씁니다. 4장 서막의 장면은 마이크 레스크의 일을 다루지만, 이름 없이 "벨 연구문의 한 고수"라고만 부릅니다.
+- 장면에서 실존 인물은 설계 §6.3의 별호로만 부릅니다(벨 연구문 리치 대사부, 톰슨 노사, 커니핸 서생, X3J11 맹약회). 마이크 레스크, 앨런 스나이더 두 사람은 아직 별호가 없습니다. 장면에 넣으려면 먼저 별호를 정해야 하고, 그전에는 역사 상자에만 씁니다. 4장 서막의 장면은 마이크 레스크의 일을 다루지만, 이름 없이 "벨 연구문의 한 고수"라고만 부릅니다. 5장 서막의 장면도 앨런 스나이더의 제안을 다루지만, 이름 없이 "한 고수"라고만 부릅니다.
