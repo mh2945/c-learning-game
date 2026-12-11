@@ -63,7 +63,7 @@ describe('App', () => {
   });
 
   it('changes screens when the store does and focuses the new title', () => {
-    const { store } = renderApp(<App />);
+    const { store } = renderApp(<App />, { save: newSave('견습생', 'mudang', fixedClock(TEST_NOW)) });
     const titleHeading = screen.getByRole('heading', { level: 1 });
     act(() => store.go({ name: 'map' }));
     const mapHeading = screen.getByRole('heading', { level: 1 });

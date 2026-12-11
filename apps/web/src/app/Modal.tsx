@@ -51,7 +51,8 @@ function focusTarget(candidates: readonly (HTMLElement | null)[]): HTMLElement |
 
 export interface ModalProps {
   title: string;
-  onClose: () => void;
+  /** Called on Escape. Omit it for a dialog that cannot be dismissed: Escape then does nothing. */
+  onClose?: () => void;
   /**
    * Where focus goes when the dialog closes, read at that moment. Pass the control that opened it:
    * a mouse click does not focus a button in every browser, so the default (whatever had focus on
@@ -113,7 +114,7 @@ export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = fal
       // This Escape ends a Hangul (IME) composition; it is not a request to close.
       if (event.nativeEvent.isComposing) return;
       event.stopPropagation();
-      onClose();
+      onClose?.();
       return;
     }
     if (event.key !== 'Tab') return;

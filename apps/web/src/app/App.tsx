@@ -8,6 +8,7 @@ import { ReviewScreen } from '../screens/review/ReviewScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
+import { FactionGate } from './FactionGate.tsx';
 import { LevelUpOverlay } from './LevelUpOverlay.tsx';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
@@ -56,6 +57,7 @@ export function App() {
         </ScreenErrorBoundary>
       </main>
       {/* Over every screen. After <main>, so a result panel that focuses itself on mount does so first. */}
+      <FactionGate />
       {levelUp !== null && <LevelUpOverlay level={levelUp} />}
     </div>
   );

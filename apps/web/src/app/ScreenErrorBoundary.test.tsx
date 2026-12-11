@@ -1,6 +1,7 @@
+import { fixedClock, newSave } from '@clg/core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { renderApp } from '../test/render.tsx';
+import { TEST_NOW, renderApp } from '../test/render.tsx';
 import { App } from './App.tsx';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary.tsx';
 
@@ -18,7 +19,10 @@ const WHAT_HAPPENED =
 describe('ScreenErrorBoundary', () => {
   it('says what happened in place of a screen that failed, and takes the learner back to the map', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {}); // React reports the error it caught
-    const { user, store } = renderApp(<App />, { screen: { name: 'character' } });
+    const { user, store } = renderApp(<App />, {
+      save: newSave('견습생', 'mudang', fixedClock(TEST_NOW)),
+      screen: { name: 'character' },
+    });
     expect(screen.getByRole('heading', { level: 1, name: HEADING })).toHaveFocus();
     expect(screen.getByText(WHAT_HAPPENED)).toBeInTheDocument();
 

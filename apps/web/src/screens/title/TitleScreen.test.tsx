@@ -184,7 +184,7 @@ describe('TitleScreen', () => {
   });
 
   it('says when no title is equipped and no faction is chosen', () => {
-    renderApp(<App />);
+    renderApp(<App />, { save: saveFrom(0) });
     expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('칭호 없음')).toBeInTheDocument();
   });
 
