@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { conceptIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids.ts';
+import { chapterIdSchema, conceptIdSchema, factionIdSchema, missionIdSchema, nodeIdSchema, templateIdSchema } from '../schema/ids.ts';
 import type { ReviewCard } from '../review/leitner.ts';
 import type { StreakState } from '../review/streak.ts';
 import type { QuizHistory } from '../quiz.ts';
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 export const MAX_SAVE_CHARS = 1_000_000;
 export const BACKUP_REMINDER_DAYS = 7;
 
@@ -48,6 +48,7 @@ export const saveSchema = z.object({
   schemaVersion: z.literal(SAVE_SCHEMA_VERSION),
   player: z.object({
     name: playerNameSchema,
+    faction: factionIdSchema.nullable(),
     totalXp: countSchema,
     equippedTitle: z.string().nullable(),
     titles: z.array(z.string()),
@@ -59,6 +60,7 @@ export const saveSchema = z.object({
     quizHistory: quizHistorySchema,
     missionHints: z.record(missionIdSchema, countSchema),
     cleanMissions: z.array(missionIdSchema),
+    seenPrologues: z.array(chapterIdSchema),
   }),
   review: z.object({
     cards: z.record(templateIdSchema, reviewCardSchema),

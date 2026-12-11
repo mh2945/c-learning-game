@@ -4,7 +4,7 @@ import { makeTestBundle } from '../test/fixture-bundle.ts';
 import { conceptName, lockedReason, reviewLeft, statusesOf, statusOf } from './selectors.ts';
 
 function saveWith(completedNodes: string[]): SaveData {
-  const save = newSave('견습생', fixedClock('2026-12-06T09:00:00.000Z'));
+  const save = newSave('견습생', null, fixedClock('2026-12-06T09:00:00.000Z'));
   return { ...save, progress: { ...save.progress, completedNodes } };
 }
 

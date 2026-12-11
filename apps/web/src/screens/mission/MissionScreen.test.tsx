@@ -24,7 +24,7 @@ const INPUT_NOTICE =
 const LIMITS_NOTICE = '실행은 2초까지, 출력은 64KB까지입니다.';
 
 function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes, ...patch } };
 }
 
@@ -492,7 +492,7 @@ describe('MissionScreen', () => {
     act(() => store.go({ name: 'title' }));
     now = new Date(now.getTime() + 60_000);
     act(() => {
-      store.newGame('새 견습생');
+      store.newGame('새 견습생', null);
       store.update((s) => ({ ...s, progress: { ...s.progress, completedNodes: ['c01-lesson-a', 'c01-quiz-a'] } }));
     });
     act(() => store.go(MISSION));

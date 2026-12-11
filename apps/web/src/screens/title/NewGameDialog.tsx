@@ -33,7 +33,7 @@ export function NewGameDialog({
   const warningId = useId();
 
   const start = (): void => {
-    store.newGame(name);
+    store.newGame(name, null);
     store.go({ name: 'map' });
   };
 

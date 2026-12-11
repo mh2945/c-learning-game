@@ -9,7 +9,7 @@ const TODAY = '2026-12-06';
 const bundle = makeTestBundle();
 
 function saveWith(completedNodes: string[], quest: SaveData['review']['quest'] = null): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes }, review: { ...save.review, quest } };
 }
 

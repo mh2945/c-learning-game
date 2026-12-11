@@ -15,6 +15,10 @@ export const nodeIdSchema = z
   .string()
   .regex(/^[a-z]+\d{2}-[a-z0-9-]+$/, '노드 ID 형식이 올바르지 않습니다');
 
+export const FACTION_IDS = ['mudang', 'sorim', 'magyo'] as const;
+export const factionIdSchema = z.enum(FACTION_IDS);
+
+export type FactionId = z.infer<typeof factionIdSchema>;
 export type ChapterId = z.infer<typeof chapterIdSchema>;
 export type ConceptId = z.infer<typeof conceptIdSchema>;
 export type TemplateId = z.infer<typeof templateIdSchema>;

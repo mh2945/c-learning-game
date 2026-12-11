@@ -10,7 +10,7 @@ const LOCKED_CHAPTER = '앞 장의 보스를 물리치면 열립니다';
 const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
 
 function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes, ...patch } };
 }
 

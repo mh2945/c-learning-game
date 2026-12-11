@@ -11,7 +11,7 @@ function Probe({ nodeId, kind }: { nodeId: string; kind: MapNode['kind'] }) {
 }
 
 function saveWith(completedNodes: string[]): SaveData {
-  const save = newSave('견습생', fixedClock(TEST_NOW));
+  const save = newSave('견습생', null, fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes } };
 }
 

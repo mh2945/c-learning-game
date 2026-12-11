@@ -6,6 +6,7 @@ import {
   type ActionResult,
   type Clock,
   type ContentBundle,
+  type FactionId,
   type GameContext,
   type MapNode,
   type NodeId,
@@ -43,7 +44,7 @@ export interface GameStore {
   /** What core actions need: the bundle and the clock's current time. */
   context(): GameContext;
   /** Starts over with `newSave` (a bad name throws its RangeError and changes nothing). */
-  newGame(name: string): void;
+  newGame(name: string, faction: FactionId | null): void;
   replaceSave(save: SaveData): void;
   apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
   update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
@@ -194,8 +195,8 @@ export function createGameStore(deps: {
       };
     },
     context,
-    newGame(name) {
-      replace(newSave(name, clock));
+    newGame(name, faction) {
+      replace(newSave(name, faction, clock));
     },
     replaceSave(save) {
       replace(save);

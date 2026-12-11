@@ -18,7 +18,7 @@ describe('readImportFile', () => {
   });
 
   it('parses a save file', async () => {
-    const save = newSave('견습생', fixedClock('2026-12-06T09:00:00'));
+    const save = newSave('견습생', null, fixedClock('2026-12-06T09:00:00'));
     const result = await readImportFile(new Blob([serializeSave(save)], { type: 'application/json' }));
     expect(result).toEqual({ ok: true, save, migratedFrom: null });
   });

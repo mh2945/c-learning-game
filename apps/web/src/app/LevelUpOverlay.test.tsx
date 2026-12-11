@@ -46,7 +46,7 @@ function Behind({ keepOpener = true, resultPanel = false }: { keepOpener?: boole
 }
 
 function reducedMotionSave() {
-  return setReducedMotion(newSave(TEST_PLAYER, fixedClock(TEST_NOW)), 'on');
+  return setReducedMotion(newSave(TEST_PLAYER, null, fixedClock(TEST_NOW)), 'on');
 }
 
 describe('LevelUpOverlay', () => {
