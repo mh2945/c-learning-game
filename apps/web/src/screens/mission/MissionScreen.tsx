@@ -72,6 +72,8 @@ interface Graded {
   newlySealed: boolean;
   /** What a pass was worth; null for a mission completed before. */
   reward: { xp: number; base: number; bonus: number } | null;
+  /** The clean bonus a completed mission paid for its first warning-free pass; 0 otherwise. */
+  sealBonus: number;
   bossLeft: number | null;
 }
 
@@ -86,7 +88,7 @@ function sealText(stamped: boolean, graded: Graded | null, completed: boolean): 
   if (stamped) return SEALED;
   if (graded?.directiveBlocked === true) return DIRECTIVE_BLOCKED;
   if (graded?.passed === true && graded.warnings > 0) {
-    return `경고 ${graded.warnings}개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 받을 수 있습니다.`;
+    return `경고 ${graded.warnings}개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 인장과 경험치 +${XP.cleanCode}를 받습니다.`;
   }
   return completed
     ? '경고 없이 통과하면 무결 인장이 찍힙니다.'
@@ -121,7 +123,9 @@ function MissionDone({ graded, onMap }: { graded: Graded | null; onMap(): void }
         {shown && (
           <>
             <p className="mission-done__title">미션 완료</p>
-            {graded.reward === null ? (
+            {graded.reward === null && graded.sealBonus > 0 ? (
+              <p>{`받은 경험치: ${graded.sealBonus} (무결 인장)`}</p>
+            ) : graded.reward === null ? (
               <p>{ALREADY_DONE}</p>
             ) : (
               <p>{`받은 경험치: ${graded.reward.xp} (기본 ${graded.reward.base}, 클린 코드 ${graded.reward.bonus})`}</p>
@@ -213,6 +217,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
       directiveBlocked: judged.passed && judged.clean && directive,
       newlySealed: judged.passed && clean && !(before?.progress.cleanMissions.includes(mission.id) ?? false),
       reward: firstPass && result !== null ? { xp: result.reward.xp, base: result.reward.xp - bonus, bonus } : null,
+      sealBonus: firstPass ? 0 : (result?.reward.xp ?? 0),
       bossLeft: after === null ? null : nodesBeforeBoss(node.id, store.context().bundle, after),
     });
   };

@@ -169,12 +169,13 @@ export function applyMissionResult(
   const newlyClean = result.clean && !save.progress.cleanMissions.includes(node.missionId);
   const cleanMissions = newlyClean ? [...save.progress.cleanMissions, node.missionId] : save.progress.cleanMissions;
 
-  // A repeat pass can only earn the clean mark: no xp, no mastery change.
+  // A repeat pass can only earn the clean mark and its bonus xp: no mastery change.
   if (save.progress.completedNodes.includes(nodeId)) {
     if (!newlyClean) return unchanged(save);
+    const { player, levelsGained } = withXp(save, XP.cleanCode);
     return {
-      save: { ...save, progress: { ...save.progress, cleanMissions }, updatedAt: ctx.now.toISOString() },
-      reward: emptyReward(),
+      save: { ...save, player, progress: { ...save.progress, cleanMissions }, updatedAt: ctx.now.toISOString() },
+      reward: { ...emptyReward(), xp: XP.cleanCode, levelsGained },
     };
   }
 

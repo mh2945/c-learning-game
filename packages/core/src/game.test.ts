@@ -108,20 +108,25 @@ describe('game actions: rulings', () => {
     expect(completeLesson(s, ctx, 'c09-ghost').save).toBe(s);
     expect(completeLesson(s, ctx, 'c01-quiz-1').save).toBe(s);
   });
-  it('a clean repeat pass after an unclean first pass only adds the clean mark', () => {
+  it('pays the clean bonus when a completed mission is first passed without warnings', () => {
     const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: false });
     expect(first.reward.xp).toBe(30);
     expect(first.reward.completed).toEqual(['c01-mission-1']);
     expect(first.save.progress.cleanMissions).toEqual([]);
     const again = applyMissionResult(first.save, later, 'c01-mission-1', { passed: true, clean: true });
-    expect(again.reward).toEqual(empty);
+    expect(again.reward.xp).toBe(5);
+    expect(again.reward.completed).toEqual([]);
     expect(again.save.progress.cleanMissions).toEqual(['c01-m-hello']);
     expect(again.save.progress.mastery).toEqual(first.save.progress.mastery);
-    expect(again.save.player.totalXp).toBe(first.save.player.totalXp);
+    expect(again.save.player.totalXp).toBe(first.save.player.totalXp + 5);
     expect(again.save.updatedAt).toBe(later.now.toISOString());
+  });
+  it('never pays the clean bonus twice', () => {
+    const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: false });
+    const again = applyMissionResult(first.save, later, 'c01-mission-1', { passed: true, clean: true });
     const third = applyMissionResult(again.save, ctx, 'c01-mission-1', { passed: true, clean: true });
     expect(third.save).toBe(again.save);
-    expect(third.reward).toEqual(empty);
+    expect(third.reward.xp).toBe(0);
   });
   it('repeat mission passes give no xp and leave mastery where the first pass put it', () => {
     const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: true });
