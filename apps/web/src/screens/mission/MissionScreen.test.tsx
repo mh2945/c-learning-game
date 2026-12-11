@@ -196,9 +196,9 @@ describe('MissionScreen', () => {
     expect(store.getState().save?.progress.cleanMissions).not.toContain('c01-m-a');
   });
 
-  it('only stamps the seal on a second pass of a finished mission', async () => {
+  it('shows the clean bonus for a completed mission sealed later', async () => {
     const runner = new FakeRunner();
-    runner.respondWith(pass());
+    runner.respondWith(pass({ warnings: 2 }));
     const { user, store } = await renderReady({
       runner,
       save: saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a']),
@@ -206,9 +206,27 @@ describe('MissionScreen', () => {
     await user.click(button(SUBMIT));
     expect(totalXp(store)).toBe(0);
     expect(done()).toHaveTextContent('이미 완료한 미션입니다.');
-    expect(done()).not.toHaveTextContent('받은 경험치');
+    expect(within(grading()).getByText('경고 2개가 남아 무결 인장을 받지 못했습니다. 경고를 모두 고친 뒤 다시 제출하면 무결 인장이 찍히고 경험치가 5 더 붙습니다.')).toBeInTheDocument();
+    runner.respondWith(pass());
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(5);
+    expect(done()).toHaveTextContent('받은 경험치: 5 (무결 인장)');
+    expect(done()).not.toHaveTextContent('이미 완료한 미션입니다.');
     expect(store.getState().save?.progress.cleanMissions).toContain('c01-m-a');
     expect(within(grading()).getByText(SEALED)).toBeInTheDocument();
+  });
+
+  it('pays nothing for a pass of a finished, already sealed mission', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({
+      runner,
+      save: saveWith(['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a'], { cleanMissions: ['c01-m-a'] }),
+    });
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(0);
+    expect(done()).toHaveTextContent('이미 완료한 미션입니다.');
+    expect(done()).not.toHaveTextContent('받은 경험치');
   });
 
   it('lists a compile failure on proof slips, the Korean first, and says so on the result plate', async () => {

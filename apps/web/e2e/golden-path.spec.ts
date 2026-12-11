@@ -237,7 +237,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await expect(mapNodeButton(page, bundle, 'c01-boss-node')).toHaveAccessibleName(/, 완료$/);
   });
 
-  await test.step('reviews the next day and starts a streak', async () => {
+  await test.step('reviews the next day and keeps the streak going', async () => {
     await page.clock.setFixedTime(new Date(2026, 11, 8, 9, 0));
     await page.reload();
     await page.getByRole('button', { name: '이어서 하기', exact: true }).click();
@@ -249,7 +249,8 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await review.click();
     await expect(screenTitle(page)).toHaveText('오늘의 복습');
     for (let i = 0; i < left; i++) await answerCurrentQuestion(page, bundle);
-    await expect(page.getByText('연속 학습 1일이 되었습니다.')).toBeVisible();
+    // Day one already counted (the first lesson credits the streak), so the next-day review makes two.
+    await expect(page.getByText('연속 학습 2일이 되었습니다.')).toBeVisible();
   });
 
   expect(problems).toEqual([]);

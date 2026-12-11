@@ -20,6 +20,12 @@
   display: block;
 }
 
+.levelup__hp {
+  margin: var(--s-3) 0 0;
+  text-align: center;
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
 .levelup .modal__actions {
   margin-top: var(--s-3);
 }

@@ -1,4 +1,4 @@
-import { levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
+import { heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
 import { useId, useMemo } from 'react';
 import { SpriteCanvas } from '../../art/SpriteCanvas.tsx';
 import { COSMETIC_NAMES, heroSprite } from '../../art/sprites.ts';
@@ -159,6 +159,7 @@ function GrowthPage({ save, bundle }: { save: SaveData; bundle: ContentBundle })
   return (
     <section className="page character-growth" aria-labelledby={headingId}>
       <h2 id={headingId} className="character-growth__level">{`레벨 ${level}`}</h2>
+      <p className="character-growth__hp">{`전투 체력 ${heroMaxHp(level)}`}</p>
       <div className="character-growth__xp">
         <span id={xpLabelId} className="character-growth__label">
           경험치

@@ -4,6 +4,8 @@ import {
   battleConfigFor,
   buildQuizSet,
   createRng,
+  DEFAULT_BATTLE_CONFIG,
+  levelInfo,
   recordPracticeAnswer,
   reduceBattle,
   startBattle,
@@ -17,6 +19,7 @@ import {
   type QuizTemplate,
   type Reward,
   type Rng,
+  type SaveData,
 } from '@clg/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/GameProvider.tsx';
@@ -74,9 +77,14 @@ function bossOf(bundle: ContentBundle, nodeId: NodeId): Boss {
   return boss;
 }
 
-function newFight(boss: Boss): Fight {
+function heroLevel(save: SaveData | null): number {
+  return save === null ? 1 : levelInfo(save.player.totalXp).level;
+}
+
+/** A fresh fight at the hero's level now: its max hp stays what it was when the fight started. */
+function newFight(boss: Boss, level: number): Fight {
   return {
-    state: startBattle(battleConfigFor(boss), newSeed()),
+    state: startBattle(battleConfigFor(boss, DEFAULT_BATTLE_CONFIG, level), newSeed()),
     question: null,
     log: [],
     lastEvents: [],
@@ -130,7 +138,7 @@ function logLine(event: BattleEvent, boss: Boss, summary: string): string | null
 export function useBattle(nodeId: NodeId, { holdLevelUpOnWin }: BattleOptions): BattleApi {
   const store = useGameStore();
   const boss = useMemo(() => bossOf(store.context().bundle, nodeId), [store, nodeId]);
-  const [fight, setFight] = useState(() => newFight(boss));
+  const [fight, setFight] = useState(() => newFight(boss, heroLevel(store.getState().save)));
   const current = useRef(fight);
 
   const commit = useCallback((next: Fight): void => {
@@ -213,8 +221,8 @@ export function useBattle(nodeId: NodeId, { holdLevelUpOnWin }: BattleOptions): 
 
   const restart = useCallback((): void => {
     releaseLevelUp();
-    commit(newFight(boss));
-  }, [boss, commit, releaseLevelUp]);
+    commit(newFight(boss, heroLevel(store.getState().save)));
+  }, [store, boss, commit, releaseLevelUp]);
 
   return {
     state: fight.state,

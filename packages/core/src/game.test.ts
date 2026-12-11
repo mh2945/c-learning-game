@@ -12,6 +12,7 @@ import {
   ensureDailyQuest,
   applyReviewAnswer,
   recordPracticeAnswer,
+  creditStudyDay,
 } from './game.ts';
 
 const bundle = makeBundle();
@@ -62,6 +63,17 @@ describe('game actions', () => {
     expect(r.reward).toMatchObject({ xp: 100, titles: ['첫 출력의 용사'], cosmetics: ['cape-red'] });
     expect(applyBossVictory(r.save, ctx, 'c01-boss-node').reward.xp).toBe(0);
   });
+  it('wears the first title won', () => {
+    const r = applyBossVictory(fresh(), ctx, 'c01-boss-node');
+    expect(r.save.player.equippedTitle).toBe('첫 출력의 용사');
+  });
+  it('leaves the title alone once the player owns one', () => {
+    const s = fresh();
+    const owned = { ...s, player: { ...s.player, titles: ['old-title'], equippedTitle: null } };
+    const r = applyBossVictory(owned, ctx, 'c01-boss-node');
+    expect(r.reward.titles).toEqual(['첫 출력의 용사']);
+    expect(r.save.player.equippedTitle).toBe(null);
+  });
   it('unknown ids leave the save untouched', () => {
     const s = fresh();
     expect(applyQuizResult(s, ctx, 'c09-ghost', items(ids5, all)).save).toBe(s);
@@ -108,20 +120,25 @@ describe('game actions: rulings', () => {
     expect(completeLesson(s, ctx, 'c09-ghost').save).toBe(s);
     expect(completeLesson(s, ctx, 'c01-quiz-1').save).toBe(s);
   });
-  it('a clean repeat pass after an unclean first pass only adds the clean mark', () => {
+  it('pays the clean bonus when a completed mission is first passed without warnings', () => {
     const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: false });
     expect(first.reward.xp).toBe(30);
     expect(first.reward.completed).toEqual(['c01-mission-1']);
     expect(first.save.progress.cleanMissions).toEqual([]);
     const again = applyMissionResult(first.save, later, 'c01-mission-1', { passed: true, clean: true });
-    expect(again.reward).toEqual(empty);
+    expect(again.reward.xp).toBe(5);
+    expect(again.reward.completed).toEqual([]);
     expect(again.save.progress.cleanMissions).toEqual(['c01-m-hello']);
     expect(again.save.progress.mastery).toEqual(first.save.progress.mastery);
-    expect(again.save.player.totalXp).toBe(first.save.player.totalXp);
+    expect(again.save.player.totalXp).toBe(first.save.player.totalXp + 5);
     expect(again.save.updatedAt).toBe(later.now.toISOString());
+  });
+  it('never pays the clean bonus twice', () => {
+    const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: false });
+    const again = applyMissionResult(first.save, later, 'c01-mission-1', { passed: true, clean: true });
     const third = applyMissionResult(again.save, ctx, 'c01-mission-1', { passed: true, clean: true });
     expect(third.save).toBe(again.save);
-    expect(third.reward).toEqual(empty);
+    expect(third.reward.xp).toBe(0);
   });
   it('repeat mission passes give no xp and leave mastery where the first pass put it', () => {
     const first = applyMissionResult(fresh(), ctx, 'c01-mission-1', { passed: true, clean: true });
@@ -275,5 +292,63 @@ describe('daily quest and content changes', () => {
     expect(r.questDone).toBe(true);
     expect(r.save.review.streak.count).toBe(s.review.streak.count + 1);
     expect(applyReviewAnswer(s, ctx, item('c01-q-gone'), true).save).toBe(s);
+  });
+});
+
+describe('creditStudyDay', () => {
+  const withQuest = (date: string, templateIds: string[], answered: string[] = []) => {
+    const s = fresh();
+    return { ...s, review: { ...s.review, quest: { date, templateIds, answered } } };
+  };
+
+  it('starts the streak with a lesson on a day with nothing to review', () => {
+    const r = completeLesson(withQuest('2026-12-06', []), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(1);
+    expect(r.save.review.streak.lastCompleted).toBe('2026-12-06');
+  });
+  it("keeps the streak while today's review is unfinished", () => {
+    const r = completeLesson(withQuest('2026-12-06', ['c01-q-t1']), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(0);
+  });
+  it('ignores a quest built on another day', () => {
+    const r = completeLesson(withQuest('2026-12-05', []), ctx, 'c01-lesson-1');
+    expect(r.save.review.streak.count).toBe(0);
+  });
+  it('counts a day once', () => {
+    const a = completeLesson(withQuest('2026-12-06', []), ctx, 'c01-lesson-1').save;
+    const b = applyQuizResult(a, ctx, 'c01-quiz-1', items(ids5, all)).save;
+    expect(b.review.streak.count).toBe(1);
+  });
+  it('counts the day through a quiz result', () => {
+    const r = applyQuizResult(withQuest('2026-12-06', []), ctx, 'c01-quiz-1', items(ids5, all));
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a first mission pass', () => {
+    const r = applyMissionResult(withQuest('2026-12-06', []), ctx, 'c01-mission-1', { passed: true, clean: false });
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a seal on an already completed mission', () => {
+    const base = withQuest('2026-12-06', []);
+    const done = { ...base, progress: { ...base.progress, completedNodes: ['c01-mission-1'] } };
+    const r = applyMissionResult(done, ctx, 'c01-mission-1', { passed: true, clean: true });
+    expect(r.reward.xp).toBe(5);
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('counts the day through a boss victory', () => {
+    const r = applyBossVictory(withQuest('2026-12-06', []), ctx, 'c01-boss-node');
+    expect(r.save.review.streak.count).toBe(1);
+  });
+  it('does not count the day when the action changes nothing', () => {
+    const s = withQuest('2026-12-06', []);
+    const failed = applyMissionResult(s, ctx, 'c01-mission-1', { passed: false, clean: false });
+    expect(failed.save).toBe(s);
+    expect(failed.save.review.streak.count).toBe(0);
+    const base = { ...s, progress: { ...s.progress, completedNodes: ['c01-mission-1'], cleanMissions: ['c01-m-hello'] } };
+    const repeat = applyMissionResult(base, ctx, 'c01-mission-1', { passed: true, clean: true });
+    expect(repeat.save.review.streak.count).toBe(0);
+  });
+  it('counts a finished quest and a missing template as done', () => {
+    const done = creditStudyDay(withQuest('2026-12-06', ['c01-q-t1', 'c01-q-gone'], ['c01-q-t1']), ctx);
+    expect(done.review.streak.count).toBe(1);
   });
 });

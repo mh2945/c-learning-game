@@ -1,3 +1,4 @@
+import { heroMaxHp } from '@clg/core';
 import { useEffect, useMemo, useRef } from 'react';
 import { heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from '../fx/actor.ts';
@@ -79,6 +80,7 @@ export function LevelUpOverlay({ level }: { level: number }) {
     <Modal title={`레벨이 올랐습니다. 이제 레벨 ${level}입니다.`} onClose={dismiss} preferScreenAutofocus>
       <div className="levelup">
         {!reducedMotion && <LevelUpStage cosmetics={cosmetics} />}
+        <p className="levelup__hp">{`전투 체력 ${heroMaxHp(level - 1)} → ${heroMaxHp(level)}`}</p>
         <div className="modal__actions">
           <button type="button" className="btn btn--ink" data-autofocus onClick={dismiss}>
             계속하기

@@ -40,6 +40,26 @@ function hasTemplate(bundle: ContentBundle, id: TemplateId): boolean {
   return Object.hasOwn(bundle.templates, id);
 }
 
+type Quest = NonNullable<SaveData['review']['quest']>;
+
+/** A quest is finished when every template is answered; templates removed from the content are skipped. */
+function questFinished(quest: Quest, bundle: ContentBundle): boolean {
+  return quest.templateIds.every((t) => !hasTemplate(bundle, t) || quest.answered.includes(t));
+}
+
+/**
+ * Counts today toward the streak when a learning action happens on a day whose review quest is empty
+ * or finished. Returns the same object when nothing changes.
+ */
+export function creditStudyDay(save: SaveData, ctx: GameContext): SaveData {
+  const today = toLocalDate(ctx.now);
+  const quest = save.review.quest;
+  if (!quest || quest.date !== today || !questFinished(quest, ctx.bundle)) return save;
+  const streak = completeDay(save.review.streak, today);
+  if (streak === save.review.streak) return save;
+  return { ...save, review: { ...save.review, streak } };
+}
+
 function levelsBetween(oldXp: number, newXp: number): number[] {
   const from = levelInfo(oldXp).level;
   const to = levelInfo(newXp).level;
@@ -69,11 +89,14 @@ export function completeLesson(save: SaveData, ctx: GameContext, nodeId: NodeId)
     return unchanged(save);
   }
   return {
-    save: {
-      ...save,
-      progress: { ...save.progress, completedNodes: [...save.progress.completedNodes, nodeId] },
-      updatedAt: ctx.now.toISOString(),
-    },
+    save: creditStudyDay(
+      {
+        ...save,
+        progress: { ...save.progress, completedNodes: [...save.progress.completedNodes, nodeId] },
+        updatedAt: ctx.now.toISOString(),
+      },
+      ctx,
+    ),
     reward: { ...emptyReward(), completed: [nodeId] },
   };
 }
@@ -122,18 +145,21 @@ export function applyQuizResult(
   const completedNodes = first ? [...save.progress.completedNodes, nodeId] : save.progress.completedNodes;
 
   return {
-    save: {
-      ...save,
-      player,
-      progress: {
-        ...save.progress,
-        completedNodes,
-        mastery,
-        quizHistory: recordSeen(save.progress.quizHistory, valid.map((a) => a.item)),
+    save: creditStudyDay(
+      {
+        ...save,
+        player,
+        progress: {
+          ...save.progress,
+          completedNodes,
+          mastery,
+          quizHistory: recordSeen(save.progress.quizHistory, valid.map((a) => a.item)),
+        },
+        review: { ...save.review, cards },
+        updatedAt: ctx.now.toISOString(),
       },
-      review: { ...save.review, cards },
-      updatedAt: ctx.now.toISOString(),
-    },
+      ctx,
+    ),
     reward: { ...emptyReward(), xp, levelsGained, completed: first ? [nodeId] : [] },
     passed,
   };
@@ -169,12 +195,16 @@ export function applyMissionResult(
   const newlyClean = result.clean && !save.progress.cleanMissions.includes(node.missionId);
   const cleanMissions = newlyClean ? [...save.progress.cleanMissions, node.missionId] : save.progress.cleanMissions;
 
-  // A repeat pass can only earn the clean mark: no xp, no mastery change.
+  // A repeat pass can only earn the clean mark and its bonus xp: no mastery change.
   if (save.progress.completedNodes.includes(nodeId)) {
     if (!newlyClean) return unchanged(save);
+    const { player, levelsGained } = withXp(save, XP.cleanCode);
     return {
-      save: { ...save, progress: { ...save.progress, cleanMissions }, updatedAt: ctx.now.toISOString() },
-      reward: emptyReward(),
+      save: creditStudyDay(
+        { ...save, player, progress: { ...save.progress, cleanMissions }, updatedAt: ctx.now.toISOString() },
+        ctx,
+      ),
+      reward: { ...emptyReward(), xp: XP.cleanCode, levelsGained },
     };
   }
 
@@ -182,17 +212,20 @@ export function applyMissionResult(
   const { player, levelsGained } = withXp(save, xp);
 
   return {
-    save: {
-      ...save,
-      player,
-      progress: {
-        ...save.progress,
-        completedNodes: [...save.progress.completedNodes, nodeId],
-        mastery: masteryAfter(save.progress.mastery, mission.concepts, true),
-        cleanMissions,
+    save: creditStudyDay(
+      {
+        ...save,
+        player,
+        progress: {
+          ...save.progress,
+          completedNodes: [...save.progress.completedNodes, nodeId],
+          mastery: masteryAfter(save.progress.mastery, mission.concepts, true),
+          cleanMissions,
+        },
+        updatedAt: ctx.now.toISOString(),
       },
-      updatedAt: ctx.now.toISOString(),
-    },
+      ctx,
+    ),
     reward: { ...emptyReward(), xp, levelsGained, completed: [nodeId] },
   };
 }
@@ -210,18 +243,25 @@ export function applyBossVictory(save: SaveData, ctx: GameContext, nodeId: NodeI
       ? [boss.reward.cosmetic]
       : [];
   const { player, levelsGained } = withXp(save, XP.boss);
+  // The first title a player ever wins is worn at once; later titles wait in the list.
+  const equippedTitle =
+    save.player.titles.length === 0 && titles.length > 0 ? titles[0]! : player.equippedTitle;
 
   return {
-    save: {
-      ...save,
-      player: {
-        ...player,
-        titles: [...player.titles, ...titles],
-        cosmetics: [...player.cosmetics, ...cosmetics],
+    save: creditStudyDay(
+      {
+        ...save,
+        player: {
+          ...player,
+          equippedTitle,
+          titles: [...player.titles, ...titles],
+          cosmetics: [...player.cosmetics, ...cosmetics],
+        },
+        progress: { ...save.progress, completedNodes: [...save.progress.completedNodes, nodeId] },
+        updatedAt: ctx.now.toISOString(),
       },
-      progress: { ...save.progress, completedNodes: [...save.progress.completedNodes, nodeId] },
-      updatedAt: ctx.now.toISOString(),
-    },
+      ctx,
+    ),
     reward: { xp: XP.boss, levelsGained, completed: [nodeId], titles, cosmetics },
   };
 }
@@ -297,7 +337,8 @@ export function applyReviewAnswer(
 
   const answered = [...quest.answered, templateId];
   // Templates removed from the content since the quest was built can never be answered; skip them.
-  const questDone = quest.templateIds.every((t) => !hasTemplate(ctx.bundle, t) || answered.includes(t));
+  const nextQuest = { ...quest, answered };
+  const questDone = questFinished(nextQuest, ctx.bundle);
   const xp = correct ? XP.review : 0;
   const { player, levelsGained } = withXp(save, xp);
 
@@ -316,7 +357,7 @@ export function applyReviewAnswer(
           [templateId]: scheduleAnswer(save.review.cards[templateId], templateId, correct, today),
         },
         streak: questDone ? completeDay(save.review.streak, today) : save.review.streak,
-        quest: { ...quest, answered },
+        quest: nextQuest,
       },
       updatedAt: ctx.now.toISOString(),
     },

@@ -78,10 +78,17 @@ describe('battle', () => {
     expect(() => { DEFAULT_BATTLE_CONFIG.bossHp = 1; }).toThrow(TypeError);
     expect(startBattle(DEFAULT_BATTLE_CONFIG, 1)).toMatchObject({ bossHp: 80, playerHp: 100 });
   });
+  it('battleConfigFor gives the hero the hp of its level', () => {
+    const boss = makeBundle().bosses['c01-boss']!;
+    const cfg = battleConfigFor(boss, DEFAULT_BATTLE_CONFIG, 3);
+    expect(cfg.playerHp).toBe(120);
+    expect(cfg.bossHp).toBe(boss.hp);
+    expect(battleConfigFor(boss).playerHp).toBe(100);
+  });
   it('battleConfigFor takes hp and attack from the boss', () => {
     const boss = makeBundle().bosses['c01-boss']!;
     const base = { ...DEFAULT_BATTLE_CONFIG, bossHp: 1, bossAttack: 1, playerHp: 50 };
-    expect(battleConfigFor(boss, base)).toEqual({ ...base, bossHp: 80, bossAttack: 20 });
+    expect(battleConfigFor(boss, base)).toEqual({ ...base, bossHp: 80, bossAttack: 20, playerHp: 100 });
     const cfg = battleConfigFor({ ...boss, hp: 120, attack: 15 });
     expect(cfg).toEqual({ ...DEFAULT_BATTLE_CONFIG, bossHp: 120, bossAttack: 15 });
     expect(Object.isFrozen(cfg)).toBe(false);

@@ -75,6 +75,11 @@ describe('CharacterScreen', () => {
     expect(within(second).getByRole('meter', { name: '변수 숙련도' })).toHaveAttribute('aria-valuenow', '0');
   });
 
+  it('shows the battle hp of the level', () => {
+    renderCharacter(saveWith({ totalXp: 191 }));
+    expect(screen.getByText('전투 체력 120')).toBeInTheDocument();
+  });
+
   it('draws the hero large, as a labelled picture', () => {
     renderCharacter(saveWith());
     const hero = screen.getByRole('img', { name: '견습 식자공 주인공' });

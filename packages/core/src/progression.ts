@@ -10,6 +10,11 @@ export function xpToNext(level: number): number {
   return Math.round(50 * level ** 1.5);
 }
 
+/** The hero's battle hp at `level`: 100 at level 1, 10 more for each level after. */
+export function heroMaxHp(level: number): number {
+  return 100 + 10 * (Math.max(1, Math.floor(level)) - 1);
+}
+
 export function levelInfo(totalXp: number): {
   level: number;
   xpIntoLevel: number;
