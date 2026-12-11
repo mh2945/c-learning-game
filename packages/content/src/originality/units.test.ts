@@ -10,8 +10,14 @@ const content = {
       chapter: {
         id: 'c01',
         title: '챕터 제목',
+        prologue: {
+          title: '서막 제목',
+          scenes: [{ for: 'mudang', speaker: '화자 이름', text: '서막 장면 글' }],
+          history: [{ year: 1972, fact: '역사 사실 글', source: 'https://example.com/hist' }],
+        },
         nodes: [{ id: 'c01-l-a', kind: 'lesson', title: '레슨 제목', body: '레슨 본문입니다' }],
       },
+      prologueFile: '01-x/prologue.yaml',
       lessonFiles: { 'c01-l-a': '01-x/lessons/a.md' },
     },
   ],
@@ -51,5 +57,14 @@ describe('collectTextUnits', () => {
     expect(texts).not.toContain('c01-q-a');
     expect(texts).not.toContain('mcq');
     expect(texts).not.toContain('lesson');
+  });
+
+  it('collects prologue text under prologue.yaml and skips its source', () => {
+    for (const text of ['서막 제목', '화자 이름', '서막 장면 글', '역사 사실 글']) {
+      const where = find(text)?.where ?? '';
+      expect(where).toContain('01-x/prologue.yaml');
+      expect(where).not.toContain('chapter.yaml');
+    }
+    expect(units.map((u) => u.text)).not.toContain('https://example.com/hist');
   });
 });

@@ -1,5 +1,5 @@
 import { allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
-import type { ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
+import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { findRawHtml, proseLength } from '../source/markdown.ts';
 
@@ -14,8 +14,70 @@ export const CHAPTER_MINIMUMS = {
   lessonProseMax: 2000,
 } as const;
 
+export const PROLOGUE_LIMITS = {
+  sceneTextMax: 160,
+  sharedMin: 3,
+  sharedMax: 4,
+  introMin: 1,
+  introMax: 2,
+  outro: 1,
+  historyMin: 2,
+  historyMax: 5,
+} as const;
+
+const PROLOGUE_FACTIONS = ['mudang', 'sorim', 'magyo'] as const;
+
 const MIN_PREFIX = '§8.2 최소 구성: ';
 const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
+
+/** Scene order is faction intros, then shared scenes only, then faction outros. */
+function checkPrologue(
+  chapter: Chapter,
+  error: (where: string, message: string) => void,
+): void {
+  const prologue = chapter.prologue;
+  if (prologue === undefined) return;
+  const L = PROLOGUE_LIMITS;
+  const at = `${chapter.id} prologue`;
+  const { scenes } = prologue;
+
+  scenes.forEach((s, i) => {
+    const length = [...s.text].length;
+    if (length > L.sceneTextMax) {
+      error(`${at} scenes.${i}`, `장면 글은 ${L.sceneTextMax}자 이하여야 합니다 (${length}자)`);
+    }
+  });
+
+  const sharedAt = scenes.flatMap((s, i) => (s.for === 'shared' ? [i] : []));
+  if (sharedAt.length < L.sharedMin || sharedAt.length > L.sharedMax) {
+    error(at, `공통 장면은 ${L.sharedMin}~${L.sharedMax}개여야 합니다 (${sharedAt.length}개)`);
+  }
+  const first = sharedAt[0];
+  const last = sharedAt[sharedAt.length - 1];
+  if (first !== undefined && last !== undefined) {
+    scenes.forEach((s, i) => {
+      if (i > first && i < last && s.for !== 'shared') {
+        error(`${at} scenes.${i}`, '첫 공통 장면과 마지막 공통 장면 사이에는 공통 장면만 둘 수 있습니다');
+      }
+    });
+    for (const faction of PROLOGUE_FACTIONS) {
+      const own = scenes.flatMap((s, i) => (s.for === faction ? [i] : []));
+      const intro = own.filter((i) => i < first).length;
+      const outro = own.filter((i) => i > last).length;
+      if (intro < L.introMin || intro > L.introMax) {
+        error(at, `도입 장면은 ${L.introMin}~${L.introMax}개여야 합니다 (문파: ${faction}, ${intro}개)`);
+      }
+      if (outro !== L.outro) {
+        error(at, `마무리 장면은 정확히 ${L.outro}개여야 합니다 (문파: ${faction}, ${outro}개)`);
+      }
+    }
+  }
+
+  const count = prologue.history.length;
+  if (count < L.historyMin || count > L.historyMax) {
+    error(at, `역사 항목은 ${L.historyMin}~${L.historyMax}개여야 합니다 (${count}개)`);
+  }
+}
 
 export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<ChapterId>): ContentIssue[] {
   const issues: ContentIssue[] = [];
@@ -201,6 +263,7 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   const M = CHAPTER_MINIMUMS;
   for (const chapter of bundle.chapters) {
     if (drafts.has(chapter.id)) continue;
+    checkPrologue(chapter, error);
     const min = (where: string, message: string): void => error(where, MIN_PREFIX + message);
     const lessons = chapter.nodes.filter((n) => n.kind === 'lesson');
     if (lessons.length < M.lessonsMin) min(chapter.id, `레슨은 ${M.lessonsMin}개 이상이어야 합니다 (${lessons.length}개)`);

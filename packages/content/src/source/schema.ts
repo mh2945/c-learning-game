@@ -5,6 +5,7 @@ import {
   chapterIdSchema,
   compareModeSchema,
   conceptIdSchema,
+  factionIdSchema,
   missionIdSchema,
   nodeIdSchema,
   templateIdSchema,
@@ -182,3 +183,28 @@ export const chapterSourceSchema = z.strictObject({
 export type ChapterSource = z.infer<typeof chapterSourceSchema>;
 
 export { nodeSourceSchema };
+
+export const prologueSourceSchema = z.strictObject({
+  /** Source-only: the loader checks it against the directory's chapter and drops it from the bundle. */
+  chapter: chapterIdSchema,
+  title: z.string().min(1),
+  scenes: z
+    .array(
+      z.strictObject({
+        for: z.union([z.literal('shared'), factionIdSchema]),
+        speaker: z.string().min(1).optional(),
+        text: z.string().min(1),
+      }),
+    )
+    .min(1),
+  history: z
+    .array(
+      z.strictObject({
+        year: z.number().int(),
+        fact: z.string().min(1),
+        source: z.string().regex(/^https:\/\/\S+$/, { error: '출처(source)는 https:// URL이어야 합니다' }),
+      }),
+    )
+    .min(1),
+});
+export type PrologueSource = z.infer<typeof prologueSourceSchema>;
