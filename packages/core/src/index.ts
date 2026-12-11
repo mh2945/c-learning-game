@@ -17,3 +17,4 @@ export * from './save/schema.ts';
 export * from './save/save.ts';
 export * from './faction.ts';
 export * from './game.ts';
+export * from './titles.ts';

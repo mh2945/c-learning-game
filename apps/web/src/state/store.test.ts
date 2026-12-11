@@ -439,3 +439,42 @@ describe('createGameStore: dispose', () => {
     expect(saves.raw).toBe('{x');
   });
 });
+
+describe('title aliases', () => {
+  function renamedBundle(): ReturnType<typeof makeTestBundle> {
+    const bundle = makeTestBundle();
+    const boss = Object.values(bundle.bosses)[0];
+    if (boss === undefined) throw new Error('fixture boss');
+    boss.reward = { title: '새 칭호', cosmetic: null, titleAliases: ['옛 칭호'] };
+    return bundle;
+  }
+
+  function oldTitleSave(): SaveData {
+    const save = newSave('견습생', null, clock);
+    return { ...save, player: { ...save.player, titles: ['옛 칭호'], equippedTitle: '옛 칭호' } };
+  }
+
+  it('normalizes titles of the stored save', () => {
+    const v2 = JSON.parse(serializeSave(oldTitleSave())) as {
+      schemaVersion: number;
+      player: Record<string, unknown>;
+      progress: Record<string, unknown>;
+    };
+    delete v2.player['faction'];
+    delete v2.progress['seenPrologues'];
+    const raw = JSON.stringify({ ...v2, schemaVersion: 1 });
+    const saves = new MemorySaves(raw);
+    const store = createGameStore({ bundle: renamedBundle(), clock, saves });
+    stores.push(store);
+    expect(store.getState().save?.player.titles).toEqual(['새 칭호']);
+    expect(store.getState().save?.player.equippedTitle).toBe('새 칭호');
+  });
+
+  it('normalizes titles of an imported save', () => {
+    const saves = new MemorySaves(null);
+    const store = createGameStore({ bundle: renamedBundle(), clock, saves });
+    stores.push(store);
+    store.replaceSave(oldTitleSave());
+    expect(store.getState().save?.player.titles).toEqual(['새 칭호']);
+  });
+});

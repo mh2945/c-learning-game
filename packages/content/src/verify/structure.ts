@@ -32,6 +32,27 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
     error(from, `없는 ID를 참조합니다: ${ref}`);
   }
 
+  // Title aliases: an alias must name no current title and belong to one boss only.
+  const titleOwner = new Map<string, string>();
+  for (const boss of Object.values(bundle.bosses)) {
+    if (boss.reward.title !== null) titleOwner.set(boss.reward.title, boss.id);
+  }
+  const aliasOwner = new Map<string, string>();
+  for (const boss of Object.values(bundle.bosses)) {
+    for (const alias of boss.reward.titleAliases) {
+      const holder = titleOwner.get(alias);
+      if (holder !== undefined) {
+        error(`${boss.id} reward`, `칭호 별칭이 다른 칭호의 지금 이름과 같습니다: ${alias} (별칭을 둔 보스: ${boss.id}, 지금 칭호의 보스: ${holder})`);
+      }
+      const first = aliasOwner.get(alias);
+      if (first !== undefined) {
+        error(`${boss.id} reward`, `칭호 별칭이 겹칩니다: ${alias} (보스: ${first}, ${boss.id})`);
+      } else {
+        aliasOwner.set(alias, boss.id);
+      }
+    }
+  }
+
   // Unlock graph.
   const nodes = allNodes(bundle);
   const graph = validateGraph(nodes);

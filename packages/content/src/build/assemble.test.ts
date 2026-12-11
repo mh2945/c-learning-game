@@ -48,7 +48,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
           attack: 1,
           templateIds: ['c01-q-a'],
           finisherMissionId: 'c01-m-a',
-          reward: { title: null, cosmetic: null },
+          reward: { title: null, cosmetic: null, titleAliases: [] },
         },
       },
     },

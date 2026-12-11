@@ -572,7 +572,7 @@ describe('BattleScreen', () => {
     if (boss === undefined) throw new Error('fixture boss missing');
     const chapter = bundle.chapters[0];
     if (chapter === undefined) throw new Error('fixture chapter missing');
-    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '좀 잡는 식자공', cosmetic: null } } };
+    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '좀 잡는 식자공', cosmetic: null, titleAliases: [] } } };
     chapter.nodes = chapter.nodes.map((n) => (n.kind === 'boss' ? { ...n, bossId: 'c05-boss' } : n));
 
     const runner = new FakeRunner();

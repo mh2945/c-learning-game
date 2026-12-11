@@ -164,7 +164,7 @@ export function makeTestBundle(): ContentBundle {
         attack: 50,
         templateIds: ['c01-q-mcq', 'c01-q-predict', 'c01-q-fill', 'c01-q-bug'],
         finisherMissionId: 'c01-m-boss',
-        reward: { title: '좀 잡는 식자공', cosmetic: 'cape-red' },
+        reward: { title: '좀 잡는 식자공', cosmetic: 'cape-red', titleAliases: [] },
       },
     },
   };

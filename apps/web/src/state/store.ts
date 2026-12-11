@@ -1,6 +1,7 @@
 import {
   allNodes,
   newSave,
+  normalizeTitles,
   parseSave,
   serializeSave,
   type ActionResult,
@@ -91,7 +92,7 @@ export function createGameStore(deps: {
   const unreadableBackupKey = unreadable === null ? null : backupKeyAt(clock.now());
 
   let state: GameState = {
-    save: parsed !== null && parsed.ok ? parsed.save : null,
+    save: parsed !== null && parsed.ok ? normalizeTitles(parsed.save, bundle) : null,
     screen: { name: 'title' },
     storedSaveError: parsed !== null && !parsed.ok ? parsed.error : null,
     unreadableBackupKey,
@@ -168,12 +169,18 @@ export function createGameStore(deps: {
   const replace = (save: SaveData): void => {
     if (canWrite()) backupUnreadable();
     heldLevel = null;
-    change(save, { storedSaveError: null, levelUp: null });
+    change(normalizeTitles(save, bundle), { storedSaveError: null, levelUp: null });
   };
 
   const flush = (): void => {
     if (timer !== null) write();
   };
+
+  // Titles renamed while loading: write the new names back instead of waiting for the next change.
+  if (parsed !== null && parsed.ok && state.save !== parsed.save && canWrite()) {
+    set({ saveStatus: 'pending' });
+    timer = setTimeout(write, debounceMs);
+  }
 
   const onPageHide = (): void => flush();
   const onVisibilityChange = (): void => {

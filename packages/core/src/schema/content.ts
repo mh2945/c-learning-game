@@ -144,7 +144,12 @@ export const bossSchema = z.object({
   attack: z.number().int().positive(),
   templateIds: z.array(templateIdSchema),
   finisherMissionId: missionIdSchema,
-  reward: z.object({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
+  reward: z.object({
+    title: z.string().nullable(),
+    cosmetic: z.string().nullable(),
+    /** Earlier names of the title; a save holding one gets the current name on load. */
+    titleAliases: z.array(z.string().min(1)).default([]),
+  }),
 });
 export type Boss = z.infer<typeof bossSchema>;
 
