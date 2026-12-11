@@ -18,7 +18,7 @@
 | 위키백과, ANSI C (영어판) | https://en.wikipedia.org/wiki/ANSI_C | 표준의 연도와 번호를 봤습니다. |
 | 위키백과, "Hello, World!" program (영어판) | https://en.wikipedia.org/wiki/%22Hello,_World!%22_program | History 절을 봤습니다. |
 | 위키백과, B (영어판) | https://en.wikipedia.org/wiki/B_(programming_language) | 목록에는 쓰지 않았습니다. 아래 "뺀 사실" 절을 보십시오. |
-| 데니스 리치, 「The Development of the C Language」 | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 저자가 공개한 전자 사본입니다(1993년 HOPL-II 발표). `https://www.bell-labs.com/usr/dmr/www/chist.html` 주소는 이 주소로 넘어갑니다. 일부 자동 수집 도구에는 403 오류를 돌려주지만, 브라우저와 curl로는 열립니다. |
+| 데니스 리치, 「The Development of the C Language」 | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 저자가 공개한 전자 사본입니다(1993년 HOPL-II 발표). `https://www.bell-labs.com/usr/dmr/www/chist.html` 주소는 이 주소로 넘어갑니다. 일부 자동 수집 도구에는 403 오류를 돌려주지만, 브라우저와 curl로는 대개 열립니다(2026-12-11에 curl로 다시 열었습니다). 막히면 웨이백 머신의 사본을 봅니다. 사본 주소는 https://web.archive.org/web/20151231162516/http://www.bell-labs.com/usr/dmr/www/chist.html 입니다. 이 목록이 인용한 대목은 사본에도 똑같이 있습니다. |
 
 ## 1장 — C의 세계로
 
@@ -45,11 +45,13 @@ id | 연도 | 사실 | 출처 URL | 확인일
 f-b-typeless | 1969 | B 언어는 BCPL 언어처럼 자료형이 없는 언어였습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
 f-b-word | 1969 | BCPL 언어와 B 언어에는 자료형이 사실상 하나뿐이었습니다. 정해진 길이의 비트 묶음인 '워드'(또는 '셀')입니다. 셀에 든 값의 뜻은 그 값에 쓰는 연산이 정했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
 f-nb-1971 | 1971 | 1971년, B 언어를 PDP-11에 옮기면서 NB(New B) 언어가 나왔습니다. NB 언어에는 int, char, 배열, 포인터라는 자료형이 있었습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-11
+f-why-types | 1971 | B 언어에서 문자를 다루는 방식은 바이트 단위로 주소를 매기는 PDP-11 기계에서 어색했습니다. 또 PDP-11의 워드는 16비트라서 부동소수점 수를 담기에 작았습니다. 그래서 문자와 바이트 주소를 다루고 곧 나올 부동소수점 하드웨어에 대비하려면 자료형 체계가 필요해 보였습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
 f-nb-char | 1971 | 1971년, 데니스 리치의 B 언어 개선 작업이 시작되었습니다. 더 강력한 PDP-11의 기능을 쓰려는 것이었고, 중요한 추가 사항은 문자 자료형이었습니다. 이 언어의 이름은 NB(New B)입니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
 f-types-1972 | 1972 | 1972년까지 NB 언어에 더 풍부한 자료형이 더해졌습니다. int 배열과 char 배열에 포인터 등이 더해졌습니다. | https://en.wikipedia.org/wiki/C_(programming_language) | 2026-12-11
 f-types-1973 | 1973 | 1973년부터 1980년 사이에 C 언어의 자료형에 unsigned, long, union, 열거형이 더해졌습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-11
 
 - f-b-typeless, f-b-word: 연도는 B 언어가 나온 해(f-b-1969 줄)입니다. cppreference 연표의 원문은 "remained a typeless language like BCPL", 리치의 논문 원문은 "Both languages are typeless, or rather have a single data type, the 'word,' or 'cell'"입니다.
+- f-why-types: 리치의 논문 "The Problems of B" 절입니다. 원문은 문자 처리가 "clumsy"했고 "awkward, even silly, on a byte-oriented machine"이었다는 대목, BCPL 언어의 부동소수점 연산은 워드 하나가 부동소수점 수를 담을 만큼 커서 가능했지만 "this was not true on the 16-bit PDP-11"이라는 대목, 그리고 "it seemed that a typing scheme was necessary to cope with characters and byte addressing, and to prepare for the coming floating-point hardware"입니다. 연도는 이 절 바로 뒤의 "In 1971 I began to extend the B language by adding a character type"(f-nb-char 줄)을 따랐습니다.
 - f-types-1973: cppreference 연표에서는 같은 자료형들이 1973년 항목 한곳에 있습니다. 이 목록은 기간을 밝힌 리치의 논문("During 1973-1980") 쪽을 따랐습니다.
 
 ## 3장 — 연산자
@@ -121,7 +123,7 @@ f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 �
 | 장 | 개수 | id |
 |---|---|---|
 | 1 | 6 | f-b-1969, f-b-thompson, f-c-1972, f-c-letter, f-hello-1972, f-hello-1978 |
-| 2 | 6 | f-b-typeless, f-b-word, f-nb-1971, f-nb-char, f-types-1972, f-types-1973 |
+| 2 | 7 | f-b-typeless, f-b-word, f-nb-1971, f-why-types, f-nb-char, f-types-1972, f-types-1973 |
 | 3 | 7 | f-b-ops-1969, f-incdec-thompson, f-assign-1976, f-assign-why, f-thompson-1972, f-kernel-1973, f-v4-1973 |
 | 4 | 5 | f-portable-io-1972, f-lesk-io, f-kr-1978, f-kr-stdio, f-kr-roles |
 | 5 | 5 | f-andor-snyder, f-x3j11-1983, f-c89-1989, f-c90-1990, f-portable-io-1972 |
@@ -129,4 +131,4 @@ f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 �
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 
-- 장면에서 실존 인물은 설계 §6.3의 별호로만 부릅니다(벨 연구문 리치 대사부, 톰슨 노사, 커니핸 서생, X3J11 맹약회). 마이크 레스크, 앨런 스나이더 두 사람은 아직 별호가 없습니다. 장면에 넣으려면 먼저 별호를 정해야 하고, 그전에는 역사 상자에만 씁니다.
+- 장면에서 실존 인물은 설계 §6.3의 별호로만 부릅니다(벨 연구문 리치 대사부, 톰슨 노사, 커니핸 서생, X3J11 맹약회). 마이크 레스크, 앨런 스나이더 두 사람은 아직 별호가 없습니다. 장면에 넣으려면 먼저 별호를 정해야 하고, 그전에는 역사 상자에만 씁니다. 4장 서막의 장면은 마이크 레스크의 일을 다루지만, 이름 없이 "벨 연구문의 한 고수"라고만 부릅니다.
