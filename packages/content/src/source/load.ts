@@ -8,6 +8,7 @@ import {
   bossSourceSchema,
   chapterSourceSchema,
   missionSourceSchema,
+  prologueSourceSchema,
   templateSourceSchema,
 } from './schema.ts';
 import type { BossSource, MissionSource, TemplateSource } from './schema.ts';
@@ -23,6 +24,8 @@ export interface LoadedChapter {
   file: string;
   draft: boolean;
   chapter: Chapter;
+  /** chaptersDir 기준 상대 경로. 서막이 없으면 null이다. */
+  prologueFile: string | null;
   lessonFiles: Record<NodeId, string>;
 }
 
@@ -179,6 +182,22 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
       }
     }
 
+    // prologue.yaml
+    const prologueAbs = join(dirAbs, 'prologue.yaml');
+    const prologueFile = existsSync(prologueAbs) ? `${dirName}/prologue.yaml` : null;
+    let prologue: Chapter['prologue'];
+    if (prologueFile !== null) {
+      const raw = readYaml(prologueAbs, prologueFile, prologueSourceSchema, issues);
+      if (raw !== undefined) {
+        if (chapterId !== undefined && raw.chapter !== chapterId) {
+          error(prologueFile, `서막의 chapter는 '${chapterId}'여야 합니다: ${raw.chapter}`);
+        } else {
+          const { chapter: _chapter, ...rest } = raw;
+          prologue = rest;
+        }
+      }
+    }
+
     if (source === undefined) continue;
 
     // chapter-level checks; a rejected chapter is dropped from `chapters`.
@@ -246,7 +265,8 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     content.chapters.push({
       file: chapterFile,
       draft,
-      chapter: { ...chapterRest, nodes },
+      chapter: { ...chapterRest, nodes, ...(prologue === undefined ? {} : { prologue }) },
+      prologueFile,
       lessonFiles,
     });
   }

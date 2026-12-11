@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ChapterId, ContentBundle, MapNode, QuizTemplate } from '@clg/core';
-import { CHAPTER_MINIMUMS, checkStructure } from './structure.ts';
+import type { ChapterId, ContentBundle, MapNode, Prologue, PrologueScene, QuizTemplate } from '@clg/core';
+import { CHAPTER_MINIMUMS, PROLOGUE_LIMITS, checkStructure } from './structure.ts';
 
 const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
 
@@ -475,5 +475,96 @@ describe('title aliases', () => {
     expect(found.length).toBeGreaterThan(0);
     expect(found[0]?.message).toContain('c01-boss');
     expect(found[0]?.message).toContain('c02-boss');
+  });
+});
+
+describe('PROLOGUE_LIMITS', () => {
+  it('has the prologue rule values', () => {
+    expect(PROLOGUE_LIMITS).toEqual({
+      sceneTextMax: 160,
+      sharedMin: 3,
+      sharedMax: 4,
+      introMin: 1,
+      introMax: 2,
+      outro: 1,
+      historyMin: 2,
+      historyMax: 5,
+    });
+  });
+});
+
+describe('checkStructure prologue', () => {
+  const FACTIONS = ['mudang', 'sorim', 'magyo'] as const;
+  const scene = (f: PrologueScene['for'], text = '장면입니다'): PrologueScene => ({ for: f, text });
+  const shared = (n: number): PrologueScene[] => Array.from({ length: n }, () => scene('shared'));
+  const history = (n: number): Prologue['history'] =>
+    Array.from({ length: n }, (_, i) => ({ year: 1970 + i, fact: '사실입니다', source: 'https://example.com/a' }));
+  const goodScenes = (): PrologueScene[] => [
+    ...FACTIONS.map((f) => scene(f)),
+    ...shared(3),
+    ...FACTIONS.map((f) => scene(f)),
+  ];
+  const withPrologue = (over: Partial<Prologue> = {}): ContentBundle => {
+    const b = validBundle();
+    const chapter = b.chapters[0];
+    if (chapter === undefined) throw new Error('c01');
+    chapter.prologue = { title: '서막', scenes: goodScenes(), history: history(2), ...over };
+    return b;
+  };
+
+  it('accepts a prologue that follows the rules', () => {
+    expect(errors(withPrologue())).toEqual([]);
+  });
+
+  it('does not require a prologue in this task', () => {
+    expect(errors(validBundle())).toEqual([]);
+  });
+
+  it('skips draft chapters', () => {
+    const b = withPrologue({ scenes: [scene('shared')] });
+    expect(errors(b, new Set<ChapterId>(['c01']))).toEqual([]);
+  });
+
+  it('rejects a scene longer than 160 code points', () => {
+    const scenes = goodScenes();
+    scenes[0] = scene('mudang', '가'.repeat(161));
+    expect(has(errors(withPrologue({ scenes })), '160자')).toBe(true);
+    scenes[0] = scene('mudang', '가'.repeat(160));
+    expect(errors(withPrologue({ scenes }))).toEqual([]);
+  });
+
+  it('rejects 2 or 5 shared scenes', () => {
+    for (const n of [2, 5]) {
+      const scenes = [...FACTIONS.map((f) => scene(f)), ...shared(n), ...FACTIONS.map((f) => scene(f))];
+      expect(has(errors(withPrologue({ scenes })), '공통 장면')).toBe(true);
+    }
+  });
+
+  it('rejects a faction with no intro scene', () => {
+    const scenes = [scene('mudang'), scene('sorim'), ...shared(3), ...FACTIONS.map((f) => scene(f))];
+    expect(has(errors(withPrologue({ scenes })), 'magyo')).toBe(true);
+  });
+
+  it('rejects a faction scene between shared scenes', () => {
+    const scenes = [
+      ...FACTIONS.map((f) => scene(f)),
+      scene('shared'),
+      scene('mudang'),
+      scene('shared'),
+      scene('shared'),
+      ...FACTIONS.map((f) => scene(f)),
+    ];
+    expect(has(errors(withPrologue({ scenes })), '사이')).toBe(true);
+  });
+
+  it('rejects two outro scenes for one faction', () => {
+    const scenes = [...goodScenes(), scene('sorim')];
+    expect(has(errors(withPrologue({ scenes })), '마무리')).toBe(true);
+  });
+
+  it('rejects 1 or 6 history entries', () => {
+    for (const n of [1, 6]) {
+      expect(has(errors(withPrologue({ history: history(n) })), '역사')).toBe(true);
+    }
   });
 });

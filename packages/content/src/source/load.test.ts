@@ -82,9 +82,46 @@ const minimal = (): Record<string, string> => ({
   '01-mini/boss.yaml': boss,
 });
 
+const prologueYaml = (chapter = 'c01'): string => `
+chapter: ${chapter}
+title: 서막
+scenes:
+  - { for: shared, text: 공통 장면입니다 }
+history:
+  - { year: 1972, fact: 사실입니다, source: 'https://example.com/a' }
+`;
+
 const errors = (issues: ContentIssue[]): ContentIssue[] => issues.filter((i) => i.level === 'error');
 
 describe('loadContent', () => {
+  it('attaches prologue.yaml to its chapter', () => {
+    const files = { ...minimal(), '01-mini/prologue.yaml': prologueYaml() };
+    const { content, issues } = loadContent(writeTree(files));
+    expect(issues).toEqual([]);
+    const loaded = content.chapters[0];
+    expect(loaded?.prologueFile).toBe('01-mini/prologue.yaml');
+    expect(loaded?.chapter.prologue).toEqual({
+      title: '서막',
+      scenes: [{ for: 'shared', text: '공통 장면입니다' }],
+      history: [{ year: 1972, fact: '사실입니다', source: 'https://example.com/a' }],
+    });
+  });
+
+  it('reports a prologue whose chapter field names another chapter', () => {
+    const files = { ...minimal(), '01-mini/prologue.yaml': prologueYaml('c02') };
+    const { issues } = loadContent(writeTree(files));
+    expect(errors(issues)).toEqual([
+      { level: 'error', where: '01-mini/prologue.yaml', message: "서막의 chapter는 'c01'여야 합니다: c02" },
+    ]);
+  });
+
+  it('loads a chapter without prologue.yaml', () => {
+    const { content, issues } = loadContent(writeTree(minimal()));
+    expect(issues).toEqual([]);
+    expect(content.chapters[0]?.prologueFile).toBeNull();
+    expect(content.chapters[0]?.chapter.prologue).toBeUndefined();
+  });
+
   it('loads a minimal chapter', () => {
     const { content, issues } = loadContent(writeTree(minimal()));
     expect(issues).toEqual([]);

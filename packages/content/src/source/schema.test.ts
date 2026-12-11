@@ -5,6 +5,7 @@ import {
   chapterSourceSchema,
   missionSourceSchema,
   paramSpecSchema,
+  prologueSourceSchema,
   templateSourceSchema,
 } from './schema.ts';
 
@@ -170,5 +171,35 @@ describe('chapterSourceSchema', () => {
   it('rejects a bad lesson file path', () => {
     const nodes = [{ ...chapter.nodes[0], file: 'lessons/A.md' }, chapter.nodes[1]];
     expect(ok(chapterSourceSchema, { ...chapter, nodes })).toBe(false);
+  });
+});
+
+describe('prologueSourceSchema', () => {
+  const good = {
+    chapter: 'c01',
+    title: '서막',
+    scenes: [
+      { for: 'shared', text: '공통 장면입니다' },
+      { for: 'mudang', speaker: '노인', text: '문파 장면입니다' },
+    ],
+    history: [{ year: 1972, fact: '사실입니다', source: 'https://example.com/a' }],
+  };
+
+  it('accepts a good prologue', () => {
+    expect(prologueSourceSchema.safeParse(good).success).toBe(true);
+  });
+
+  it('rejects an unknown key', () => {
+    expect(prologueSourceSchema.safeParse({ ...good, extra: 1 }).success).toBe(false);
+  });
+
+  it('rejects an unknown faction', () => {
+    const scenes = [{ for: 'jeongpa', text: '장면입니다' }];
+    expect(prologueSourceSchema.safeParse({ ...good, scenes }).success).toBe(false);
+  });
+
+  it('rejects an http source', () => {
+    const history = [{ year: 1972, fact: '사실입니다', source: 'http://example.com/a' }];
+    expect(prologueSourceSchema.safeParse({ ...good, history }).success).toBe(false);
   });
 });

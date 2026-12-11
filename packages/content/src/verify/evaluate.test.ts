@@ -341,6 +341,7 @@ describe('lesson blocks', () => {
       {
         file: '01-x/chapter.yaml',
         draft: false,
+        prologueFile: null,
         chapter: { id: 'c01', order: 1, title: 't', concepts: [], nodes: [{ id: 'c01-lesson-a', title: 'l', requires: [], kind: 'lesson', body }] } as unknown as Chapter,
         lessonFiles: { 'c01-lesson-a': '01-x/lessons/a.md' } as never,
       },
