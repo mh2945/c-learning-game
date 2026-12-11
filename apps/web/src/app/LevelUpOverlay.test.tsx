@@ -99,6 +99,18 @@ describe('LevelUpOverlay', () => {
     expect(canvas?.closest('.plate')).not.toBeNull();
   });
 
+  it('shows the battle hp the new level gives, with or without motion', () => {
+    const { store } = renderApp(<Behind />);
+    reachLevel(store, 3);
+    expect(screen.getByText('전투 체력 110 → 120')).toBeInTheDocument();
+  });
+
+  it('shows the battle hp line when motion is reduced', () => {
+    const { store } = renderApp(<Behind />, { save: reducedMotionSave() });
+    reachLevel(store, 3);
+    expect(screen.getByText('전투 체력 110 → 120')).toBeInTheDocument();
+  });
+
   it('shows only the words when motion is reduced', () => {
     const { store } = renderApp(<Behind />, { save: reducedMotionSave() });
     reachLevel(store, 3);

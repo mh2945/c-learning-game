@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { xpToNext, levelInfo, missionXp, updateMastery } from './progression.ts';
+import { xpToNext, levelInfo, missionXp, updateMastery, heroMaxHp } from './progression.ts';
 
 describe('progression', () => {
   it('xpToNext follows round(50*L^1.5)', () => {
@@ -50,5 +50,12 @@ describe('progression', () => {
         return n >= 0 && n <= 100 && (ok ? n >= m : n <= m);
       }),
     );
+  });
+
+  it('heroMaxHp grows by 10 per level and never drops below 100', () => {
+    expect(heroMaxHp(1)).toBe(100);
+    expect(heroMaxHp(2)).toBe(110);
+    expect(heroMaxHp(6)).toBe(150);
+    expect(heroMaxHp(0)).toBe(100);
   });
 });

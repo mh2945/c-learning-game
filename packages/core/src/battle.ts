@@ -1,3 +1,4 @@
+import { heroMaxHp } from './progression.ts';
 import { createRng } from './rng.ts';
 import type { Boss } from './schema/content.ts';
 
@@ -27,9 +28,13 @@ export const DEFAULT_BATTLE_CONFIG: Readonly<BattleConfig> = Object.freeze({
   finisherDamage: 40,
 });
 
-/** Battle config for a content boss: its hp and attack on top of `base`. */
-export function battleConfigFor(boss: Boss, base: Readonly<BattleConfig> = DEFAULT_BATTLE_CONFIG): BattleConfig {
-  return { ...base, bossHp: boss.hp, bossAttack: boss.attack };
+/** Battle config for a content boss: its hp and attack on top of `base`, and the hero's hp for `level`. */
+export function battleConfigFor(
+  boss: Boss,
+  base: Readonly<BattleConfig> = DEFAULT_BATTLE_CONFIG,
+  level = 1,
+): BattleConfig {
+  return { ...base, bossHp: boss.hp, bossAttack: boss.attack, playerHp: heroMaxHp(level) };
 }
 
 export type BattlePhase = 'choose' | 'answering' | 'casting' | 'victory' | 'defeat';

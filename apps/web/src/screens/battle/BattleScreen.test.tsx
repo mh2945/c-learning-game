@@ -130,6 +130,20 @@ async function castUnderFakeTimeouts(): Promise<void> {
 }
 
 describe('BattleScreen', () => {
+  it('keeps the hp a fight started with', () => {
+    const { store } = renderBattle({ save: readySave({ totalXp: 191 }) });
+    expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuemax', '120');
+    expect(screen.getByText(/체력 120 \/ 120/)).toBeInTheDocument();
+    act(() => {
+      store.apply((s) => ({
+        save: { ...s, player: { ...s.player, totalXp: s.player.totalXp + 500 } },
+        reward: { xp: 500, levelsGained: [], completed: [], titles: [], cosmetics: [] },
+      }));
+    });
+    expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuemax', '120');
+    expect(screen.getByText(/체력 120 \/ 120/)).toBeInTheDocument();
+  });
+
   it('builds the battle from battleConfigFor(boss)', () => {
     renderBattle();
     expect(screen.getByRole('heading', { level: 1, name: '글자좀 토벌' })).toHaveFocus();

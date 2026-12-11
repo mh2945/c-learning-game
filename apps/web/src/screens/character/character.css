@@ -148,6 +148,12 @@
   font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
 }
 
+.character-growth__hp {
+  margin: 0;
+  color: var(--ink-soft);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+
 .character-growth__xp {
   display: flex;
   flex-wrap: wrap;
