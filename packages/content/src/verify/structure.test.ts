@@ -30,6 +30,18 @@ function template(i: number): QuizTemplate {
 
 const ids = (from: number, to: number): string[] => Array.from({ length: to - from }, (_, i) => `c01-q-t${from + i}`);
 
+const FACTIONS = ['mudang', 'sorim', 'magyo'] as const;
+const scene = (f: PrologueScene['for'], text = '장면입니다'): PrologueScene => ({ for: f, text });
+const shared = (n: number): PrologueScene[] => Array.from({ length: n }, () => scene('shared'));
+const history = (n: number): Prologue['history'] =>
+  Array.from({ length: n }, (_, i) => ({ year: 1970 + i, fact: '사실입니다', source: 'https://example.com/a' }));
+const goodScenes = (): PrologueScene[] => [
+  ...FACTIONS.map((f) => scene(f)),
+  ...shared(3),
+  ...FACTIONS.map((f) => scene(f)),
+];
+const validPrologue = (): Prologue => ({ title: '서막', scenes: goodScenes(), history: history(2) });
+
 function validBundle(): ContentBundle {
   const templates: ContentBundle['templates'] = {};
   for (let i = 0; i < 16; i++) templates[`c01-q-t${i}`] = template(i);
@@ -64,6 +76,7 @@ function validBundle(): ContentBundle {
           { id: 'c01.b', name: 'B' },
         ],
         nodes,
+        prologue: validPrologue(),
       },
     ],
     templates,
@@ -494,21 +507,11 @@ describe('PROLOGUE_LIMITS', () => {
 });
 
 describe('checkStructure prologue', () => {
-  const FACTIONS = ['mudang', 'sorim', 'magyo'] as const;
-  const scene = (f: PrologueScene['for'], text = '장면입니다'): PrologueScene => ({ for: f, text });
-  const shared = (n: number): PrologueScene[] => Array.from({ length: n }, () => scene('shared'));
-  const history = (n: number): Prologue['history'] =>
-    Array.from({ length: n }, (_, i) => ({ year: 1970 + i, fact: '사실입니다', source: 'https://example.com/a' }));
-  const goodScenes = (): PrologueScene[] => [
-    ...FACTIONS.map((f) => scene(f)),
-    ...shared(3),
-    ...FACTIONS.map((f) => scene(f)),
-  ];
   const withPrologue = (over: Partial<Prologue> = {}): ContentBundle => {
     const b = validBundle();
     const chapter = b.chapters[0];
     if (chapter === undefined) throw new Error('c01');
-    chapter.prologue = { title: '서막', scenes: goodScenes(), history: history(2), ...over };
+    chapter.prologue = { ...validPrologue(), ...over };
     return b;
   };
 
@@ -516,8 +519,11 @@ describe('checkStructure prologue', () => {
     expect(errors(withPrologue())).toEqual([]);
   });
 
-  it('does not require a prologue in this task', () => {
-    expect(errors(validBundle())).toEqual([]);
+  it('requires a prologue in every non-draft chapter', () => {
+    const b = twoChapterBundle();
+    delete b.chapters[1]!.prologue;
+    expect(errors(b)).toEqual([{ level: 'error', where: 'c02 prologue', message: '서막(prologue.yaml)이 없습니다' }]);
+    expect(errors(b, new Set<ChapterId>(['c02']))).toEqual([]);
   });
 
   it('skips draft chapters', () => {

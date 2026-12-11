@@ -1,0 +1,52 @@
+chapter: c04
+title: 강호에 퍼진 비급
+scenes:
+  - for: mudang
+    text: 역산마의 셈을 바로잡은 뒤, 청운 검선께서 먼 데서 온 서신 한 통을 제자에게 건네십니다. 겉봉에 적힌 글은 한 줄, 답을 기다린다는 말뿐입니다.
+  - for: mudang
+    speaker: 청운 검선
+    text: 지금까지는 자네가 세상에 말을 건넸네. 이제는 세상이 건네는 말을 받을 차례일세. 듣지 못하는 검객은 반쪽짜리라네. 받은 말을 하나도 흘리지 말게.
+  - for: sorim
+    text: 역산마의 셈을 바로잡은 날 저녁, 혜각 대사께서 산문 앞에 모인 순례자들을 맞으십니다. 저마다 다른 사연을 품고 먼 길을 왔습니다.
+  - for: sorim
+    speaker: 혜각 대사
+    text: 지금까지는 그대가 말을 내보냈소. 이제는 남의 말을 받아들이는 법을 배울 차례요. 잘 듣는 것도 수행이오. 마지막 한 마디까지 귀를 기울이시오.
+  - for: magyo
+    text: 역산마의 셈을 바로잡자, 흑염 장로께서 첩자들이 보낸 밀서 더미를 탁자에 내던지십니다. 봉인을 뜯지 않은 밀서가 수북합니다.
+  - for: magyo
+    speaker: 흑염 장로
+    text: 이번에는 받는 법이다. 밀서 한 장, 숫자 하나도 빠짐없이 받아 내라. 받은 것을 흘리면 바로 그 틈으로 적이 들어온다.
+  - for: shared
+    text: 글을 받고 내보내는 초식에도 내력이 있습니다. 1972년, C 검법에 이식 가능한 입출력이 더해졌습니다. 벨 연구문의 한 고수께서 엮으신 이식 가능한 입출력 꾸러미는 훗날 C 검법의 표준 입출력 루틴으로 다시 태어났습니다.
+  - for: shared
+    text: 1978년, 커니핸 서생, 리치 대사부 두 분께서 『The C Programming Language』 초판을 펴내셨습니다. 풀이 글은 거의 모두 커니핸 서생께서, 참조 설명서 부록은 리치 대사부께서 쓰셨습니다. 이 비급은 정식 표준이 나오기까지 10년 넘게 강호의 기준이었습니다.
+  - for: shared
+    text: 그 비급에 담긴 K&R C의 새 기능 가운데 하나가 표준 입출력 라이브러리입니다. 제자가 이번 장에서 익힐 scanf 초식도 그 라이브러리에 속합니다. 고대의 초식이 네온의 시대까지 이어져 온 것입니다. 그때 입력을 기다리던 화면 너머로 낯선 웃음이 번집니다.
+  - for: shared
+    speaker: 잔류객
+    text: 다 읽었다고 믿느냐? 엔터를 칠 때마다 개행 하나가 버퍼에 남는다. 나는 그 뒤에 숨어 있다가, 네가 다음 글자를 읽으려 할 때 대신 튀어나오마.
+  - for: mudang
+    speaker: 청운 검선
+    text: 그 목소리는 혼돈문의 넷째 고수, 잔류객의 것일세. 입력 버퍼에 남은 개행 뒤에 숨는 자라네. 무엇을 읽었고 무엇이 남았는지 늘 헤아리게. 버퍼를 비울 줄 알면 그자는 설 곳이 없다네.
+  - for: sorim
+    speaker: 혜각 대사
+    text: 방금 들린 것은 잔류객의 목소리요. 입력이 끝났다고 여길 때, 남은 개행 하나에 숨어 기다린다 하오. 읽은 것과 남은 것을 고요히 살피시오. 비운 자리에는 숨을 곳이 없소.
+  - for: magyo
+    speaker: 흑염 장로
+    text: 잔류객의 수작이다. 버퍼에 남은 개행 뒤에 숨어서 네 입력을 가로채는 놈이다. 무엇이 남았는지 끝까지 확인해라. 버퍼를 깨끗이 비우면 그놈은 숨을 데가 없다.
+history:
+  - year: 1972
+    fact: 1972년, C 언어에 구조체(struct), && 연산자, || 연산자, 전처리기, 이식 가능한 입출력이 더해졌습니다.
+    source: https://en.cppreference.com/w/c/language/history
+  - year: 1973
+    fact: 나중에 C 언어의 표준 입출력 루틴으로 다시 만들어진 것은 마이크 레스크(M. E. Lesk)의 이식 가능한 입출력 패키지입니다.
+    source: https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html
+  - year: 1978
+    fact: 1978년, 브라이언 커니핸, 데니스 리치 두 사람의 책 『The C Programming Language』 초판이 나왔습니다. 이 책은 오랫동안 C 언어의 사실상 표준이었습니다.
+    source: https://en.wikipedia.org/wiki/C_(programming_language)
+  - year: 1978
+    fact: K&R C의 새 기능 가운데 하나가 표준 입출력 라이브러리입니다.
+    source: https://en.wikipedia.org/wiki/C_(programming_language)
+  - year: 1978
+    fact: 『The C Programming Language』의 설명 글은 거의 모두 브라이언 커니핸의 몫이었고, 참조 설명서 부록과 유닉스 시스템 연동 장은 데니스 리치의 몫이었습니다. 이 책은 10년 넘게 뒤에 정식 표준이 나올 때까지 언어의 기준 문서였습니다.
+    source: https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html
