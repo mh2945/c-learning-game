@@ -1,5 +1,5 @@
 id: c01-boss
-name: 먹물 도깨비
+name: 무성객(無聲客)
 hp: 80
 attack: 20
 templateIds:
@@ -21,5 +21,7 @@ templateIds:
   - c01-q-byte-bits
 finisherMissionId: c01-m-boss-banner
 reward:
-  title: 첫 출력의 개척자
+  title: 첫 초식의 개척자
+  titleAliases:
+    - 첫 출력의 개척자
   cosmetic: cape-red

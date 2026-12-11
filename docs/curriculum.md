@@ -38,7 +38,7 @@ flowchart TD
   Q1 --> L2["c01-lesson-numbers<br/>레슨: 수와 비트"]
   L2 --> Q2["c01-quiz-numbers<br/>퀴즈: 진법과 비트 연습"]
   Q2 --> M2["c01-mission-radix<br/>미션: 진법 출력"]
-  M1 --> B["c01-boss-node<br/>보스: 먹물 도깨비"]
+  M1 --> B["c01-boss-node<br/>보스: 무성객"]
   M2 --> B
 ```
 
@@ -68,10 +68,10 @@ flowchart TD
 
 ### 보스
 
-- `c01-boss` 먹물 도깨비: hp 80, attack 20
+- `c01-boss` 무성객(無聲客): hp 80, attack 20
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c01-m-boss-banner`(보스 전용, 어느 미션 노드도 쓰지 않는다): 주석 속에 갇힌 `printf` 한 줄을 꺼내고, `\\`·`\"`·`%%`로 역슬래시·큰따옴표·퍼센트 기호가 든 다섯 줄 현수막을 출력한다
-- 보상: 칭호 "첫 출력의 개척자", 외형 `cape-red`
+- 보상: 칭호 "첫 초식의 개척자"(옛 이름 "첫 출력의 개척자"는 별칭으로 남겨 옛 세이브를 새 이름으로 옮긴다), 외형 `cape-red`
 
 ## 2장 변수 (`c02`)
 
@@ -89,7 +89,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  P["c01-boss-node<br/>1장 보스: 먹물 도깨비"] --> L1["c02-lesson-variables<br/>레슨: 변수 만들기"]
+  P["c01-boss-node<br/>1장 보스: 무성객"] --> L1["c02-lesson-variables<br/>레슨: 변수 만들기"]
   L1 --> Q1["c02-quiz-variables<br/>퀴즈: 변수 연습"]
   Q1 --> M1["c02-mission-profile<br/>미션: 견습생 명부"]
   Q1 --> L2["c02-lesson-types<br/>레슨: 자료형과 서식 지정자"]
