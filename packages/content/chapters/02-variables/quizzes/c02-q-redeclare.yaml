@@ -17,28 +17,28 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int pressCount = {{a}};
-      int paperCount = {{b}};
-      int inkCount = {{c}};
-      printf("%d %d %d\n", pressCount, paperCount, inkCount);
-      {{t1}}pressCount = {{d}};
-      {{t2}}paperCount = {{e}};
-      {{t3}}inkCount = {{f}};
-      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      int torchCount = {{a}};
+      int scrollCount = {{b}};
+      int pillCount = {{c}};
+      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
+      {{t1}}torchCount = {{d}};
+      {{t2}}scrollCount = {{e}};
+      {{t3}}pillCount = {{f}};
+      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int pressCount = {{a}};
-      int paperCount = {{b}};
-      int inkCount = {{c}};
-      printf("%d %d %d\n", pressCount, paperCount, inkCount);
-      pressCount = {{d}};
-      paperCount = {{e}};
-      inkCount = {{f}};
-      printf("%d %d %d\n", pressCount, paperCount, inkCount);
+      int torchCount = {{a}};
+      int scrollCount = {{b}};
+      int pillCount = {{c}};
+      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
+      torchCount = {{d}};
+      scrollCount = {{e}};
+      pillCount = {{f}};
+      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
       return 0;
   }
 params:

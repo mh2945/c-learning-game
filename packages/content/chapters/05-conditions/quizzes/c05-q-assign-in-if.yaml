@@ -2,13 +2,13 @@ id: c05-q-assign-in-if
 type: find-bug
 concepts: [c05.if, c05.compare]
 prompt: |
-  다음 프로그램은 판 번호가 {{k}}번일 때만 `검사 대상`을 찍고, 다른 번호이면 `통과`를 찍어야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 수련실 번호가 {{k}}번일 때만 `점검 대상`이라고 찍고, 다른 번호이면 `통과`라고 찍어야 합니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
   ```
 explain: |
-  `if (plateNo = {{k}})`의 조건은 비교가 아니라 대입입니다. 이 조건은 먼저 `plateNo`에 오른쪽 값을 넣고, 대입식의 값, 곧 방금 넣은 값으로 참과 거짓을 가립니다. 그 값({{k}})이 0이 아니므로 조건은 `plateNo`가 원래 몇이었든 언제나 참입니다. 그래서 버그 코드는 `plateNo`의 값을 바꿔 놓은 채 `{{k}}번 판: 검사 대상`을 찍습니다. 이 게임의 컴파일러는 이 줄에 경고를 내지만, 경고만으로는 실행이 막히지 않습니다. 같은지 비교하는 연산자는 `==`이므로 그 줄을 `if (plateNo == {{k}}) {`처럼 고치면 다음과 같이 출력됩니다.
+  `if (hallNo = {{k}})`의 조건은 비교가 아니라 대입입니다. 이 조건은 먼저 변수 `hallNo`에 오른쪽 값을 넣고, 대입식의 값, 곧 방금 넣은 값으로 참과 거짓을 가립니다. 방금 넣은 값이 거짓을 뜻하는 0 이외의 수이므로 조건은 원래 번호가 몇이었든 언제나 참입니다. 그래서 버그 코드는 `hallNo`의 값을 바꿔 놓은 채 `{{k}}번 수련실: 점검 대상` 줄을 찍습니다. 이 게임의 컴파일러는 이 줄에 경고를 내지만, 경고만으로는 실행이 막히지 않습니다. 같은지 비교하는 연산자는 `==`이므로 그 줄을 `if (hallNo == {{k}}) {`처럼 고치면 다음과 같이 출력됩니다.
 
   ```text
   {{output}}
@@ -17,11 +17,11 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int plateNo = {{a}};
-      if (plateNo = {{k}}) {
-          printf("%d번 판: 검사 대상\n", plateNo);
+      int hallNo = {{a}};
+      if (hallNo = {{k}}) {
+          printf("%d번 수련실: 점검 대상\n", hallNo);
       } else {
-          printf("%d번 판: 통과\n", plateNo);
+          printf("%d번 수련실: 통과\n", hallNo);
       }
       return 0;
   }
@@ -29,11 +29,11 @@ fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int plateNo = {{a}};
-      if (plateNo == {{k}}) {
-          printf("%d번 판: 검사 대상\n", plateNo);
+      int hallNo = {{a}};
+      if (hallNo == {{k}}) {
+          printf("%d번 수련실: 점검 대상\n", hallNo);
       } else {
-          printf("%d번 판: 통과\n", plateNo);
+          printf("%d번 수련실: 통과\n", hallNo);
       }
       return 0;
   }

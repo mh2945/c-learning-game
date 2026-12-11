@@ -8,20 +8,20 @@ prompt: |
   {{output}}
   ```
 explain: |
-  `while`은 몸통보다 조건식을 먼저 검사합니다. `plate`는 처음 값 {{a}}에서 시작해 한 바퀴마다 1씩 커집니다. 빈칸이 `<`이면 `plate`가 {{n}}보다 작은 동안만 돌아 {{n}} 바로 앞의 수까지 찍습니다. 빈칸이 `<=`이면 `plate`가 {{n}}일 때도 참이라 한 바퀴를 더 돌아 {{n}}까지 찍습니다. 빈칸이 `>`이면 `plate`가 처음부터 {{n}}보다 작아 첫 검사에서 조건식이 거짓이므로, 몸통을 한 번도 실행하지 않고 0장이 찍힙니다. 세 연산자의 출력이 모두 다르고, 그 가운데 목표 출력과 같은 것은 `{{good}}`입니다.
+  `while`은 몸통보다 조건식을 먼저 검사합니다. `stage` 값은 처음 {{a}}에서 시작해 한 바퀴마다 1씩 커집니다. 빈칸이 `<`이면 `stage` 값이 {{n}}보다 작은 동안만 돌아 {{n}} 바로 앞의 수까지 출력합니다. 빈칸이 `<=`이면 `stage` 값이 {{n}}일 때도 참이라 한 바퀴를 더 돌아 {{n}}까지 출력합니다. 빈칸이 `>`이면 `stage` 값이 처음부터 {{n}}보다 작아 첫 검사에서 조건식이 거짓이므로, 몸통을 한 번도 실행하지 않고 모두 0단계가 출력됩니다. 세 연산자의 출력이 모두 다르고, 그 가운데 목표 출력과 같은 것은 `{{good}}`입니다.
 template: |
   #include <stdio.h>
 
   int main(void) {
-      int plate = {{a}};
+      int stage = {{a}};
       int count = 0;
-      printf("판:");
-      while (plate ____ {{n}}) {
-          printf(" %d", plate);
-          plate++;
+      printf("단계:");
+      while (stage ____ {{n}}) {
+          printf(" %d", stage);
+          stage++;
           count++;
       }
-      printf("\n모두 %d장\n", count);
+      printf("\n모두 %d단계\n", count);
       return 0;
   }
 params:

@@ -8,7 +8,7 @@ prompt: |
   {{input}}
   ```
 explain: |
-  `scanf("%d %d", &caseRows, &caseCols)`는 입력에서 정수 두 개를 차례로 읽어 첫째 값을 `caseRows`에, 둘째 값을 `caseCols`에 넣습니다. 그다음 `printf`가 두 값의 합(`{{a}} + {{b}}`)과 곱(`{{a}} * {{b}}`)을 찍습니다. 따라서 출력은 다음과 같습니다.
+  이 `scanf("%d %d", &leftHerb, &rightHerb)` 호출은 입력에서 정수 두 개를 차례로 읽어 첫째 값을 `leftHerb`에, 둘째 값을 `rightHerb`에 넣습니다. 그다음 `printf`가 두 값의 합(`{{a}} + {{b}}`)과 곱(`{{a}} * {{b}}`)을 찍습니다. 따라서 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -17,10 +17,10 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int caseRows = 0;
-      int caseCols = 0;
-      scanf("%d %d", &caseRows, &caseCols);
-      printf("합 %d, 곱 %d\n", caseRows + caseCols, caseRows * caseCols);
+      int leftHerb = 0;
+      int rightHerb = 0;
+      scanf("%d %d", &leftHerb, &rightHerb);
+      printf("합 %d, 곱 %d\n", leftHerb + rightHerb, leftHerb * rightHerb);
       return 0;
   }
 stdin: "{{a}} {{b}}\n"

@@ -6,20 +6,20 @@
 #include <stdio.h>
 
 int main(void) {
-    for (int plate = 1; plate <= 10; plate++) {
-        if (plate % 3 == 0) {
+    for (int move = 1; move <= 10; move++) {
+        if (move % 3 == 0) {
             continue;
         }
-        if (plate > 7) {
+        if (move > 7) {
             break;
         }
-        printf("%d번 판\n", plate);
+        printf("%d번 초식\n", move);
     }
     return 0;
 }
 ```
 
-이 예제는 1, 2, 4, 5, 7번 판을 찍습니다. 3과 6은 `continue`로 건너뛰고, 8에서 `break`로 반복을 끝내므로 9와 10은 살피지도 않습니다.
+이 예제는 1, 2, 4, 5, 7번 초식을 출력합니다. 3번과 6번은 `continue`로 건너뛰고, 8번에서 `break`로 반복을 끝내므로 9번과 10번은 살피지도 않습니다.
 
 ## break
 
@@ -27,22 +27,22 @@ int main(void) {
 
 ## continue
 
-`continue`를 만나면 이번 바퀴에서 몸통의 남은 문장을 건너뜁니다. 반복은 끝나지 않고 다음 바퀴로 갑니다. `while`과 `do-while`에서는 곧바로 조건식 검사로 가고, `for`에서는 증감식을 먼저 실행한 뒤 조건식을 검사합니다. 그래서 예제의 `plate`는 `continue` 뒤에도 1씩 커집니다.
+`continue`를 만나면 이번 바퀴에서 몸통의 남은 문장을 건너뜁니다. 반복은 끝나지 않고 다음 바퀴로 갑니다. `while`과 `do-while`에서는 곧바로 조건식 검사로 가고, `for`에서는 증감식을 먼저 실행한 뒤 조건식을 검사합니다. 그래서 예제의 `move` 값은 `continue` 뒤에도 1씩 커집니다.
 
 `while`에서는 조심해야 합니다. 조건에 쓰인 변수를 바꾸는 문장이 `continue`보다 아래에 있으면, `continue`가 그 문장까지 건너뜁니다.
 
 ```text
-int plate = 1;
-while (plate <= 10) {
-    if (plate % 3 == 0) {
-        continue;    // plate++를 건너뜁니다
+int move = 1;
+while (move <= 10) {
+    if (move % 3 == 0) {
+        continue;    // 아래의 move++ 문장을 건너뜁니다
     }
-    printf("%d번 판\n", plate);
-    plate++;
+    printf("%d번 초식\n", move);
+    move++;
 }
 ```
 
-`plate`가 3이 되면 `plate++`에 닿지 못해 3인 채로 같은 검사를 되풀이하므로 반복이 끝나지 않습니다. `while`에서 `continue`를 쓸 때는 값을 바꾸는 문장을 `continue`보다 앞에 두십시오.
+`move` 값이 3에 이르면 `move++` 문장에 닿지 못하고 값이 3에 머물러 같은 검사를 되풀이하므로 반복이 끝나지 않습니다. `while`에서 `continue`를 쓸 때는 값을 바꾸는 문장을 `continue`보다 앞에 두십시오.
 
 ## 중첩 반복
 
@@ -76,18 +76,18 @@ int main(void) {
 #include <stdio.h>
 
 int main(void) {
-    int pages = 0;
-    int books = 0;
+    int power = 0;
+    int count = 0;
     int total = 0;
-    while (scanf("%d", &pages) == 1) {
-        books++;
-        total += pages;
+    while (scanf("%d", &power) == 1) {
+        count++;
+        total += power;
     }
-    printf("책 %d권, 모두 %d쪽\n", books, total);
+    printf("초식 %d개, 내공 합계 %d\n", count, total);
     return 0;
 }
 ```
 
-`scanf`가 1을 반환하면 수 하나를 읽은 것이므로 몸통에서 셉니다. 입력이 끝나 `EOF`를 반환하거나, 수가 아닌 글자를 만나 0을 반환하면 조건식이 거짓이 되어 반복이 끝납니다. 레슨 예제는 입력 없이 실행되므로 이 예제는 `책 0권, 모두 0쪽`을 찍습니다. 입력이 `120 80 45`였다면 `책 3권, 모두 245쪽`이 찍힙니다.
+`scanf`가 1을 반환하면 수 하나를 읽은 것이므로 몸통에서 셉니다. 입력이 끝나 `EOF`를 반환하거나, 수가 아닌 글자를 만나 0을 반환하면 조건식이 거짓이 되어 반복이 끝납니다. 레슨 예제는 입력 없이 실행되므로 이 예제는 `초식 0개, 내공 합계 0`을 출력합니다. 입력이 `120 80 45`였다면 `초식 3개, 내공 합계 245`가 출력됩니다.
 
-0 같은 특정 값에서 멈추고 싶을 때도 읽기를 조건식에 함께 둡니다. `while (scanf("%d", &pages) == 1 && pages != 0)`은 `&&`의 왼쪽부터 계산하므로 방금 읽은 값을 검사하고, 0을 만났을 때뿐 아니라 0이 오기 전에 수를 더 읽을 수 없을 때에도 끝납니다. 읽기를 몸통에만 두고 조건식에서 `pages != 0`만 검사할 때 앞 레슨처럼 읽기 전에 0을 넣어 두지 않으면, 0 없이 입력이 끝났을 때 `pages`가 마지막으로 읽은 값 그대로 남아 반복이 끝나지 않습니다.
+0 같은 특정 값에서 멈추고 싶을 때도 읽기를 조건식에 함께 둡니다. `while (scanf("%d", &power) == 1 && power != 0)`은 `&&`의 왼쪽부터 계산하므로 방금 읽은 값을 검사하고, 0을 만났을 때뿐 아니라 0이 오기 전에 수를 더 읽을 수 없을 때에도 끝납니다. 읽기를 몸통에만 두고 조건식에서 `power != 0`만 검사할 때 앞 레슨처럼 읽기 전에 0을 넣어 두지 않으면, 0 없이 입력이 끝났을 때 `power` 값이 마지막으로 읽은 값 그대로 남아 반복이 끝나지 않습니다.

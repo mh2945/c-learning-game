@@ -3,14 +3,14 @@ type: mcq
 concepts: [c04.format]
 source: https://en.cppreference.com/w/c/io/fscanf
 variants:
-  - prompt: '`double` 변수 `inkLevel`에 실수 하나를 읽는 문장으로 옳은 것은 무엇입니까?'
+  - prompt: '`double` 변수 `qiLevel`에 실수 하나를 읽는 문장으로 옳은 것은 무엇입니까?'
     explain: |
-      `scanf`의 서식 지정자는 값을 써 넣을 자리의 자료형과 맞아야 합니다. `%f`는 `float`의 주소를, `l`을 붙인 `%lf`는 `double`의 주소를 받습니다. 그래서 `double` 변수는 `%lf`와 `&inkLevel`로 읽습니다. `double` 변수를 `%f`나 `%d`로 읽으면 서식 지정자와 자료형이 맞지 않아 미정의 동작이고, `&`를 빼고 값을 넘겨도 미정의 동작입니다.
+      `scanf`의 서식 지정자는 값을 써 넣을 자리의 자료형과 맞아야 합니다. `%f`는 `float`의 주소를, `l`을 붙인 `%lf`는 `double`의 주소를 받습니다. 그래서 `double` 변수는 `%lf` 서식과 `&qiLevel` 주소로 읽습니다. `double` 변수를 `%f`나 `%d`로 읽으면 서식 지정자와 자료형이 맞지 않아 미정의 동작이고, `&`를 빼고 값을 넘겨도 미정의 동작입니다.
     options:
-      - '`scanf("%lf", &inkLevel);`'
-      - '`scanf("%f", &inkLevel);`'
-      - '`scanf("%d", &inkLevel);`'
-      - '`scanf("%lf", inkLevel);`'
+      - '`scanf("%lf", &qiLevel);`'
+      - '`scanf("%f", &qiLevel);`'
+      - '`scanf("%d", &qiLevel);`'
+      - '`scanf("%lf", qiLevel);`'
     answer: 0
   - prompt: '`float` 변수 `weight`와 `double` 변수 `price`에 차례로 실수를 읽는 문장으로 옳은 것은 무엇입니까?'
     explain: |

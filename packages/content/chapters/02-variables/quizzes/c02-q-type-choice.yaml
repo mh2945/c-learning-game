@@ -3,7 +3,7 @@ type: mcq
 concepts: [c02.char, c02.real]
 source: https://en.cppreference.com/w/c/language/arithmetic_types
 variants:
-  - prompt: 활자 상자의 등급을 `'B'`처럼 문자 하나로 기록하려고 합니다. 문자를 나타내려고 만든 자료형은 무엇입니까?
+  - prompt: 비급 보관함의 등급을 `'B'`처럼 문자 하나로 기록하려고 합니다. 문자를 나타내려고 만든 자료형은 무엇입니까?
     explain: |
       `char`는 문자 하나를 나타내는 자료형입니다. `'B'` 같은 문자 상수는 `char` 변수 하나에 담깁니다. `float`와 `double`은 소수점 아래가 있는 수를 담는 실수형입니다.
     options:
@@ -11,7 +11,7 @@ variants:
       - double
       - float
     answer: 0
-  - prompt: 활자 한 벌의 무게 2.75근을 소수점 아래까지 그대로 담으려고 합니다. 알맞은 자료형은 무엇입니까?
+  - prompt: 약재 한 첩의 무게 2.75근을 소수점 아래까지 그대로 담으려고 합니다. 알맞은 자료형은 무엇입니까?
     explain: |
       소수점 아래가 있는 수는 실수형인 `double`(또는 `float`)에 담습니다. `int`와 `char`는 정수만 담기 때문에, 2.75를 넣으면 소수점 아래를 버린 2만 남습니다.
     options:

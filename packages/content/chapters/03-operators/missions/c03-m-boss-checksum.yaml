@@ -1,11 +1,11 @@
 id: c03-m-boss-checksum
 concepts: [c03.arith, c03.int-div, c03.assign, c03.bitwise, c03.precedence]
-title: 활자 검사합
+title: 비급 검사합
 prompt: |
-  주판알 도깨비가 활자 상자 다섯 개의 번호를 셈판 위에서 뒤섞으려 합니다. 상자 번호로 검사값을 계산해 두면 번호가 하나라도 바뀌었을 때 알아챌 수 있습니다. 아래와 똑같은 다섯 줄을 출력하십시오.
+  혼돈문 고수 역산마의 수작으로 비급 함 다섯 개의 번호가 셈판 위에서 뒤섞이려 합니다. 함 번호로 검사값을 계산해 두면 번호가 하나라도 바뀌었을 때 알아챌 수 있습니다. 아래와 똑같은 다섯 줄을 출력하십시오.
 
   ```text
-  활자 번호: 58 127 21 196 46
+  함 번호: 58 127 21 196 46
   합: 448 (0x1c0)
   평균: 89, 나머지: 3
   XOR 검사합: 186 (0xba)
@@ -27,9 +27,9 @@ starter: |
       unsigned int boxC = 21u;
       unsigned int boxD = 196u;
       unsigned int boxE = 46u;
-      printf("활자 번호: %u %u %u %u %u\n",
+      printf("함 번호: %u %u %u %u %u\n",
              boxA, boxB, boxC, boxD, boxE);
-      // 도깨비가 셈판을 뒤섞기 전에 검사값을 계산하십시오.
+      // 역산마의 수작이 닿기 전에 검사값을 계산하십시오.
       // 여기에 코드를 작성하십시오
 
       return 0;
@@ -43,7 +43,7 @@ solution: |
       unsigned int boxC = 21u;
       unsigned int boxD = 196u;
       unsigned int boxE = 46u;
-      printf("활자 번호: %u %u %u %u %u\n",
+      printf("함 번호: %u %u %u %u %u\n",
              boxA, boxB, boxC, boxD, boxE);
       unsigned int sum = boxA + boxB + boxC + boxD + boxE;
       printf("합: %u (0x%x)\n", sum, sum);
@@ -64,5 +64,5 @@ hints:
   - 'XOR 검사합을 담을 변수를 `0u`로 초기화한 다음, 복합 대입 `^=`로 번호를 하나씩 겹치십시오. `^`는 순서를 바꿔 겹쳐도 결과가 같습니다.'
   - '봉인 값의 두 부분을 따로 생각하십시오. 앞부분은 `<<`로 8칸 민 값이고, 뒷부분은 `0xffu`와 `&`해서 아래 8비트만 남긴 값입니다. 괄호 없이 써도 우선순위로는 같은 순서로 묶이지만, `&`를 `|` 안에 섞으면 컴파일러가 경고를 냅니다. 두 부분을 각각 괄호로 감싼 뒤 `|`로 합치십시오.'
 tests:
-  - expected: "활자 번호: 58 127 21 196 46\n합: 448 (0x1c0)\n평균: 89, 나머지: 3\nXOR 검사합: 186 (0xba)\n봉인 값: 47808 (0xbac0)\n"
+  - expected: "함 번호: 58 127 21 196 46\n합: 448 (0x1c0)\n평균: 89, 나머지: 3\nXOR 검사합: 186 (0xba)\n봉인 값: 47808 (0xbac0)\n"
     visible: true

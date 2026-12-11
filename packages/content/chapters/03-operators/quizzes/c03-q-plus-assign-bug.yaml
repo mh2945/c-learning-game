@@ -2,7 +2,7 @@ id: c03-q-plus-assign-bug
 type: find-bug
 concepts: [c03.assign]
 prompt: |
-  다음 프로그램은 앞서 쌓인 외상값에 세 물건의 값을 더해 합계를 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 객잔 장부에 앞서 쌓인 외상값에 세 물건의 값을 더해 합계를 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
@@ -18,12 +18,12 @@ template: |
 
   int main(void) {
       int total = {{t}};
-      int inkPrice = {{a}};
-      int paperPrice = {{b}};
-      int gluePrice = {{c}};
-      total {{o1}} inkPrice;
-      total {{o2}} paperPrice;
-      total {{o3}} gluePrice;
+      int herbPrice = {{a}};
+      int noodlePrice = {{b}};
+      int teaPrice = {{c}};
+      total {{o1}} herbPrice;
+      total {{o2}} noodlePrice;
+      total {{o3}} teaPrice;
       printf("합계 %d냥\n", total);
       return 0;
   }
@@ -32,12 +32,12 @@ fixed: |
 
   int main(void) {
       int total = {{t}};
-      int inkPrice = {{a}};
-      int paperPrice = {{b}};
-      int gluePrice = {{c}};
-      total += inkPrice;
-      total += paperPrice;
-      total += gluePrice;
+      int herbPrice = {{a}};
+      int noodlePrice = {{b}};
+      int teaPrice = {{c}};
+      total += herbPrice;
+      total += noodlePrice;
+      total += teaPrice;
       printf("합계 %d냥\n", total);
       return 0;
   }

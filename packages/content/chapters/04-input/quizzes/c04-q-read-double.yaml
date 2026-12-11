@@ -8,7 +8,7 @@ prompt: |
   {{input}}
   ```
 explain: |
-  `%lf`는 입력한 실수를 `double` 변수 `inkLiter`에 읽습니다. 입력한 수(`{{w}}.{{f}}`)가 소수 셋째 자리까지 있으므로, 두 배 한 값도 소수 셋째 자리까지 있습니다. `%.2f`는 소수 둘째 자리까지 찍고 그 아래 자리는 반올림하므로, 셋째 자리를 보고 둘째 자리를 정합니다. 따라서 출력은 다음과 같습니다.
+  `%lf`는 입력한 실수를 `double` 변수 `tonicDose`에 읽습니다. 입력한 수(`{{w}}.{{f}}`)가 소수 셋째 자리까지 있으므로, 두 배 한 값도 소수 셋째 자리까지 있습니다. `%.2f`는 소수 둘째 자리까지 찍고 그 아래 자리는 반올림하므로, 셋째 자리를 보고 둘째 자리를 정합니다. 따라서 출력은 다음과 같습니다.
 
   ```text
   {{output}}
@@ -17,9 +17,9 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      double inkLiter = 0.0;
-      scanf("%lf", &inkLiter);
-      printf("두 병: %.2f\n", inkLiter * 2);
+      double tonicDose = 0.0;
+      scanf("%lf", &tonicDose);
+      printf("두 사발: %.2f\n", tonicDose * 2);
       return 0;
   }
 stdin: "{{w}}.{{f}}\n"

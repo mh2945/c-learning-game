@@ -17,24 +17,24 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      double inkPrice = {{a}}.{{af}};
-      double paperPrice = {{b}}.{{bf}};
-      double gluePrice = {{c}}.{{cf}};
-      printf("잉크 %{{p1}}f냥\n", inkPrice);
-      printf("종이 %{{p2}}f냥\n", paperPrice);
-      printf("아교 %{{p3}}f냥\n", gluePrice);
+      double herbPrice = {{a}}.{{af}};
+      double silkPrice = {{b}}.{{bf}};
+      double ironPrice = {{c}}.{{cf}};
+      printf("약초 %{{p1}}f냥\n", herbPrice);
+      printf("비단 %{{p2}}f냥\n", silkPrice);
+      printf("철 %{{p3}}f냥\n", ironPrice);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      double inkPrice = {{a}}.{{af}};
-      double paperPrice = {{b}}.{{bf}};
-      double gluePrice = {{c}}.{{cf}};
-      printf("잉크 %.2f냥\n", inkPrice);
-      printf("종이 %.2f냥\n", paperPrice);
-      printf("아교 %.2f냥\n", gluePrice);
+      double herbPrice = {{a}}.{{af}};
+      double silkPrice = {{b}}.{{bf}};
+      double ironPrice = {{c}}.{{cf}};
+      printf("약초 %.2f냥\n", herbPrice);
+      printf("비단 %.2f냥\n", silkPrice);
+      printf("철 %.2f냥\n", ironPrice);
       return 0;
   }
 params:

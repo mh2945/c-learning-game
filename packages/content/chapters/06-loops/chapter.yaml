@@ -58,11 +58,11 @@ nodes:
     setSize: 5
   - id: c06-mission-type-tray
     kind: mission
-    title: 활자 판 찍기
+    title: 연무장 진형 짜기
     requires: [c06-quiz-control]
     missionId: c06-m-type-tray
   - id: c06-boss-node
     kind: boss
-    title: 끝없는 윤전기
+    title: 윤회마군
     requires: [c06-mission-sum-until-zero, c06-mission-type-tray]
     bossId: c06-boss

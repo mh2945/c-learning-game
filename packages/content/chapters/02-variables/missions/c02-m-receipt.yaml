@@ -1,13 +1,13 @@
 id: c02-m-receipt
 concepts: [c02.char, c02.real, c02.format]
-title: 활자 주문서
+title: 약재 주문서
 prompt: |
-  이웃 인쇄소가 활자를 주문했습니다. 주문 내용을 변수에 담아 두고, 아래와 똑같은 네 줄의 주문서를 출력하는 프로그램을 완성하십시오.
+  이웃 표국이 객잔에 약재를 주문했습니다. 주문 내용을 변수에 담아 두고, 아래와 똑같은 네 줄의 주문서를 출력하는 프로그램을 완성하십시오.
 
   ```text
-  [활자 주문서]
+  [약재 주문서]
   등급: B
-  수량: 240벌
+  수량: 240첩
   단가: 3.42냥
   ```
 
@@ -19,7 +19,7 @@ starter: |
   #include <stdio.h>
 
   int main(void) {
-      printf("[활자 주문서]\n");
+      printf("[약재 주문서]\n");
       // 여기에 코드를 작성하십시오
 
       return 0;
@@ -28,12 +28,12 @@ solution: |
   #include <stdio.h>
 
   int main(void) {
-      printf("[활자 주문서]\n");
+      printf("[약재 주문서]\n");
       char grade = 'B';
       int quantity = 240;
       double unitPrice = 3.4172;
       printf("등급: %c\n", grade);
-      printf("수량: %d벌\n", quantity);
+      printf("수량: %d첩\n", quantity);
       printf("단가: %.2f냥\n", unitPrice);
       return 0;
   }
@@ -42,5 +42,5 @@ hints:
   - '단가를 손으로 3.42로 고쳐 담지 말고, 찍을 때 서식 지정자가 자릿수를 정하게 하십시오. `%.2f`는 소수 셋째 자리에서 반올림해 둘째 자리까지 찍습니다.'
   - '서식 지정자 앞뒤의 글자는 큰따옴표 안에 그대로 적습니다. 예를 들어 `printf("무게: %.1f근\n", weight);`는 `무게: ` 뒤에 `weight`의 값을 소수 첫째 자리까지 찍고 `근`을 붙입니다. 등급, 수량, 단가도 이런 모양으로 한 줄씩 찍으십시오.'
 tests:
-  - expected: "[활자 주문서]\n등급: B\n수량: 240벌\n단가: 3.42냥\n"
+  - expected: "[약재 주문서]\n등급: B\n수량: 240첩\n단가: 3.42냥\n"
     visible: true

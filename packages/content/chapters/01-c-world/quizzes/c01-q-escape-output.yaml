@@ -17,9 +17,9 @@ template: |
       return 0;
   }
 params:
-  a: { pick: [ink, pen, cap] }
-  b: { pick: [type, font, mark] }
-  c: { pick: [page, line, sheet] }
+  a: { pick: [qi, fist, palm] }
+  b: { pick: [sect, form, step] }
+  c: { pick: [scroll, page, seal] }
   x: { pick: ['\t', '\n'] }
   y: { pick: ['\t', '\n'] }
 constraints:

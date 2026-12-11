@@ -6,14 +6,14 @@
 #include <stdio.h>
 
 int main(void) {
-    int sheetCount = 47;
-    int perBundle = 6;
-    int bundles = sheetCount / perBundle;
-    int loose = sheetCount % perBundle;
-    printf("%d묶음, 낱장 %d장\n", bundles, loose);
+    int parcelCount = 47;
+    int perCrate = 6;
+    int crates = parcelCount / perCrate;
+    int loose = parcelCount % perCrate;
+    printf("%d상자, 낱개 %d개\n", crates, loose);
     printf("%d %d\n", -17 / 5, -17 % 5);
     // 한쪽을 double로 바꾸면 실수로 나눕니다
-    printf("%f\n", (double)sheetCount / perBundle);
+    printf("%f\n", (double)parcelCount / perCrate);
     printf("%d %d\n", 2 + 3 * 4, (2 + 3) * 4);
     return 0;
 }
@@ -23,7 +23,7 @@ int main(void) {
 
 ## 산술 연산자
 
-`+`(더하기), `-`(빼기), `*`(곱하기), `/`(나누기), `%`(나머지)를 산술 연산자라고 합니다. 연산자가 계산에 쓰는 값은 피연산자라고 합니다. `sheetCount / perBundle`에서는 `sheetCount`와 `perBundle`이 피연산자입니다. 계산 결과는 변수에 대입할 수도 있고 `printf`에 바로 넘길 수도 있습니다.
+`+`(더하기), `-`(빼기), `*`(곱하기), `/`(나누기), `%`(나머지)를 산술 연산자라고 합니다. 연산자가 계산에 쓰는 값은 피연산자라고 합니다. `parcelCount / perCrate`에서 피연산자는 `parcelCount`의 값과 `perCrate`의 값입니다. 계산 결과는 변수에 대입할 수도 있고 `printf`에 바로 넘길 수도 있습니다.
 
 `%`는 정수끼리만 쓸 수 있으며, 피연산자에 실수가 있으면 컴파일 오류가 납니다. 정수를 0으로 나누거나 0으로 나눈 나머지를 구하면 미정의 동작입니다.
 
@@ -43,7 +43,7 @@ int main(void) {
 
 피연산자 하나가 `double`이고 다른 하나가 정수이면, 정수 쪽을 `double`로 바꾼 뒤 계산하고 결과도 `double`이 됩니다. 그래서 `7 / 2`는 3이지만 `7.0 / 2`는 3.5입니다.
 
-`int` 변수 둘을 실수로 나누려면 1장에서 본 캐스트를 씁니다. 캐스트는 바로 뒤의 값 하나에만 붙습니다. 그래서 `(double)sheetCount / perBundle`은 `sheetCount`를 `double`로 바꾼 다음 나눕니다. 반면 `(double)(sheetCount / perBundle)`은 괄호 안의 정수 나눗셈으로 7을 먼저 만들고 그것을 바꾸므로 7.000000이 됩니다. 결과가 `double`이면 `%d`가 아니라 `%f`로 찍습니다.
+`int` 변수 둘을 실수로 나누려면 1장에서 본 캐스트를 씁니다. 캐스트는 바로 뒤의 값 하나에만 붙습니다. 그래서 `(double)parcelCount / perCrate` 식은 `parcelCount`의 값을 `double`로 바꾼 다음 나눕니다. 반면 `(double)(parcelCount / perCrate)` 식은 괄호 안의 정수 나눗셈으로 7이라는 값을 먼저 만들고 그것을 바꾸므로 결과는 7.000000입니다. 결과가 `double`이면 `%d`가 아니라 `%f`로 찍습니다.
 
 ## 우선순위와 결합 방향
 

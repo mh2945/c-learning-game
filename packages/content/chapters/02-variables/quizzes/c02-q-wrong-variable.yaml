@@ -2,7 +2,7 @@ id: c02-q-wrong-variable
 type: find-bug
 concepts: [c02.declare, c02.int]
 prompt: |
-  다음 프로그램은 잉크 세 통의 양을 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 단약 세 종류의 수량을 아래와 같이 출력해야 하는데, 다른 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   ```text
   {{output}}
@@ -17,39 +17,39 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int redInk = 0;
-      int blueInk = 0;
-      int blackInk = 0;
+      int redPill = 0;
+      int bluePill = 0;
+      int blackPill = 0;
       {{v1}} = {{a}};
       {{v2}} = {{b}};
       {{v3}} = {{c}};
-      printf("빨강 %d\n", redInk);
-      printf("파랑 %d\n", blueInk);
-      printf("검정 %d\n", blackInk);
+      printf("빨강 %d\n", redPill);
+      printf("파랑 %d\n", bluePill);
+      printf("검정 %d\n", blackPill);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int redInk = 0;
-      int blueInk = 0;
-      int blackInk = 0;
-      redInk = {{a}};
-      blueInk = {{b}};
-      blackInk = {{c}};
-      printf("빨강 %d\n", redInk);
-      printf("파랑 %d\n", blueInk);
-      printf("검정 %d\n", blackInk);
+      int redPill = 0;
+      int bluePill = 0;
+      int blackPill = 0;
+      redPill = {{a}};
+      bluePill = {{b}};
+      blackPill = {{c}};
+      printf("빨강 %d\n", redPill);
+      printf("파랑 %d\n", bluePill);
+      printf("검정 %d\n", blackPill);
       return 0;
   }
 params:
-  v1: { pick: [redInk, blueInk, blackInk] }
+  v1: { pick: [redPill, bluePill, blackPill] }
   a: { int: [10, 39] }
-  v2: { pick: [redInk, blueInk, blackInk] }
+  v2: { pick: [redPill, bluePill, blackPill] }
   b: { int: [40, 69] }
-  v3: { pick: [redInk, blueInk, blackInk] }
+  v3: { pick: [redPill, bluePill, blackPill] }
   c: { int: [70, 99] }
 constraints:
-  - (v1 != 'redInk') + (v2 != 'blueInk') + (v3 != 'blackInk') == 1
+  - (v1 != 'redPill') + (v2 != 'bluePill') + (v3 != 'blackPill') == 1
 variants: 8

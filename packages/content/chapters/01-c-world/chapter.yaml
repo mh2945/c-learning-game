@@ -63,6 +63,6 @@ nodes:
     missionId: c01-m-radix
   - id: c01-boss-node
     kind: boss
-    title: 먹물 도깨비
+    title: 무성객
     requires: [c01-mission-intro, c01-mission-radix]
     bossId: c01-boss

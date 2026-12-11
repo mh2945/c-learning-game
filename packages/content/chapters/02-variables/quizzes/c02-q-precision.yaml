@@ -13,9 +13,9 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      double inkCost = {{ip}}.{{fp}};
-      printf("%f\n", inkCost);
-      printf("%.{{n}}f\n", inkCost);
+      double herbCost = {{ip}}.{{fp}};
+      printf("%f\n", herbCost);
+      printf("%.{{n}}f\n", herbCost);
       return 0;
   }
 params:

@@ -8,15 +8,15 @@ prompt: |
   {{output}}
   ```
 explain: |
-  세 보기는 변수와 연산자가 모두 같고 괄호 위치만 다릅니다. 괄호가 없으면 `*`가 `+`, `-`보다 먼저 묶이므로 `pages + spare * copies - torn`은 `(pages + (spare * copies)) - torn`입니다. 괄호를 치면 그 안이 먼저 묶여 곱셈에 들어가는 값이 바뀝니다. `pages`는 {{a}}, `spare`는 {{b}}, `copies`는 {{c}}, `torn`은 {{d}}이므로 보기마다 직접 계산해 볼 수 있습니다. 목표 출력은 {{output}}이고, 이 값을 내는 것은 `{{good}}`입니다.
+  세 보기는 변수와 연산자가 모두 같고 괄호 위치만 다릅니다. 괄호가 없으면 `*`가 `+`, `-`보다 먼저 묶이므로 `herbs + bonus * packs - spoiled` 식은 `(herbs + (bonus * packs)) - spoiled`로 묶입니다. 괄호를 치면 그 안이 먼저 묶여 곱셈에 들어가는 값이 바뀝니다. `herbs`의 값은 {{a}}, `bonus`의 값은 {{b}}, `packs`의 값은 {{c}}, `spoiled`의 값은 {{d}}이므로 보기마다 직접 계산해 볼 수 있습니다. 목표 출력은 {{output}}이고, 이 값을 내는 것은 `{{good}}`입니다.
 template: |
   #include <stdio.h>
 
   int main(void) {
-      int pages = {{a}};
-      int spare = {{b}};
-      int copies = {{c}};
-      int torn = {{d}};
+      int herbs = {{a}};
+      int bonus = {{b}};
+      int packs = {{c}};
+      int spoiled = {{d}};
       printf("%d\n", ____);
       return 0;
   }
@@ -27,19 +27,19 @@ params:
   d: { int: [2, 4] }
   good:
     pick:
-      - (pages + spare) * copies - torn
-      - pages + spare * (copies - torn)
-      - pages + spare * copies - torn
+      - (herbs + bonus) * packs - spoiled
+      - herbs + bonus * (packs - spoiled)
+      - herbs + bonus * packs - spoiled
   bad1:
     pick:
-      - (pages + spare) * copies - torn
-      - pages + spare * (copies - torn)
-      - pages + spare * copies - torn
+      - (herbs + bonus) * packs - spoiled
+      - herbs + bonus * (packs - spoiled)
+      - herbs + bonus * packs - spoiled
   bad2:
     pick:
-      - (pages + spare) * copies - torn
-      - pages + spare * (copies - torn)
-      - pages + spare * copies - torn
+      - (herbs + bonus) * packs - spoiled
+      - herbs + bonus * (packs - spoiled)
+      - herbs + bonus * packs - spoiled
 constraints:
   - good != bad1
   - good != bad2

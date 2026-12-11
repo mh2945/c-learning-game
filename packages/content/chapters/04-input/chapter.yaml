@@ -32,7 +32,7 @@ nodes:
     setSize: 5
   - id: c04-mission-order-total
     kind: mission
-    title: 주문 합계
+    title: 약재 주문 합계
     requires: [c04-quiz-scanf]
     missionId: c04-m-order-total
   - id: c04-lesson-buffer
@@ -56,11 +56,11 @@ nodes:
     setSize: 5
   - id: c04-mission-grade-card
     kind: mission
-    title: 등급 카드
+    title: 제자 등급패
     requires: [c04-quiz-buffer]
     missionId: c04-m-grade-card
   - id: c04-boss-node
     kind: boss
-    title: 개행 유령
+    title: 잔류객
     requires: [c04-mission-order-total, c04-mission-grade-card]
     bossId: c04-boss

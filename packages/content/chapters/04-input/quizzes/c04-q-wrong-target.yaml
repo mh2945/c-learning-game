@@ -2,7 +2,7 @@ id: c04-q-wrong-target
 type: find-bug
 concepts: [c04.address, c04.scanf]
 prompt: |
-  다음 프로그램은 두 줄로 들어온 수를 검정 잉크와 빨강 잉크의 병 수로 읽어 아래와 같이 출력해야 합니다. 그런데 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+  다음 프로그램은 두 줄로 들어온 수를 검정 환약과 빨강 환약의 알 수로 읽어 아래와 같이 출력해야 합니다. 그런데 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
 
   입력:
 
@@ -16,7 +16,7 @@ prompt: |
   {{output}}
   ```
 explain: |
-  `scanf`는 넘겨받은 주소에 읽은 값을 써 넣습니다. 첫째 `scanf`는 첫째 줄의 수를 `&blackInk`에 넣는데, 둘째 `scanf`도 둘째 줄의 수를 `&blackInk`에 읽습니다. 그래서 둘째 줄의 수가 `blackInk`의 값을 덮어쓰고, `redInk`는 아무 값도 받지 못해 초깃값 0으로 남습니다. 버그 코드는 `검정 {{b}}병, 빨강 0병`을 찍습니다. 둘째 `scanf`의 주소를 `&redInk`로 고치면 다음과 같이 출력됩니다.
+  `scanf`는 넘겨받은 주소에 읽은 값을 써 넣습니다. 첫째 `scanf`는 첫째 줄의 수를 `&blackPill`에 넣는데, 둘째 `scanf`도 둘째 줄의 수를 `&blackPill`에 읽습니다. 그래서 둘째 줄의 수가 `blackPill`의 값을 덮어쓰고, `redPill` 변수는 아무 값도 받지 못해 초깃값 0 그대로 남습니다. 버그 코드는 `검정 {{b}}알, 빨강 0알`을 찍습니다. 둘째 `scanf`의 주소를 `&redPill`이라는 식으로 고치면 다음과 같이 출력됩니다.
 
   ```text
   {{output}}
@@ -25,22 +25,22 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int blackInk = 0;
-      int redInk = 0;
-      scanf("%d", &blackInk);
-      scanf("%d", &blackInk);
-      printf("검정 %d병, 빨강 %d병\n", blackInk, redInk);
+      int blackPill = 0;
+      int redPill = 0;
+      scanf("%d", &blackPill);
+      scanf("%d", &blackPill);
+      printf("검정 %d알, 빨강 %d알\n", blackPill, redPill);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int blackInk = 0;
-      int redInk = 0;
-      scanf("%d", &blackInk);
-      scanf("%d", &redInk);
-      printf("검정 %d병, 빨강 %d병\n", blackInk, redInk);
+      int blackPill = 0;
+      int redPill = 0;
+      scanf("%d", &blackPill);
+      scanf("%d", &redPill);
+      printf("검정 %d알, 빨강 %d알\n", blackPill, redPill);
       return 0;
   }
 stdin: "{{a}}\n{{b}}\n"

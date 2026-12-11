@@ -8,10 +8,10 @@ variants:
       #include <stdio.h>
 
       int main(void) {
-          int inkLevel = 85;
-          if (inkLevel >= 30) {
+          int qiLevel = 85;
+          if (qiLevel >= 30) {
               printf("보통\n");
-          } else if (inkLevel >= 70) {
+          } else if (qiLevel >= 70) {
               printf("넉넉함\n");
           } else {
               printf("부족\n");
@@ -19,7 +19,7 @@ variants:
           return 0;
       }
     explain: |
-      `if`의 조건이 0이 아니면(참이면) 그 아래 문장을 실행하고 `else` 쪽은 실행하지 않습니다. `else if`는 앞 `if`의 `else` 쪽에 놓인 또 하나의 `if`이므로, 사슬은 위에서부터 검사해 처음으로 참인 갈래 하나만 실행합니다. `inkLevel`은 85라서 첫 조건 `inkLevel >= 30`이 이미 참이므로 `보통`이 찍히고 사슬이 끝납니다. `inkLevel >= 70`도 참이지만 검사조차 하지 않습니다. 85를 `넉넉함`으로 나누려면 큰 기준인 `inkLevel >= 70`을 먼저 적어야 합니다.
+      `if`의 조건이 0이 아니면(참이면) 그 아래 문장을 실행하고 `else` 쪽은 실행하지 않습니다. `else if`는 앞 `if`의 `else` 쪽에 놓인 또 하나의 `if`이므로, 사슬은 위에서부터 검사해 처음으로 참인 갈래 하나만 실행합니다. 변수 `qiLevel`의 값은 85입니다. 첫 조건 `qiLevel >= 30`의 결과가 이미 참이므로 `보통`이 찍히고 사슬이 끝납니다. 둘째 조건 `qiLevel >= 70`도 참이지만 검사조차 하지 않습니다. 이 값을 `넉넉함`으로 나누려면 큰 기준인 `qiLevel >= 70`을 먼저 적어야 합니다.
     options:
       - '`보통`만 찍힙니다'
       - '`넉넉함`만 찍힙니다'
@@ -40,17 +40,17 @@ variants:
       #include <stdio.h>
 
       int main(void) {
-          int copies = 20;
-          if (copies > 100) {
+          int packs = 20;
+          if (packs > 100) {
               printf("대량 주문\n");
-          } else if (copies > 50) {
+          } else if (packs > 50) {
               printf("중간 주문\n");
           }
           printf("접수 끝\n");
           return 0;
       }
     explain: |
-      `copies`는 20이라서 `copies > 100`도 `copies > 50`도 거짓입니다. 첫 `if`의 조건이 거짓이면 `else` 쪽의 `if`를 검사하고, 그 조건도 거짓이면 그 `if`에 딸린 문장도 건너뜁니다. 이 사슬에는 마지막 `else`가 없으므로 어느 갈래도 실행되지 않고, 사슬 뒤의 `printf`만 실행되어 `접수 끝`이 찍힙니다. 마지막 `else`가 없어도 컴파일 오류가 아니며, 참인 갈래가 없을 때 마지막 갈래가 대신 실행되는 일도 없습니다.
+      변수 `packs`의 값이 20이라서 `packs > 100`도 `packs > 50`도 거짓입니다. 첫 `if`의 조건이 거짓이면 `else` 쪽의 `if`를 검사하고, 그 조건도 거짓이면 그 `if`에 딸린 문장도 건너뜁니다. 이 사슬에는 마지막 `else`가 없으므로 어느 갈래도 실행되지 않고, 사슬 뒤의 `printf`만 실행되어 `접수 끝`이 찍힙니다. 마지막 `else`가 없어도 컴파일 오류가 아니며, 참인 갈래가 없을 때 마지막 갈래가 대신 실행되는 일도 없습니다.
     options:
       - '`접수 끝`만 찍힙니다'
       - '`중간 주문`과 `접수 끝`이 차례로 찍힙니다'

@@ -1,5 +1,5 @@
 id: c06-boss
-name: 끝없는 윤전기
+name: 윤회마군(輪廻魔君)
 hp: 130
 attack: 25
 templateIds:
@@ -21,5 +21,7 @@ templateIds:
   - c06-q-inner-start-bug
 finisherMissionId: c06-m-boss-press
 reward:
-  title: 윤전기의 주인
+  title: 윤회를 끊은 자
+  titleAliases:
+    - 윤전기의 주인
   cosmetic: null

@@ -1,8 +1,8 @@
 id: c04-m-grade-card
 concepts: [c04.buffer, c04.format, c04.scanf]
-title: 등급 카드
+title: 제자 등급패
 prompt: |
-  공방은 견습생마다 등급 카드를 만들어 둡니다. 견습생 번호, 등급 글자, 점수를 세 줄로 입력받아 카드 세 줄을 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+  무관은 제자마다 등급패를 만들어 둡니다. 제자 번호, 등급 글자, 점수를 세 줄로 입력받아 등급패 세 줄을 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
 
   ```text
   17
@@ -13,13 +13,13 @@ prompt: |
   다음 세 줄을 출력합니다.
 
   ```text
-  견습생 17번
+  제자 17번
   등급: A
   점수: 88.5
   ```
 
   - 입력은 번호(정수), 등급(글자 하나), 점수(실수) 순서입니다. 채점할 때는 줄 사이에 빈 줄이 있거나 값 앞에 공백이 있는 입력도 넣어 봅니다.
-  - 시작 코드는 번호를 이미 읽고, 카드 세 줄을 찍는 `printf`도 갖고 있습니다. 그 사이에 등급을 `grade`에, 점수를 `score`에 읽으십시오.
+  - 시작 코드는 번호를 이미 읽고, 등급패 세 줄을 찍는 `printf`도 갖고 있습니다. 그 사이에 등급을 `grade`에, 점수를 `score`에 읽으십시오.
   - 점수는 `%.1f`로 소수 첫째 자리까지 찍습니다.
   - 입력 안내 문구를 출력하지 않습니다.
 starter: |
@@ -32,7 +32,7 @@ starter: |
       scanf("%d", &number);
       // 여기에 코드를 작성하십시오
 
-      printf("견습생 %d번\n", number);
+      printf("제자 %d번\n", number);
       printf("등급: %c\n", grade);
       printf("점수: %.1f\n", score);
       return 0;
@@ -47,7 +47,7 @@ solution: |
       scanf("%d", &number);
       scanf(" %c", &grade);
       scanf("%lf", &score);
-      printf("견습생 %d번\n", number);
+      printf("제자 %d번\n", number);
       printf("등급: %c\n", grade);
       printf("점수: %.1f\n", score);
       return 0;
@@ -58,11 +58,11 @@ hints:
   - '서식 문자열에서 `%c` 바로 앞에 공백을 한 칸 두면 남은 개행, 빈 줄, 공백을 모두 건너뛴 다음 글자를 읽습니다. 점수를 읽는 `%lf`는 앞의 공백 문자를 스스로 건너뛰므로 따로 손볼 것이 없습니다.'
 tests:
   - stdin: "17\nA\n88.5\n"
-    expected: "견습생 17번\n등급: A\n점수: 88.5\n"
+    expected: "제자 17번\n등급: A\n점수: 88.5\n"
     visible: true
   - stdin: "3\n\n  B\n72.3\n"
-    expected: "견습생 3번\n등급: B\n점수: 72.3\n"
+    expected: "제자 3번\n등급: B\n점수: 72.3\n"
   - stdin: "120\nC\n  64\n"
-    expected: "견습생 120번\n등급: C\n점수: 64.0\n"
+    expected: "제자 120번\n등급: C\n점수: 64.0\n"
   - stdin: "  8\n\n\nS\n\n99.9\n"
-    expected: "견습생 8번\n등급: S\n점수: 99.9\n"
+    expected: "제자 8번\n등급: S\n점수: 99.9\n"
