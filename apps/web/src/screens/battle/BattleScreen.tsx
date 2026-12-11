@@ -207,7 +207,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       for (const h of s.casting) h.stop();
       s.casting = [];
     }
-    const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor });
+    const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor, faction });
     const play = (c: Cue): void => {
       const handle = stage.play(c.fx, c.opts);
       if (c.role === 'casting') s.casting.push(handle);
@@ -237,7 +237,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   }, [lastEvents, stage, bossActor, later]);
 
   // The actions wait while the effects play; the result comes after them.
-  const lockMs = useMemo(() => cuesFor(lastEvents, { reducedMotion, bossActor }).lockMs, [lastEvents, reducedMotion, bossActor]);
+  const lockMs = useMemo(() => cuesFor(lastEvents, { reducedMotion, bossActor, faction }).lockMs, [lastEvents, reducedMotion, bossActor, faction]);
   const [lockOver, setLockOver] = useState<readonly BattleEvent[]>(NO_EVENTS);
   const locked = lockMs > 0 && lockOver !== lastEvents;
   useEffect(() => {

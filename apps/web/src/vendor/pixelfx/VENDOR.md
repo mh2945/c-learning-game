@@ -16,6 +16,7 @@
 | `fx/ui/damage-number.js`, `fx/ui/crit-number.js` | `src/fx/ui/` 같은 이름 (Task 11 보스전) |
 | `fx/impacts/hit-spark.js`, `crit-hit.js`, `shield-block.js`, `impact-frame.js`, `_lib.js` | `src/fx/impacts/` 같은 이름 (Task 11) |
 | `fx/melee/claw-swipe.js`, `_lib.js` | `src/fx/melee/` 같은 이름 (Task 11) |
+| `fx/melee/sword-slash.js` | `src/fx/melee/` 같은 이름 (Task 21. 무당의 기본 공격) |
 | `fx/arcane/spell-charge.js`, `rune-circle.js`, `_lib.js` | `src/fx/arcane/` 같은 이름 (Task 11) |
 | `fx/moves/holy-smite.js` | `src/fx/moves/holy-smite.js` (Task 11. `../holy/smite.js`를 import한다) |
 | `fx/holy/smite.js`, `_lib.js` | `src/fx/holy/` 같은 이름 (Task 11) |

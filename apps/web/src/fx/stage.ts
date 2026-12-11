@@ -18,6 +18,8 @@ export interface PlayOptions {
   flip?: boolean;
   seed?: number;
   palette?: readonly string[];
+  /** The spark colours of effects that take their own (melee/sword-slash). */
+  sparks?: readonly string[];
   light?: number;
   text?: string;
   label?: string;
@@ -88,7 +90,7 @@ const SKIPPED: FxHandle = {
 function fxOptions(opts: PlayOptions): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(opts)) {
-    if (value !== undefined) out[key] = key === 'palette' ? [...(value as readonly string[])] : value;
+    if (value !== undefined) out[key] = key === 'palette' || key === 'sparks' ? [...(value as readonly string[])] : value;
   }
   return out;
 }
