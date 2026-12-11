@@ -1,11 +1,13 @@
 import {
   allNodes,
   newSave,
+  normalizeTitles,
   parseSave,
   serializeSave,
   type ActionResult,
   type Clock,
   type ContentBundle,
+  type FactionId,
   type GameContext,
   type MapNode,
   type NodeId,
@@ -43,7 +45,7 @@ export interface GameStore {
   /** What core actions need: the bundle and the clock's current time. */
   context(): GameContext;
   /** Starts over with `newSave` (a bad name throws its RangeError and changes nothing). */
-  newGame(name: string): void;
+  newGame(name: string, faction: FactionId | null): void;
   replaceSave(save: SaveData): void;
   apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
   update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
@@ -90,7 +92,7 @@ export function createGameStore(deps: {
   const unreadableBackupKey = unreadable === null ? null : backupKeyAt(clock.now());
 
   let state: GameState = {
-    save: parsed !== null && parsed.ok ? parsed.save : null,
+    save: parsed !== null && parsed.ok ? normalizeTitles(parsed.save, bundle) : null,
     screen: { name: 'title' },
     storedSaveError: parsed !== null && !parsed.ok ? parsed.error : null,
     unreadableBackupKey,
@@ -167,12 +169,18 @@ export function createGameStore(deps: {
   const replace = (save: SaveData): void => {
     if (canWrite()) backupUnreadable();
     heldLevel = null;
-    change(save, { storedSaveError: null, levelUp: null });
+    change(normalizeTitles(save, bundle), { storedSaveError: null, levelUp: null });
   };
 
   const flush = (): void => {
     if (timer !== null) write();
   };
+
+  // Titles renamed while loading: write the new names back instead of waiting for the next change.
+  if (parsed !== null && parsed.ok && state.save !== parsed.save && canWrite()) {
+    set({ saveStatus: 'pending' });
+    timer = setTimeout(write, debounceMs);
+  }
 
   const onPageHide = (): void => flush();
   const onVisibilityChange = (): void => {
@@ -194,8 +202,8 @@ export function createGameStore(deps: {
       };
     },
     context,
-    newGame(name) {
-      replace(newSave(name, clock));
+    newGame(name, faction) {
+      replace(newSave(name, faction, clock));
     },
     replaceSave(save) {
       replace(save);

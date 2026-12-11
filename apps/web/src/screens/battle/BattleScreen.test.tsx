@@ -27,7 +27,7 @@ const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니�
 
 /** A save that has finished everything before the chapter boss, with reduced motion on. */
 function readySave(opts: { totalXp?: number; completed?: string[]; motion?: boolean } = {}): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return {
     ...save,
     player: { ...save.player, totalXp: opts.totalXp ?? 0 },
@@ -572,7 +572,7 @@ describe('BattleScreen', () => {
     if (boss === undefined) throw new Error('fixture boss missing');
     const chapter = bundle.chapters[0];
     if (chapter === undefined) throw new Error('fixture chapter missing');
-    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '좀 잡는 식자공', cosmetic: null } } };
+    bundle.bosses = { 'c05-boss': { ...boss, id: 'c05-boss', reward: { title: '좀 잡는 식자공', cosmetic: null, titleAliases: [] } } };
     chapter.nodes = chapter.nodes.map((n) => (n.kind === 'boss' ? { ...n, bossId: 'c05-boss' } : n));
 
     const runner = new FakeRunner();

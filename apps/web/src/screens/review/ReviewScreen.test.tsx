@@ -37,7 +37,7 @@ const SHIELD = '보호권을 받았습니다.';
  */
 function passedQuiz(opts: { totalXp?: number; streak?: StreakState } = {}): SaveData {
   const clock = fixedClock(TEST_NOW);
-  const save = newSave(TEST_PLAYER, clock);
+  const save = newSave(TEST_PLAYER, null, clock);
   const answers = QUIZ_TEMPLATES.map((templateId) => ({
     item: { templateId, variantIndex: 0, optionOrder: null },
     correct: true,
@@ -220,7 +220,7 @@ describe('ReviewScreen', () => {
   });
 
   it('shows box 1 for a template that has no card yet', () => {
-    const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+    const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
     renderReview({ save: { ...save, progress: { ...save.progress, completedNodes: ['c01-lesson-a', 'c01-quiz-a'] } } });
     expect(within(question()).getByText('상자 1')).toBeInTheDocument();
   });

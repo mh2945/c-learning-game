@@ -11,7 +11,7 @@ const STALE_TEXT = '다른 탭에서 진행도가 바뀌었습니다. 이 탭을
 const SAVE_FAILED_TEXT = '진행도를 저장하지 못했습니다. 세이브를 내보내 백업하십시오.';
 
 function saveWithMotion(value: SaveData['settings']['reducedMotion']): SaveData {
-  return setReducedMotion(newSave('견습생', fixedClock(TEST_NOW)), value);
+  return setReducedMotion(newSave('견습생', null, fixedClock(TEST_NOW)), value);
 }
 
 /** Replaces matchMedia with one whose reduced-motion answer the test can flip. */

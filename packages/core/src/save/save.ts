@@ -1,3 +1,4 @@
+import type { FactionId } from '../schema/ids.ts';
 import type { Clock } from '../ports.ts';
 import { INITIAL_STREAK } from '../review/streak.ts';
 import {
@@ -14,14 +15,32 @@ export { MAX_SAVE_CHARS, SAVE_SCHEMA_VERSION, BACKUP_REMINDER_DAYS };
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** Key v converts a version-v save into version v+1. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // v1 -> v2: faction choice and prologue progress. A malformed player/progress is left for the schema to reject.
+  1: (data) => {
+    const { player, progress } = data;
+    if (!isRecord(player) || !isRecord(progress)) return data;
+    return {
+      ...data,
+      schemaVersion: 2,
+      player: { name: player['name'], faction: null, ...omit(player, 'name') },
+      progress: { ...progress, seenPrologues: [] },
+    };
+  },
+};
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const omit = (o: Record<string, unknown>, key: string): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
 export type ParseResult =
   | { ok: true; save: SaveData; migratedFrom: number | null }
   | { ok: false; error: string };
 
 /** Creates a fresh save. Throws `RangeError` (Korean message) if `name` is not a valid player name. */
-export function newSave(name: string, clock: Clock): SaveData {
+export function newSave(name: string, faction: FactionId | null, clock: Clock): SaveData {
   const parsedName = playerNameSchema.safeParse(name);
   if (!parsedName.success) {
     throw new RangeError(parsedName.error.issues[0]?.message ?? '이름이 올바르지 않습니다');
@@ -29,13 +48,21 @@ export function newSave(name: string, clock: Clock): SaveData {
   const nowIso = clock.now().toISOString();
   return {
     schemaVersion: SAVE_SCHEMA_VERSION,
-    player: { name: parsedName.data, totalXp: 0, equippedTitle: null, titles: [], cosmetics: [] },
+    player: {
+      name: parsedName.data,
+      faction,
+      totalXp: 0,
+      equippedTitle: null,
+      titles: [],
+      cosmetics: [],
+    },
     progress: {
       completedNodes: [],
       mastery: {},
       quizHistory: { seen: {}, last: {} },
       missionHints: {},
       cleanMissions: [],
+      seenPrologues: [],
     },
     review: { cards: {}, streak: { ...INITIAL_STREAK }, quest: null },
     settings: { reducedMotion: 'system', lastExportAt: null },

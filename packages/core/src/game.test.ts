@@ -19,7 +19,7 @@ const bundle = makeBundle();
 const now = new Date(2026, 11, 6, 10, 0, 0);
 const ctx = { bundle, now };
 const later = { bundle, now: new Date(2026, 11, 6, 11, 0, 0) };
-const fresh = () => newSave('a', fixedClock(now.toISOString()));
+const fresh = () => newSave('a', null, fixedClock(now.toISOString()));
 const item = (templateId: string, variantIndex = 0): QuizItem => ({ templateId, variantIndex, optionOrder: null });
 const items = (ids: string[], correct: boolean[]): { item: QuizItem; correct: boolean }[] =>
   ids.map((t, i) => ({ item: item(t), correct: correct[i]! }));

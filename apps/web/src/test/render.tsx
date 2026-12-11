@@ -40,7 +40,7 @@ export interface RenderAppResult {
  */
 export function renderApp(ui: ReactElement, opts: RenderAppOptions = {}): RenderAppResult {
   const clock = opts.clock ?? fixedClock(opts.now ?? TEST_NOW);
-  const save = opts.save === undefined ? newSave(TEST_PLAYER, clock) : opts.save;
+  const save = opts.save === undefined ? newSave(TEST_PLAYER, null, clock) : opts.save;
   const saves = new MemorySaves(opts.raw ?? (save === null ? null : serializeSave(save)));
   const runner = opts.runner ?? new FakeRunner();
   const store = createGameStore({ bundle: opts.bundle ?? makeTestBundle(), clock, saves });

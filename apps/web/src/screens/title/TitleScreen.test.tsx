@@ -19,7 +19,7 @@ const NEVER_EXPORTED = '아직 내보낸 적이 없습니다. 세이브를 내�
 const menuNotice = (): HTMLElement => within(screen.getByRole('navigation')).getByRole('status');
 
 function saveFrom(daysOld: number, name = TEST_PLAYER): SaveData {
-  return newSave(name, fixedClock(daysAgo(daysOld).toISOString()));
+  return newSave(name, null, fixedClock(daysAgo(daysOld).toISOString()));
 }
 
 function jsonFile(text: string, name = 'save.json'): File {

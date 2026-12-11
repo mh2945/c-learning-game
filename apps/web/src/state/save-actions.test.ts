@@ -12,7 +12,7 @@ function deepFreeze<T>(value: T): T {
 
 // Frozen, so any write to the input throws (modules run in strict mode).
 function frozenSave(titles: string[] = []): SaveData {
-  const save = newSave('견습생', fixedClock('2026-12-01T09:00:00.000Z'));
+  const save = newSave('견습생', null, fixedClock('2026-12-01T09:00:00.000Z'));
   return deepFreeze({ ...save, player: { ...save.player, titles } });
 }
 

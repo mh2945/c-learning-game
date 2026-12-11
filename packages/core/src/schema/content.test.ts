@@ -6,6 +6,7 @@ import {
   quizTemplateSchema,
   missionSchema,
   findMissingRefs,
+  prologueSchema,
 } from './content.ts';
 import { RUN_LIMITS } from './run.ts';
 import { chapterIdSchema, conceptIdSchema } from './ids.ts';
@@ -123,5 +124,23 @@ describe('content schema', () => {
     expect(errs).toContain('c01-quiz-1 -> c01-q-ghost');
     expect(errs).toContain('c01-mission-1 -> c01-m-hello');
     expect(errs).toContain('c01-boss -> c01-m-hello');
+  });
+});
+
+describe('prologue schema', () => {
+  const prologue = {
+    title: '서막',
+    scenes: [{ for: 'shared', text: 'x' }],
+    history: [{ year: 1972, fact: 'C was created.', source: 'https://example.com/c' }],
+  };
+  it('rejects a history source that is not https', () => {
+    const bad = { ...prologue, history: [{ ...prologue.history[0]!, source: 'http://example.com/c' }] };
+    expect(prologueSchema.safeParse(bad).success).toBe(false);
+    expect(prologueSchema.safeParse(prologue).success).toBe(true);
+  });
+  it('accepts a chapter without a prologue', () => {
+    const ch = makeBundle().chapters[0]!;
+    expect(chapterSchema.safeParse(ch).success).toBe(true);
+    expect(chapterSchema.safeParse({ ...ch, prologue }).success).toBe(true);
   });
 });

@@ -33,7 +33,7 @@ function setup(opts: { raw?: string | null; available?: boolean; clock?: Clock }
 }
 
 function saveWith(completedNodes: string[] = []): SaveData {
-  const save = newSave('견습생', clock);
+  const save = newSave('견습생', null, clock);
   return { ...save, progress: { ...save.progress, completedNodes } };
 }
 
@@ -81,7 +81,7 @@ describe('createGameStore: start', () => {
     const { store, saves } = setup({ available: false });
     const write = vi.spyOn(saves, 'save');
     expect(store.getState().saveStatus).toBe('unavailable');
-    store.newGame('견습생');
+    store.newGame('견습생', null);
     vi.advanceTimersByTime(1000);
     store.flush();
     expect(write).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('createGameStore: start', () => {
 describe('createGameStore: new game and autosave', () => {
   it('creates a save and writes it 300ms later', () => {
     const { store, saves } = setup();
-    store.newGame('견습생');
+    store.newGame('견습생', null);
     const save = store.getState().save;
     expect(save?.player.name).toBe('견습생');
     expect(store.getState().saveStatus).toBe('pending');
@@ -115,7 +115,7 @@ describe('createGameStore: new game and autosave', () => {
   it('rejects a blank name with RangeError and changes nothing', () => {
     const { store, saves } = setup();
     const before = store.getState();
-    expect(() => store.newGame('   ')).toThrow(RangeError);
+    expect(() => store.newGame('   ', null)).toThrow(RangeError);
     vi.advanceTimersByTime(1000);
     expect(store.getState()).toBe(before);
     expect(saves.raw).toBeNull();
@@ -124,7 +124,7 @@ describe('createGameStore: new game and autosave', () => {
   it('stamps updatedAt on persist', () => {
     let now = T1;
     const movingClock: Clock = { now: () => new Date(now) };
-    const { store, saves } = setup({ raw: serializeSave(newSave('견습생', movingClock)), clock: movingClock });
+    const { store, saves } = setup({ raw: serializeSave(newSave('견습생', null, movingClock)), clock: movingClock });
     now = T2;
     store.update((s) => setReducedMotion(s, 'on'));
     vi.advanceTimersByTime(300);
@@ -217,14 +217,14 @@ describe('createGameStore: unreadable stored save', () => {
     const { store, saves } = setup({ raw: '{x' });
     expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
     expect(store.getState().unreadableBackupKey).toBe(BACKUP_KEY);
-    store.newGame('a');
+    store.newGame('a', null);
     expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
     expect(saves.raw).toBe('{x');
     expect(store.getState().storedSaveError).toBeNull();
     vi.advanceTimersByTime(300);
     expect(stored(saves)).toMatchObject({ player: { name: 'a' } });
 
-    store.newGame('b');
+    store.newGame('b', null);
     vi.advanceTimersByTime(300);
     expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
   });
@@ -242,9 +242,9 @@ describe('createGameStore: unreadable stored save', () => {
 
   it('keeps each unreadable save under its own key, so a later one never replaces an earlier backup', () => {
     const first = setup({ raw: '{x' });
-    first.store.newGame('a');
+    first.store.newGame('a', null);
     const second = setup({ raw: '{y', clock: fixedClock(T2) });
-    second.store.newGame('b');
+    second.store.newGame('b', null);
     expect([...first.saves.backups, ...second.saves.backups]).toEqual([
       { key: BACKUP_KEY, raw: '{x' },
       { key: `clg:save:unreadable:${T2}`, raw: '{y' },
@@ -255,7 +255,7 @@ describe('createGameStore: unreadable stored save', () => {
 
   it('backs up nothing when the new name is rejected', () => {
     const { store, saves } = setup({ raw: '{x' });
-    expect(() => store.newGame('   ')).toThrow(RangeError);
+    expect(() => store.newGame('   ', null)).toThrow(RangeError);
     expect(saves.backups).toEqual([]);
     expect(store.getState().storedSaveError).toBe('JSON 형식이 아닙니다');
   });
@@ -265,7 +265,7 @@ describe('createGameStore: unreadable stored save', () => {
     vi.spyOn(saves, 'backup').mockImplementation(() => {
       throw new DOMException('', 'QuotaExceededError');
     });
-    store.newGame('a');
+    store.newGame('a', null);
     vi.advanceTimersByTime(300);
     store.flush();
     expect(saves.raw).toBe('{x');
@@ -432,10 +432,49 @@ describe('createGameStore: dispose', () => {
   it('neither backs up nor writes for a new game after dispose', () => {
     const { store, saves } = setup({ raw: '{x' });
     store.dispose();
-    store.newGame('a');
+    store.newGame('a', null);
     vi.advanceTimersByTime(1000);
     store.flush();
     expect(saves.backups).toEqual([]);
     expect(saves.raw).toBe('{x');
+  });
+});
+
+describe('title aliases', () => {
+  function renamedBundle(): ReturnType<typeof makeTestBundle> {
+    const bundle = makeTestBundle();
+    const boss = Object.values(bundle.bosses)[0];
+    if (boss === undefined) throw new Error('fixture boss');
+    boss.reward = { title: '새 칭호', cosmetic: null, titleAliases: ['옛 칭호'] };
+    return bundle;
+  }
+
+  function oldTitleSave(): SaveData {
+    const save = newSave('견습생', null, clock);
+    return { ...save, player: { ...save.player, titles: ['옛 칭호'], equippedTitle: '옛 칭호' } };
+  }
+
+  it('normalizes titles of the stored save', () => {
+    const v2 = JSON.parse(serializeSave(oldTitleSave())) as {
+      schemaVersion: number;
+      player: Record<string, unknown>;
+      progress: Record<string, unknown>;
+    };
+    delete v2.player['faction'];
+    delete v2.progress['seenPrologues'];
+    const raw = JSON.stringify({ ...v2, schemaVersion: 1 });
+    const saves = new MemorySaves(raw);
+    const store = createGameStore({ bundle: renamedBundle(), clock, saves });
+    stores.push(store);
+    expect(store.getState().save?.player.titles).toEqual(['새 칭호']);
+    expect(store.getState().save?.player.equippedTitle).toBe('새 칭호');
+  });
+
+  it('normalizes titles of an imported save', () => {
+    const saves = new MemorySaves(null);
+    const store = createGameStore({ bundle: renamedBundle(), clock, saves });
+    stores.push(store);
+    store.replaceSave(oldTitleSave());
+    expect(store.getState().save?.player.titles).toEqual(['새 칭호']);
   });
 });

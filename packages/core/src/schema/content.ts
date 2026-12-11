@@ -3,6 +3,7 @@ import {
   bossIdSchema,
   chapterIdSchema,
   conceptIdSchema,
+  factionIdSchema,
   missionIdSchema,
   nodeIdSchema,
   templateIdSchema,
@@ -128,12 +129,34 @@ export const nodeSchema = z.discriminatedUnion('kind', [
 ]);
 export type MapNode = z.infer<typeof nodeSchema>;
 
+export const prologueSceneSchema = z.object({
+  for: z.union([z.literal('shared'), factionIdSchema]),
+  speaker: z.string().min(1).optional(),
+  text: z.string().min(1),
+});
+export type PrologueScene = z.infer<typeof prologueSceneSchema>;
+
+export const historyEntrySchema = z.object({
+  year: z.number().int(),
+  fact: z.string().min(1),
+  source: z.string().regex(/^https:\/\/\S+$/),
+});
+export type HistoryEntry = z.infer<typeof historyEntrySchema>;
+
+export const prologueSchema = z.object({
+  title: z.string().min(1),
+  scenes: z.array(prologueSceneSchema).min(1),
+  history: z.array(historyEntrySchema).min(1),
+});
+export type Prologue = z.infer<typeof prologueSchema>;
+
 export const chapterSchema = z.object({
   id: chapterIdSchema,
   order: z.number().int().nonnegative(),
   title: z.string(),
   concepts: z.array(z.object({ id: conceptIdSchema, name: z.string() })),
   nodes: z.array(nodeSchema),
+  prologue: prologueSchema.optional(),
 });
 export type Chapter = z.infer<typeof chapterSchema>;
 
@@ -144,7 +167,12 @@ export const bossSchema = z.object({
   attack: z.number().int().positive(),
   templateIds: z.array(templateIdSchema),
   finisherMissionId: missionIdSchema,
-  reward: z.object({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
+  reward: z.object({
+    title: z.string().nullable(),
+    cosmetic: z.string().nullable(),
+    /** Earlier names of the title; a save holding one gets the current name on load. */
+    titleAliases: z.array(z.string().min(1)).default([]),
+  }),
 });
 export type Boss = z.infer<typeof bossSchema>;
 

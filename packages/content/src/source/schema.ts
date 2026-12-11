@@ -144,7 +144,11 @@ export const bossSourceSchema = z.strictObject({
   attack: z.number().int().positive(),
   templateIds: z.array(templateIdSchema),
   finisherMissionId: missionIdSchema,
-  reward: z.strictObject({ title: z.string().nullable(), cosmetic: z.string().nullable() }),
+  reward: z.strictObject({
+    title: z.string().nullable(),
+    cosmetic: z.string().nullable(),
+    titleAliases: z.array(z.string().min(1)).default([]),
+  }),
 });
 export type BossSource = z.infer<typeof bossSourceSchema>;
 

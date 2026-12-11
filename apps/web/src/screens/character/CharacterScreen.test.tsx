@@ -17,7 +17,7 @@ interface SaveOptions {
 }
 
 function saveWith(opts: SaveOptions = {}): SaveData {
-  const base = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const base = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return {
     ...base,
     player: {

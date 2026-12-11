@@ -101,7 +101,7 @@ export function makeBundle(): ContentBundle {
         attack: 20,
         templateIds: ['c01-q-t1', 'c01-q-t2', 'c01-q-t3', 'c01-q-t4', 'c01-q-t5'],
         finisherMissionId: 'c01-m-hello',
-        reward: { title: '첫 출력의 용사', cosmetic: 'cape-red' },
+        reward: { title: '첫 출력의 용사', cosmetic: 'cape-red', titleAliases: [] },
       },
     },
   };

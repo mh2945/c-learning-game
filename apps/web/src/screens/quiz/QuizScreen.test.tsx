@@ -12,7 +12,7 @@ const RETRY = '다른 문제로 다시 풀기';
 const ALREADY_PASSED = '이미 통과한 퀴즈라 경험치는 없습니다.';
 
 function saveWith(completedNodes: string[], totalXp = 0): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return { ...save, player: { ...save.player, totalXp }, progress: { ...save.progress, completedNodes } };
 }
 

@@ -18,7 +18,7 @@ const RUNNING = '실행 중…';
 const FINISHED = '실행을 마쳤습니다.';
 
 function saveWith(completedNodes: string[]): SaveData {
-  const save = newSave(TEST_PLAYER, fixedClock(TEST_NOW));
+  const save = newSave(TEST_PLAYER, null, fixedClock(TEST_NOW));
   return { ...save, progress: { ...save.progress, completedNodes } };
 }
 

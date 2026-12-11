@@ -76,7 +76,7 @@ function validBundle(): ContentBundle {
         attack: 1,
         templateIds: ids(0, 4),
         finisherMissionId: 'c01-m-fin',
-        reward: { title: null, cosmetic: null },
+        reward: { title: null, cosmetic: null, titleAliases: [] },
       },
     },
   };
@@ -447,5 +447,33 @@ describe('checkStructure', () => {
     const e = errors(b, drafts);
     expect(has(e, '->')).toBe(true);
     expect(has(e, '§8.2')).toBe(false);
+  });
+});
+
+describe('title aliases', () => {
+  it("flags an alias that is another boss's current title", () => {
+    const b = twoChapterBundle();
+    b.bosses['c01-boss']!.reward = { title: '첫 칭호', cosmetic: null, titleAliases: [] };
+    b.bosses['c02-boss']!.reward = { title: '둘째 칭호', cosmetic: null, titleAliases: ['첫 칭호'] };
+    const found = errors(b).filter((i) => i.message.includes('첫 칭호'));
+    expect(found).toHaveLength(1);
+    expect(found[0]?.message).toContain('c01-boss');
+    expect(found[0]?.message).toContain('c02-boss');
+  });
+
+  it('flags an alias equal to its own current title', () => {
+    const b = validBundle();
+    b.bosses['c01-boss']!.reward = { title: '칭호', cosmetic: null, titleAliases: ['칭호'] };
+    expect(has(errors(b), '칭호')).toBe(true);
+  });
+
+  it('flags an alias used twice', () => {
+    const b = twoChapterBundle();
+    b.bosses['c01-boss']!.reward = { title: '첫 칭호', cosmetic: null, titleAliases: ['옛 칭호'] };
+    b.bosses['c02-boss']!.reward = { title: '둘째 칭호', cosmetic: null, titleAliases: ['옛 칭호', '옛 칭호'] };
+    const found = errors(b).filter((i) => i.message.includes('옛 칭호'));
+    expect(found.length).toBeGreaterThan(0);
+    expect(found[0]?.message).toContain('c01-boss');
+    expect(found[0]?.message).toContain('c02-boss');
   });
 });
