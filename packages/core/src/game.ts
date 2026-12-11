@@ -243,6 +243,9 @@ export function applyBossVictory(save: SaveData, ctx: GameContext, nodeId: NodeI
       ? [boss.reward.cosmetic]
       : [];
   const { player, levelsGained } = withXp(save, XP.boss);
+  // The first title a player ever wins is worn at once; later titles wait in the list.
+  const equippedTitle =
+    save.player.titles.length === 0 && titles.length > 0 ? titles[0]! : player.equippedTitle;
 
   return {
     save: creditStudyDay(
@@ -250,6 +253,7 @@ export function applyBossVictory(save: SaveData, ctx: GameContext, nodeId: NodeI
         ...save,
         player: {
           ...player,
+          equippedTitle,
           titles: [...player.titles, ...titles],
           cosmetics: [...player.cosmetics, ...cosmetics],
         },

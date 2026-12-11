@@ -63,6 +63,17 @@ describe('game actions', () => {
     expect(r.reward).toMatchObject({ xp: 100, titles: ['첫 출력의 용사'], cosmetics: ['cape-red'] });
     expect(applyBossVictory(r.save, ctx, 'c01-boss-node').reward.xp).toBe(0);
   });
+  it('wears the first title won', () => {
+    const r = applyBossVictory(fresh(), ctx, 'c01-boss-node');
+    expect(r.save.player.equippedTitle).toBe('첫 출력의 용사');
+  });
+  it('leaves the title alone once the player owns one', () => {
+    const s = fresh();
+    const owned = { ...s, player: { ...s.player, titles: ['old-title'], equippedTitle: null } };
+    const r = applyBossVictory(owned, ctx, 'c01-boss-node');
+    expect(r.reward.titles).toEqual(['첫 출력의 용사']);
+    expect(r.save.player.equippedTitle).toBe(null);
+  });
   it('unknown ids leave the save untouched', () => {
     const s = fresh();
     expect(applyQuizResult(s, ctx, 'c09-ghost', items(ids5, all)).save).toBe(s);
