@@ -5,6 +5,7 @@ import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import { equipTitle, markExported, setReducedMotion } from '../../state/save-actions.ts';
 import { FAKE_COMPILER, FakeRunner } from '../../test/fake-runner.ts';
+import { makeTestBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 import { formatSavedAt } from './save-file.ts';
 
@@ -257,6 +258,41 @@ describe('TitleScreen', () => {
     expect(store.getState().save).toEqual(incoming);
     expect(menuNotice()).toHaveTextContent('세이브를 가져왔습니다.');
     expect(within(screen.getByRole('button', { name: '이어서 하기' })).getByText('수습공')).toBeInTheDocument();
+  });
+
+  it('imports a version 1 save file, asks for a faction on continuing, and shows the renamed title', async () => {
+    const bundle = makeTestBundle();
+    const boss = Object.values(bundle.bosses)[0];
+    if (boss === undefined) throw new Error('the test bundle has no boss');
+    boss.reward = { title: '새 칭호', cosmetic: null, titleAliases: ['옛 칭호'] };
+    // A save from before factions: schema version 1, no faction, no seen prologues, the old title worn.
+    const v1 = JSON.parse(serializeSave(saveFrom(2))) as {
+      schemaVersion: number;
+      player: Record<string, unknown>;
+      progress: Record<string, unknown>;
+    };
+    delete v1.player['faction'];
+    delete v1.progress['seenPrologues'];
+    v1.player['titles'] = ['옛 칭호'];
+    v1.player['equippedTitle'] = '옛 칭호';
+    const file = jsonFile(JSON.stringify({ ...v1, schemaVersion: 1 }));
+
+    const { user, store } = renderApp(<App />, { save: null, bundle });
+    await user.upload(screen.getByLabelText('가져올 세이브 파일'), file);
+    const importing = await screen.findByRole('dialog', { name: '세이브 가져오기' });
+    await user.click(within(importing).getByRole('button', { name: '가져오기' }));
+    expect(store.getState().save?.player.faction).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '이어서 하기' }));
+    const gate = await screen.findByRole('dialog', { name: '문파를 고르십시오' });
+    await user.click(within(gate).getByRole('radio', { name: '소림' }));
+    await user.click(within(gate).getByRole('button', { name: '이 문파로 수련하기' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(store.getState().save?.player.faction).toBe('sorim');
+
+    await user.click(screen.getByRole('button', { name: '캐릭터' }));
+    expect(document.querySelector('.character-card__title')).toHaveTextContent('새 칭호');
+    expect(screen.queryByText('옛 칭호')).toBeNull();
   });
 
   it('shows why the stored save could not be read, and where its original is kept', () => {
