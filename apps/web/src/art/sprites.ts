@@ -8,6 +8,7 @@ import * as C06 from './bosses/c06.ts';
 import * as C07 from './bosses/c07.ts';
 import * as C08 from './bosses/c08.ts';
 import * as C09 from './bosses/c09.ts';
+import * as C10 from './bosses/c10.ts';
 import { HEROES, SCARF_TAIL } from './heroes.ts';
 
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
@@ -107,9 +108,9 @@ export function trimColumns(rows: readonly string[]): string[] {
 }
 
 /**
- * Each boss's drawing, by boss id: one module each (bosses/c0N.ts), 40 x 38 and facing left at the hero. First the
+ * Each boss's drawing, by boss id: one module each (bosses/cNN.ts), 40 x 38 and facing left at the hero. First the
  * six fighters of 혼돈문: 무성객, 허상수, 역산마, 잔류객, 쌍갈래 검마 and the sect's master 윤회마군. Then those of
- * 망각곡, part machine: 환면객, 월장귀 and 분영마.
+ * 망각곡, part machine: 환면객, 월장귀, 분영마 and 무주귀.
  */
 export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
   'c01-boss': { rows: C01.ROWS, pal: C01.PAL },
@@ -121,6 +122,7 @@ export const BOSS_SPRITES: Readonly<Record<BossId, { rows: readonly string[]; pa
   'c07-boss': { rows: C07.ROWS, pal: C07.PAL },
   'c08-boss': { rows: C08.ROWS, pal: C08.PAL },
   'c09-boss': { rows: C09.ROWS, pal: C09.PAL },
+  'c10-boss': { rows: C10.ROWS, pal: C10.PAL },
 };
 
 /** The boss's drawing; a boss with none of its own yet (the later chapters') is drawn as 무성객, the chapter 1 boss. */
