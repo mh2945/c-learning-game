@@ -31,12 +31,13 @@ describe('cacheKey', () => {
     expect(cacheKey(req, { ...fp, compiler: 'a' })).not.toBe(cacheKey(req, { ...fp, compiler: 'b' }));
   });
 
-  it('keys on the clang arguments of both levels, which carry the memory and stack limits', () => {
+  it('keys on the clang arguments of every level, which carry the memory and stack limits', () => {
     const fp = runnerFingerprint();
-    expect(fp.args).toEqual({ O0: clangArgs('O0'), O2: clangArgs('O2') });
+    expect(fp.args).toEqual({ O0: clangArgs('O0'), O2: clangArgs('O2'), trap: clangArgs('trap') });
     expect(cacheKey(req)).toBe(cacheKey(req, fp));
     expect(cacheKey(req, { ...fp, args: { ...fp.args, O0: [...fp.args.O0, '-Wl,-z,stack-size=1'] } })).not.toBe(cacheKey(req));
     expect(cacheKey(req, { ...fp, args: { ...fp.args, O2: fp.args.O2.filter((a) => a !== '-Werror') } })).not.toBe(cacheKey(req));
+    expect(cacheKey(req, { ...fp, args: { ...fp.args, trap: [...fp.args.trap, '-fsanitize=float-divide-by-zero'] } })).not.toBe(cacheKey(req));
   });
 });
 

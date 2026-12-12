@@ -12,6 +12,16 @@ export const LIMITS = {
 
 export const CLANG_PACKAGE_VERSION = '22.0.0-git20695-13';
 
+const LEVEL_ARGS: Readonly<Record<OptLevel, readonly string[]>> = {
+  O0: ['-O0'],
+  O2: ['-O2', '-Werror'],
+  // For content checks: the program stops where its behaviour is undefined (an index out of range, NULL, a signed
+  // overflow). Finding the bounds behind a pointer or a malloc needs -O2. Local variables start with a fixed
+  // pattern, so a read of one that was never set changes the output. No sanitizer runtime exists for wasm,
+  // hence the traps, which cannot say what went wrong.
+  trap: ['-O2', '-fsanitize=undefined,local-bounds', '-fsanitize-trap=all', '-ftrivial-auto-var-init=pattern'],
+};
+
 export function clangArgs(opt: OptLevel): string[] {
   return [
     '--target=wasm32-wasip1',
@@ -19,7 +29,7 @@ export function clangArgs(opt: OptLevel): string[] {
     '-Wall',
     '-Wextra',
     '-fno-color-diagnostics',
-    ...(opt === 'O2' ? ['-O2', '-Werror'] : ['-O0']),
+    ...LEVEL_ARGS[opt],
     `-Wl,--max-memory=${LIMITS.maxMemoryBytes}`,
     `-Wl,-z,stack-size=${LIMITS.stackSizeBytes}`,
     // Lets the executor read the stack pointer after a trap to tell stack exhaustion from other

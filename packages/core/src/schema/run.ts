@@ -13,6 +13,9 @@ export const RUN_LIMITS = {
   diagnosticMaxChars: 500,
 } as const;
 
+export const OPT_LEVELS = ['O0', 'O2', 'trap'] as const;
+export type OptLevel = (typeof OPT_LEVELS)[number];
+
 export const compareModeSchema = z.enum(COMPARE_MODES);
 
 // Compile-time guard: the wire schema and the grading modes must stay the same set.
@@ -37,14 +40,13 @@ export const runRequestSchema = z
     code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
     tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
     stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
-    // Omitted means O0. O2 means `-O2 -Werror`.
-    optLevel: z.enum(['O0', 'O2']).optional(),
+    // How to compile. Omitted means O0. O2 means `-O2 -Werror`; trap means -O2 with a stop on undefined behaviour.
+    optLevel: z.enum(OPT_LEVELS).optional(),
   })
   .refine((r) => !(r.tests !== undefined && r.stdin !== undefined), {
     message: 'tests와 stdin은 함께 보낼 수 없습니다',
   });
 export type RunRequest = z.infer<typeof runRequestSchema>;
-export type OptLevel = 'O0' | 'O2';
 
 export const diagnosticSchema = z.object({
   line: z.number().int(),

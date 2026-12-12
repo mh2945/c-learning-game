@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { compareOutput, runResponseSchema, type RunRequest, type RunResponse } from '@clg/core';
+import { compareOutput, runResponseSchema, type OptLevel, type RunRequest, type RunResponse } from '@clg/core';
 import { CLANG_PACKAGE_VERSION, LIMITS, clangArgs, isExecutorFailure } from '@clg/runner';
 import { stableStringify } from '../util/stable-json.ts';
 import { HEADROOM_MS } from './jobs.ts';
@@ -11,8 +11,9 @@ import { HEADROOM_MS } from './jobs.ts';
  * execution semantics change in a way the key below does not capture (how a program is compiled,
  * run or reported), and whenever the key's shape changes.
  * 2: the key holds the clang arguments of both levels.
+ * 3: the key holds the clang arguments of every level.
  */
-export const CACHE_VERSION = 2;
+export const CACHE_VERSION = 3;
 
 /** Everything about the runner, besides the request, that decides a run's outcome. */
 export interface RunnerFingerprint {
@@ -20,7 +21,7 @@ export interface RunnerFingerprint {
   execTimeoutMs: number;
   outputLimitBytes: number;
   /** clangArgs per level: they carry -Werror, the memory limit and the stack size. */
-  args: { O0: string[]; O2: string[] };
+  args: Record<OptLevel, string[]>;
 }
 
 export function runnerFingerprint(): RunnerFingerprint {
@@ -28,7 +29,7 @@ export function runnerFingerprint(): RunnerFingerprint {
     compiler: CLANG_PACKAGE_VERSION,
     execTimeoutMs: LIMITS.execTimeoutMs,
     outputLimitBytes: LIMITS.outputLimitBytes,
-    args: { O0: clangArgs('O0'), O2: clangArgs('O2') },
+    args: { O0: clangArgs('O0'), O2: clangArgs('O2'), trap: clangArgs('trap') },
   };
 }
 

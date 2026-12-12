@@ -34,8 +34,22 @@ function firstError(r: RunResponse): string {
   return r.compile.diagnostics.find((d) => d.severity === 'error')?.message ?? '';
 }
 
-/** 프로그램 하나(O0·O2 쌍)의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지. */
-function baseline(r0: RunResponse, r2: RunResponse): { stdout: string } | { error: string } {
+const TRAPPED =
+  '미정의 동작: 배열 범위 밖 접근, NULL 접근, 정수 오버플로, 잘못된 시프트처럼 해서는 안 되는 일을 해서 검사 실행이 멈췄습니다';
+const UNSET =
+  '미정의 동작 의심: 지역 변수를 다른 값으로 채우고 실행하면 결과가 달라집니다(초기화하지 않은 변수를 읽는지 확인하십시오)';
+
+/** 트랩 실행(clangArgs의 trap) 판정. `same`은 멈추지 않았을 때 출력이 기준과 같은지를 본다. */
+function trapProblem(rt: RunResponse, same: boolean): string | undefined {
+  if (!rt.compile.ok) return `검사용으로 컴파일되지 않습니다: ${firstError(rt)}`;
+  if (rt.results.some((r) => r.outcome === 'crash')) return TRAPPED;
+  return same ? undefined : UNSET;
+}
+
+/** 프로그램 하나를 모든 수준으로 실행한 결과의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지. */
+function baseline(run: (level: OptLevel) => RunResponse): { stdout: string } | { error: string } {
+  const r0 = run('O0');
+  const r2 = run('O2');
   if (!r0.compile.ok) return { error: `컴파일되지 않습니다: ${firstError(r0)}` };
   const a = r0.results[0];
   if (a === undefined || a.outcome !== 'ok') {
@@ -47,7 +61,11 @@ function baseline(r0: RunResponse, r2: RunResponse): { stdout: string } | { erro
   if (b === undefined || b.outcome !== a.outcome || b.stdout !== a.stdout || b.exitCode !== a.exitCode) {
     return { error: '미정의 동작 의심: -O0과 -O2 결과가 다릅니다' };
   }
-  return { stdout: a.stdout };
+  const rt = run('trap');
+  const t = rt.results[0];
+  const same = t?.outcome === a.outcome && t.stdout === a.stdout && t.exitCode === a.exitCode;
+  const problem = trapProblem(rt, same);
+  return problem === undefined ? { stdout: a.stdout } : { error: problem };
 }
 
 function sameOutput(r: RunResponse, expected: string): boolean {
@@ -95,7 +113,7 @@ function evaluateTemplate(
     const judged = (code: string, program: JobProgram): { stdout: string } | undefined => {
       const problem = codeProblem(code);
       if (problem !== undefined) return void error(where, problem);
-      const b = baseline(result(program, 'O0'), result(program, 'O2'));
+      const b = baseline((level) => result(program, level));
       if ('error' in b) return void error(where, b.error);
       return b;
     };
@@ -198,6 +216,8 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   } else {
     const s0 = need(results, jobId.mission(m.id, 'solution', 'O0'));
     const s2 = need(results, jobId.mission(m.id, 'solution', 'O2'));
+    const st = need(results, jobId.mission(m.id, 'solution', 'trap'));
+    const trapped = trapProblem(st, testsPass(st, m.solution));
     if (!testsPass(s0, m.solution)) {
       if (!s0.compile.ok) {
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
@@ -207,6 +227,8 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
       }
     } else if (!testsPass(s2, m.solution)) {
       push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
+    } else if (trapped !== undefined) {
+      push('error', `모범답안: ${trapped}`);
     } else {
       s0.results.forEach((r, k) => {
         if (r.durationMs > HEADROOM_MS) {
@@ -274,9 +296,7 @@ export function evaluate(
         const where = `${file} 코드 블록 ${k + 1} (${block.line}행)`;
         const problem = codeProblem(block.code);
         if (problem !== undefined) return void issues.push({ level: 'error', where, message: problem });
-        const r0 = need(results, jobId.lessonBlock(node.id, k, 'O0'));
-        const r2 = need(results, jobId.lessonBlock(node.id, k, 'O2'));
-        const b = baseline(r0, r2);
+        const b = baseline((level) => need(results, jobId.lessonBlock(node.id, k, level)));
         if ('error' in b) issues.push({ level: 'error', where, message: b.error });
       });
     }
