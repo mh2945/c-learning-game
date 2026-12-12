@@ -4,8 +4,6 @@ import { painterFor, type Frame } from '../fx/pixelfx.ts';
 import { poseActor } from '../fx/pose.ts';
 import { postureOf, type Doing } from './motion.ts';
 
-/** A 1px rim that lifts a drawing with an ink outline off the dark stage (as in the level-up). */
-const RIM = packColor('#4A5366');
 /** The shadow at the feet: ink, see-through, over the two floor rows the fighter stands on. */
 const SHADOW_ALPHA = 0.6;
 const SHADOW_HALF = 13;
@@ -143,7 +141,7 @@ export function drawFighter(frame: Frame, fighter: Fighter, now: number, opts: {
       if (was.x !== is.x) drawTrail(frame, was.body, was.x, was.y, fighter.trail, alpha);
     }
   }
-  drawActorPixels(frame, shown, is.x, is.y, figure.rim ? { outline: RIM } : {});
+  drawActorPixels(frame, shown, is.x, is.y);
   const swell = reducedMotion ? 0 : GLOW_SWELL * Math.sin(((now + beat) / GLOW_S) * Math.PI * 2);
   if (!fighter.flash) drawGlow(frame, is.body, is.x, is.y, figure.neon, 1 + swell);
 }
