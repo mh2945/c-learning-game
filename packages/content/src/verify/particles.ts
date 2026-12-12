@@ -3,6 +3,7 @@
 // ("3를", "`a6`로"). This check finds those sites in template sources; the fix is a fixed word between
 // the placeholder and the particle, or a form that never changes (의, 에, 이므로, 입니다, 씩, 번, 보다).
 
+import type { ContentBundle } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { PLACEHOLDER_SOURCE } from '../expand/expand.ts';
 import type { LoadedContent } from '../source/load.ts';
@@ -10,6 +11,8 @@ import type { ParamSpec } from '../source/schema.ts';
 
 export const PARTICLE_MESSAGE =
   '자리표시자 바로 뒤에 받침에 따라 바뀌는 조사가 붙어 있어 값에 따라 틀린 조사가 나옵니다. 사이에 고정된 낱말을 넣거나 의·에·입니다처럼 바뀌지 않는 말로 고치십시오';
+
+export const WRONG_PARTICLE_MESSAGE = '숫자 뒤의 조사가 숫자를 읽는 소리와 맞지 않습니다(예: 3을, 4를)';
 
 /** How a word ends when read aloud: in a vowel, in ㄹ, or in another final consonant. */
 type Ending = 'vowel' | 'rieul' | 'consonant';
@@ -113,6 +116,68 @@ export function placeholderParticles(text: string, params: Readonly<Record<strin
     }
   }
   return hits.sort((a, b) => a.at - b.at).map((h) => h.text);
+}
+
+/** A number on its own at the end of a text: `3`, `1,000`, `2.0`, `C99`. A digit that ends a name is not one. */
+const LAST_NUMBER = /(?:^|[^0-9A-Za-z_.])(C?[0-9]+(?:[.,][0-9]+)*)$/;
+const DIGIT_THEN_PARTICLE = new RegExp(`(?<=[0-9])${PARTICLE}`, 'g');
+
+/** The particles in `text` that do not fit the number right before them, outside or inside a code span. */
+export function wrongParticles(text: string): string[] {
+  const prose = text.replace(/^```[^\n]*\n[\s\S]*?^```/gm, '');
+  const hits: { at: number; text: string }[] = [];
+  const judge = (at: number, spoken: string, shown: string, particle: string): void => {
+    const number = LAST_NUMBER.exec(spoken)?.[1];
+    const ending = number === undefined ? undefined : endingOf(number, false);
+    if (ending !== undefined && !(FITS[particle] ?? []).includes(ending)) hits.push({ at, text: (shown || number) + particle });
+  };
+  for (const m of prose.matchAll(DIGIT_THEN_PARTICLE)) judge(m.index, prose.slice(0, m.index), '', m[1] as string);
+  for (const span of prose.matchAll(CODE_SPAN)) {
+    const particle = LEADING_PARTICLE.exec(prose.slice(span.index + span[0].length))?.[1];
+    // Punctuation at the end of the span is not read aloud.
+    if (particle !== undefined) judge(span.index, (span[1] as string).replace(/[^0-9A-Za-z가-힣]+$/, ''), span[0], particle);
+  }
+  return hits.sort((a, b) => a.at - b.at).map((h) => h.text);
+}
+
+/** Warnings for every hit of `wrongParticles` in the text a player sees, code left out. */
+export function checkBundleParticles(bundle: ContentBundle): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const check = (where: string, text: string): void => {
+    for (const hit of new Set(wrongParticles(text))) {
+      issues.push({ level: 'warning', where, message: `${WRONG_PARTICLE_MESSAGE}: ${hit}` });
+    }
+  };
+  for (const chapter of bundle.chapters) {
+    check(`${chapter.id} title`, chapter.title);
+    for (const c of chapter.concepts) check(`${c.id} name`, c.name);
+    for (const n of chapter.nodes) {
+      check(`${n.id} title`, n.title);
+      if (n.kind === 'lesson') check(`${n.id} body`, n.body);
+    }
+    if (chapter.prologue === undefined) continue;
+    check(`${chapter.id} prologue title`, chapter.prologue.title);
+    chapter.prologue.scenes.forEach((s, i) => check(`${chapter.id} prologue scenes.${i}`, s.text));
+    chapter.prologue.history.forEach((h, i) => check(`${chapter.id} prologue history.${i}`, h.fact));
+  }
+  for (const m of Object.values(bundle.missions)) {
+    check(`${m.id} title`, m.title);
+    check(`${m.id} prompt`, m.prompt);
+    m.hints.forEach((h, i) => check(`${m.id} hints.${i}`, h));
+    m.rules.forEach((r, i) => check(`${m.id} rules.${i}`, r.text));
+  }
+  for (const t of Object.values(bundle.templates)) {
+    t.variants.forEach((v, i) => {
+      check(`${t.id} variants.${i}.prompt`, v.prompt);
+      check(`${t.id} variants.${i}.explain`, v.explain);
+      if (v.type === 'mcq') v.options.forEach((o, j) => check(`${t.id} variants.${i}.options.${j}`, o));
+    });
+  }
+  for (const b of Object.values(bundle.bosses)) {
+    check(`${b.id} name`, b.name);
+    if (b.reward.title !== null) check(`${b.id} title`, b.reward.title);
+  }
+  return issues;
 }
 
 /** Warnings for every hit of `placeholderParticles` in the code-type template sources (mcq has no placeholders). */

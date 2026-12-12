@@ -15,9 +15,11 @@ template: |
       int stock = {{a}};
       int order = {{b}};
       if (stock >= order) {
-          printf("출고 %d벌, 남은 재고 %d벌\n", order, stock - order);
+          printf("출고 %d벌, 남은 재고 %d벌\n",
+                 order, stock - order);
       } else {
-          printf("재고 %d벌, %d벌 모자랍니다\n", stock, order - stock);
+          printf("재고 %d벌, %d벌 모자랍니다\n",
+                 stock, order - stock);
       }
       return 0;
   }

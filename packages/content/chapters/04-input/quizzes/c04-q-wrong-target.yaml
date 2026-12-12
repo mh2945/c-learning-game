@@ -29,7 +29,8 @@ template: |
       int redPill = 0;
       scanf("%d", &blackPill);
       scanf("%d", &blackPill);
-      printf("검정 %d알, 빨강 %d알\n", blackPill, redPill);
+      printf("검정 %d알, 빨강 %d알\n",
+             blackPill, redPill);
       return 0;
   }
 fixed: |
@@ -40,7 +41,8 @@ fixed: |
       int redPill = 0;
       scanf("%d", &blackPill);
       scanf("%d", &redPill);
-      printf("검정 %d알, 빨강 %d알\n", blackPill, redPill);
+      printf("검정 %d알, 빨강 %d알\n",
+             blackPill, redPill);
       return 0;
   }
 stdin: "{{a}}\n{{b}}\n"

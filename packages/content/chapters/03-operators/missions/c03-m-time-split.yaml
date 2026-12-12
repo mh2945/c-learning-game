@@ -20,7 +20,8 @@ starter: |
   int main(void) {
       int totalSeconds = 9875;
       int sessionCount = 8;
-      printf("총 수련: %d초, %d회\n", totalSeconds, sessionCount);
+      printf("총 수련: %d초, %d회\n",
+             totalSeconds, sessionCount);
       // 여기에 코드를 작성하십시오
 
       return 0;
@@ -31,11 +32,13 @@ solution: |
   int main(void) {
       int totalSeconds = 9875;
       int sessionCount = 8;
-      printf("총 수련: %d초, %d회\n", totalSeconds, sessionCount);
+      printf("총 수련: %d초, %d회\n",
+             totalSeconds, sessionCount);
       int hours = totalSeconds / 3600;
       int minutes = totalSeconds % 3600 / 60;
       int seconds = totalSeconds % 60;
-      printf("수련 시간: %d시간 %d분 %d초\n", hours, minutes, seconds);
+      printf("수련 시간: %d시간 %d분 %d초\n",
+             hours, minutes, seconds);
       double average = (double)totalSeconds / sessionCount;
       printf("회당 평균: %.1f초\n", average);
       return 0;

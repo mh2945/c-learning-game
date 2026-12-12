@@ -8,8 +8,9 @@ import { planJobs } from './verify/jobs.ts';
 import { runJobs } from './verify/pool.ts';
 import type { DisposableRunner } from './verify/pool.ts';
 import type { RunCache } from './verify/cache.ts';
-import { checkParticles } from './verify/particles.ts';
+import { checkBundleParticles, checkParticles } from './verify/particles.ts';
 import { checkStructure } from './verify/structure.ts';
+import { checkWidth } from './verify/width.ts';
 
 export interface BuildOptions {
   chaptersDir: string;
@@ -47,7 +48,13 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
   const evaluation = evaluate(content, expanded, results);
   const assembled = assembleBundle(content, evaluation);
   const issues = [...loadIssues, ...particleIssues, ...expandIssues, ...evaluation.issues, ...assembled.issues];
-  if (assembled.bundle !== null) issues.push(...checkStructure(assembled.bundle, new Set(drafts)));
+  if (assembled.bundle !== null) {
+    issues.push(
+      ...checkStructure(assembled.bundle, new Set(drafts)),
+      ...checkWidth(assembled.bundle),
+      ...checkBundleParticles(assembled.bundle),
+    );
+  }
 
   const failed = issues.some((i) => i.level === 'error');
   return {

@@ -16,9 +16,11 @@ template: |
       int redStack = {{a}};
       int blueStack = {{b}};
       if (redStack ____ blueStack) {
-          printf("빨강 %d, 파랑 %d: 조건 참\n", redStack, blueStack);
+          printf("빨강 %d, 파랑 %d: 조건 참\n",
+                 redStack, blueStack);
       } else {
-          printf("빨강 %d, 파랑 %d: 조건 거짓\n", redStack, blueStack);
+          printf("빨강 %d, 파랑 %d: 조건 거짓\n",
+                 redStack, blueStack);
       }
       return 0;
   }

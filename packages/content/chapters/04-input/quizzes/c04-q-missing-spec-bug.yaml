@@ -28,7 +28,8 @@ template: |
       int yardCols = 0;
       int yardRows = 0;
       scanf("%d", &yardCols, &yardRows);
-      printf("가로 %d칸, 세로 %d칸\n", yardCols, yardRows);
+      printf("가로 %d칸, 세로 %d칸\n",
+             yardCols, yardRows);
       return 0;
   }
 fixed: |
@@ -38,7 +39,8 @@ fixed: |
       int yardCols = 0;
       int yardRows = 0;
       scanf("%d %d", &yardCols, &yardRows);
-      printf("가로 %d칸, 세로 %d칸\n", yardCols, yardRows);
+      printf("가로 %d칸, 세로 %d칸\n",
+             yardCols, yardRows);
       return 0;
   }
 stdin: "{{a}} {{b}}\n"

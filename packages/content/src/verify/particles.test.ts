@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { TemplateId } from '@clg/core';
+import type { ContentBundle, TemplateId } from '@clg/core';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { ParamSpec, TemplateSource } from '../source/schema.ts';
-import { PARTICLE_MESSAGE, checkParticles, placeholderParticles } from './particles.ts';
+import { PARTICLE_MESSAGE, WRONG_PARTICLE_MESSAGE, checkBundleParticles, checkParticles, placeholderParticles, wrongParticles } from './particles.ts';
 
 const digits: Record<string, ParamSpec> = { a: { int: [1, 9] }, b: { int: [10, 99] } };
 
@@ -117,5 +117,76 @@ describe('checkParticles', () => {
   it('checks the fixed program of a find-bug template', () => {
     const bug = located('f.yaml', { type: 'find-bug', id: 't', prompt: 'p', explain: 'e', template: 'x', fixed: '// {{a}}가', params: digits });
     expect(checkParticles(content({ t: bug })).map((i) => i.where)).toEqual(['f.yaml fixed']);
+  });
+});
+
+describe('wrongParticles', () => {
+  it.each([
+    ['0는', '영은'], ['1를', '일을'], ['2은', '이는'], ['3를', '삼을'], ['4이', '사가'], ['5과', '오와'],
+    ['6로', '육으로'], ['7으로', '칠로'], ['8는', '팔은'], ['9을', '구를'], ['10가', '십이'], ['100와', '백과'], ['1.5은', '일점오는'],
+  ])('flags %s (read %s)', (wrong) => {
+    expect(wrongParticles(`값 ${wrong} 봅니다`)).toEqual([wrong]);
+  });
+
+  it.each(['0은', '1로', '2를', '3으로', '4가', '5와', '6이', '7을', '8로', '9는', '10은', 'C99는', 'C11은', '1,000을', '2.0은'])('allows %s', (right) => {
+    expect(wrongParticles(`값 ${right} 봅니다`)).toEqual([]);
+  });
+
+  it('reads a code span by its last spoken character', () => {
+    expect(wrongParticles('`sum = 3;`는 `x`를 `a = 12`은 `(0)`는')).toEqual(['`sum = 3;`는', '`a = 12`은', '`(0)`는']);
+    // Not judged: an English word, a hex number, a digit that ends a name (3 may be read 삼 or 쓰리), and Hangul.
+    expect(wrongParticles('`printf`은 `0x1f`을 `0x13`를 `count3`는 int3를 `3번`를 7가지 5이상')).toEqual([]);
+  });
+
+  it('skips code blocks', () => {
+    expect(wrongParticles('글\n\n```text\n3를\n```\n')).toEqual([]);
+  });
+});
+
+describe('checkBundleParticles', () => {
+  it('reads every text a player sees and reports a hit once per place', () => {
+    const bundle = {
+      chapters: [
+        {
+          id: 'c01',
+          title: '3를',
+          concepts: [{ id: 'c01.a', name: '3를' }],
+          nodes: [{ id: 'c01-lesson-a', kind: 'lesson', title: '3를', body: '3를 3를' }],
+          prologue: { title: '3를', scenes: [{ for: 'shared', text: '3를' }], history: [{ year: 1972, fact: '3를', source: 'https://x' }] },
+        },
+      ],
+      missions: { 'c01-m-a': { id: 'c01-m-a', title: '3를', prompt: '3를', hints: ['3를'], rules: [{ text: '3를' }], starter: '3를', tests: [] } },
+      templates: {
+        'c01-q-a': {
+          id: 'c01-q-a',
+          type: 'mcq',
+          variants: [
+            { type: 'mcq', prompt: '3를', explain: '3를', options: ['3를', 'b'], answer: 0, code: '3를' },
+            { type: 'mcq', prompt: '3을', explain: '3을', options: ['a', 'b'], answer: 0 },
+          ],
+        },
+      },
+      bosses: { 'c01-boss': { id: 'c01-boss', name: '3를', reward: { title: '3를', titleAliases: [], cosmetic: null } } },
+    } as unknown as ContentBundle;
+    const issues = checkBundleParticles(bundle);
+    expect(issues.every((i) => i.level === 'warning' && i.message === `${WRONG_PARTICLE_MESSAGE}: 3를`)).toBe(true);
+    expect(issues.map((i) => i.where)).toEqual([
+      'c01 title',
+      'c01.a name',
+      'c01-lesson-a title',
+      'c01-lesson-a body',
+      'c01 prologue title',
+      'c01 prologue scenes.0',
+      'c01 prologue history.0',
+      'c01-m-a title',
+      'c01-m-a prompt',
+      'c01-m-a hints.0',
+      'c01-m-a rules.0',
+      'c01-q-a variants.0.prompt',
+      'c01-q-a variants.0.explain',
+      'c01-q-a variants.0.options.0',
+      'c01-boss name',
+      'c01-boss title',
+    ]);
   });
 });

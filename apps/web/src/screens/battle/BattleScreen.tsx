@@ -1,4 +1,5 @@
 import {
+  codeColumns,
   judgeMission,
   type BattleEvent,
   type Chapter,
@@ -28,7 +29,7 @@ import type { Frame } from '../../fx/pixelfx.ts';
 import type { FxHandle } from '../../fx/stage.ts';
 import { usePixelStage } from '../../fx/usePixelStage.ts';
 import { QuestionView } from '../../quiz/QuestionView.tsx';
-import { codeColumns, variantOf } from '../../quiz/variant.ts';
+import { variantOf } from '../../quiz/variant.ts';
 import { runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
