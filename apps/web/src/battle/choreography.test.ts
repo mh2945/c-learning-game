@@ -1,12 +1,11 @@
 import { FACTION_IDS, type BattleEvent, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossSprite } from '../art/sprites.ts';
-import { actorFromSprite, packColor } from '../fx/actor.ts';
+import { actorFromSprite } from '../fx/actor.ts';
 import { PAL } from '../fx/pixelfx.ts';
 import { FX_REGISTRY } from '../fx/registry.ts';
 import { FACTION_RAMPS, SEAL_RAMP, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from './choreography.ts';
 import { STRIKE_MS, actLength } from './motion.ts';
-import { paintStage } from './stage-bg.ts';
 
 const { groundY, heroX, bossX } = STAGE_LAYOUT;
 const { rows, pal } = bossSprite('c01-boss');
@@ -223,27 +222,6 @@ describe('the moves and the lock', () => {
       const { moves, lockMs } = motion([event]);
       for (const m of moves) expect(m.atMs + actLength(m.act), `${event.type} ${m.who}`).toBeLessThanOrEqual(lockMs + 100);
     }
-  });
-});
-
-/** The row of the floor's top line in the old print-workshop background (workshop-bg.ts), read before it went. */
-const OLD_FLOOR_TOP = 150;
-
-describe('paintStage', () => {
-  const pixels = paintStage(320, 180);
-  const row = (y: number) => new Set(pixels.subarray(y * 320, (y + 1) * 320));
-
-  it('paints every pixel of the 320 x 180 stage, opaque', () => {
-    expect(pixels).toHaveLength(320 * 180);
-    expect(pixels.every((c) => c >>> 24 === 255)).toBe(true);
-  });
-
-  it('keeps the floor where the actors stand', () => {
-    expect(groundY).toBe(OLD_FLOOR_TOP);
-    // The floor's lit top line (direction §12.4) runs the whole width in one colour, and the row above it is
-    // something else.
-    expect(row(OLD_FLOOR_TOP)).toEqual(new Set([packColor('#403A52')]));
-    expect(row(OLD_FLOOR_TOP - 1)).not.toEqual(row(OLD_FLOOR_TOP));
   });
 });
 

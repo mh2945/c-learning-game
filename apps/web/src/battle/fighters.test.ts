@@ -1,7 +1,7 @@
 import { FACTION_IDS, type BossId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossFigure, heroFigure } from '../art/frames.ts';
-import { packColor } from '../fx/actor.ts';
+import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { clearFrame, createFrame, type Frame } from '../fx/pixelfx.ts';
 import { STAGE_LAYOUT } from './choreography.ts';
 import { drawFighter, type Fighter } from './fighters.ts';
@@ -26,7 +26,6 @@ function drawn(fighter: Fighter, now: number, reducedMotion = false): Frame {
   drawFighter(frame, fighter, now, { floorY: groundY, reducedMotion });
   return frame;
 }
-const count = (frame: Frame, colour: (c: number) => boolean): number => frame.color.filter((c) => c !== 0 && colour(c)).length;
 
 describe('drawFighter', () => {
   it('moves an idle fighter by itself, and not at all with reduced motion', () => {
@@ -41,9 +40,32 @@ describe('drawFighter', () => {
     expect(floor.some((c) => c >>> 24 < 255)).toBe(true);
   });
 
+  describe('the reflection in the wet floor', () => {
+    /** The cells under the shadow's two rows, as [x, y]. */
+    const mirrored = (frame: Frame): string[] =>
+      [...frame.color].flatMap((c, i) => (c !== 0 && i >= (groundY + 2) * width ? [`${i % width},${Math.floor(i / width)}`] : []));
+
+    it('shows the fighter upside down, see-through and shorter than it is', () => {
+      const frame = drawn(hero(), 0);
+      const cells = mirrored(frame);
+      expect(cells.length).toBeGreaterThan(100);
+      const rows = cells.map((at) => Number(at.split(',')[1]));
+      expect(Math.max(...rows)).toBeLessThan(height);
+      expect(Math.max(...rows) - groundY).toBeLessThan(26);
+      expect(frame.color.subarray((groundY + 1) * width).every((c) => c >>> 24 < 255)).toBe(true);
+    });
+
+    it('ripples, but lies still with reduced motion', () => {
+      const ripples = (reduced: boolean): number => new Set([0, 0.7, 1.4, 2.1].map((t) => mirrored(drawn(hero(), t, reduced)).join())).size;
+      expect(ripples(false)).toBeGreaterThan(1);
+      expect(ripples(true)).toBe(1);
+    });
+  });
+
   it('leaves see-through afterimages only while it rushes', () => {
     const ghosts = (t: number, reduced = false): number =>
-      count(drawn(hero('attack'), t, reduced), (c) => c >>> 24 < 255 && (c & 0xffffff) === (TRAIL & 0xffffff));
+      // Above the floor: the blade's own reflection has the trail's colour.
+      drawn(hero('attack'), t, reduced).color.filter((c, i) => i < groundY * width && c !== 0 && c >>> 24 < 255 && (c & 0xffffff) === (TRAIL & 0xffffff)).length;
     expect(ghosts(0.19)).toBeGreaterThan(50);
     expect(ghosts(0.4)).toBe(0);
     expect(ghosts(0.19, true)).toBe(0);
@@ -63,6 +85,17 @@ describe('drawFighter', () => {
     color.forEach((c, i) => {
       if (c === VERDIGRIS) expect((light[i] ?? 0) & 0xffffff).toBe(0);
     });
+  });
+
+  it('spreads a neon four cells and no further', () => {
+    const one = actorFromSprite(['n'], { n: '#41E0A8' });
+    const figure = { ...bossFigure('c01-boss' as BossId), frames: { stand: one, windup: one, dash: one, strike: one } };
+    const { light, color } = drawn({ ...hero(), figure, spot: bossX }, 0, true);
+    const at = color.indexOf(VERDIGRIS);
+    const lit = (dx: number, dy: number): boolean => ((light[at + dy * width + dx] ?? 0) & 0xffffff) !== 0;
+    expect(at).toBeGreaterThan(0);
+    for (const d of [1, 2, 3, 4]) for (const [x, y] of [[d, 0], [-d, 0], [0, -d]] as const) expect(lit(x, y), `${x},${y}`).toBe(true);
+    for (const [x, y] of [[5, 0], [-5, 0], [0, -5], [3, -2]] as const) expect(lit(x, y), `${x},${y}`).toBe(false);
   });
 
   it('keeps every act of every fighter on the stage', () => {

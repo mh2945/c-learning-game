@@ -19,7 +19,8 @@ import { drawFighter, type Fighter } from '../../battle/fighters.ts';
 import { atBlow, contactOf, type Doing, type Stance } from '../../battle/motion.ts';
 import { useLanded } from '../../battle/useLanded.ts';
 import { useBattle } from '../../battle/useBattle.ts';
-import { paintStage } from '../../battle/stage-bg.ts';
+import { drawMotes } from '../../battle/motes.ts';
+import { stagePicture } from '../../battle/stage-bg.ts';
 import { packColor } from '../../fx/actor.ts';
 import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import type { Frame } from '../../fx/pixelfx.ts';
@@ -42,9 +43,7 @@ import './battle.css';
 
 type BossNode = Extract<MapNode, { kind: 'boss' }>;
 
-const { width: WIDTH, height: HEIGHT, groundY, heroX, bossX } = STAGE_LAYOUT;
-/** Painted once for every battle. */
-const STAGE_BG = paintStage(WIDTH, HEIGHT);
+const { groundY, heroX, bossX } = STAGE_LAYOUT;
 /** How long a struck fighter shows the seal-red flash (six frames or so). */
 const FLASH_MS = 100;
 /** How long a word stays over the canvas. */
@@ -138,6 +137,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
 
   // --- The stage -------------------------------------------------------------------------------
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLCanvasElement>(null);
   const heroBody = useMemo(() => heroFigure(faction, cosmetics), [faction, cosmetics]);
   const bossBody = useMemo(() => bossFigure(boss.id), [boss.id]);
   const bossActor = bossBody.frames.stand;
@@ -151,6 +151,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const drawActors = (frame: Frame, now: number): void => {
     const s = scene.current;
     const opts = { floorY: groundY, reducedMotion: motion.current };
+    drawMotes(frame, now, opts.reducedMotion);
     const hero: Fighter = { ...s.hero, figure: heroBody, spot: heroX, trail: heroTrail, beat: 0 };
     const foe: Fighter = { ...s.boss, figure: bossBody, spot: bossX, trail: packColor(BOSS_TRAIL), beat: BOSS_BEAT_S };
     // Whoever is out of its own spot is in front, so the blow is never behind the body it lands on.
@@ -160,7 +161,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       drawFighter(frame, f, now, opts);
     }
   };
-  const stage = usePixelStage(canvasRef, { background: STAGE_BG, reducedMotion, drawActors });
+  const { pixels: background, glow } = stagePicture();
+  const stage = usePixelStage(canvasRef, { background, reducedMotion, drawActors, glow: { canvasRef: glowRef, picture: glow } });
   // On guard while a question is open, the weapon up while the code is written (design §8).
   const stance: Stance = state.phase === 'casting' ? 'cast' : questionOpen ? 'ready' : 'idle';
   useEffect(() => {
@@ -365,6 +367,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
           <div className="plate battle-stage">
             <div className="battle-stage__screen">
               <canvas ref={canvasRef} className="battle-stage__canvas" aria-hidden="true" />
+              <canvas ref={glowRef} className="battle-stage__glow" aria-hidden="true" />
               <BattleHud
                 playerName={playerName}
                 bossName={boss.name}

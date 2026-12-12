@@ -9,6 +9,11 @@ export interface PixelStageOptions {
   drawActors: (frame: Frame, now: number) => void;
   width?: 320;
   height?: 180;
+  /**
+   * A light laid over the picture: `picture` (width x height packed colours) is drawn once on a second canvas,
+   * which is kept the size of the first and shaken with it. The caller stacks the two and blends them in CSS.
+   */
+  glow?: { canvasRef: RefObject<HTMLCanvasElement | null>; picture: Uint32Array };
 }
 
 export type PixelStageApi = Pick<Stage, 'play' | 'stopAll' | 'now'>;
@@ -59,6 +64,23 @@ export function usePixelStage(canvasRef: RefObject<HTMLCanvasElement | null>, op
     },
   }));
   const image = useRef<ImageData | null>(null);
+  /** How many screen pixels one stage pixel takes. */
+  const scale = useRef(1);
+  const glowRef = options.glow?.canvasRef;
+  const glowPicture = options.glow?.picture;
+
+  // The light does not move, so it is drawn when it changes and never in the loop.
+  useEffect(() => {
+    const canvas = glowRef?.current;
+    if (canvas == null || glowPicture === undefined) return;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx === null) return;
+    const light = ctx.createImageData(width, height);
+    light.data.set(new Uint8ClampedArray(glowPicture.buffer, glowPicture.byteOffset, glowPicture.byteLength));
+    ctx.putImageData(light, 0, 0);
+  }, [glowRef, glowPicture, width, height]);
 
   // The loop. A StrictMode remount cancels the first loop before the second starts, so one runs.
   useEffect(() => {
@@ -86,6 +108,8 @@ export function usePixelStage(canvasRef: RefObject<HTMLCanvasElement | null>, op
         // A shaken picture leaves a strip of the last frame at the edge; clear it first.
         if (dx !== 0 || dy !== 0) ctx.clearRect(0, 0, width, height);
         ctx.putImageData(img, dx, dy);
+        const glow = latest.current.glow?.canvasRef.current;
+        if (glow != null) glow.style.transform = dx === 0 && dy === 0 ? '' : `translate(${dx * scale.current}px, ${dy * scale.current}px)`;
       }
       request = requestAnimationFrame(onFrame);
     };
@@ -104,13 +128,16 @@ export function usePixelStage(canvasRef: RefObject<HTMLCanvasElement | null>, op
     const observer = new ResizeObserver((entries) => {
       const box = entries[entries.length - 1]?.contentRect;
       if (box === undefined) return;
-      const scale = scaleToFit(box.width, box.height, width, height);
-      canvas.style.width = `${width * scale}px`;
-      canvas.style.height = `${height * scale}px`;
+      scale.current = scaleToFit(box.width, box.height, width, height);
+      for (const shown of [canvas, glowRef?.current]) {
+        if (shown == null) continue;
+        shown.style.width = `${width * scale.current}px`;
+        shown.style.height = `${height * scale.current}px`;
+      }
     });
     observer.observe(parent);
     return () => observer.disconnect();
-  }, [canvasRef, width, height]);
+  }, [canvasRef, glowRef, width, height]);
 
   return api;
 }

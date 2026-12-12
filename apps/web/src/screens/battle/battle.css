@@ -98,11 +98,23 @@
   width: 100%;
   aspect-ratio: 320 / 180;
   overflow: hidden;
+  /* The light blends with the stage, never with the plate behind it. */
+  isolation: isolate;
 }
 
-.battle-stage__canvas {
+.battle-stage__canvas,
+.battle-stage__glow {
   display: block;
+  grid-area: 1 / 1;
+}
+.battle-stage__canvas {
   image-rendering: pixelated;
+}
+/* The light that spreads from the signs, the lanterns and the moon: the same 320 x 180 cells, but smooth, and
+   only ever lighter than the picture under it. */
+.battle-stage__glow {
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 /* The HUD: two small plates pinned to the stage's top corners. */
