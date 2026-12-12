@@ -43,6 +43,7 @@ describe('createStage', () => {
     stage.tick(-1);
     stage.tick(Number.NaN);
     expect(handle.t).toBe(0.05);
+    expect(stage.now).toBe(0.05);
   });
 
   it("freezes every effect for the hit's freeze time", () => {
@@ -55,7 +56,7 @@ describe('createStage', () => {
     // The first effect's hit at 0.28 s froze the stage on the tick that passed it.
     expect(first.t).toBeGreaterThan(0.28);
     expect(first.t).toBeLessThan(0.3);
-    const [firstAt, secondAt] = [first.t, second.t];
+    const [firstAt, secondAt, frozenAt] = [first.t, second.t, stage.now];
 
     let frozenTicks = 0;
     while (stage.frozen) {
@@ -63,6 +64,8 @@ describe('createStage', () => {
       frozenTicks++;
       expect(first.t).toBe(firstAt);
       expect(second.t).toBe(secondAt);
+      // The bodies move by stage time, so they stop with the effects.
+      expect(stage.now).toBe(frozenAt);
     }
     expect(frozenTicks).toBe(5);
 
