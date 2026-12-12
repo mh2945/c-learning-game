@@ -11,6 +11,7 @@ import {
   type NodeId,
   type RunResponse,
   type SaveData,
+  type SourceRule,
 } from '@clg/core';
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePrefs } from '../../app/AppProviders.tsx';
@@ -37,6 +38,7 @@ import './mission.css';
 
 type MissionNode = Extract<MapNode, { kind: 'mission' }>;
 
+const NO_RULES: readonly SourceRule[] = [];
 const RUN_BUSY = '실행이 끝나면 다시 누를 수 있습니다.';
 const SEALED = '경고 없이 통과해 무결 인장을 받았습니다.';
 const DIRECTIVE_BLOCKED = '진단을 끄는 지시문이 있어 무결 인장을 받을 수 없습니다.';
@@ -73,6 +75,8 @@ function nextNodeOf(bundle: ContentBundle, save: SaveData): { id: NodeId; title:
 interface Graded {
   response: RunResponse;
   passed: boolean;
+  /** The mission's rules the code breaks: with any, right output does not pass. */
+  unmet: SourceRule[];
   warnings: number;
   /** Passed without warnings, but the code switches diagnostics off: no seal. */
   directiveBlocked: boolean;
@@ -214,7 +218,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
 
   /** Grades a submission's response and records a pass in the save. */
   const grade = (resp: RunResponse, submitted: string): Graded => {
-    const judged = judgeMission(resp, mission.tests.length);
+    const judged = judgeMission(resp, mission, submitted);
     const directive = suppressesDiagnostics(submitted);
     const clean = judged.clean && !directive;
     const before = store.getState().save;
@@ -227,6 +231,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
     return {
       response: resp,
       passed: judged.passed,
+      unmet: judged.unmet,
       warnings: resp.compile.diagnostics.filter((d) => d.severity === 'warning').length,
       directiveBlocked: judged.passed && judged.clean && directive,
       newlySealed: judged.passed && clean && !(before?.progress.cleanMissions.includes(mission.id) ?? false),
@@ -338,6 +343,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
             ref={gradingRef}
             tests={mission.tests}
             response={graded?.response ?? null}
+            rules={mission.rules}
+            unmet={graded?.unmet ?? NO_RULES}
             running={running && run.state.kind === 'submit'}
           >
             <CleanSeal

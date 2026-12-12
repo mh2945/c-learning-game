@@ -89,6 +89,7 @@ function mission(id: string, title: string, hints: string[], tests: Mission['tes
     starter: '#include <stdio.h>\nint main(void) {\n  return 0;\n}',
     hints,
     tests,
+    rules: [],
   };
 }
 

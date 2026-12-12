@@ -1,4 +1,4 @@
-import { fixedClock, newSave, type Clock, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
+import { fixedClock, newSave, type Clock, type ContentBundle, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, compileFailure, compileTimedOut, okResponse, runResult } from '../../test/fake-runner.ts';
-import { makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
+import { makeBundleWithPrologues, makeTestBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
@@ -31,14 +31,14 @@ function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']>
 
 const READY_SAVE = saveWith(['c01-lesson-a', 'c01-quiz-a']);
 
-function renderMission(opts: { save?: SaveData; runner?: FakeRunner; screen?: Screen } = {}) {
+function renderMission(opts: { save?: SaveData; runner?: FakeRunner; screen?: Screen; bundle?: ContentBundle } = {}) {
   return renderApp(<App />, { screen: MISSION, save: READY_SAVE, ...opts });
 }
 
 const button = (name: string): HTMLElement => screen.getByRole('button', { name });
 
 /** Renders the mission and waits for the compiler check, so runs can start. */
-async function renderReady(opts: { save?: SaveData; runner?: FakeRunner } = {}) {
+async function renderReady(opts: { save?: SaveData; runner?: FakeRunner; bundle?: ContentBundle } = {}) {
   const rendered = renderMission(opts);
   await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
   return rendered;
@@ -315,6 +315,33 @@ describe('MissionScreen', () => {
     expect(within(grading()).queryByText(/nope/)).toBeNull();
     expect(totalXp(store)).toBe(0);
     expect(done()).toBeEmptyDOMElement();
+  });
+
+  it("does not pass code that prints the right output but breaks one of the mission's rules", async () => {
+    const bundle = makeTestBundle();
+    const mission = bundle.missions['c01-m-a'];
+    if (mission === undefined) throw new Error('fixture mission');
+    mission.rules = [
+      { text: '마스크는 `<<`로 만듭니다.', uses: ['<<'] },
+      { text: '결과 값은 적지 않습니다.', notInText: ['16'] },
+    ];
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    const { user, store } = await renderReady({ runner, bundle });
+    setCode('int main(void) { printf("%d", 16); }');
+    await user.click(button(SUBMIT));
+    expect(within(grading()).getByText('테스트 2개 중 2개를 통과했습니다. 지키지 않은 조건이 1개 있습니다.')).toBeInTheDocument();
+    const rows = within(grading()).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows.slice(-2)).toEqual(['실패조건: 마스크는 <<로 만듭니다.', '통과조건: 결과 값은 적지 않습니다.']);
+    expect(within(grading()).getByText('<<').tagName).toBe('CODE');
+    expect(totalXp(store)).toBe(0);
+    expect(store.getState().save?.progress.completedNodes).not.toContain('c01-mission-a');
+    expect(done()).toBeEmptyDOMElement();
+
+    setCode('int main(void) { printf("%d", 1 << 4); }');
+    await user.click(button(SUBMIT));
+    expect(totalXp(store)).toBe(35);
+    expect(within(grading()).getByText('테스트 2개 중 2개를 통과했습니다.')).toBeInTheDocument();
   });
 
   it('opens the line diff of a failed public test, marking the first different character', async () => {

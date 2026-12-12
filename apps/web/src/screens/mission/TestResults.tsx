@@ -1,5 +1,6 @@
-import type { RunResponse, TestCase, TestRunResult } from '@clg/core';
+import type { RunResponse, SourceRule, TestCase, TestRunResult } from '@clg/core';
 import { useId, type ReactNode, type Ref } from 'react';
+import { InlineCode } from '../../markdown/InlineCode.tsx';
 import { showWhitespace } from '../../quiz/variant.ts';
 import { isSkipped, lineDiff, outcomeText, TIMEOUT_OUTPUT_NOTE, type LineDiff } from '../../runner/results.ts';
 import './mission.css';
@@ -92,12 +93,28 @@ function PublicTest({ index, test, result }: { index: number; test: TestCase; re
   );
 }
 
-function summaryOf(tests: readonly TestCase[], response: RunResponse | null, running: boolean): string {
+function RuleResult({ rule, kept }: { rule: SourceRule; kept: boolean }) {
+  const state = kept ? 'pass' : 'fail';
+  return (
+    <li className="test-result" data-state={state}>
+      <p className="test-result__head">
+        <span className="test-result__state">{STATE_WORDS[state]}</span>
+        <span className="test-result__name">
+          {'조건: '}
+          <InlineCode text={rule.text} />
+        </span>
+      </p>
+    </li>
+  );
+}
+
+function summaryOf(tests: readonly TestCase[], response: RunResponse | null, unmet: number, running: boolean): string {
   if (running) return '채점 중…';
   if (response === null) return '제출하면 테스트마다 통과했는지 여기에 찍힙니다.';
   if (!response.compile.ok) return '컴파일하지 못해 채점하지 않았습니다.';
   const passed = tests.filter((_, i) => response.results[i]?.passed === true).length;
-  return `테스트 ${tests.length}개 중 ${passed}개를 통과했습니다.`;
+  const summary = `테스트 ${tests.length}개 중 ${passed}개를 통과했습니다.`;
+  return unmet === 0 ? summary : `${summary} 지키지 않은 조건이 ${unmet}개 있습니다.`;
 }
 
 export interface TestResultsProps {
@@ -105,6 +122,9 @@ export interface TestResultsProps {
   tests: readonly TestCase[];
   /** The last submission's response (`results[i]` belongs to `tests[i]`), or null before one. */
   response: RunResponse | null;
+  /** What the mission asks of the code itself, and those of them the last submission breaks. */
+  rules: readonly SourceRule[];
+  unmet: readonly SourceRule[];
   /** A submission is being graded: the summary says so. */
   running?: boolean;
   /** Drawn under the tests, inside the same region (the mission's seal cell). */
@@ -116,9 +136,10 @@ export interface TestResultsProps {
 /**
  * The grading page: a polite live summary, then each public test with 통과, 실패 or 건너뜀 in words.
  * A failed public test opens to why: how the run ended, or its differing lines with the first
- * different character stamped. Hidden tests only say how many passed.
+ * different character stamped. Hidden tests only say how many passed. The mission's rules come last, each kept
+ * or not.
  */
-export function TestResults({ tests, response, running = false, children, ref }: TestResultsProps) {
+export function TestResults({ tests, response, rules, unmet, running = false, children, ref }: TestResultsProps) {
   const titleId = useId();
   const graded = !running && response !== null && response.compile.ok ? response : null;
   const publicTests = tests.flatMap((test, i) => (test.visible ? [{ test, result: graded?.results[i] }] : []));
@@ -131,7 +152,7 @@ export function TestResults({ tests, response, running = false, children, ref }:
         채점 결과
       </h2>
       <p className="test-results__summary" aria-live="polite">
-        {summaryOf(tests, response, running)}
+        {summaryOf(tests, response, unmet.length, running)}
       </p>
       {graded !== null && (
         // role="list": Safari drops the list role from a list drawn without markers.
@@ -146,6 +167,9 @@ export function TestResults({ tests, response, running = false, children, ref }:
               </p>
             </li>
           )}
+          {rules.map((rule) => (
+            <RuleResult key={rule.text} rule={rule} kept={!unmet.includes(rule)} />
+          ))}
         </ul>
       )}
       {children}

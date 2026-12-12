@@ -343,9 +343,12 @@
 }
 
 /* The grading page. */
-.page.test-results {
+/* Its place beside the runs. In a battle the same page simply follows the step page. */
+.mission-side > .test-results {
   grid-column: 2;
   grid-row: 1 / span 2;
+}
+.page.test-results {
   display: grid;
   gap: var(--s-3);
   min-width: 0;
@@ -401,6 +404,11 @@
 .test-result__state {
   padding: 0 var(--s-1);
   border: var(--bw) solid currentColor;
+}
+/* A rule can run over a line: it wraps beside its state, not under it. */
+.test-result__name {
+  flex: 1;
+  min-width: 0;
 }
 .test-result[data-state='pass'] .test-result__state {
   color: var(--verdigris);
@@ -561,7 +569,7 @@
   .mission-side {
     grid-template-columns: minmax(0, 1fr);
   }
-  .page.test-results {
+  .mission-side > .test-results {
     grid-column: auto;
     grid-row: auto;
   }
@@ -577,7 +585,7 @@
   :root[data-editor='12'] .mission-side {
     grid-template-columns: minmax(0, 1fr);
   }
-  :root[data-editor='12'] .page.test-results {
+  :root[data-editor='12'] .mission-side > .test-results {
     grid-column: auto;
     grid-row: auto;
   }
@@ -597,7 +605,7 @@
   .mission-side {
     grid-template-columns: minmax(0, 1fr);
   }
-  .page.test-results {
+  .mission-side > .test-results {
     grid-column: auto;
     grid-row: auto;
   }

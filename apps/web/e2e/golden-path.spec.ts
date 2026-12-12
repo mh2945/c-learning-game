@@ -60,7 +60,7 @@ async function cleanMission(page: Page, missionNodeId: string, after: 'map' | 'n
   await reach(page, missionNodeId);
   const node = nodeOf(bundle, missionNodeId);
   if (node.kind !== 'mission') throw new Error(`${missionNodeId} is not a mission`);
-  await solveMission(page, bundle, node.missionId, '제출하기');
+  await solveMission(page, node.missionId, '제출하기');
   const done = page.getByRole('status').filter({ hasText: '미션 완료' });
   await expect(done).toContainText('받은 경험치: 35 (기본 30, 클린 코드 5)', { timeout: RUN_TIMEOUT_MS });
   const grading = page.getByRole('region', { name: '채점 결과' });
@@ -215,7 +215,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
         await expectClearHud(page, { width: 1280, height: 800 });
         await expectClearHud(page, { width: 1024, height: 768 });
         await page.setViewportSize(original);
-        await solveMission(page, bundle, boss.finisherMissionId, '시전하기');
+        await solveMission(page, boss.finisherMissionId, '시전하기');
         // The cast ends back at the choice, or in the win.
         await expect(attack.or(levelUp)).toBeVisible({ timeout: RUN_TIMEOUT_MS });
         if (await levelUp.isVisible()) wonBy = 'finisher';

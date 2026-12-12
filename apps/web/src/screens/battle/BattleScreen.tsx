@@ -5,6 +5,7 @@ import {
   type MapNode,
   type Mission,
   type NodeId,
+  type MissionJudgement,
   type RunResponse,
 } from '@clg/core';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -14,7 +15,7 @@ import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
 import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { bossFigure, heroFigure } from '../../art/frames.ts';
-import { FACTION_RAMPS, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from '../../battle/choreography.ts';
+import { CAST_LIGHT, FACTION_RAMPS, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from '../../battle/choreography.ts';
 import { drawFighter, type Fighter } from '../../battle/fighters.ts';
 import { atBlow, contactOf, type Doing, type Stance } from '../../battle/motion.ts';
 import { useLanded } from '../../battle/useLanded.ts';
@@ -57,6 +58,7 @@ const BOSS_BEAT_S = 1.1;
 const COMPILING = '운기 중: 코드를 컴파일하고 있습니다';
 const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니다.';
 const WRONG = '오답입니다.';
+const HELD = '출력은 맞지만 지키지 않은 조건이 있어 시전하지 않았습니다. 채점 결과를 보고 고친 뒤 다시 시전하십시오.';
 const NO_COSMETICS: readonly string[] = [];
 const NO_EVENTS: readonly BattleEvent[] = [];
 
@@ -88,6 +90,11 @@ function weakestConcepts(chapter: Chapter | undefined, mastery: Readonly<Record<
     .slice(0, count);
 }
 
+/** Every test passed, but the code breaks one of the mission's rules. */
+function isHeld(response: RunResponse, judged: MissionJudgement): boolean {
+  return response.compile.ok && response.results.every((r) => r.passed === true) && judged.unmet.length > 0;
+}
+
 interface Word {
   id: number;
   text: string;
@@ -109,8 +116,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
 
   // The cast's code is a draft like a map mission's: it outlasts a fight that is left and fought again.
   const [code, setCode] = useDraft(mission.id, mission.starter);
-  // The last cast that missed: its grading stays on the page until the next cast or a new fight.
-  const [missed, setMissed] = useState<RunResponse | null>(null);
+  // The last cast that missed or was held: its grading stays on the page until the next cast or a new fight.
+  const [missed, setMissed] = useState<{ response: RunResponse; judged: MissionJudgement } | null>(null);
   // The question stays open after it is answered, until "전투로" puts it away.
   const [putAway, setPutAway] = useState<object | null>(null);
   const [words, setWords] = useState<Word[]>([]);
@@ -275,10 +282,15 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     const resp = await run.start('submit', missionRunRequest(mission, code));
     if (resp === null || !mounted.current) return;
     const total = mission.tests.length;
-    const { passed } = judgeMission(resp, total);
+    const judged = judgeMission(resp, mission, code);
     const passing = resp.compile.ok ? resp.results.filter((r) => r.passed === true).length : 0;
-    setMissed(passed ? null : resp);
-    battle.finisherResult(passed, `테스트 ${passing}/${total}개 통과.`);
+    setMissed(judged.passed ? null : { response: resp, judged });
+    // Right output by another way than the prompt asks is held, not missed: a miss costs half the hero's health.
+    if (isHeld(resp, judged)) {
+      for (const h of scene.current.casting) h.setLight(CAST_LIGHT);
+      return;
+    }
+    battle.finisherResult(judged.passed, `테스트 ${passing}/${total}개 통과.`);
   };
 
   const cancelCast = (): void => {
@@ -334,12 +346,12 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         mission={mission}
         code={code}
         onCodeChange={setCode}
-        diagnostics={missed?.compile.diagnostics ?? NO_DIAGNOSTICS}
+        diagnostics={missed?.response.compile.diagnostics ?? NO_DIAGNOSTICS}
         fontPx={prefs.editorFontPx}
         compilerReason={runDisabledReason(compiler)}
         running={running}
         codeProblem={codeProblem}
-        runError={run.state.error}
+        notice={run.state.error ?? (missed !== null && !running && isHeld(missed.response, missed.judged) ? HELD : null)}
         onCast={() => void cast()}
         onCancel={cancelCast}
       />
@@ -406,9 +418,15 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         </div>
         <div className="battle__side">
           <div className="page battle-side">{panel}</div>
-          {/* The last cast that missed, graded, while the fight goes on. */}
+          {/* The last cast that missed or was held, graded, while the fight goes on. */}
           {missed !== null && (state.phase === 'choose' || state.phase === 'casting') && !questionOpen && (
-            <TestResults tests={mission.tests} response={missed} running={running} />
+            <TestResults
+              tests={mission.tests}
+              response={missed.response}
+              rules={mission.rules}
+              unmet={missed.judged.unmet}
+              running={running}
+            />
           )}
         </div>
       </div>

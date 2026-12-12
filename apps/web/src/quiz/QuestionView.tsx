@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ReasonButton } from '../app/ReasonButton.tsx';
+import { InlineCode } from '../markdown/InlineCode.tsx';
 import { MarkdownView } from '../markdown/MarkdownView.tsx';
 import { displayOptions, showWhitespace, variantOf, type DisplayOption } from './variant.ts';
 import './question.css';
@@ -53,14 +54,6 @@ function BlankCode({ code, filled }: { code: string; filled: string | null }) {
       ))}
     </CodePlate>
   );
-}
-
-/**
- * A multiple-choice option with its `code` between backticks drawn as code. Nothing else in it is Markdown:
- * options hold text such as `<stdio.h>` and `*` that Markdown would take for its own.
- */
-function OptionText({ text }: { text: string }) {
-  return text.split(/(`[^`]+`)/).map((part, i) => (i % 2 === 1 ? <code key={i}>{part.slice(1, -1)}</code> : part));
 }
 
 interface ChoiceProps {
@@ -113,7 +106,7 @@ function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProp
             <span className="question__key" aria-hidden="true">
               {position + 1}
             </span>
-            <span className="question__label">{asCode ? option.label : <OptionText text={option.label} />}</span>
+            <span className="question__label">{asCode ? option.label : <InlineCode text={option.label} />}</span>
             {right && <span className="question__tag">정답</span>}
             {wrongChoice && <span className="question__tag">고른 답</span>}
           </button>
@@ -288,7 +281,7 @@ function RightAnswer({ variant }: { variant: QuizVariant }) {
       return (
         <p className="question__answer">
           {'정답: '}
-          <OptionText text={variant.options[variant.answer] ?? ''} />
+          <InlineCode text={variant.options[variant.answer] ?? ''} />
         </p>
       );
     case 'fill-blank':
