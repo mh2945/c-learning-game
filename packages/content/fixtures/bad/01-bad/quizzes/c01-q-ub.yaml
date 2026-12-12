@@ -2,16 +2,14 @@ id: c01-q-ub
 type: predict-output
 concepts: [c01.basics]
 prompt: 다음 프로그램의 출력은 무엇입니까?
-explain: 부호 있는 정수 오버플로는 미정의 동작입니다.
+explain: 문자열 리터럴을 고치는 것은 미정의 동작입니다. 실행 검사는 이것을 모르고, -O0과 -O2의 출력만 다릅니다.
 template: |
-  #include <limits.h>
   #include <stdio.h>
 
-  static int bigger(int x) { return x + {{a}} > x; }
-
-  int main(int argc, char **argv) {
-    (void)argv;
-    printf("%d\n", bigger(INT_MAX - 1 + argc));
+  int main(void) {
+    char *text = "{{a}}";
+    text[0] = '0';
+    printf("%s\n", text);
     return 0;
   }
 params:
