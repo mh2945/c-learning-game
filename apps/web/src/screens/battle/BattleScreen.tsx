@@ -236,7 +236,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       if (o.atMs === 0) show();
       else later(o.atMs, show);
     }
-  }, [lastEvents, stage, bossActor, later]);
+  }, [lastEvents, stage, bossActor, faction, later]);
 
   // The actions wait while the effects play; the result comes after them.
   const { lockMs, lands } = useMemo(() => {
