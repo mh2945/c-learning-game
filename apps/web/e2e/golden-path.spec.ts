@@ -256,16 +256,12 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     await expect(resume).toHaveAccessibleDescription(/레벨 3/);
     await resume.click();
     await expect(screenTitle(page)).toHaveText('지도');
-    // With later chapters in the bundle, the map opens the next one and folds chapter 1 to its spine,
-    // which counts every node done; opening it shows the boss node done too.
+    // With later chapters in the bundle, the map opens the next one, and the contents call chapter 1 done;
+    // opening it shows the boss node done too.
     const chapterOne = bundle.chapters.find((c) => c.nodes.some((n) => n.id === 'c01-boss-node'));
     if (chapterOne === undefined) throw new Error('no chapter holds c01-boss-node');
-    const total = chapterOne.nodes.length;
-    const fold = page.getByRole('button', {
-      name: `${chapterOne.order}장 ${chapterOne.title} 노드 ${total}개 중 ${total}개 완료`,
-      exact: true,
-    });
-    if (bundle.chapters.length > 1) await fold.click();
+    const entry = page.getByRole('button', { name: `${chapterOne.order}장 ${chapterOne.title} 완료`, exact: true });
+    if (bundle.chapters.length > 1) await entry.click();
     await expect(mapNodeButton(page, bundle, 'c01-boss-node')).toHaveAccessibleName(/, 완료$/);
   });
 
