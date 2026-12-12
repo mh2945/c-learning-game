@@ -25,9 +25,6 @@ export const FACTION_RAMPS: Readonly<Record<FactionId, readonly string[]>> = {
 /** The blow's own effect per faction; 무당 when the player has none yet. */
 const ATTACK_FX: Readonly<Record<FactionId, FxId>> = { mudang: 'sword-slash', sorim: 'hit-spark', magyo: 'claw-strike' };
 
-/** How bright the cast's charge glows while the code is written; it is full while the code compiles. */
-export const CAST_LIGHT = 0.4;
-
 /** One effect to play, `atMs` after the events arrive. `role: 'casting'` marks the cast's looping effects. */
 export interface Cue {
   atMs: number;
@@ -149,7 +146,7 @@ function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId): 
       return {
         moves: [],
         cues: [
-          cue(0, 'spell-charge', { x: heroX, y: groundY, light: CAST_LIGHT, palette: PAL.gold }, 'casting'),
+          cue(0, 'spell-charge', { x: heroX, y: groundY, light: 0.4, palette: PAL.gold }, 'casting'),
           cue(0, 'rune-circle', { x: heroX, y: groundY, palette: PAL.gold }, 'casting'),
         ],
         overlays: [],

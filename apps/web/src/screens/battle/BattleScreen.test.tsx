@@ -494,6 +494,12 @@ describe('BattleScreen', () => {
     expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
     expect(button(CAST)).not.toHaveAttribute('aria-disabled');
 
+    // Cancelled and opened again, the last cast is forgotten.
+    await user.click(button(CANCEL));
+    expect(screen.queryByRole('region', { name: '채점 결과' })).not.toBeInTheDocument();
+    await user.click(button(FINISHER));
+    expect(screen.queryByText(HELD)).not.toBeInTheDocument();
+
     const dom = document.querySelector<HTMLElement>('.cm-editor');
     const view = dom === null ? null : EditorView.findFromDOM(dom);
     if (view === null) throw new Error('no editor');

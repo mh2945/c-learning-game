@@ -5,6 +5,8 @@ import type { RunResponse } from './schema/run.ts';
 import { unmetRules } from './source-rules.ts';
 
 export interface MissionJudgement {
+  /** It compiled and every test passed. */
+  testsPassed: boolean;
   /** Every test passed and the code keeps every rule of the mission. */
   passed: boolean;
   /** Passed without a compiler warning. */
@@ -17,14 +19,14 @@ export interface MissionJudgement {
 export function judgeMission(resp: RunResponse, mission: Pick<Mission, 'tests' | 'rules'>, code: string): MissionJudgement {
   const testCount = mission.tests.length;
   const unmet = unmetRules(mission.rules, code);
-  const passed =
+  const testsPassed =
     testCount > 0 &&
     resp.compile.ok &&
     resp.results.length === testCount &&
-    resp.results.every((r) => r.passed === true) &&
-    unmet.length === 0;
+    resp.results.every((r) => r.passed === true);
+  const passed = testsPassed && unmet.length === 0;
   const clean = passed && !resp.compile.diagnostics.some((d) => d.severity === 'warning');
-  return { passed, clean, unmet };
+  return { testsPassed, passed, clean, unmet };
 }
 
 // The clean-code bonus means "no warnings", so code that switches warnings off cannot earn it. This is

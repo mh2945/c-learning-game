@@ -190,7 +190,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   };
   const n = m.tests.length;
   // The tests alone: the rules have messages of their own below.
-  const testsPass = (resp: RunResponse, code: string): boolean => judgeMission(resp, { tests: m.tests, rules: [] }, code).passed;
+  const testsPass = (resp: RunResponse, code: string): boolean => judgeMission(resp, m, code).testsPassed;
 
   const solutionProblem = codeProblem(m.solution);
   if (solutionProblem !== undefined) {

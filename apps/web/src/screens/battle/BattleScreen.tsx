@@ -15,7 +15,7 @@ import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
 import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { bossFigure, heroFigure } from '../../art/frames.ts';
-import { CAST_LIGHT, FACTION_RAMPS, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from '../../battle/choreography.ts';
+import { FACTION_RAMPS, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from '../../battle/choreography.ts';
 import { drawFighter, type Fighter } from '../../battle/fighters.ts';
 import { atBlow, contactOf, type Doing, type Stance } from '../../battle/motion.ts';
 import { useLanded } from '../../battle/useLanded.ts';
@@ -64,8 +64,8 @@ const NO_EVENTS: readonly BattleEvent[] = [];
 
 /** The handles the stage's drawing reads every frame. */
 interface Scene {
-  /** The cast's looping effects, stopped when the cast ends. */
-  casting: FxHandle[];
+  /** The cast's looping effects, stopped when the cast ends, each with how bright it glows while the code is written. */
+  casting: { handle: FxHandle; light: number }[];
   /** Effects that wrap the boss (its disintegration): the boss is hidden while one wants it gone. */
   bossGone: FxHandle[];
   hero: Action;
@@ -91,9 +91,7 @@ function weakestConcepts(chapter: Chapter | undefined, mastery: Readonly<Record<
 }
 
 /** Every test passed, but the code breaks one of the mission's rules. */
-function isHeld(response: RunResponse, judged: MissionJudgement): boolean {
-  return response.compile.ok && response.results.every((r) => r.passed === true) && judged.unmet.length > 0;
-}
+const isHeld = (judged: MissionJudgement): boolean => judged.testsPassed && !judged.passed;
 
 interface Word {
   id: number;
@@ -201,7 +199,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     if (lastEvents.length === 0) return;
     const s = scene.current;
     if (endsCast(lastEvents)) {
-      for (const h of s.casting) h.stop();
+      for (const { handle } of s.casting) handle.stop();
       s.casting = [];
     }
     const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor, faction });
@@ -228,7 +226,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     }
     const play = (c: Cue): void => {
       const handle = stage.play(c.fx, c.opts);
-      if (c.role === 'casting') s.casting.push(handle);
+      if (c.role === 'casting') s.casting.push({ handle, light: c.opts.light ?? 1 });
       if (c.opts.actor === bossActor) s.bossGone.push(handle);
     };
     for (const c of plan.cues) {
@@ -278,7 +276,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const cast = async (): Promise<void> => {
     if (compiler.status !== 'ready' || codeProblem !== null) return;
     // The cast's second stage: the charge glows full while the code compiles (design §8).
-    for (const h of scene.current.casting) h.setLight(1);
+    for (const { handle } of scene.current.casting) handle.setLight(1);
     const resp = await run.start('submit', missionRunRequest(mission, code));
     if (resp === null || !mounted.current) return;
     const total = mission.tests.length;
@@ -286,8 +284,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     const passing = resp.compile.ok ? resp.results.filter((r) => r.passed === true).length : 0;
     setMissed(judged.passed ? null : { response: resp, judged });
     // Right output by another way than the prompt asks is held, not missed: a miss costs half the hero's health.
-    if (isHeld(resp, judged)) {
-      for (const h of scene.current.casting) h.setLight(CAST_LIGHT);
+    if (isHeld(judged)) {
+      for (const { handle, light } of scene.current.casting) handle.setLight(light);
       return;
     }
     battle.finisherResult(judged.passed, `테스트 ${passing}/${total}개 통과.`);
@@ -296,6 +294,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const cancelCast = (): void => {
     // Forget the run, never abort it (R9b): the compiler worker would have to load again.
     run.cancel();
+    // A held cast is over with it; a miss stays on the page, since it cost something.
+    if (missed !== null && isHeld(missed.judged)) setMissed(null);
     battle.cancelCast();
   };
 
@@ -351,7 +351,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         compilerReason={runDisabledReason(compiler)}
         running={running}
         codeProblem={codeProblem}
-        notice={run.state.error ?? (missed !== null && !running && isHeld(missed.response, missed.judged) ? HELD : null)}
+        notice={run.state.error ?? (missed !== null && !running && isHeld(missed.judged) ? HELD : null)}
         onCast={() => void cast()}
         onCancel={cancelCast}
       />

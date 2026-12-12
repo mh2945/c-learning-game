@@ -21,20 +21,26 @@ describe('judgeMission', () => {
   const SHIFT: SourceRule = { text: '마스크는 `<<`로 만듭니다.', uses: ['<<'] };
 
   it('passes cleanly when all tests pass without warnings', () => {
-    expect(judgeMission(resp([true, true, true]), mission(3), '')).toEqual({ passed: true, clean: true, unmet: [] });
+    expect(judgeMission(resp([true, true, true]), mission(3), '')).toEqual({ passed: true, clean: true, unmet: [], testsPassed: true });
   });
   it('is not clean with a warning', () => {
     expect(judgeMission(resp([true, true, true], [diag('warning')]), mission(3), '')).toEqual({
       passed: true,
       clean: false,
       unmet: [],
+      testsPassed: true,
     });
   });
   it('stays clean with only notes', () => {
     expect(judgeMission(resp([true], [diag('note')]), mission(1), '').clean).toBe(true);
   });
   it('fails when a test fails', () => {
-    expect(judgeMission(resp([true, false, true]), mission(3), '')).toEqual({ passed: false, clean: false, unmet: [] });
+    expect(judgeMission(resp([true, false, true]), mission(3), '')).toEqual({
+      passed: false,
+      clean: false,
+      unmet: [],
+      testsPassed: false,
+    });
   });
   it('fails when a test result is null', () => {
     expect(judgeMission(resp([true, null, true]), mission(3), '').passed).toBe(false);
@@ -53,6 +59,7 @@ describe('judgeMission', () => {
       passed: false,
       clean: false,
       unmet: [SHIFT],
+      testsPassed: true,
     });
     expect(judgeMission(resp([true]), mission(1, [SHIFT]), 'printf("%d\\n", 1 << 4);').passed).toBe(true);
   });

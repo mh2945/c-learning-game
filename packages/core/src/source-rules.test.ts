@@ -38,6 +38,14 @@ describe('unmetRules', () => {
       expect(keeps({ uses: ['%'] }, 'printf("%d", a);')).toBe(false);
     });
 
+    it('skips only the header name of an include line: a comment after it may run on', () => {
+      const code = '#include <stdio.h> /* a label\n 500, "0764" and a / b */\nint a;';
+      expect(keeps({ uses: ['/'] }, code)).toBe(false);
+      expect(keeps({ notInText: ['0764'], notAsNumber: ['500'] }, code)).toBe(true);
+      expect(keeps({ uses: ['int'] }, code)).toBe(true);
+      expect(keeps({ uses: ['/'] }, '#include "sys/types.h"\nint a;')).toBe(false);
+    });
+
     it('needs every entry, and one of an entry with alternatives', () => {
       expect(keeps({ uses: ['/', '%'] }, 'a / b')).toBe(false);
       expect(keeps({ uses: [['++', '+= 1']] }, 'stock += 1;')).toBe(true);
@@ -69,6 +77,12 @@ describe('unmetRules', () => {
       expect(keeps({ format: ['%.2f'] }, 'printf("%.2f", n);')).toBe(true);
       expect(keeps({ format: ['%.2f'] }, 'printf("%.3f", n);')).toBe(false);
       expect(keeps({ format: ['%f'] }, 'printf("%.3f", n);')).toBe(true);
+    });
+
+    it('takes a precision for a number, however it is written', () => {
+      expect(keeps({ format: ['%.2f'] }, 'printf("%.02f", n);')).toBe(true);
+      expect(keeps({ format: ['%.2f'] }, 'printf("%05.2lf", n);')).toBe(true);
+      expect(keeps({ format: ['%.2f'] }, 'printf("%.*f", 2, n);')).toBe(false);
     });
 
     it('takes %% for a percent sign', () => {
@@ -112,9 +126,11 @@ describe('unmetRules', () => {
   });
 
   it('stays quick on a long file', () => {
-    const code = `${'/*'.repeat(20_000)}\n${'"a'.repeat(5_000)}`;
-    const from = Date.now();
-    unmetRules([{ text: 't', uses: ['='], format: ['%d'], notInText: ['1'], notAsNumber: ['1'] }], code);
-    expect(Date.now() - from).toBeLessThan(500);
+    const rule = { text: 't', uses: ['='], format: ['%d'], notInText: ['1'], notAsNumber: ['1'] };
+    for (const code of [`${'/*'.repeat(8_000)}\n${'"a'.repeat(8_000)}`, `"%${'0'.repeat(200_000)}"`]) {
+      const from = Date.now();
+      unmetRules([rule], code);
+      expect(Date.now() - from).toBeLessThan(500);
+    }
   });
 });

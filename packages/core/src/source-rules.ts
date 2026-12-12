@@ -1,52 +1,5 @@
-import { physicalToLogical, unifyLineEnds } from './c-text.ts';
+import { numberValue, tokenize, type Token } from './c-text.ts';
 import type { SourceRule } from './schema/content.ts';
-
-type TokenKind = 'word' | 'number' | 'char' | 'string' | 'punctuator';
-interface Token {
-  kind: TokenKind;
-  text: string;
-}
-
-/** One token or one piece of blank (a comment counts as blank). Always matches, so a scan always moves on. */
-const PIECE =
-  /(?<blank>\s+|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$))|(?<string>(?:u8|[uUL])?"(?:[^"\\\n]|\\.)*"?)|(?<char>[uUL]?'(?:[^'\\\n]|\\.)*'?)|(?<number>\.?\d(?:[eEpP][+-]|[\w.])*)|(?<word>[A-Za-z_]\w*)|(?<punctuator><<=|>>=|\.\.\.|->|\+\+|--|<<|>>|[<>=!*/%+\-&^|]=|&&|\|\||##|[^])/y;
-const INCLUDE_LINE = /[ \t]*include\b[^\n]*/y;
-
-/** The code's tokens, without comments and `#include` lines (a header name is no division). */
-function tokenize(code: string): Token[] {
-  const text = physicalToLogical(unifyLineEnds(code));
-  const tokens: Token[] = [];
-  let lineStart = true;
-  let at = 0;
-  while (at < text.length) {
-    PIECE.lastIndex = at;
-    const groups = PIECE.exec(text)?.groups ?? {};
-    const [kind, piece] = Object.entries(groups).find(([, value]) => value !== undefined) ?? ['punctuator', text[at] ?? ''];
-    at += piece.length;
-    if (kind === 'blank') {
-      lineStart ||= piece.includes('\n');
-      continue;
-    }
-    if (piece === '#' && lineStart) {
-      INCLUDE_LINE.lastIndex = at;
-      const include = INCLUDE_LINE.exec(text);
-      if (include !== null) {
-        at += include[0].length;
-        continue;
-      }
-    }
-    lineStart = false;
-    tokens.push({ kind: kind as TokenKind, text: piece });
-  }
-  return tokens;
-}
-
-/** A C number's value, whatever its notation and suffix; NaN for one that is none. */
-function numberValue(text: string): number {
-  if (/^0x/i.test(text)) return Number(text.replace(/[uUlL]+$/, ''));
-  if (/^0[0-7]+[uUlL]*$/.test(text)) return Number.parseInt(text, 8);
-  return Number(text.replace(/[uUlLfF]+$/, ''));
-}
 
 function sameToken(a: Token, b: Token): boolean {
   if (a.kind !== b.kind || a.kind === 'string') return false;
@@ -85,7 +38,8 @@ function stringsOf(tokens: readonly Token[]): string[] {
   return out;
 }
 
-const CONVERSION = /%(?:%|[-+ #0]*(?:\d+|\*)?(?:\.(\d+|\*)?)?(?:hh|h|ll|l|j|z|t|L)?([A-Za-z]))/g;
+// The width cannot start with 0 (that is a flag), so no run of digits can be split two ways.
+const CONVERSION = /%(?:%|[-+ #0]*(?:[1-9]\d*|\*)?(?:\.(\d+|\*)?)?(?:hh|h|ll|l|j|z|t|L)?([A-Za-z]))/g;
 /** Stands where a conversion was: no letter, digit or dot, so the text beside it keeps its edges. */
 const CUT = '\0';
 
@@ -99,6 +53,9 @@ function readFormat(text: string): { conversions: { precision: string | undefine
   });
   return { conversions, plain };
 }
+
+/** `.02` and `.2` ask for the same two places. */
+const samePrecision = (a: string | undefined, b: string): boolean => a !== undefined && a !== '*' && Number(a) === Number(b);
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -122,7 +79,7 @@ export function unmetRules(rules: readonly SourceRule[], code: string): SourceRu
   const formats = (wanted: string): boolean => {
     const { precision, letter } = readFormat(wanted).conversions[0] ?? {};
     return strings.some((s) =>
-      s.conversions.some((c) => c.letter === letter && (precision === undefined || c.precision === precision)),
+      s.conversions.some((c) => c.letter === letter && (precision === undefined || samePrecision(c.precision, precision))),
     );
   };
   return rules.filter(
