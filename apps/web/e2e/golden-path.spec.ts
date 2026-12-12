@@ -6,6 +6,8 @@ import {
   answerCurrentQuestion,
   answerQuestion,
   escapeRegExp,
+  expectClearHud,
+  expectWholeCode,
   loadBundle,
   mapNodeButton,
   nodeOf,
@@ -19,9 +21,6 @@ const SAVE_KEY = 'clg:save';
 /** 50 (quiz) + 35 (mission, clean) + 50 + 35 + 100 (boss). */
 const CHAPTER_ONE_XP = 270;
 const MAX_TURNS = 20;
-/** The stage is 180 rows tall; the tallest boss's head is at row 112 of them (STAGE_LAYOUT's ground 150 - 38). */
-const STAGE_HEIGHT = 180;
-const HEAD_ROW = 112;
 
 /** The level-up dialog for `level`: checked, then closed with 계속하기. */
 async function continueAfterLevelUp(page: Page, level: number): Promise<void> {
@@ -198,43 +197,23 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
     const levelUp = page.getByRole('dialog', { name: /이제 레벨 3입니다\.$/ });
     let wonBy: 'attack' | 'finisher' | null = null;
 
+    await test.step('keeps the HUD clear on a phone', async () => {
+      const original = page.viewportSize();
+      if (original === null) throw new Error('the page has no viewport size');
+      await expectClearHud(page, { width: 390, height: 844 });
+      await page.setViewportSize(original);
+    });
+
     for (let turn = 1; turn <= MAX_TURNS && wonBy === null; turn++) {
       await expect(attack).toBeEnabled();
       if (await finisher.isEnabled()) {
         await finisher.click();
-        // While casting, the two HUD plates must stay apart on the narrowed stage, even at the narrowest
-        // two-column width (1024px), and the boss plate must not cover the boss: its bottom edge stays above
-        // the boss's head line.
+        // While casting the stage narrows, down to its least at the narrowest two-column width (1024px).
         const original = page.viewportSize();
         if (original === null) throw new Error('the page has no viewport size');
-        for (const size of [
-          { width: 1280, height: 800 },
-          { width: 1024, height: 768 },
-        ]) {
-          await page.setViewportSize(size);
-          await expect(page.locator('.battle[data-phase="casting"]')).toBeVisible();
-          const heroBox = await page.locator('.battle-hud--hero').boundingBox();
-          const bossBox = await page.locator('.battle-hud--boss').boundingBox();
-          if (heroBox === null || bossBox === null) throw new Error('a HUD plate has no box');
-          const apart =
-            heroBox.x + heroBox.width <= bossBox.x ||
-            bossBox.x + bossBox.width <= heroBox.x ||
-            heroBox.y + heroBox.height <= bossBox.y ||
-            bossBox.y + bossBox.height <= heroBox.y;
-          expect(
-            apart,
-            `the HUD plates overlap at ${size.width}x${size.height}: ${JSON.stringify({ heroBox, bossBox })}`,
-          ).toBe(true);
-          // The boss stands from row HEAD_ROW of the 180-row canvas down (its tallest sprite, STAGE_LAYOUT's
-          // ground at 150 minus 38), so the boss plate's bottom edge must be above that line on the screen.
-          const canvasBox = await page.locator('.battle-stage__canvas').boundingBox();
-          if (canvasBox === null) throw new Error('the stage canvas has no box');
-          const headLine = canvasBox.y + (canvasBox.height * HEAD_ROW) / STAGE_HEIGHT;
-          expect(
-            bossBox.y + bossBox.height,
-            `the boss plate covers the boss at ${size.width}x${size.height}: ${JSON.stringify({ canvasBox, bossBox, headLine })}`,
-          ).toBeLessThanOrEqual(headLine);
-        }
+        await expect(page.locator('.battle[data-phase="casting"]')).toBeVisible();
+        await expectClearHud(page, { width: 1280, height: 800 });
+        await expectClearHud(page, { width: 1024, height: 768 });
         await page.setViewportSize(original);
         await solveMission(page, bundle, boss.finisherMissionId, '시전하기');
         // The cast ends back at the choice, or in the win.
@@ -242,6 +221,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
         if (await levelUp.isVisible()) wonBy = 'finisher';
       } else {
         await attack.click();
+        await expectWholeCode(page);
         // The boss strikes back only at a wrong answer or a failed cast, so a right answer never loses.
         await answerQuestion(page, bundle);
         if (await levelUp.isVisible()) wonBy = 'attack';

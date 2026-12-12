@@ -146,3 +146,48 @@ export async function answerCurrentQuestion(page: Page, bundle: ContentBundle): 
   const answered = await answerQuestion(page, bundle);
   await answered.getByRole('button', { name: /^(다음|전투로)$/ }).click();
 }
+
+/** The stage is 180 rows tall; the tallest boss's head is at row 112 of them (STAGE_LAYOUT's ground 150 - 38). */
+const STAGE_HEIGHT = 180;
+const HEAD_ROW = 112;
+
+/**
+ * At `size`, the two HUD plates stay whole and apart on the stage, however narrow, and the boss plate does not
+ * cover the boss: its bottom edge stays above the boss's head line (row HEAD_ROW of the canvas).
+ */
+export async function expectClearHud(page: Page, size: { width: number; height: number }): Promise<void> {
+  await page.setViewportSize(size);
+  const at = `${size.width}x${size.height}`;
+  const heroBox = await page.locator('.battle-hud--hero').boundingBox();
+  const bossBox = await page.locator('.battle-hud--boss').boundingBox();
+  if (heroBox === null || bossBox === null) throw new Error('a HUD plate has no box');
+  const apart =
+    heroBox.x + heroBox.width <= bossBox.x ||
+    bossBox.x + bossBox.width <= heroBox.x ||
+    heroBox.y + heroBox.height <= bossBox.y ||
+    bossBox.y + bossBox.height <= heroBox.y;
+  expect(apart, `the HUD plates overlap at ${at}: ${JSON.stringify({ heroBox, bossBox })}`).toBe(true);
+  const screenBox = await page.locator('.battle-stage__screen').boundingBox();
+  if (screenBox === null) throw new Error('the stage has no box');
+  for (const box of [heroBox, bossBox]) {
+    const inside = box.x >= screenBox.x && box.x + box.width <= screenBox.x + screenBox.width;
+    expect(inside, `a HUD plate is cut off at ${at}: ${JSON.stringify({ screenBox, box })}`).toBe(true);
+  }
+  const canvasBox = await page.locator('.battle-stage__canvas').boundingBox();
+  if (canvasBox === null) throw new Error('the stage canvas has no box');
+  const headLine = canvasBox.y + (canvasBox.height * HEAD_ROW) / STAGE_HEIGHT;
+  expect(
+    bossBox.y + bossBox.height,
+    `the boss plate covers the boss at ${at}: ${JSON.stringify({ canvasBox, bossBox, headLine })}`,
+  ).toBeLessThanOrEqual(headLine);
+}
+
+/** The question on screen shows its code whole: nothing of it is cut off at the plate's right edge. */
+export async function expectWholeCode(page: Page): Promise<void> {
+  const code = page.locator('.question__code, .question__lines');
+  if ((await code.count()) === 0) return;
+  // The first code on a page is drawn in a wider fallback face until its own arrives.
+  await page.evaluate(() => document.fonts.ready);
+  const { shown, needed } = await code.evaluate((el) => ({ shown: el.clientWidth, needed: el.scrollWidth }));
+  expect(needed, 'the question cuts its code off').toBeLessThanOrEqual(shown);
+}

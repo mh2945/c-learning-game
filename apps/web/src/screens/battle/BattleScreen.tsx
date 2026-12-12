@@ -7,7 +7,7 @@ import {
   type NodeId,
   type RunResponse,
 } from '@clg/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { usePrefs } from '../../app/AppProviders.tsx';
 import { LockedNotice } from '../../app/LockedNotice.tsx';
 import { TopBar } from '../../app/TopBar.tsx';
@@ -27,6 +27,7 @@ import type { Frame } from '../../fx/pixelfx.ts';
 import type { FxHandle } from '../../fx/stage.ts';
 import { usePixelStage } from '../../fx/usePixelStage.ts';
 import { QuestionView } from '../../quiz/QuestionView.tsx';
+import { codeColumns, variantOf } from '../../quiz/variant.ts';
 import { runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
@@ -299,6 +300,9 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const { bundle } = store.context();
   const chapter = bundle.chapters.find((c) => c.nodes.some((n) => n.id === node.id));
 
+  // The step page widens for the open question's code (battle.css).
+  const codeCols = questionOpen && battle.question !== null ? codeColumns(variantOf(battle.question.template, battle.question.item)) : 0;
+
   let panel;
   if (questionOpen && battle.question !== null) {
     const question = battle.question;
@@ -362,7 +366,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         {state.phase === 'victory' ? null : <p className="battle-promise">져도 진행도는 그대로 남습니다.</p>}
       </TopBar>
       {/* data-phase: while casting, the step page widens for the finisher's editor (battle.css). */}
-      <div className="battle" data-phase={state.phase}>
+      <div className="battle" data-phase={state.phase} style={{ '--code-cols': codeCols } as CSSProperties}>
         <div className="battle__main">
           <div className="plate battle-stage">
             <div className="battle-stage__screen">
