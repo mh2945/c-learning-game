@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cCodeBlocks, findRawHtml, proseLength } from './markdown.ts';
+import { cCodeBlocks, findRawHtml, findTables, proseLength } from './markdown.ts';
 
 describe('findRawHtml', () => {
   it('finds inline html with its line', () => {
@@ -14,6 +14,22 @@ describe('findRawHtml', () => {
     'ignores %j',
     (md) => {
       expect(findRawHtml(md)).toEqual([]);
+    },
+  );
+});
+
+describe('findTables', () => {
+  it.each([
+    ['앞 글\n\n| 코드 | 뜻 |\n|---|---|\n| `a` | 값 |', 4],
+    ['코드 | 뜻\n:--- | ---:\na | b', 2],
+    ['- 항목\n\n  | a |\n  | --- |\n  | b |', 4],
+  ])('finds the line under the head of the table in %j', (md, line) => {
+    expect(findTables(md)).toEqual([line]);
+  });
+  it.each(['```text\n| a | b |\n|---|---|\n```', '위\n\n---\n\n아래', '제목\n---', '`|---|---|`', '`a | b`는 비트 연산입니다'])(
+    'ignores %j',
+    (md) => {
+      expect(findTables(md)).toEqual([]);
     },
   );
 });

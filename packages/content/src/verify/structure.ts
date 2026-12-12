@@ -1,7 +1,7 @@
 import { FACTION_IDS, allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
 import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
-import { findRawHtml, proseLength } from '../source/markdown.ts';
+import { findRawHtml, findTables, proseLength } from '../source/markdown.ts';
 
 export const CHAPTER_MINIMUMS = {
   lessonsMin: 2,
@@ -240,23 +240,24 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
     if (!missionNodeIds.has(id) && !finishers.has(id)) warn(id, '어느 미션 노드나 보스도 쓰지 않는 미션입니다');
   }
 
-  // Raw HTML in markdown fields.
-  const html = (where: string, md: string): void => {
+  // Markdown the game does not draw, in every field it shows.
+  const drawable = (where: string, md: string): void => {
     for (const hit of findRawHtml(md)) error(where, `${hit.line}행: HTML을 쓸 수 없습니다 (${hit.html})`);
+    for (const line of findTables(md)) error(where, `${line}행: 표를 쓸 수 없습니다. 목록으로 바꾸십시오`);
   };
   for (const chapter of bundle.chapters) {
-    for (const n of chapter.nodes) if (n.kind === 'lesson') html(`${n.id} body`, n.body);
+    for (const n of chapter.nodes) if (n.kind === 'lesson') drawable(`${n.id} body`, n.body);
   }
   for (const id of Object.keys(bundle.missions).sort()) {
     const m = bundle.missions[id];
     if (m === undefined) continue;
-    html(`${id} prompt`, m.prompt);
-    m.hints.forEach((h, i) => html(`${id} hints.${i}`, h));
+    drawable(`${id} prompt`, m.prompt);
+    m.hints.forEach((h, i) => drawable(`${id} hints.${i}`, h));
   }
   for (const id of Object.keys(bundle.templates).sort()) {
     bundle.templates[id]?.variants.forEach((v, i) => {
-      html(`${id} variants.${i}.prompt`, v.prompt);
-      html(`${id} variants.${i}.explain`, v.explain);
+      drawable(`${id} variants.${i}.prompt`, v.prompt);
+      drawable(`${id} variants.${i}.explain`, v.explain);
     });
   }
 
