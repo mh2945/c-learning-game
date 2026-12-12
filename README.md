@@ -25,7 +25,7 @@ npm run dev
 | `npm run e2e` | Microsoft Edge로 게임을 실제로 합니다. 컴퓨터에 설치된 Edge를 쓰고, 5173 포트에 개발 서버가 떠 있으면 그대로 씁니다 |
 | `npm run verify:content` | 모든 문항과 미션의 코드를 실제로 컴파일하고 실행해 정답을 확인합니다 |
 
-합치기 전에는 `check`와 `e2e`가 모두 통과해야 합니다. 독창성 검사는 참고 PDF가 있는 컴퓨터에서만 실제로 비교하고, 없으면 경고를 남기고 건너뜁니다.
+합치기 전에는 `check`와 `e2e`가 모두 통과해야 합니다. PR을 올리면 GitHub Actions(`.github/workflows/check.yml`)도 같은 두 검사를 돌립니다. 독창성 검사는 참고 PDF가 있는 컴퓨터에서만 실제로 비교하고, 없으면 경고를 남기고 건너뜁니다.
 
 ## 구조
 
