@@ -112,12 +112,16 @@ describe('drawFighter', () => {
       ...FACTION_IDS.map((who) => ({ who: who as string, figure: heroFigure(who, ['cape-red']), spot: heroX, acts: heroActs })),
       ...[1, 2, 3, 4, 5, 6].map((n) => ({ who: `c0${n}`, figure: bossFigure(`c0${n}-boss` as BossId), spot: bossX, acts: bossActs })),
     ];
+    // The cells of the top row and of both side columns: only these are read, as hundreds of pictures are drawn.
+    const edge = [
+      ...Array.from({ length: width }, (_, x) => x),
+      ...Array.from({ length: height }, (_, y) => [y * width, y * width + width - 1]).flat(),
+    ];
     for (const { who, figure, spot, acts } of cast) {
       for (const act of acts) {
         for (let t = 0; t < 1.3; t += 0.1) {
           const { color } = drawn(hero(act, { figure, spot }), t);
-          const edge = [...color.filter((_, i) => i % width === 0 || i % width === width - 1 || i < width)];
-          expect(edge.every((c) => c === 0), `${who} ${act} ${t}`).toBe(true);
+          expect(edge.every((i) => color[i] === 0), `${who} ${act} ${t}`).toBe(true);
         }
       }
     }
