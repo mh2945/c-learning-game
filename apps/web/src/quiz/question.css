@@ -90,6 +90,14 @@
 .question__label {
   min-width: 0;
 }
+/* A word of code in an option or the answer: the slug lessons use (markdown.css). */
+.question__label code,
+.question__answer code {
+  padding: 0 var(--s-1);
+  font: var(--fs-body)/var(--lh-body) var(--font-code);
+  background-color: var(--paper-hi);
+  border: 1px solid var(--paper-deep);
+}
 
 /* After the answer: every option lies inert; the right one and a wrong choice keep a solid face and
    say what they are in words. */

@@ -151,6 +151,34 @@ describe('QuestionView', () => {
       expect(nextButton()).toHaveFocus();
     });
 
+    it("draws an option's code between backticks as code, in the options and in the answer", async () => {
+      const codeMcq: QuizTemplate = {
+        ...template('c01-q-mcq'),
+        variants: [
+          {
+            type: 'mcq',
+            prompt: '무엇이 찍힙니까?',
+            explain: '설명입니다.',
+            options: ['`끝`만 찍힙니다', '*, / 와 <stdio.h>', '짝이 없는 ` 하나'],
+            answer: 0,
+          },
+        ],
+      };
+      const user = userEvent.setup();
+      const item: QuizItem = { templateId: 'c01-q-mcq', variantIndex: 0, optionOrder: [0, 1, 2] };
+      render(<QuestionView template={codeMcq} item={item} onAnswered={vi.fn()} onNext={vi.fn()} />);
+      expect(within(option(0)).getByText('끝').tagName).toBe('CODE');
+      expect(screen.getByRole('button', { name: '끝만 찍힙니다' })).toBe(option(0));
+      // Only the backticks mean anything: the rest is not Markdown, and a lone backtick is text.
+      expect(option(1)).toHaveTextContent('2*, / 와 <stdio.h>');
+      expect(option(2)).toHaveTextContent('3짝이 없는 ` 하나');
+
+      await user.click(option(1));
+      const answer = question().querySelector('.question__answer');
+      expect(answer).toHaveTextContent(/^정답: 끝만 찍힙니다$/);
+      expect(answer?.querySelector('code')).toHaveTextContent('끝');
+    });
+
     it('chooses the option at the pressed number key', async () => {
       const { user, onAnswered } = renderQuestion(MCQ);
       expect(question()).toHaveFocus();
