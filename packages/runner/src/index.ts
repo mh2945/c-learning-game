@@ -1,4 +1,5 @@
 export * from './limits.ts';
+export { MEMORY_RUNTIME } from './memory-runtime.ts';
 export * from './wasi.ts';
 export * from './hints.ts';
 export * from './diagnostics.ts';

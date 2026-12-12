@@ -20,26 +20,32 @@ describe('describeTrap', () => {
     expect(describeTrap(err)).toBe(expected);
   });
 
-  // The stack is [0, 1 MiB) and grows down from 1 MiB, so an exhausted stack wraps
-  // __stack_pointer (read as u32) to just under 4 GiB.
-  it('reports an out-of-bounds trap with the stack pointer past the stack as stack overflow', () => {
+  // An unchecked program's stack is [0, 1 MiB), so an exhausted one wraps __stack_pointer (read as u32) to just
+  // under 4 GiB. A checked program's begins above the checker's marks, so an exhausted one can stop short of 0.
+  const unchecked = 1_048_576;
+  const checked = 10_878_976;
+
+  it('reports an out-of-bounds trap with the stack pointer outside the stack as stack overflow', () => {
     const oob = new WebAssembly.RuntimeError('memory access out of bounds');
-    expect(describeTrap(oob, 4_294_815_840)).toBe(STACK);
-    expect(describeTrap(oob, 1_048_577)).toBe(STACK);
+    expect(describeTrap(oob, { pointer: 4_294_815_840, high: unchecked })).toBe(STACK);
+    expect(describeTrap(oob, { pointer: unchecked + 1, high: unchecked })).toBe(STACK);
+    expect(describeTrap(oob, { pointer: 4_294_815_840, high: checked })).toBe(STACK);
+    expect(describeTrap(oob, { pointer: checked - 1_048_577, high: checked })).toBe(STACK);
   });
 
   it('keeps an out-of-bounds trap with the stack pointer inside the stack as a memory error', () => {
     const oob = new WebAssembly.RuntimeError('memory access out of bounds');
-    expect(describeTrap(oob, 1_048_576)).toBe(OOB);
-    expect(describeTrap(oob, 1_048_560)).toBe(OOB);
-    expect(describeTrap(oob, 0)).toBe(OOB);
+    expect(describeTrap(oob, { pointer: unchecked, high: unchecked })).toBe(OOB);
+    expect(describeTrap(oob, { pointer: 0, high: unchecked })).toBe(OOB);
+    expect(describeTrap(oob, { pointer: checked - 1_048_576, high: checked })).toBe(OOB);
   });
 
   it('uses the stack pointer only for out-of-bounds runtime errors', () => {
-    expect(describeTrap(new WebAssembly.RuntimeError('divide by zero'), 4_294_815_840)).toBe(
+    const exhausted = { pointer: 4_294_815_840, high: unchecked };
+    expect(describeTrap(new WebAssembly.RuntimeError('divide by zero'), exhausted)).toBe(
       '0으로 나눔: 나누는 값이 0인지 확인하십시오.',
     );
-    expect(describeTrap(new Error('memory access out of bounds'), 4_294_815_840)).toBe(OOB);
+    expect(describeTrap(new Error('memory access out of bounds'), exhausted)).toBe(OOB);
   });
 
   it('writes every reason in 합니다체', () => {

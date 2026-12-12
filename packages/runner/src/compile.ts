@@ -1,6 +1,7 @@
 import { RUN_LIMITS, type Diagnostic, type OptLevel } from '@clg/core';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
-import { LIMITS, clangArgs } from './limits.ts';
+import { LIMITS, MEMORY_OBJECT, clangArgs } from './limits.ts';
+import { MEMORY_RUNTIME } from './memory-runtime.ts';
 import { UB_SYMBOLS_FILE } from './undefined.ts';
 import { functionNames } from './wasm-names.ts';
 
@@ -62,14 +63,37 @@ const loadCompiler = cacheUntilRejected(async (): Promise<ClangModule> => {
   return clang;
 });
 
-export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
-  const start = performance.now();
+// The memory checker's part inside the program, compiled once for all of them.
+const loadMemoryObject = cacheUntilRejected(async (): Promise<Uint8Array> => {
   const clang = await loadCompiler();
+  const stderr = textCollector(LIMITS.compileStderrMaxChars);
+  const args = ['--target=wasm32-wasip1', '-std=c11', '-Os', '-fno-builtin', '-c', 'memory.c', '-o', MEMORY_OBJECT];
+  try {
+    const tree = await clang.commands.clang(args, { 'memory.c': MEMORY_RUNTIME }, {
+      stdout: null,
+      stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
+    });
+    const object = tree?.[MEMORY_OBJECT];
+    if (object instanceof Uint8Array) return object;
+  } catch (e) {
+    if (!(e instanceof clang.Exit)) throw e;
+  }
+  throw new Error(`the memory checker does not compile: ${stderr.text()}`);
+});
+
+export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
+  const clang = await loadCompiler();
+  const files: Record<string, string | Uint8Array> = { 'main.c': code };
+  if (opt !== 'O2') {
+    files[UB_SYMBOLS_FILE.name] = UB_SYMBOLS_FILE.text;
+    files[MEMORY_OBJECT] = await loadMemoryObject();
+  }
+  const start = performance.now();
   // A learner's macros can make clang print megabytes; keep the text bounded before parsing.
   const stderr = textCollector(LIMITS.compileStderrMaxChars);
   let wasm: Uint8Array | null = null;
   try {
-    const tree = await clang.commands.clang(clangArgs(opt), { 'main.c': code, [UB_SYMBOLS_FILE.name]: UB_SYMBOLS_FILE.text }, {
+    const tree = await clang.commands.clang(clangArgs(opt), files, {
       stdout: null,
       stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
     });
@@ -79,7 +103,7 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
     if (!(e instanceof clang.Exit)) throw e;
   }
   const text = stderr.text();
-  if (wasm !== null && functionNames(wasm).includes(MISSING_MAIN_STUB)) {
+  if (wasm !== null && [...functionNames(wasm).values()].includes(MISSING_MAIN_STUB)) {
     const diagnostics = parseDiagnostics(text, true).slice(0, RUN_LIMITS.maxDiagnostics - 1);
     diagnostics.push(diagnostic(0, 0, 'error', 'undefined symbol: main'));
     return { ok: false, wasm: null, diagnostics, durationMs: performance.now() - start };
@@ -88,8 +112,10 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
   return { ok, wasm, diagnostics: parseDiagnostics(text, ok), durationMs: performance.now() - start };
 }
 
+// Waits for everything a first run needs, so that health() also warms it up.
 export async function compilerVersion(): Promise<string> {
   const mod: Record<string, unknown> = { ...(await loadCompiler()) };
+  await loadMemoryObject();
   if (typeof mod.version !== 'string') throw new Error('@yowasp/clang does not export a version');
   return `clang ${mod.version}`;
 }

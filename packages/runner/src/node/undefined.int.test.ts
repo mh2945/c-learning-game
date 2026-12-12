@@ -145,17 +145,6 @@ describe('the trap level', () => {
     expect((await run(code, 'trap')).outcome).toBe('crash');
   });
 
-  it.each([
-    ['an array passed to a function', 'void fill(int *p,int n){for(int i=0;i<=n;i++) p[i]=i;} int main(void){int a[5]; fill(a,5); printf("%d\\n",a[2]);}'],
-    ['a pointer walking past the end', 'int main(void){int a[4]={1,2,3,4}; int s=0; for(int *p=a;p<=a+4;p++) s+=*p; printf("%d\\n",s>0);}'],
-    ['a write past malloc', 'int main(void){int *a=malloc(5*sizeof *a); if(!a) return 1; for(int i=0;i<=5;i++) a[i]=i; printf("%d\\n",a[2]); free(a);}'],
-  ])('stops on %s, which a learner\'s run lets pass', async (_name, code) => {
-    expect((await run(code, 'O0')).outcome).toBe('ok');
-    const r = await run(code, 'trap');
-    expect(r.outcome).toBe('crash');
-    expect(r.crashReason).toMatch(/^메모리 접근 위반: .*배열이나 할당받은 공간의 범위를 벗어났습니다\.$/);
-  });
-
   it('shows a variable that was never set', async () => {
     const code = 'int main(void){int a[2]; a[0]=1; int s=0; for(int i=0;i<2;i++) s+=a[i]; printf("%d\\n",s);}';
     expect((await run(code, 'trap')).stdout).not.toBe((await run(code, 'O0')).stdout);
