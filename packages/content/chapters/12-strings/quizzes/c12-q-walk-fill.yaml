@@ -1,0 +1,35 @@
+id: c12-q-walk-fill
+type: fill-blank
+concepts: [c12.walk]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  조건식이 참인 동안 글자를 찍으며 나아갑니다. `*p != '\0'`이면 널 문자, 곧 문자열의 끝까지 모두 찍습니다. `*p != '0'`이면 숫자 글자 `0`을 만난 자리에서 멈춥니다. `p != NULL`은 포인터가 빈 주소인지만 보는 조건이라 언제나 참이고, 문자열의 끝을 지나 배열 밖까지 걷다가 멈춥니다. 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char tag[] = "{{a}}-{{d}}0-{{b}}";
+      const char *p = tag;
+      while (____) {
+          putchar(*p);
+          p++;
+      }
+      putchar('\n');
+      return 0;
+  }
+params:
+  a: { pick: ['gate', 'tower', 'road'] }
+  b: { pick: ['east', 'west', 'north'] }
+  d: { int: [1, 9] }
+  good: { pick: ["*p != '\\0'", "*p != '0'"] }
+  bad: { pick: ["*p != '\\0'", "*p != '0'"] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', 'p != NULL']
+answer: 0
+variants: 8

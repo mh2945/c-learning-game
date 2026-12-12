@@ -1,0 +1,54 @@
+id: c12-q-newline-bug
+type: find-bug
+concepts: [c12.read, c12.char-array]
+prompt: |
+  다음 프로그램은 입력받은 한 줄을 대괄호로 감싸고 글자 수를 찍어야 합니다. 그런데 닫는 대괄호가 다음 줄로 밀려나고 글자 수도 하나 많습니다. 입력은 다음과 같습니다.
+
+  ```text
+  {{input}}
+  ```
+
+  바르게 동작하면 다음과 같이 출력됩니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `fgets`는 줄 끝의 개행까지 배열에 담습니다. 반복문이 널 문자에서만 멈추므로 `end`는 이미 널 문자가 있던 칸이 되고, 개행은 지워지지 않습니다. 개행을 만났을 때도 멈추도록 `while (line[end] != '\0' && line[end] != '\n') {`으로 고치면 그 칸이 널 문자로 바뀌어 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char line[30] = "";
+      int end = 0;
+      fgets(line, sizeof(line), stdin);
+      while (line[end] != '\0') {
+          end++;
+      }
+      line[end] = '\0';
+      printf("[%s] %d글자\n", line, end);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      char line[30] = "";
+      int end = 0;
+      fgets(line, sizeof(line), stdin);
+      while (line[end] != '\0' && line[end] != '\n') {
+          end++;
+      }
+      line[end] = '\0';
+      printf("[%s] %d글자\n", line, end);
+      return 0;
+  }
+stdin: "{{a}} {{b}}\n"
+params:
+  a: { pick: ['red', 'blue', 'white', 'black'] }
+  b: { pick: ['moon', 'tiger', 'river', 'lotus'] }
+variants: 8

@@ -1,0 +1,32 @@
+id: c12-q-ctype-trace
+type: predict-output
+concepts: [c12.ctype, c12.walk]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  글자마다 세 갈래 가운데 하나를 지납니다. 대문자는 소문자로 바뀌고, 숫자는 `{{m}}` 글자로 바뀝니다. 나머지는 `toupper`를 거치므로 소문자는 대문자가 되고, 영문자가 아닌 `-` 글자는 그대로 남습니다. 한 글자가 두 갈래를 지나는 일은 없으므로 방금 소문자가 된 글자가 다시 대문자로 바뀌지는 않습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  int main(void) {
+      char tag[] = "{{w}}";
+      for (int i = 0; tag[i] != '\0'; i++) {
+          if (isupper(tag[i])) {
+              tag[i] = tolower(tag[i]);
+          } else if (isdigit(tag[i])) {
+              tag[i] = '{{m}}';
+          } else {
+              tag[i] = toupper(tag[i]);
+          }
+      }
+      puts(tag);
+      return 0;
+  }
+params:
+  w: { pick: ['Gate-27', 'moOn9', 'Red-X4', 'tiGer-8', 'Qi300', 'seAL-5b'] }
+  m: { pick: ['#', '*', '+'] }
+variants: 8

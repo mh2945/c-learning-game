@@ -1,0 +1,38 @@
+id: c12-q-ctype-fill
+type: fill-blank
+concepts: [c12.ctype]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  반복문은 글자마다 빈칸의 함수에 물어 0이 아닌 값이 나온 글자만 찍습니다. `isalpha`는 영문자, `isdigit`은 숫자, `isupper`는 대문자, `islower`는 소문자를 고릅니다. `"{{t}} {{d}}"`에서 목표 출력의 글자만 고르는 함수는 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  int main(void) {
+      char line[] = "{{t}} {{d}}";
+      for (int i = 0; line[i] != '\0'; i++) {
+          if (____(line[i])) {
+              putchar(line[i]);
+          }
+      }
+      putchar('\n');
+      return 0;
+  }
+params:
+  t: { pick: ['Moon 12 Gate', 'Red-9 Tiger', 'Sword 3, Bell', 'Wind-8 River', 'Old Tower 32'] }
+  d: { int: [10, 99] }
+  good: { pick: ['isalpha', 'isdigit', 'isupper', 'islower'] }
+  bad1: { pick: ['isalpha', 'isdigit', 'isupper', 'islower'] }
+  bad2: { pick: ['isalpha', 'isdigit', 'isupper', 'islower'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'isdigit') + 2 * (bad1 == 'isupper') + 3 * (bad1 == 'islower') < (bad2 == 'isdigit') + 2 * (bad2 == 'isupper') + 3 * (bad2 == 'islower')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

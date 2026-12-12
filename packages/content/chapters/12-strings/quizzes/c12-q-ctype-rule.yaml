@@ -1,0 +1,60 @@
+id: c12-q-ctype-rule
+type: mcq
+concepts: [c12.ctype]
+source: https://en.cppreference.com/w/c/string/byte/isdigit
+variants:
+  - prompt: '`char mark = ''m'';` 다음에 `toupper(mark);`라고만 썼습니다. `mark`의 값은 어떻게 됩니까?'
+    explain: |
+      `toupper`는 바꾼 값을 내놓을 뿐 변수를 고치지 않습니다. 함수에는 값의 복사본이 건너가기 때문입니다. 내놓은 값을 아무 데도 담지 않았으므로 `mark`는 그대로 `'m'`입니다. 컴파일러도 결과를 쓰지 않았다고 경고합니다. 바꾸려면 `mark = toupper(mark);`라고 대입해야 합니다.
+    options:
+      - '그대로 `''m''`입니다'
+      - '`''M''`으로 바뀝니다'
+      - '널 문자로 바뀝니다'
+      - 정해지지 않은 값이 됩니다
+    answer: 0
+  - prompt: '`c`가 숫자 글자인지 묻는 조건식으로 알맞은 것은 무엇입니까?'
+    explain: |
+      `isdigit`은 숫자 글자이면 0이 아닌 값을, 아니면 0을 내놓습니다. 맞을 때의 값이 1이라는 약속은 없으므로 1과 견주면 환경에 따라 틀릴 수 있습니다. `c >= 0 && c <= 9`는 글자가 아니라 값 0~9와 견주는 것이라 숫자 글자 `'0'`(값 48)을 찾지 못합니다. `c == isdigit`은 함수를 부르지 않고 글자를 함수의 주소와 견주는 잘못된 식입니다.
+    options:
+      - '`if (isdigit(c))`'
+      - '`if (isdigit(c) == 1)`'
+      - '`if (c >= 0 && c <= 9)`'
+      - '`if (c == isdigit)`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+      #include <ctype.h>
+
+      int main(void) {
+          printf("%c%c", toupper('q'), toupper('7'));
+          printf("%c\n", toupper('R'));
+          return 0;
+      }
+    explain: |
+      `toupper`는 소문자를 대문자로 바꿔 내놓고, 그 밖의 글자는 받은 그대로 내놓습니다. `'7'`은 영문자가 아니고 `'R'`은 이미 대문자이므로 바뀌지 않습니다. 그래서 먼저 `islower`로 검사하지 않아도 됩니다.
+    options:
+      - '`Q7R`'
+      - '`q7R`'
+      - '`QR`'
+      - '`Q7r`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char c = '6';
+          printf("%d %c\n", c - '0' + 2, c + 2);
+          return 0;
+      }
+    explain: |
+      숫자 글자에서 `'0'`을 빼면 그 글자가 뜻하는 수가 됩니다. `'6' - '0'`은 6이고 2를 더하면 수 8입니다. `c + 2`는 `'6'`의 값에 2를 더한 것이고, 숫자 글자의 값은 차례로 이어지므로 글자 `'8'`이 됩니다. `%d`는 수를, `%c`는 글자를 찍습니다.
+    options:
+      - '`8 8`'
+      - '`56 8`'
+      - '`62 8`'
+      - '`8 62`'
+    answer: 0
