@@ -9,6 +9,7 @@ import { runJobs } from './verify/pool.ts';
 import type { DisposableRunner } from './verify/pool.ts';
 import type { RunCache } from './verify/cache.ts';
 import { checkBundleParticles, checkParticles } from './verify/particles.ts';
+import { checkSyntax } from './verify/syntax.ts';
 import { checkStructure } from './verify/structure.ts';
 import { checkWidth } from './verify/width.ts';
 
@@ -36,6 +37,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
 
   const particleIssues = checkParticles(content);
   const { expanded, issues: expandIssues } = expandAll(content);
+  const syntaxIssues = checkSyntax(content, expanded);
   const jobs = planJobs(content, expanded);
   const { results, executed, cached } = await runJobs(jobs, {
     createRunner: opts.createRunner,
@@ -47,7 +49,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
 
   const evaluation = evaluate(content, expanded, results);
   const assembled = assembleBundle(content, evaluation);
-  const issues = [...loadIssues, ...particleIssues, ...expandIssues, ...evaluation.issues, ...assembled.issues];
+  const issues = [...loadIssues, ...particleIssues, ...expandIssues, ...syntaxIssues, ...evaluation.issues, ...assembled.issues];
   if (assembled.bundle !== null) {
     issues.push(
       ...checkStructure(assembled.bundle, new Set(drafts)),

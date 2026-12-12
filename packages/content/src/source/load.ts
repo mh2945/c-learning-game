@@ -23,6 +23,8 @@ export interface Located<T> {
 export interface LoadedChapter {
   file: string;
   draft: boolean;
+  /** 이 장에서 처음 가르치는 문법(chapter.yaml의 syntax). */
+  syntax: string[];
   chapter: Chapter;
   /** chaptersDir 기준 상대 경로. 서막이 없으면 null이다. */
   prologueFile: string | null;
@@ -261,10 +263,11 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     }
 
     if (rejected) continue;
-    const { draft, ...chapterRest } = source;
+    const { draft, syntax, ...chapterRest } = source;
     content.chapters.push({
       file: chapterFile,
       draft,
+      syntax,
       chapter: { ...chapterRest, nodes, ...(prologue === undefined ? {} : { prologue }) },
       prologueFile,
       lessonFiles,

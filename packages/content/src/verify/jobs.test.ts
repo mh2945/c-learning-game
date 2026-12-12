@@ -49,7 +49,7 @@ function contentFixture(): LoadedContent {
     ],
   } as unknown as Chapter;
   return {
-    chapters: [{ file: '01-x/chapter.yaml', draft: false, prologueFile: null, chapter, lessonFiles: { 'c01-lesson-a': '01-x/lessons/a.md' } as never }],
+    chapters: [{ file: '01-x/chapter.yaml', draft: false, syntax: [], prologueFile: null, chapter, lessonFiles: { 'c01-lesson-a': '01-x/lessons/a.md' } as never }],
     templates: {},
     missions: { [mission.id]: { file: 'm.yaml', value: mission } },
     bosses: {},

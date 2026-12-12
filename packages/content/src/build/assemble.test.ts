@@ -27,6 +27,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
       {
         file: '01-a/chapter.yaml',
         draft: false,
+        syntax: [],
         prologueFile: null,
         lessonFiles: { 'c01-lesson-a': '01-a/lessons/a.md' },
         chapter: {

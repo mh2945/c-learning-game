@@ -12,6 +12,7 @@ concepts:
     name: 2진수와 16진수
   - id: c01.bits
     name: 비트와 바이트
+syntax: ['<stdio.h>', int, void, return, unsigned, char, printf, '%d', '%x', '%X', '%o']
 nodes:
   - id: c01-lesson-first-program
     kind: lesson

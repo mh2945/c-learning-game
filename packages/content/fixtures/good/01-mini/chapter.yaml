@@ -5,6 +5,7 @@ draft: true
 concepts:
   - id: c01.basics
     name: 기본 출력
+syntax: ['<stdio.h>', int, void, return, printf, scanf, '%d']
 nodes:
   - id: c01-intro
     kind: lesson

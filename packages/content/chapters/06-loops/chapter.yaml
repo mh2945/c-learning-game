@@ -12,6 +12,7 @@ concepts:
     name: break와 continue
   - id: c06.nested
     name: 중첩 반복
+syntax: [while, do, for, break, continue]
 nodes:
   - id: c06-lesson-loops
     kind: lesson

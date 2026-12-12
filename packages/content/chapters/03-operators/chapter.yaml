@@ -16,6 +16,7 @@ concepts:
     name: 비트 연산자
   - id: c03.twos-complement
     name: 2의 보수
+syntax: ['%', '+=', '-=', '*=', '/=', '%=', '++', '--', '&=', '|=', '^=', '<<=', '>>=', '<<', '>>', '|', '^', '~', '%u', '<limits.h>', UINT_MAX, INT_MAX]
 nodes:
   - id: c03-lesson-arith
     kind: lesson

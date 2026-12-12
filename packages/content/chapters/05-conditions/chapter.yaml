@@ -10,6 +10,7 @@ concepts:
     name: 비교 연산자
   - id: c05.logical
     name: 논리 연산자
+syntax: [if, else, '==', '!=', '<', '>', '<=', '>=', '&&', '||', '!']
 nodes:
   - id: c05-lesson-if
     kind: lesson
