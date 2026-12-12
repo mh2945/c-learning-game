@@ -1,6 +1,6 @@
 # 커리큘럼
 
-C 1~13장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
+C 1~16장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
@@ -21,6 +21,9 @@ C 1~13장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [�
 | 11 | 포인터와 배열 | 배열 이름의 변환, 포인터 산술, 배열 넘기기, `const` | M13 완성 |
 | 12 | 문자열 | 문자 배열과 널 문자, 리터럴, 읽기, 훑기, `<ctype.h>` | M13 완성 |
 | 13 | 문자열 함수 | 길이, 비교, 복사와 버퍼 크기, 이어 붙이기, 수로 바꾸기 | M13 완성 |
+| 14 | 변수의 수명과 재귀 | 저장 기간, `static` 변수, 전역 변수, 재귀, 호출 스택 | M14 완성 |
+| 15 | 구조체 | 정의와 멤버, `->`, 대입과 넘기기, 구조체 배열, `typedef` | M14 완성 |
+| 16 | 열거형과 공용체 | `enum`, `union`, 정렬과 빈칸, 비트 필드 | M14 완성 |
 
 장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 글에는 HTML과 마크다운 표를 쓸 수 없고(게임이 그리지 않는다), 미션 문제의 예시는 한 줄에 32칸까지다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
 
@@ -823,3 +826,193 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
 - 필살기 미션 `c13-m-boss-flood`(보스 전용): 16칸 그릇에 낱말을 `-`로 이어 담고, 넘칠 낱말은 막고, `.`이면 비운다. 시작 코드는 크기를 보지 않고 `strcat`으로 붓는다
 - 보상: 칭호 "그릇을 잰 자" (외형 없음)
+
+## 14장 변수의 수명과 재귀 (`c14`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c14.storage` | 저장 기간 |
+| `c14.static` | static 지역 변수 |
+| `c14.global` | 전역 변수 |
+| `c14.recursion` | 재귀 |
+| `c14.stack` | 호출 스택과 끝나는 조건 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c13-boss-node<br/>13장 보스"]
+  N1["c14-lesson-lifetime<br/>레슨: 사라지는 변수"]
+  N2["c14-quiz-lifetime<br/>퀴즈: 수명 연습"]
+  N3["c14-mission-record<br/>미션: 기억하는 함수"]
+  N4["c14-lesson-recursion<br/>레슨: 자기를 부르는 함수"]
+  N5["c14-lesson-stack<br/>레슨: 쌓이는 호출"]
+  N6["c14-quiz-recursion<br/>퀴즈: 재귀 연습"]
+  N7["c14-mission-hanoi<br/>미션: 기억판 옮기기"]
+  N8["c14-boss-node<br/>보스: 중경마"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c14-lesson-lifetime` | 레슨 | `c13-boss-node` | `lessons/01-lifetime.md`: 저장 기간, 블록과 함께 사라지는 변수와 그 주소, `static` 지역 변수(한 번만 초기화, 0에서 시작), 전역 변수와 아껴 쓰는 까닭, 이름 가리기 |
+| `c14-quiz-lifetime` | 퀴즈 (5문항 세트) | `c14-lesson-lifetime` | 템플릿 9개: `c14-q-storage-rule`, `c14-q-ticket-trace`, `c14-q-static-auto`, `c14-q-static-rule`, `c14-q-static-fill`, `c14-q-global-trace`, `c14-q-global-rule`, `c14-q-reset-bug`, `c14-q-hidden-global-bug` |
+| `c14-mission-record` | 미션 | `c14-quiz-lifetime` | `c14-m-record`: `int ticket(void)`와 `int record(int score)`가 앞의 값을 스스로 기억하게 하기. 첫 점수가 음수인 경우와 같은 점수를 덮는다 |
+| `c14-lesson-recursion` | 레슨 | `c14-quiz-lifetime` | `lessons/02-recursion.md`: 재귀, 끝나는 조건과 작아지는 문제, 호출 뒤의 줄이 거꾸로 실행되는 것, 값을 모아 돌아오기, 반복문과의 비교 |
+| `c14-lesson-stack` | 레슨 | `c14-lesson-recursion` | `lessons/03-stack.md`: 호출마다 따로 생기는 지역 변수, 호출 스택, 스택 오버플로(조건을 건너뛰는 경우), 호출 횟수가 빠르게 느는 재귀 |
+| `c14-quiz-recursion` | 퀴즈 (5문항 세트) | `c14-lesson-stack` | 템플릿 10개: `c14-q-stairs-trace`, `c14-q-value-trace`, `c14-q-base-rule`, `c14-q-stop-fill`, `c14-q-combine-fill`, `c14-q-skip-base-bug`, `c14-q-digits-bug`, `c14-q-frames-trace`, `c14-q-calls-trace`, `c14-q-stack-rule` |
+| `c14-mission-hanoi` | 미션 | `c14-quiz-recursion` | `c14-m-hanoi`: 하노이 탑. `void carry(int count, char from, char to, char via)`를 재귀로 만들고 횟수를 전역 변수로 센다 |
+| `c14-boss-node` | 보스 | `c14-mission-record`, `c14-mission-hanoi` | `c14-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c14.storage` | `c14-q-reset-bug` (버그 찾기), `c14-q-static-auto` (출력 예측), `c14-q-static-fill` (빈칸 채우기), `c14-q-storage-rule` (객관식) | 4 | `c14-m-record` |
+| `c14.static` | `c14-q-reset-bug` (버그 찾기), `c14-q-static-auto` (출력 예측), `c14-q-static-fill` (빈칸 채우기), `c14-q-static-rule` (객관식), `c14-q-ticket-trace` (출력 예측) | 5 | `c14-m-record` |
+| `c14.global` | `c14-q-calls-trace` (출력 예측), `c14-q-global-rule` (객관식), `c14-q-global-trace` (출력 예측), `c14-q-hidden-global-bug` (버그 찾기) | 4 | `c14-m-hanoi` |
+| `c14.recursion` | `c14-q-base-rule` (객관식), `c14-q-combine-fill` (빈칸 채우기), `c14-q-digits-bug` (버그 찾기), `c14-q-skip-base-bug` (버그 찾기), `c14-q-stairs-trace` (출력 예측), `c14-q-stop-fill` (빈칸 채우기), `c14-q-value-trace` (출력 예측) | 7 | `c14-m-boss-mirror`, `c14-m-hanoi` |
+| `c14.stack` | `c14-q-base-rule` (객관식), `c14-q-calls-trace` (출력 예측), `c14-q-frames-trace` (출력 예측), `c14-q-skip-base-bug` (버그 찾기), `c14-q-stack-rule` (객관식), `c14-q-stairs-trace` (출력 예측) | 6 | `c14-m-boss-mirror` |
+
+### 보스
+
+- `c14-boss` 중경마(重鏡魔): hp 210, attack 35
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 19개 전부
+- 필살기 미션 `c14-m-boss-mirror`(보스 전용): 두 변이 주어진 거울을 정사각형으로 잘라 가며 마지막 조각을 찾는다(최대공약수). 시작 코드는 끝나는 조건이 비틀려 멈추지 않는다. 조건: `int shatter(int big, int small, int *last)`를 재귀로 만든다
+- 보상: 칭호 "거울을 닫은 자" (외형 없음)
+
+## 15장 구조체 (`c15`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c15.define` | 구조체 정의와 멤버 |
+| `c15.arrow` | 화살표 연산자 |
+| `c15.copy` | 대입과 함수에 넘기기 |
+| `c15.array` | 구조체 배열 |
+| `c15.typedef` | typedef |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c14-boss-node<br/>14장 보스"]
+  N1["c15-lesson-struct<br/>레슨: 값을 하나로 묶기"]
+  N2["c15-lesson-arrow<br/>레슨: 주소로 건네기"]
+  N3["c15-quiz-struct<br/>퀴즈: 구조체 연습"]
+  N4["c15-mission-duel<br/>미션: 비무 기록"]
+  N5["c15-lesson-array<br/>레슨: 명부 만들기"]
+  N6["c15-quiz-array<br/>퀴즈: 명부 연습"]
+  N7["c15-mission-roster<br/>미션: 내공 순서로 세우기"]
+  N8["c15-boss-node<br/>보스: 봉합사"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c15-lesson-struct` | 레슨 | `c14-boss-node` | `lessons/01-struct.md`: 구조체 정의와 멤버, 점, 초기화(`{0}`과 지정 초기화), 통째로 대입하면 사본, `==`로 견줄 수 없는 것 |
+| `c15-lesson-arrow` | 레슨 | `c15-lesson-struct` | `lessons/02-arrow.md`: 함수에 넘기면 사본이 가는 것, 주소로 넘기고 `->`로 고치기, `const struct`로 읽기만 하기, 구조체 돌려주기 |
+| `c15-quiz-struct` | 퀴즈 (5문항 세트) | `c15-lesson-arrow` | 템플릿 10개: `c15-q-define-rule`, `c15-q-member-trace`, `c15-q-member-fill`, `c15-q-copy-trace`, `c15-q-copy-rule`, `c15-q-lost-change-bug`, `c15-q-arrow-rule`, `c15-q-arrow-trace`, `c15-q-arrow-fill`, `c15-q-return-trace` |
+| `c15-mission-duel` | 미션 | `c15-quiz-struct` | `c15-m-duel`: 두 사람이 번갈아 공격해 체력이 0이 될 때까지 적기. 조건: `void strike(const struct Fighter *from, struct Fighter *to)`. 시작 코드는 사본을 때린다 |
+| `c15-lesson-array` | 레슨 | `c15-quiz-struct` | `lessons/03-array.md`: 구조체 배열, 자리 바꾸기, 칸의 사본과 칸의 주소, 포인터로 걷기, `typedef`, 구조체 안의 구조체 |
+| `c15-quiz-array` | 퀴즈 (5문항 세트) | `c15-lesson-array` | 템플릿 8개: `c15-q-array-trace`, `c15-q-array-fill`, `c15-q-walk-trace`, `c15-q-best-bug`, `c15-q-copy-target-bug`, `c15-q-typedef-rule`, `c15-q-typedef-fill`, `c15-q-typedef-trace` |
+| `c15-mission-roster` | 미션 | `c15-quiz-array` | `c15-m-roster`: 내공과 이름으로 명부를 정렬하고 평균보다 낮은 사람에게 표시하기. 시작 코드는 자리를 바꿀 때 내공만 옮긴다 |
+| `c15-boss-node` | 보스 | `c15-mission-duel`, `c15-mission-roster` | `c15-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c15.define` | `c15-q-define-rule` (객관식), `c15-q-member-fill` (빈칸 채우기), `c15-q-member-trace` (출력 예측), `c15-q-return-trace` (출력 예측) | 4 | `c15-m-duel` |
+| `c15.arrow` | `c15-q-arrow-fill` (빈칸 채우기), `c15-q-arrow-rule` (객관식), `c15-q-arrow-trace` (출력 예측), `c15-q-walk-trace` (출력 예측) | 4 | `c15-m-boss-stitch`, `c15-m-duel` |
+| `c15.copy` | `c15-q-copy-rule` (객관식), `c15-q-copy-target-bug` (버그 찾기), `c15-q-copy-trace` (출력 예측), `c15-q-lost-change-bug` (버그 찾기), `c15-q-return-trace` (출력 예측), `c15-q-typedef-trace` (출력 예측) | 6 | `c15-m-boss-stitch`, `c15-m-roster` |
+| `c15.array` | `c15-q-array-fill` (빈칸 채우기), `c15-q-array-trace` (출력 예측), `c15-q-best-bug` (버그 찾기), `c15-q-copy-target-bug` (버그 찾기), `c15-q-walk-trace` (출력 예측) | 5 | `c15-m-boss-stitch`, `c15-m-roster` |
+| `c15.typedef` | `c15-q-typedef-fill` (빈칸 채우기), `c15-q-typedef-rule` (객관식), `c15-q-typedef-trace` (출력 예측) | 3 | 없음 |
+
+### 보스
+
+- `c15-boss` 봉합사(縫合師): hp 220, attack 40
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c15-m-boss-stitch`(보스 전용): 부품을 들이고 쓰는 장부. 시작 코드는 사본만 고쳐 개수가 그대로다. 조건: `struct Part *find(struct Part *parts, int count, const char *name)`을 정의한다
+- 보상: 칭호 "조각을 맞춘 자" (외형 없음)
+
+## 16장 열거형과 공용체 (`c16`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c16.enum` | 열거형 |
+| `c16.union` | 공용체 |
+| `c16.layout` | 정렬과 빈칸 |
+| `c16.bit-field` | 비트 필드 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c15-boss-node<br/>15장 보스"]
+  N1["c16-lesson-enum<br/>레슨: 이름 붙은 선택지"]
+  N2["c16-lesson-union<br/>레슨: 한 자리의 두 값"]
+  N3["c16-quiz-union<br/>퀴즈: 선택지와 꼬리표"]
+  N4["c16-mission-gate<br/>미션: 문지기 기계"]
+  N5["c16-lesson-layout<br/>레슨: 빈칸과 비트"]
+  N6["c16-quiz-layout<br/>퀴즈: 빈칸과 비트 연습"]
+  N7["c16-mission-memo<br/>미션: 작은 기억패"]
+  N8["c16-boss-node<br/>보스: 쌍혼자"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c16-lesson-enum` | 레슨 | `c15-boss-node` | `lessons/01-enum.md`: 열거형의 이름과 값, 상수라서 대입할 수 없는 것, `switch`와 `default`를 쓰지 않는 까닭, 이름 없는 값 |
+| `c16-lesson-union` | 레슨 | `c16-lesson-enum` | `lessons/02-union.md`: 공용체의 크기, 덮어쓰기, 열거형 꼬리표와 묶기, 넣을 때와 읽을 때 지킬 것, 구조체와 고르기 |
+| `c16-quiz-union` | 퀴즈 (5문항 세트) | `c16-lesson-union` | 템플릿 10개: `c16-q-enum-rule`, `c16-q-enum-trace`, `c16-q-enum-turn`, `c16-q-enum-fill`, `c16-q-enum-bug`, `c16-q-union-rule`, `c16-q-union-trace`, `c16-q-tag-trace`, `c16-q-tag-fill`, `c16-q-tag-bug` |
+| `c16-mission-gate` | 미션 | `c16-quiz-union` | `c16-m-gate`: 닫힘, 열림, 잠김을 오가는 상태 기계. 안 되는 명령과 모르는 명령을 막는다. 조건: `enum`을 쓴다. 시작 코드는 문을 열 줄만 안다 |
+| `c16-lesson-layout` | 레슨 | `c16-quiz-union` | `lessons/03-layout.md`: 정렬과 빈칸, 멤버의 차례와 크기, `sizeof`로 묻기, 비트 필드의 범위와 넘친 값, 비트 필드에는 주소가 없는 것 |
+| `c16-quiz-layout` | 퀴즈 (5문항 세트) | `c16-lesson-layout` | 템플릿 8개: `c16-q-layout-rule`, `c16-q-layout-size`, `c16-q-layout-order`, `c16-q-layout-bug`, `c16-q-bits-trace`, `c16-q-bits-rule`, `c16-q-bits-fill`, `c16-q-bits-bug` |
+| `c16-mission-memo` | 미션 | `c16-quiz-layout` | `c16-m-memo`: 비트 필드 세 개로 한 칸을 4바이트에 담고, 담기 전에 범위를 검사하기. 조건: 비트 필드와 `sizeof`를 쓴다. 시작 코드는 비트를 나누지 않아 한 칸이 12바이트다 |
+| `c16-boss-node` | 보스 | `c16-mission-gate`, `c16-mission-memo` | `c16-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c16.enum` | `c16-q-enum-bug` (버그 찾기), `c16-q-enum-fill` (빈칸 채우기), `c16-q-enum-rule` (객관식), `c16-q-enum-trace` (출력 예측), `c16-q-enum-turn` (출력 예측), `c16-q-tag-fill` (빈칸 채우기), `c16-q-tag-trace` (출력 예측) | 7 | `c16-m-boss-souls`, `c16-m-gate` |
+| `c16.union` | `c16-q-tag-bug` (버그 찾기), `c16-q-tag-fill` (빈칸 채우기), `c16-q-tag-trace` (출력 예측), `c16-q-union-rule` (객관식), `c16-q-union-trace` (출력 예측) | 5 | `c16-m-boss-souls` |
+| `c16.layout` | `c16-q-layout-bug` (버그 찾기), `c16-q-layout-order` (출력 예측), `c16-q-layout-rule` (객관식), `c16-q-layout-size` (출력 예측) | 4 | `c16-m-memo` |
+| `c16.bit-field` | `c16-q-bits-bug` (버그 찾기), `c16-q-bits-fill` (빈칸 채우기), `c16-q-bits-rule` (객관식), `c16-q-bits-trace` (출력 예측) | 4 | `c16-m-memo` |
+
+### 보스
+
+- `c16-boss` 쌍혼자(雙魂者): hp 230, attack 40
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c16-m-boss-souls`(보스 전용): 정수, 실수, 글을 한 배열에 담고 꼬리표를 보고 바르게 읽는다. 시작 코드는 꼬리표 없이 모두 정수로 읽는다. 조건: `enum`과 `union`을 쓴다
+- 보상: 칭호 "두 혼을 가른 자" (외형 없음)

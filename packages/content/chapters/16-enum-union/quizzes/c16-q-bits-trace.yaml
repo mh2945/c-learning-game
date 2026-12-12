@@ -1,0 +1,31 @@
+id: c16-q-bits-trace
+type: predict-output
+concepts: [c16.bit-field]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `level`은 3비트라 0부터 7까지 담깁니다. 그보다 큰 수를 넣으면 아래쪽 3비트만 남으므로, 8로 나눈 나머지와 같습니다. 첫 수는 `{{a}} % 8`의 값입니다. `floor`는 5비트라 31까지 담을 수 있어 넣은 값이 그대로 남습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Memo {
+      unsigned int level : 3;
+      unsigned int floor : 5;
+  };
+
+  int main(void) {
+      struct Memo memo = {0};
+      int level = {{a}};
+      int floor = {{f}};
+      memo.level = level;
+      memo.floor = floor;
+      printf("%d %d\n", memo.level, memo.floor);
+      return 0;
+  }
+params:
+  a: { int: [5, 20] }
+  f: { int: [10, 31] }
+variants: 8

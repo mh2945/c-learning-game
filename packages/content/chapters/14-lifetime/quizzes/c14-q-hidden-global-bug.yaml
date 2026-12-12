@@ -1,0 +1,53 @@
+id: c14-q-hidden-global-bug
+type: find-bug
+concepts: [c14.global]
+prompt: |
+  다음 프로그램의 `refill`은 전역 변수 `water`를 채워야 합니다. 그래서 아래와 같이 찍혀야 하는데, 채운 물이 사라집니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `int`를 붙였으므로 이 줄은 전역 변수에 대입하는 것이 아니라, 이름만 같은 새 지역 변수를 만듭니다. 지역 변수가 전역 변수를 가려서 `refill` 안에서 찍은 값은 맞아 보이지만, 함수가 끝나면 사라집니다. `int`를 빼고 `water = {{b}} + extra;`로 고치면 전역 변수가 바뀌어 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int water = {{a}};
+
+  void refill(int extra) {
+      int water = {{b}} + extra;
+      printf("채움 %d\n", water);
+  }
+
+  int main(void) {
+      refill({{x}});
+      water -= {{k}};
+      printf("남음 %d\n", water);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int water = {{a}};
+
+  void refill(int extra) {
+      water = {{b}} + extra;
+      printf("채움 %d\n", water);
+  }
+
+  int main(void) {
+      refill({{x}});
+      water -= {{k}};
+      printf("남음 %d\n", water);
+      return 0;
+  }
+params:
+  a: { int: [10, 19] }
+  b: { pick: [50, 60, 80] }
+  x: { int: [1, 9] }
+  k: { int: [2, 9] }
+variants: 8

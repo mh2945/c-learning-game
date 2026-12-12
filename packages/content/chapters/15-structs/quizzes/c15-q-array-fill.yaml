@@ -1,0 +1,43 @@
+id: c15-q-array-fill
+type: fill-blank
+concepts: [c15.array]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  배열의 칸을 먼저 고르고 그 칸의 멤버를 고르므로 `list[i].qi`나 `list[i].age`의 꼴입니다. 나이의 합은 작은 수, 내공의 합은 큰 수가 되므로 목표 출력과 맞는 것은 `{{good}}`입니다. `list.qi[i]`는 배열에서 멤버를 고르려는 것이라 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  struct Person {
+      int age;
+      int qi;
+  };
+
+  int main(void) {
+      struct Person list[3] = {
+          {{{a}}, {{x}}}, {{{b}}, {{y}}}, {{{c}}, {{z}}},
+      };
+      int total = 0;
+      for (int i = 0; i < 3; i++) {
+          total += ____;
+      }
+      printf("%d\n", total);
+      return 0;
+  }
+params:
+  a: { int: [10, 19] }
+  b: { int: [10, 19] }
+  c: { int: [10, 19] }
+  x: { int: [40, 90] }
+  y: { int: [40, 90] }
+  z: { int: [40, 90] }
+  good: { pick: ['list[i].age', 'list[i].qi'] }
+  bad: { pick: ['list[i].age', 'list[i].qi'] }
+constraints: ['good != bad']
+options: ['{{good}}', '{{bad}}', 'list.qi[i]']
+answer: 0
+variants: 8

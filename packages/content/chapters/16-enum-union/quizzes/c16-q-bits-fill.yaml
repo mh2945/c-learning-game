@@ -1,0 +1,43 @@
+id: c16-q-bits-fill
+type: fill-blank
+concepts: [c16.bit-field]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  콜론 뒤의 수는 그 멤버가 쓸 비트의 수입니다. 넣으려는 값은 {{n}}입니다.
+
+  - 2비트에는 3까지만 담기므로 4로 나눈 나머지가 남습니다.
+  - 3비트에는 7까지만 담기므로 8로 나눈 나머지가 남습니다.
+  - 4비트에는 15까지 담기므로 온전히 남습니다.
+
+  목표 출력과 맞는 비트 수는 {{good}}입니다.
+template: |
+  #include <stdio.h>
+
+  struct Memo {
+      unsigned int floor : ____;
+  };
+
+  int main(void) {
+      struct Memo memo = {0};
+      int floor = {{n}};
+      memo.floor = floor;
+      printf("%d -> %d\n", floor, memo.floor);
+      return 0;
+  }
+params:
+  n: { pick: [12, 13, 14, 15] }
+  good: { pick: [2, 3, 4] }
+  bad1: { pick: [2, 3] }
+  bad2: { pick: [3, 4] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - bad1 != bad2
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

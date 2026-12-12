@@ -1,0 +1,54 @@
+id: c16-q-tag-fill
+type: fill-blank
+concepts: [c16.union, c16.enum]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  바로 윗줄이 `bag.value.{{set}};`이므로 공용체에 들어 있는 것은 그 멤버입니다. 꼬리표도 그에 맞춰 `{{good}}`이어야 `show`가 바른 멤버를 읽습니다. 꼬리표가 `{{bad}}`이면 같은 바이트를 다른 형으로 잘못 읽어 엉뚱한 값이 나옵니다. `value`는 꼬리표가 아니라 구조체 멤버의 이름이라 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  enum Kind { COUNT, WEIGHT };
+
+  struct Item {
+      enum Kind kind;
+      union { int count; double weight; } value;
+  };
+
+  void show(struct Item item) {
+      if (item.kind == COUNT) {
+          printf("%d개\n", item.value.count);
+      } else {
+          printf("%.1f근\n", item.value.weight);
+      }
+  }
+
+  int main(void) {
+      struct Item bag = {0};
+      bag.value.{{set}};
+      bag.kind = ____;
+      show(bag);
+      return 0;
+  }
+params:
+  set:
+    pick:
+      - 'count = 3'
+      - 'count = 8'
+      - 'count = 12'
+      - 'weight = 1.5'
+      - 'weight = 4.5'
+      - 'weight = 6.5'
+  good: { pick: ['COUNT', 'WEIGHT'] }
+  bad: { pick: ['COUNT', 'WEIGHT'] }
+constraints:
+  - good != bad
+  - good != 'COUNT' || set == 'count = 3' || set == 'count = 8' || set == 'count = 12'
+  - good != 'WEIGHT' || set == 'weight = 1.5' || set == 'weight = 4.5' || set == 'weight = 6.5'
+options: ['{{good}}', '{{bad}}', 'value']
+answer: 0
+variants: 6

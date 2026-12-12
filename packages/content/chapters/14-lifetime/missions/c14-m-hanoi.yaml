@@ -1,0 +1,75 @@
+id: c14-m-hanoi
+concepts: [c14.recursion, c14.global]
+title: 기억판 옮기기
+prompt: |
+  거울 누각의 기둥 A에 크기가 모두 다른 기억판이 큰 것부터 차례로 쌓여 있습니다. 기둥 B를 거쳐 모두 기둥 C로 옮기는 과정을 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 `2`이면 다음 네 줄을 출력합니다.
+
+  ```text
+  1: A -> B
+  2: A -> C
+  3: B -> C
+  모두 3번
+  ```
+
+  - 입력은 기억판의 수 하나이고 1 이상 6 이하입니다.
+  - 한 번에 맨 위의 판 하나만 옮길 수 있고, 작은 판 위에 큰 판을 올릴 수 없습니다. 가장 적은 횟수로 옮깁니다.
+  - 옮기는 일은 `void carry(int count, char from, char to, char via)` 함수를 재귀로 만들어 합니다. 판 `count`개를 `via`를 거쳐 `from`에서 `to`로 옮깁니다.
+  - 옮긴 횟수는 모든 호출이 함께 세어야 하므로 전역 변수 `moves`에 담습니다.
+  - 시작 코드의 `carry`는 판을 한꺼번에 들고 가려다 한 줄만 찍습니다.
+starter: |
+  #include <stdio.h>
+
+  int moves = 0;
+
+  void carry(int count, char from, char to, char via) {
+      // 여기를 고치십시오
+      moves += count;
+      printf("%d: %c %c %c\n", moves, from, via, to);
+  }
+
+  int main(void) {
+      int plates = 0;
+      scanf("%d", &plates);
+      carry(plates, 'A', 'C', 'B');
+      printf("모두 %d번\n", moves);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int moves = 0;
+
+  void carry(int count, char from, char to, char via) {
+      if (count == 0) {
+          return;
+      }
+      carry(count - 1, from, via, to);
+      moves++;
+      printf("%d: %c -> %c\n", moves, from, to);
+      carry(count - 1, via, to, from);
+  }
+
+  int main(void) {
+      int plates = 0;
+      scanf("%d", &plates);
+      carry(plates, 'A', 'C', 'B');
+      printf("모두 %d번\n", moves);
+      return 0;
+  }
+hints:
+  - '맨 아래의 가장 큰 판을 옮기려면 그 위의 판이 모두 비켜 있어야 합니다. 위의 판들을 어느 기둥으로 치우면 될까요?'
+  - '세 걸음입니다. 위의 `count - 1`개를 `via`로 치우고, 남은 하나를 `to`로 옮기며 찍고, 치웠던 `count - 1`개를 `to`로 다시 옮깁니다. 첫째와 셋째 걸음은 같은 모양의 작은 문제입니다.'
+  - '자기를 부를 때 기둥의 역할이 바뀝니다. 첫째 걸음에서는 `via`가 도착할 곳이고 `to`가 거쳐 갈 곳입니다. 판이 0개이면 아무것도 하지 않고 돌아오십시오.'
+rules:
+  - text: '옮기는 일은 `void carry(int count, char from, char to, char via)` 함수로 합니다.'
+    uses: ['void carry(int']
+tests:
+  - stdin: "2\n"
+    expected: "1: A -> B\n2: A -> C\n3: B -> C\n모두 3번\n"
+    visible: true
+  - stdin: "1\n"
+    expected: "1: A -> C\n모두 1번\n"
+  - stdin: "3\n"
+    expected: "1: A -> C\n2: A -> B\n3: C -> B\n4: A -> C\n5: B -> A\n6: B -> C\n7: A -> C\n모두 7번\n"
+  - stdin: "4\n"
+    expected: "1: A -> B\n2: A -> C\n3: B -> C\n4: A -> B\n5: C -> A\n6: C -> B\n7: A -> B\n8: A -> C\n9: B -> C\n10: B -> A\n11: C -> A\n12: B -> C\n13: A -> B\n14: A -> C\n15: B -> C\n모두 15번\n"

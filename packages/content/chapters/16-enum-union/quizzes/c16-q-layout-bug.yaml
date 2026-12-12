@@ -1,0 +1,46 @@
+id: c16-q-layout-bug
+type: find-bug
+concepts: [c16.layout]
+prompt: |
+  다음 프로그램은 `struct Plate` {{n}}개가 차지하는 바이트 수를 아래와 같이 찍어야 합니다. 그런데 실제보다 작은 수가 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  멤버의 크기를 손으로 더하면 빈칸이 빠집니다. 이 게임에서 `no`는 4의 배수인 자리에 놓이므로 `mark` 뒤에 빈칸 3바이트가 들어갑니다. `int size = sizeof(struct Plate);`처럼 구조체의 크기를 통째로 물어보면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Plate {
+      char mark;
+      int no;
+  };
+
+  int main(void) {
+      int size = sizeof(char) + sizeof(int);
+      int plates = {{n}};
+      printf("%d개 %d바이트\n", plates, plates * size);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Plate {
+      char mark;
+      int no;
+  };
+
+  int main(void) {
+      int size = sizeof(struct Plate);
+      int plates = {{n}};
+      printf("%d개 %d바이트\n", plates, plates * size);
+      return 0;
+  }
+params:
+  n: { int: [2, 30] }
+variants: 8

@@ -1,0 +1,63 @@
+id: c16-q-bits-rule
+type: mcq
+concepts: [c16.bit-field]
+source: https://en.cppreference.com/w/c/language/bit_field
+variants:
+  - prompt: '`unsigned int floor : 6;`으로 선언한 멤버에 온전히 담을 수 있는 가장 큰 수는 무엇입니까?'
+    explain: |
+      6비트로 나타낼 수 있는 값은 2를 여섯 번 곱한 64가지이고, 0부터 세므로 가장 큰 수는 63입니다. 64를 넣으면 아래쪽 6비트만 남아 0이 됩니다. 6은 값이 아니라 비트의 수이고, 31은 5비트일 때의 가장 큰 수입니다.
+    options:
+      - '63'
+      - '64'
+      - '6'
+      - '31'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      struct Memo {
+          unsigned int level : 4;
+      };
+
+      int main(void) {
+          struct Memo memo = {0};
+          scanf("%u", &memo.level);
+          printf("%d\n", memo.level);
+          return 0;
+      }
+    explain: |
+      주소는 바이트마다 붙어 있고, 비트 필드는 바이트의 중간에서 시작할 수 있습니다. 그래서 비트 필드의 주소는 구할 수 없고 `&memo.level`에서 컴파일 오류가 납니다. `int` 변수에 읽은 뒤 범위를 확인하고 대입하십시오. `{0}`으로 초기화하는 것과 `%d`로 찍는 것은 괜찮습니다.
+    options:
+      - 비트 필드의 주소는 구할 수 없어서 컴파일 오류가 납니다
+      - 컴파일되고, 읽은 수가 그대로 찍힙니다
+      - 컴파일되고, 읽은 수를 16으로 나눈 나머지가 찍힙니다
+      - 비트 필드는 `{0}`으로 초기화할 수 없어서 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 이 게임에서 `unsigned int`는 4바이트입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      struct Plain { unsigned int a, b, c; };
+
+      struct Packed {
+          unsigned int a : 10;
+          unsigned int b : 10;
+          unsigned int c : 10;
+      };
+
+      int main(void) {
+          printf("%zu ", sizeof(struct Plain));
+          printf("%zu\n", sizeof(struct Packed));
+          return 0;
+      }
+    explain: |
+      `Plain`은 4바이트짜리 멤버 셋이라 12바이트입니다. `Packed`는 세 멤버를 합해 30비트이므로 `unsigned int` 하나, 곧 32비트 안에 모두 들어가 4바이트입니다. `sizeof`는 비트가 아니라 바이트로 세므로 30이 아니고, 멤버의 개수인 3을 알려 주지도 않습니다.
+    options:
+      - '`12 4`'
+      - '`12 12`'
+      - '`12 30`'
+      - '`3 4`'
+    answer: 0

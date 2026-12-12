@@ -1,0 +1,69 @@
+id: c15-q-copy-rule
+type: mcq
+concepts: [c15.copy]
+source: https://en.cppreference.com/w/c/language/struct
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      struct Guard {
+          int hp;
+          int marks[2];
+      };
+
+      void hurt(struct Guard who) {
+          who.hp -= 30;
+          who.marks[0] = 9;
+      }
+
+      int main(void) {
+          struct Guard one = {100, {1, 2}};
+          hurt(one);
+          printf("%d %d\n", one.hp, one.marks[0]);
+          return 0;
+      }
+    explain: |
+      구조체를 넘기면 모든 멤버가 복사되고, 안에 든 배열도 함께 복사됩니다. `hurt`가 고친 것은 사본이므로 `one`은 그대로입니다. 배열을 **혼자** 넘기면 첫 칸의 주소가 건너가 원래 배열이 바뀌지만, 구조체 안에 든 배열은 구조체와 함께 값으로 움직입니다.
+    options:
+      - '`100 1`'
+      - '`70 9`'
+      - '`70 1`'
+      - '`100 9`'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      struct Spot {
+          int x;
+          int y;
+      };
+
+      int main(void) {
+          struct Spot a = {3, 4};
+          struct Spot b = a;
+          if (a == b) {
+              printf("같은 자리\n");
+          }
+          return 0;
+      }
+    explain: |
+      구조체는 `=`로 대입할 수 있지만 `==`로 견줄 수는 없습니다. 컴파일러는 묶음 둘을 어떻게 견줄지 알지 못해 오류를 냅니다. `a.x == b.x && a.y == b.y`처럼 멤버를 하나씩 견주어야 합니다. `struct Spot b = a;`는 올바른 복사입니다.
+    options:
+      - '구조체끼리는 `==`로 견줄 수 없어서 컴파일 오류가 납니다'
+      - '컴파일되고, 실행하면 `같은 자리`가 찍힙니다'
+      - 컴파일되지만, 주소가 달라서 아무것도 찍히지 않습니다
+      - '`struct Spot b = a;`에서 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: '크기가 큰 구조체를 읽기만 하는 함수의 매개변수로 가장 알맞은 것은 무엇입니까?'
+    explain: |
+      주소를 넘기면 구조체가 아무리 커도 주소 하나만 복사됩니다. 여기에 `const`를 붙이면 실수로 고치는 것을 컴파일러가 막아 줍니다. `struct Scroll s`는 부를 때마다 모두 복사하고, `struct Scroll *s`는 고칠 수 있어 읽기만 한다는 뜻이 드러나지 않습니다. `const int s`로는 구조체를 받을 수 없습니다.
+    options:
+      - '`const struct Scroll *s`'
+      - '`struct Scroll *s`'
+      - '`struct Scroll s`'
+      - '`const int s`'
+    answer: 0

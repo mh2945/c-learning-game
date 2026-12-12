@@ -1,0 +1,53 @@
+id: c16-q-bits-bug
+type: find-bug
+concepts: [c16.bit-field]
+prompt: |
+  다음 프로그램은 탑의 층과 방 번호를 구조체에 담았다가 아래와 같이 찍어야 합니다. 탑은 60층까지 있습니다. 그런데 층이 다르게 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  5비트에는 31까지만 담깁니다. {{f}}층을 넣으면 아래쪽 5비트만 남아 32를 뺀 수가 됩니다. 60층까지 담으려면 63까지 담을 수 있는 6비트가 필요하므로 `unsigned int floor : 6;`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Room {
+      unsigned int floor : 5;
+      unsigned int no : 4;
+  };
+
+  int main(void) {
+      int floor = {{f}};
+      int no = {{r}};
+      struct Room room = {0};
+      room.floor = floor;
+      room.no = no;
+      printf("%d층 %d호\n", room.floor, room.no);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Room {
+      unsigned int floor : 6;
+      unsigned int no : 4;
+  };
+
+  int main(void) {
+      int floor = {{f}};
+      int no = {{r}};
+      struct Room room = {0};
+      room.floor = floor;
+      room.no = no;
+      printf("%d층 %d호\n", room.floor, room.no);
+      return 0;
+  }
+params:
+  f: { int: [33, 60] }
+  r: { int: [1, 15] }
+variants: 8

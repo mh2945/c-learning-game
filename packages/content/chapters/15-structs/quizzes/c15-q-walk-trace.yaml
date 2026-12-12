@@ -1,0 +1,36 @@
+id: c15-q-walk-trace
+type: predict-output
+concepts: [c15.array, c15.arrow]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `p`는 `gates + {{s}}`, 곧 {{s}}번 칸의 주소에서 출발해 한 번에 구조체 하나씩 걷습니다. 지나는 칸마다 `open`을 {{k}}만큼 늘립니다. 주소를 따라가 고치므로 배열이 바뀌고, 앞쪽의 걷지 않은 칸은 그대로입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Gate {
+      int no;
+      int open;
+  };
+
+  int main(void) {
+      struct Gate gates[3] = {{1, {{a}}}, {2, {{b}}}, {3, {{c}}}};
+      for (struct Gate *p = gates + {{s}}; p < gates + 3; p++) {
+          p->open += {{k}};
+      }
+      for (int i = 0; i < 3; i++) {
+          printf("%d:%d ", gates[i].no, gates[i].open);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [1, 9] }
+  c: { int: [1, 9] }
+  s: { int: [1, 2] }
+  k: { pick: [10, 20, 30] }
+variants: 8

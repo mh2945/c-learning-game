@@ -1,0 +1,35 @@
+id: c14-q-static-fill
+type: fill-blank
+concepts: [c14.static, c14.storage]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `pour`를 세 번 부릅니다. `static int`로 선언하면 앞에서 부은 양이 남아 {{k}}씩 쌓입니다. `int`로 선언하면 부를 때마다 0에서 새로 시작하므로 늘 같은 수가 나옵니다. `const int`는 처음 값을 바꿀 수 없어 `jar += cup;`에서 컴파일 오류가 납니다. 목표 출력과 맞는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int pour(int cup) {
+      ____ jar = 0;
+      jar += cup;
+      return jar;
+  }
+
+  int main(void) {
+      for (int i = 0; i < 3; i++) {
+          printf("%d ", pour({{k}}));
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  k: { int: [2, 30] }
+  good: { pick: ['static int', 'int'] }
+  bad: { pick: ['static int', 'int'] }
+constraints: ['good != bad']
+options: ['{{good}}', '{{bad}}', 'const int']
+answer: 0
+variants: 8

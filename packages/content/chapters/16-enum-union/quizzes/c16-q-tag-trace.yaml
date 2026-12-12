@@ -1,0 +1,41 @@
+id: c16-q-tag-trace
+type: predict-output
+concepts: [c16.union, c16.enum]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `price`는 꼬리표 `kind`를 먼저 보고, 그에 맞는 멤버만 읽습니다. 처음에는 꼬리표가 `COUNT`이므로 첫 줄은 `{{x}} * {{p}}`의 값입니다. 그 뒤에 꼬리표를 `WEIGHT`로, 값을 무게로 함께 바꿨으므로 둘째 줄은 `{{w}} * {{q}}`의 값입니다. `price`가 `double`을 돌려주고 `%.1f`로 찍으므로 둘 다 소수점 아래 한 자리까지 나옵니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  enum Kind { COUNT, WEIGHT };
+
+  struct Item {
+      enum Kind kind;
+      union { int count; double weight; } value;
+  };
+
+  double price(const struct Item *item) {
+      if (item->kind == COUNT) {
+          return item->value.count * {{p}};
+      }
+      return item->value.weight * {{q}};
+  }
+
+  int main(void) {
+      struct Item bag = {.kind = COUNT, .value.count = {{x}}};
+      printf("%.1f\n", price(&bag));
+      bag.kind = WEIGHT;
+      bag.value.weight = {{w}};
+      printf("%.1f\n", price(&bag));
+      return 0;
+  }
+params:
+  x: { int: [2, 9] }
+  w: { pick: [0.5, 1.5, 2.5, 3.5] }
+  p: { pick: [10, 20] }
+  q: { pick: [3, 5, 7] }
+variants: 8

@@ -1,0 +1,99 @@
+id: c14-m-boss-mirror
+concepts: [c14.recursion, c14.stack]
+title: 마지막 거울
+prompt: |
+  중경마의 거울 속에는 더 작은 거울이 있고, 그 속에 또 거울이 있습니다. 거울을 정사각형으로 잘라 가며 마지막 조각을 찾아내는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  48 18
+  5 5
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  18짜리 2개
+  12짜리 1개
+  6짜리 2개
+  거울 5개, 끝 조각 6
+  5짜리 1개
+  거울 1개, 끝 조각 5
+  ```
+
+  - 한 줄에 거울의 두 변이 들어오고, 입력이 끝날 때까지 이어집니다. 두 수는 1 이상 2000000000 이하이고, 어느 쪽이 더 길 수도 있습니다.
+  - 짧은 변을 한 변으로 하는 정사각형을 긴 변에서 잘라 낼 수 있는 만큼 잘라 내고 `변짜리 개수개`를 출력합니다. 남은 거울에 같은 일을 되풀이하고, 남는 것이 없으면 끝납니다.
+  - 거울마다 마지막 줄에 정사각형의 수와 가장 나중에 잘라 낸 정사각형의 변을 출력합니다.
+  - 자르는 일은 `int shatter(int big, int small, int *last)` 함수를 재귀로 만들어 합니다. 정사각형의 수를 돌려주고, 마지막 변을 `*last`에 적습니다.
+  - 시작 코드는 중경마가 끝나는 조건을 비틀어 놓아, 남는 것이 없는데도 멈추지 않고 0으로 나누다가 쓰러집니다. 고치거나 새로 쓰십시오.
+starter: |
+  #include <stdio.h>
+
+  // 중경마: 변이 1이 될 때까지는 끝나지 않는다.
+  int shatter(int big, int small, int *last) {
+      if (small == 1) {
+          *last = small;
+          printf("%d짜리 %d개\n", small, big);
+          return big;
+      }
+      int count = big / small;
+      printf("%d짜리 %d개\n", small, count);
+      return count + shatter(small, big % small, last);
+  }
+
+  int main(void) {
+      int w = 0;
+      int h = 0;
+      while (scanf("%d %d", &w, &h) == 2) {
+          int last = 0;
+          int count = shatter(w, h, &last);
+          printf("거울 %d개, 끝 조각 %d\n", count, last);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int shatter(int big, int small, int *last) {
+      if (small == 0) {
+          return 0;
+      }
+      int count = big / small;
+      *last = small;
+      printf("%d짜리 %d개\n", small, count);
+      return count + shatter(small, big % small, last);
+  }
+
+  int main(void) {
+      int w = 0;
+      int h = 0;
+      while (scanf("%d %d", &w, &h) == 2) {
+          int last = 0;
+          int count = 0;
+          if (w > h) {
+              count = shatter(w, h, &last);
+          } else {
+              count = shatter(h, w, &last);
+          }
+          printf("거울 %d개, 끝 조각 %d\n", count, last);
+      }
+      return 0;
+  }
+hints:
+  - '남는 것이 없다는 말은 나머지가 0이라는 뜻입니다. 나머지를 짧은 변으로 넘기므로, 끝나는 조건은 짧은 변 `small`이 0일 때입니다.'
+  - '0으로 나누기 전에 끝나는 조건을 먼저 검사하십시오. 자를 것이 없으면 정사각형은 0개입니다. `*last`는 자를 때마다 적어 두면 마지막에 적은 값이 남습니다.'
+  - '첫 변이 더 짧으면 `0개`라는 줄이 나옵니다. `main`에서 긴 변을 먼저 넘기십시오.'
+rules:
+  - text: '자르는 일은 `int shatter(int big, int small, int *last)` 함수로 합니다.'
+    uses: ['int shatter(int']
+tests:
+  - stdin: "48 18\n5 5\n"
+    expected: "18짜리 2개\n12짜리 1개\n6짜리 2개\n거울 5개, 끝 조각 6\n5짜리 1개\n거울 1개, 끝 조각 5\n"
+    visible: true
+  - stdin: "18 48\n"
+    expected: "18짜리 2개\n12짜리 1개\n6짜리 2개\n거울 5개, 끝 조각 6\n"
+  - stdin: "1 1\n1 7\n"
+    expected: "1짜리 1개\n거울 1개, 끝 조각 1\n1짜리 7개\n거울 7개, 끝 조각 1\n"
+  - stdin: "2000000000 1\n2000000000 3\n"
+    expected: "1짜리 2000000000개\n거울 2000000000개, 끝 조각 1\n3짜리 666666666개\n2짜리 1개\n1짜리 2개\n거울 666666669개, 끝 조각 1\n"
+  - stdin: "13 8\n100 75\n"
+    expected: "8짜리 1개\n5짜리 1개\n3짜리 1개\n2짜리 1개\n1짜리 2개\n거울 6개, 끝 조각 1\n75짜리 1개\n25짜리 3개\n거울 4개, 끝 조각 25\n"

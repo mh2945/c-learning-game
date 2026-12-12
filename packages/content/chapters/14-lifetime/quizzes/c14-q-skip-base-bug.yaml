@@ -1,0 +1,54 @@
+id: c14-q-skip-base-bug
+type: find-bug
+concepts: [c14.recursion, c14.stack]
+prompt: |
+  다음 프로그램의 `leap`은 한 번에 {{d}}칸씩 물러나며 밟은 돌의 번호를 모두 찍고, 0번에 닿거나 지나치면 멈춰야 합니다. 그래서 아래와 같이 찍혀야 하는데, 실행하면 스택 오버플로로 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  {{n}}에서 {{d}}씩 빼면 0을 정확히 밟지 않고 지나쳐 음수가 됩니다. `stone == 0`은 그 뒤로 참이 될 수 없으므로 호출이 끝없이 쌓입니다. 지나친 경우에도 멈추도록 `if (stone <= 0) {`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int leap(int stone) {
+      if (stone == 0) {
+          return 0;
+      }
+      int jumps = 1 + leap(stone - {{d}});
+      printf("%d ", stone);
+      return jumps;
+  }
+
+  int main(void) {
+      int jumps = leap({{n}});
+      printf("= %d번\n", jumps);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int leap(int stone) {
+      if (stone <= 0) {
+          return 0;
+      }
+      int jumps = 1 + leap(stone - {{d}});
+      printf("%d ", stone);
+      return jumps;
+  }
+
+  int main(void) {
+      int jumps = leap({{n}});
+      printf("= %d번\n", jumps);
+      return 0;
+  }
+params:
+  n: { int: [7, 20] }
+  d: { int: [2, 5] }
+constraints: ['n % d != 0']
+variants: 8

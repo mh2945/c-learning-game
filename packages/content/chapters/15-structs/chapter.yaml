@@ -1,0 +1,76 @@
+id: c15
+order: 15
+title: 구조체
+concepts:
+  - id: c15.define
+    name: 구조체 정의와 멤버
+  - id: c15.arrow
+    name: 화살표 연산자
+  - id: c15.copy
+    name: 대입과 함수에 넘기기
+  - id: c15.array
+    name: 구조체 배열
+  - id: c15.typedef
+    name: typedef
+syntax: [struct, '.', '->', typedef]
+nodes:
+  - id: c15-lesson-struct
+    kind: lesson
+    title: 값을 하나로 묶기
+    requires: [c14-boss-node]
+    file: lessons/01-struct.md
+  - id: c15-lesson-arrow
+    kind: lesson
+    title: 주소로 건네기
+    requires: [c15-lesson-struct]
+    file: lessons/02-arrow.md
+  - id: c15-quiz-struct
+    kind: quiz
+    title: 구조체 연습
+    requires: [c15-lesson-arrow]
+    templateIds:
+      - c15-q-define-rule
+      - c15-q-member-trace
+      - c15-q-member-fill
+      - c15-q-copy-trace
+      - c15-q-copy-rule
+      - c15-q-lost-change-bug
+      - c15-q-arrow-rule
+      - c15-q-arrow-trace
+      - c15-q-arrow-fill
+      - c15-q-return-trace
+    setSize: 5
+  - id: c15-mission-duel
+    kind: mission
+    title: 비무 기록
+    requires: [c15-quiz-struct]
+    missionId: c15-m-duel
+  - id: c15-lesson-array
+    kind: lesson
+    title: 명부 만들기
+    requires: [c15-quiz-struct]
+    file: lessons/03-array.md
+  - id: c15-quiz-array
+    kind: quiz
+    title: 명부 연습
+    requires: [c15-lesson-array]
+    templateIds:
+      - c15-q-array-trace
+      - c15-q-array-fill
+      - c15-q-walk-trace
+      - c15-q-best-bug
+      - c15-q-copy-target-bug
+      - c15-q-typedef-rule
+      - c15-q-typedef-fill
+      - c15-q-typedef-trace
+    setSize: 5
+  - id: c15-mission-roster
+    kind: mission
+    title: 내공 순서로 세우기
+    requires: [c15-quiz-array]
+    missionId: c15-m-roster
+  - id: c15-boss-node
+    kind: boss
+    title: 봉합사
+    requires: [c15-mission-duel, c15-mission-roster]
+    bossId: c15-boss

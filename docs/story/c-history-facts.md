@@ -202,6 +202,47 @@ f-gets-2011 | 2011 | 2011년의 C11 표준은 gets 함수를 표준 라이브러
 - f-snprintf-1999: cppreference의 printf 문서가 snprintf를 "(since C99)"로 적고, "At most bufsz - 1 characters are written"이라고 설명합니다.
 - f-gets-2007, f-gets-2011: cppreference 연표의 2007년 항목(Technical corrigendum 3)에 있는 "deprecated gets"와 2011년 항목에 있는 "removed gets"입니다.
 
+## 14장 — 변수의 수명과 재귀
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-no-nested | 1969 | BCPL 언어에서는 프로시저 안에 프로시저를 둘 수 있었지만, 바깥 프로시저의 정적이 아닌 객체는 쓸 수 없었습니다. B와 C 언어는 프로시저를 겹쳐 두는 것 자체를 허용하지 않습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-two-durations | 1993 | 1993년에 발표한 논문에서 데니스 리치는 C 언어 자체가 주는 저장 기간이 두 가지라고 적었습니다. 프로시저가 실행되는 동안 있는 자동 객체와, 프로그램이 실행되는 내내 있는 정적 객체입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-off-stack | 1993 | 같은 논문에 따르면 스택 바깥에서 그때그때 빌리는 저장 공간은 라이브러리 함수로만 얻을 수 있고, 관리하는 부담은 프로그래머에게 있습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+
+- f-two-durations, f-off-stack: 리치의 논문 "Critique" 절입니다. 원문은 "C itself provides two durations of storage: `automatic' objects that exist while control resides in or below a procedure, and `static,' existing throughout execution of a program"과 "Off-stack, dynamically-allocated storage is provided only by a library routine and the burden of managing it is placed on the programmer"입니다. 연도는 논문을 발표한 해입니다.
+- f-no-nested: 같은 논문의 "Origins: the languages" 절입니다. 원문은 "Procedures can be nested in BCPL, but may not refer to non-static objects defined in containing procedures. B and C avoid this restriction by imposing a more severe one: no nested procedures at all"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
+
+## 15장 — 구조체
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-struct-dir | 1972 | 데니스 리치는 구조체의 예로 초기 유닉스의 디렉터리 항목을 들었습니다. int 형의 번호와 14칸짜리 char 배열을 묶은 모양입니다. 구조체가 디렉터리에서 읽은 비트의 모양까지 나타내기를 바랐습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-struct-before | 1972 | 1972년, 구조체가 생기기 전의 이른 C 언어로 시스템을 짜 보려는 켄 톰슨의 짧은 시도가 있었지만 곧 그만두었습니다. 유닉스 커널은 1973년 여름에 C 언어로 다시 쓰였습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-struct-assign | 1978 | 구조체를 통째로 대입하고, 함수에 건네고, 함수에서 돌려받는 일은 1978년에 The C Programming Language 초판이 나온 뒤에야 C 언어에 들어왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-arrow-loose | 1978 | 초기의 C 언어에서는 포인터가 어떤 구조체를 가리키는지 거의 따지지 않고 화살표로 멤버를 쓸 수 있었습니다. 멤버의 이름이 제 구조체에 단단히 묶인 것은 초판이 나온 뒤의 일입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-designated-1999 | 1999 | 멤버의 이름을 적어 초기화하는 지정 초기화는 1999년의 C99 표준에 들어왔습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-13
+
+- f-struct-dir: 같은 논문의 "Embryonic C" 절입니다. 원문은 "the directory entries of early Unix systems might be described in C as struct { int inumber; char name[14]; };"와 "I wanted the structure not merely to characterize an abstract object but also to describe a collection of bits that might be read from a directory"입니다. 연도는 cppreference 연표가 struct를 적은 1972년 항목을 따랐습니다. 장면에서는 연도를 말하지 않습니다.
+- f-struct-before: f-thompson-1972, f-kernel-1973 줄(3장)을 하나로 모은 것입니다.
+- f-struct-assign, f-arrow-loose: 같은 논문의 "Standardization" 절과 "Portability" 절입니다. 원문은 "only after it was published did the language support assigning them, passing them to and from functions, and associating the names of members firmly with the structure or union containing them"과 "permitted programmers to write pointer->member almost without regard to the type of pointer"입니다. 연도는 초판이 나온 해입니다.
+- f-designated-1999: cppreference 연표의 1999년 항목에 있는 "designated initializers"입니다.
+
+## 16장 — 열거형과 공용체
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-union-1973 | 1973 | 1973년부터 1980년 사이에 C 언어의 자료형에 공용체와 열거형이 더해졌습니다. unsigned, long 자료형도 같은 때에 들어왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-algol-union | 1973 | Algol 68 언어의 공용체 개념은 C 언어에 나중에 영향을 주었습니다. 형을 조합하는 방식도 Algol 68에서 많은 것을 빌려 왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-kr-no-enum | 1978 | 1978년에 나온 The C Programming Language 초판은 void와 enum 자료형을 다루지 않았습니다. 1982년에는 책이 실제로 쓰이는 C 언어와 달라져 있었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-enum-1989 | 1989 | 1989년의 C89 표준에 열거형이 들어갔습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-13
+f-anon-2011 | 2011 | 이름 없는 구조체와 공용체를 멤버로 두고, 그 안의 멤버를 바로 쓰는 방법은 2011년의 C11 표준에 들어왔습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-13
+
+- f-union-1973: 2장의 f-types-1973 줄을 공용체와 열거형 쪽에서 다시 적은 것입니다. 원문은 "During 1973-1980, the language grew a bit: the type structure gained unsigned, long, union, and enumeration types"입니다.
+- f-algol-union: 같은 논문의 "Embryonic C" 절입니다. 원문은 "The scheme of type composition adopted by C owes considerable debt to Algol 68"과 "Algol 68's concept of unions and casts also had an influence that appeared later"입니다. 영향을 준 해를 못박은 문장은 없어, union이 들어오기 시작한 해를 따랐습니다.
+- f-kr-no-enum: 같은 논문의 "Standardization" 절입니다. 원문은 "By 1982 it was clear that C needed formal standardization. The best approximation to a standard, the first edition of K&R, no longer described the language in actual use; in particular, it mentioned neither the void or enum types"입니다.
+- f-enum-1989, f-anon-2011: cppreference 연표의 1989년 항목에 있는 "new features: volatile, enum, signed, void, locales"와 2011년 항목에 있는 "anonymous structures and unions"입니다.
+
 ## 뺀 사실
 
 - **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
@@ -227,6 +268,9 @@ f-gets-2011 | 2011 | 2011년의 C11 표준은 gets 함수를 표준 라이브러
 | 11 | 4 | f-byte-address, f-array-decay, f-empty-brackets, f-const-1989 |
 | 12 | 3 | f-b-string, f-terminator-why, f-string-array |
 | 13 | 4 | f-string-cost, f-snprintf-1999, f-gets-2007, f-gets-2011 |
+| 14 | 3 | f-no-nested, f-two-durations, f-off-stack |
+| 15 | 5 | f-struct-dir, f-struct-before, f-struct-assign, f-arrow-loose, f-designated-1999 |
+| 16 | 5 | f-union-1973, f-algol-union, f-kr-no-enum, f-enum-1989, f-anon-2011 |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 

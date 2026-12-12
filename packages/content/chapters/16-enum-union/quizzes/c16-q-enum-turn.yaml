@@ -1,0 +1,30 @@
+id: c16-q-enum-turn
+type: predict-output
+concepts: [c16.enum]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  마지막에 둔 `COUNT`는 방향이 아니라 앞에 있는 이름의 **개수**입니다. 이름이 0부터 시작하므로 저절로 4가 됩니다. `(way + {{k}}) % COUNT`는 {{k}}칸씩 나아가다 4 이상이 되면 4를 빼어 0부터 3 사이로 되돌립니다. `{{s}}`에서 출발해 {{n}}번 움직이며 `marks`에서 그 번호의 글자를 찍고, 마지막에 방향의 번호를 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  enum Way { NORTH, EAST, SOUTH, WEST, COUNT };
+
+  int main(void) {
+      const char *marks = "NESW";
+      int way = {{s}};
+      for (int i = 0; i < {{n}}; i++) {
+          way = (way + {{k}}) % COUNT;
+          printf("%c", marks[way]);
+      }
+      printf(" %d\n", way);
+      return 0;
+  }
+params:
+  s: { pick: ['NORTH', 'EAST', 'SOUTH', 'WEST'] }
+  n: { pick: [3, 5] }
+  k: { pick: [1, 3] }
+variants: 8

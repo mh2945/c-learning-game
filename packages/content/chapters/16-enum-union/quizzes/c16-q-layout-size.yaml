@@ -1,0 +1,28 @@
+id: c16-q-layout-size
+type: predict-output
+concepts: [c16.layout]
+prompt: 이 게임에서 `char`는 1바이트이고 어디에나 놓입니다. `int`는 4바이트이고 4의 배수에, `double`은 8바이트이고 8의 배수에 놓입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `marks`가 앞의 {{n}}바이트를 차지합니다. `value`는 `{{t}}`이므로 그 크기의 배수인 자리에 와야 합니다. `marks`가 끝난 자리가 배수가 아니면 다음 배수까지 빈칸을 두고, 배수이면 바로 붙습니다. `value`의 끝은 이미 배수이므로 구조체의 끝에는 빈칸이 없습니다. 둘째 수는 전체에서 두 멤버의 크기를 뺀 것, 곧 빈칸의 바이트 수입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Cell {
+      char marks[{{n}}];
+      {{t}} value;
+  };
+
+  int main(void) {
+      int size = sizeof(struct Cell);
+      int used = {{n}} + sizeof({{t}});
+      printf("%d %d\n", size, size - used);
+      return 0;
+  }
+params:
+  n: { int: [1, 9] }
+  t: { pick: ['int', 'double'] }
+variants: 8

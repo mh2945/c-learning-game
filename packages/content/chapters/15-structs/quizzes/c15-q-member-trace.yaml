@@ -1,0 +1,30 @@
+id: c15-q-member-trace
+type: predict-output
+concepts: [c15.define]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  초기화의 값은 멤버를 적은 차례대로 들어갑니다. `weight`는 {{w}}, `price`는 {{p}}입니다. 멤버는 보통 변수처럼 쓸 수 있으므로 `weight`만 {{k}}만큼 커지고, `price`는 그대로입니다. 마지막 수는 바뀐 무게와 값을 곱한 것입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Herb {
+      int weight;
+      int price;
+  };
+
+  int main(void) {
+      struct Herb root = {{{w}}, {{p}}};
+      root.weight += {{k}};
+      int total = root.weight * root.price;
+      printf("%d %d %d\n", root.weight, root.price, total);
+      return 0;
+  }
+params:
+  w: { int: [2, 15] }
+  p: { pick: [10, 20, 30, 40, 50, 60] }
+  k: { int: [1, 8] }
+variants: 8

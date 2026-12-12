@@ -1,0 +1,51 @@
+id: c15-q-arrow-rule
+type: mcq
+concepts: [c15.arrow]
+source: https://en.cppreference.com/w/c/language/operator_member_access
+variants:
+  - prompt: '`who`가 구조체를 가리키는 포인터일 때 `who->qi`와 뜻이 같은 식은 무엇입니까?'
+    explain: |
+      화살표는 "따라간 다음 멤버를 고른다"를 줄여 쓴 것입니다. 괄호로 먼저 따라간 `(*who).qi`와 같습니다. `*who.qi`는 점이 먼저 묶여 포인터에서 멤버를 고르려고 하므로 컴파일 오류이고, `who.qi`도 같은 까닭으로 오류입니다. `&who.qi`도 먼저 `who.qi`를 고르려다 오류가 납니다.
+    options:
+      - '`(*who).qi`'
+      - '`*who.qi`'
+      - '`who.qi`'
+      - '`&who.qi`'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      struct Lamp {
+          int oil;
+      };
+
+      void fill(struct Lamp *lamp) {
+          lamp.oil = 100;
+      }
+
+      int main(void) {
+          struct Lamp one = {20};
+          fill(&one);
+          printf("%d\n", one.oil);
+          return 0;
+      }
+    explain: |
+      `lamp`는 구조체가 아니라 구조체의 주소입니다. 주소에는 멤버가 없으므로 점을 쓸 수 없고, 컴파일러는 `->`를 쓰려던 것이 아니냐고 알려 줍니다. `lamp->oil = 100;`으로 고쳐야 합니다. `main`의 `one`은 구조체 변수이므로 `one.oil`이 맞습니다.
+    options:
+      - '`lamp`는 주소라서 점으로 멤버를 고를 수 없어 컴파일 오류가 납니다'
+      - '컴파일되고, 실행하면 `100`이 찍힙니다'
+      - '컴파일되고, 실행하면 `20`이 찍힙니다'
+      - '`main`에서 `one.oil`이라고 써서 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: |
+      `struct Lamp *find(...)`는 찾는 등이 없으면 `NULL`을 돌려줍니다. 찾은 등의 기름을 안전하게 찍는 코드는 무엇입니까? 돌아온 주소는 `p`에 담았습니다.
+    explain: |
+      화살표도 역참조이므로 `p`가 `NULL`이면 쓸 수 없습니다. `NULL`이 아닌지 **먼저** 보고 나서 따라가야 합니다. `p->oil != 0`은 검사하면서 이미 따라가고, `p.oil`은 포인터에 점을 쓴 컴파일 오류입니다. `p == NULL`을 검사하는 코드는 조건이 거꾸로라서 하필 `NULL`일 때만 따라갑니다.
+    options:
+      - '`if (p != NULL) printf("%d\n", p->oil);`'
+      - '`if (p->oil != 0) printf("%d\n", p->oil);`'
+      - '`if (p != NULL) printf("%d\n", p.oil);`'
+      - '`if (p == NULL) printf("%d\n", p->oil);`'
+    answer: 0

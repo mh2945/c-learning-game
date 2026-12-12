@@ -1,0 +1,120 @@
+id: c15-m-roster
+concepts: [c15.array, c15.copy]
+title: 내공 순서로 세우기
+prompt: |
+  거울 누각에서 되찾은 명부가 뒤섞여 있습니다. 제자들을 내공이 높은 순서로 세우고, 평균보다 낮은 사람에게 수련 표시를 하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  4
+  mubaek 70
+  dohwa 85
+  aram 70
+  seol 40
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  1. dohwa 85
+  2. aram 70
+  3. mubaek 70
+  4. seol 40 수련
+  ```
+
+  - 첫 수는 사람의 수이고 1 이상 20 이하입니다. 이어서 한 줄에 이름과 내공이 들어옵니다. 이름은 영문자 19글자 이하이고 서로 다르며, 내공은 0 이상 1000 이하의 정수입니다.
+  - 내공이 높은 사람부터 출력합니다. 내공이 같으면 이름이 사전에서 앞인 사람이 먼저입니다.
+  - 내공이 전체 평균보다 낮으면 뒤에 ` 수련`을 붙입니다. 평균은 소수점 아래까지 계산합니다.
+  - 시작 코드는 읽은 차례대로 찍고, 자리를 바꿀 때 내공만 옮깁니다.
+starter: |
+  #include <stdio.h>
+  #define MAX 20
+
+  struct Disciple {
+      char name[20];
+      int qi;
+  };
+
+  int main(void) {
+      struct Disciple list[MAX] = {0};
+      int n = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%19s %d", list[i].name, &list[i].qi);
+      }
+      // 첫 두 사람만 견주고, 내공만 바꿉니다.
+      if (n > 1 && list[0].qi < list[1].qi) {
+          int held = list[0].qi;
+          list[0].qi = list[1].qi;
+          list[1].qi = held;
+      }
+      for (int i = 0; i < n; i++) {
+          printf("%d. %s %d\n",
+                 i + 1, list[i].name, list[i].qi);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <string.h>
+  #define MAX 20
+
+  struct Disciple {
+      char name[20];
+      int qi;
+  };
+
+  int before(const struct Disciple *a, const struct Disciple *b) {
+      if (a->qi != b->qi) {
+          return a->qi > b->qi;
+      }
+      return strcmp(a->name, b->name) < 0;
+  }
+
+  int main(void) {
+      struct Disciple list[MAX] = {0};
+      int n = 0;
+      int total = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%19s %d", list[i].name, &list[i].qi);
+          total += list[i].qi;
+      }
+      for (int i = 0; i < n; i++) {
+          int best = i;
+          for (int j = i + 1; j < n; j++) {
+              if (before(&list[j], &list[best])) {
+                  best = j;
+              }
+          }
+          struct Disciple held = list[i];
+          list[i] = list[best];
+          list[best] = held;
+      }
+      double average = (double)total / n;
+      for (int i = 0; i < n; i++) {
+          printf("%d. %s %d", i + 1, list[i].name, list[i].qi);
+          if (list[i].qi < average) {
+              printf(" 수련");
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+hints:
+  - '자리를 바꿀 때는 칸 하나를 통째로 옮기십시오. `struct Disciple held = list[i];`처럼 구조체 하나에 담아 두면 이름과 내공이 함께 움직입니다.'
+  - '남은 사람 가운데 맨 앞에 설 사람의 번호를 찾아 `i`번 자리와 바꾸는 일을 `i`를 늘려 가며 되풀이하면 정렬됩니다. 8장에서 가장 큰 값의 번호를 찾던 방법입니다.'
+  - '두 사람 가운데 누가 먼저인지 가리는 함수를 따로 만들면 쉬워집니다. 내공이 다르면 큰 쪽이, 같으면 `strcmp`가 0보다 작은 쪽이 먼저입니다.'
+tests:
+  - stdin: "4\nmubaek 70\ndohwa 85\naram 70\nseol 40\n"
+    expected: "1. dohwa 85\n2. aram 70\n3. mubaek 70\n4. seol 40 수련\n"
+    visible: true
+  - stdin: "1\ndal 7\n"
+    expected: "1. dal 7\n"
+  - stdin: "3\ncha 5\nbora 5\naram 5\n"
+    expected: "1. aram 5\n2. bora 5\n3. cha 5\n"
+  - stdin: "5\na 1\nb 2\nc 3\nd 4\ne 5\n"
+    expected: "1. e 5\n2. d 4\n3. c 3\n4. b 2 수련\n5. a 1 수련\n"
+  - stdin: "4\nZed 6\nann 5\nbob 5\nAmy 5\n"
+    expected: "1. Zed 6\n2. Amy 5 수련\n3. ann 5 수련\n4. bob 5 수련\n"
+  - stdin: "3\nanna 5\nann 5\nandy 5\n"
+    expected: "1. andy 5\n2. ann 5\n3. anna 5\n"
