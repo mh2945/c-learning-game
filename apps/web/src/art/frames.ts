@@ -442,6 +442,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c14-boss': { ...BOSS_RIG, waist: 30, arm: { top: 14, bottom: 20, joint: 6 }, cloth: [] },
   // The needle fingers and the wrist. Nothing waves: he is stitched tight.
   'c15-boss': { ...BOSS_RIG, waist: 28, arm: { top: 5, bottom: 26, joint: 9 }, cloth: [] },
+  // The living half's sleeve and hand.
+  'c16-boss': { ...BOSS_RIG, waist: 27, arm: { top: 16, bottom: 28, joint: 6 }, cloth: [] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
