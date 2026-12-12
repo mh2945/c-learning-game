@@ -129,6 +129,8 @@ describe('hintFor', () => {
     expect(hint).toMatch(/철자/);
     expect(hint).toMatch(/prinft/);
     expect(hint).toMatch(/헤더/);
+    // From chapter 9 on, the usual cause is a function defined below its call.
+    expect(hint).toMatch(/부르는 곳보다 위에 원형이나 정의/);
   });
 
   it('asks to check the spelling and the header for an undeclared identifier', () => {

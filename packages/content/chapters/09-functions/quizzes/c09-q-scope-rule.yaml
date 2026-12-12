@@ -18,7 +18,7 @@ variants:
           return total;
       }
     explain: |
-      `total`은 `main` 안에서 선언한 지역 변수이므로 `main`의 몸통 안에서만 쓸 수 있습니다. `show`에는 `total`이라는 이름이 없어서 컴파일 오류가 납니다. `main`이 `show`를 부른다고 해서 변수까지 보이는 것은 아닙니다. `void show(int total)`로 바꾸고 값을 인수로 넘겨야 합니다.
+      `total`은 `main` 안에서 선언한 지역 변수이므로 `main`의 몸통 안에서만 쓸 수 있습니다. `show`에는 `total`이라는 이름이 없어서 컴파일 오류가 납니다. `main`이 `show`를 부른다고 해서 변수까지 보이는 것은 아닙니다. `void show(int total)`로 바꾸고 값을 인자로 넘겨야 합니다.
     options:
       - '`show`에서는 `main`의 변수를 쓸 수 없어서 컴파일 오류가 납니다'
       - '컴파일되고, 실행하면 `30`이 찍힙니다'

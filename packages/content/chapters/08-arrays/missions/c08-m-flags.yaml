@@ -32,7 +32,7 @@ starter: |
       int rows = 0;
       int cols = 0;
       scanf("%d %d", &rows, &cols);
-      // 여기에 코드를 작성하십시오
+      // 여기에 코드를 작성하고 아래 printf는 지우십시오
 
       printf("%d\n", yard[0][0]);
       return 0;

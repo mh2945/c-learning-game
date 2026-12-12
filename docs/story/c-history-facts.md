@@ -142,7 +142,7 @@ f-cpp-optional | 1973 | 처음 몇 해 동안 전처리기는 언어에 딸린 �
 id | 연도 | 사실 | 출처 URL | 확인일
 ---|---|---|---|---
 f-proto-1989 | 1989 | X3J11 위원회가 언어 자체에 넣은 정말 중요한 변화는 하나였습니다. 함수의 형에 매개변수의 자료형을 넣은 것이고, 그 문법은 C++ 언어에서 빌려 왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
-f-old-decl | 1978 | 그전에는 함수를 double sin(); 꼴로 선언했습니다. 이 선언은 돌려주는 값의 자료형만 알려 주고, 어떤 인수를 받는지는 알려 주지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-old-decl | 1978 | 그전에는 함수를 double sin(); 꼴로 선언했습니다. 이 선언은 돌려주는 값의 자료형만 알려 주고, 어떤 인자를 받는지는 알려 주지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-c99-implicit | 1999 | C99에서 선언하지 않은 함수를 부를 수 있게 해 주던 규칙과, 자료형을 적지 않으면 int로 보던 규칙이 사라졌습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
 
 - f-proto-1989: 원문은 "X3J11 introduced only one genuinely important change to the language itself: it incorporated the types of formal arguments in the type signature of a function, using syntax borrowed from C++"입니다. 연도는 표준이 완성된 해(f-c89-1989 줄)입니다.
