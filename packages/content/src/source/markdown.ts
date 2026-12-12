@@ -21,6 +21,19 @@ export function findRawHtml(md: string): { line: number; html: string }[] {
   return out;
 }
 
+/** A table's delimiter row: `|---|:--:|`. It has at least one bar, or it would be a rule or a heading mark. */
+const TABLE_RULE = /^(?=.*\|)\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+
+/** The line of each table's delimiter row. The game's Markdown has no tables, so one shows as bars and dashes. */
+export function findTables(md: string): number[] {
+  return collect(md).flatMap((n) => {
+    if (n.type !== 'paragraph' || n.position === undefined) return [];
+    const { start, end } = n.position;
+    const lines = md.slice(start.offset, end.offset).split('\n');
+    return lines.flatMap((line, i) => (i > 0 && TABLE_RULE.test(line) ? [start.line + i] : []));
+  });
+}
+
 /** 코드 블록 전부. `lang`은 없으면 빈 문자열이다. */
 export function codeBlocks(md: string): { line: number; lang: string; code: string }[] {
   const out: { line: number; lang: string; code: string }[] = [];

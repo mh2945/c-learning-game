@@ -408,6 +408,14 @@ describe('checkStructure', () => {
     expect(wheres).toContain('c01-m-a hints.1');
   });
 
+  it('reports a table, which the game cannot draw', () => {
+    const b = validBundle();
+    const n = nodeOf(b, 'c01-lesson-a');
+    if (n.kind === 'lesson') n.body = '| 코드 | 뜻 |\n|---|---|\n| `a` | 값 |';
+    const e = errors(b);
+    expect(e.some((i) => i.where === 'c01-lesson-a body' && i.message.includes('2행: 표를 쓸 수 없습니다'))).toBe(true);
+  });
+
   it('enforces §8.2 minimums', () => {
     const lessonOne = validBundle();
     lessonOne.chapters[0]!.nodes = lessonOne.chapters[0]!.nodes.filter((n) => n.id !== 'c01-lesson-b');
