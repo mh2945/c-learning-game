@@ -23,6 +23,13 @@ describe('drawMotes', () => {
     expect(drawn(1).color).not.toEqual(drawn(0).color);
   });
 
+  it('leaves what an effect drew before it', () => {
+    const frame = clearFrame(createFrame(width, height));
+    frame.color.fill(0xff0000ff);
+    drawMotes(frame, 2, false);
+    expect(frame.color.every((c) => c === 0xff0000ff)).toBe(true);
+  });
+
   it('draws none with reduced motion', () => {
     expect(filled(drawn(3, true))).toBe(0);
   });

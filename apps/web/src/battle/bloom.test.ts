@@ -19,6 +19,19 @@ describe('bloom', () => {
     }
   });
 
+  it('fades off the edge of a picture smaller than the spread, the same from every corner', () => {
+    const corner = (x: number, y: number): number[] => {
+      const light = new Float32Array(5 * 5 * 3);
+      light[(y * 5 + x) * 3] = 255 * 20;
+      const picture = bloom(light, 5, 5);
+      return [picture[y * 5 + x] ?? 0, picture[2 * 5 + 2] ?? 0].map((c) => c & 255);
+    };
+    const [at = 0, middle = 0] = corner(0, 0);
+    expect(at).toBeGreaterThan(middle);
+    expect(middle).toBeGreaterThan(0);
+    for (const [x, y] of [[4, 0], [0, 4], [4, 4]] as const) expect(corner(x, y)).toEqual([at, middle]);
+  });
+
   it('is opaque black where there is no light', () => {
     expect(bloom(new Float32Array(W * H * 3), W, H).every((c) => c === 0xff000000)).toBe(true);
   });

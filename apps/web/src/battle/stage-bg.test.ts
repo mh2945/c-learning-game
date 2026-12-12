@@ -5,6 +5,10 @@ import { paintStage, stagePicture } from './stage-bg.ts';
 
 const { width, height, groundY } = STAGE_LAYOUT;
 
+/** A cell as the player sees it: the light laid over the picture (`screen`), channel by channel. */
+const seen = (picture: number, light: number): number =>
+  [0, 8, 16].reduce((c, s) => c | (Math.round(255 - ((255 - ((picture >>> s) & 255)) * (255 - ((light >>> s) & 255))) / 255) << s), 0);
+
 /** The brightness of a packed colour, 0 to 1. */
 const bright = (c: number): number => (0.2126 * (c & 255) + 0.7152 * ((c >>> 8) & 255) + 0.0722 * ((c >>> 16) & 255)) / 255;
 
@@ -44,7 +48,7 @@ describe('paintStage', () => {
       [194, 234],
     ] as const) {
       let most = 0;
-      for (let y = 110; y <= 126; y++) for (let x = from; x <= to; x++) most = Math.max(most, bright(pixels[y * width + x] ?? 0));
+      for (let y = 110; y <= 126; y++) for (let x = from; x <= to; x++) most = Math.max(most, bright(seen(pixels[y * width + x] ?? 0, glow[y * width + x] ?? 0)));
       expect(most, `x ${from}-${to}`).toBeLessThanOrEqual(0.5);
     }
   });
