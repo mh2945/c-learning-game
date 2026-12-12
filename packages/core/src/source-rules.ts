@@ -67,7 +67,8 @@ function writesOut(text: string, value: string): boolean {
 /**
  * The rules `code` breaks, in their order. The code is read as C tokens, so spacing does not matter and a
  * comment never counts; it need not compile. This checks what the prompt asks for, not honesty: code that
- * uses an operator and ignores its result keeps the rule.
+ * uses an operator and ignores its result keeps the rule. `freesAll` is not about the code: `judgeMission` reads it
+ * off the runs.
  */
 export function unmetRules(rules: readonly SourceRule[], code: string): SourceRule[] {
   if (rules.length === 0) return [];

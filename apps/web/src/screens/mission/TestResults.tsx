@@ -93,7 +93,8 @@ function PublicTest({ index, test, result }: { index: number; test: TestCase; re
   );
 }
 
-function RuleResult({ rule, kept }: { rule: SourceRule; kept: boolean }) {
+/** `why` is what the runs say about a broken rule, for one the code alone cannot show. */
+function RuleResult({ rule, kept, why }: { rule: SourceRule; kept: boolean; why: string | undefined }) {
   const state = kept ? 'pass' : 'fail';
   return (
     <li className="test-result" data-state={state}>
@@ -104,6 +105,7 @@ function RuleResult({ rule, kept }: { rule: SourceRule; kept: boolean }) {
           <InlineCode text={rule.text} />
         </span>
       </p>
+      {!kept && why !== undefined && <p className="test-result__detail">{why}</p>}
     </li>
   );
 }
@@ -144,6 +146,7 @@ export function TestResults({ tests, response, rules, unmet, running = false, ch
   const graded = !running && response !== null && response.compile.ok ? response : null;
   const publicTests = tests.flatMap((test, i) => (test.visible ? [{ test, result: graded?.results[i] }] : []));
   const hidden = tests.flatMap((test, i) => (test.visible ? [] : [graded?.results[i]]));
+  const leak = graded?.results.find((r) => r.leak !== undefined)?.leak;
   const hiddenPassed = hidden.filter((r) => r?.passed === true).length;
 
   return (
@@ -168,7 +171,7 @@ export function TestResults({ tests, response, rules, unmet, running = false, ch
             </li>
           )}
           {rules.map((rule) => (
-            <RuleResult key={rule.text} rule={rule} kept={!unmet.includes(rule)} />
+            <RuleResult key={rule.text} rule={rule} kept={!unmet.includes(rule)} why={rule.freesAll === true ? leak : undefined} />
           ))}
         </ul>
       )}

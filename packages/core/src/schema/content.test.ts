@@ -87,6 +87,8 @@ describe('content schema', () => {
     expect(withRule({ text: 't', uses: [['+=', '/* x */']] })).toBe(false);
     for (const value of ['0x1cO', '-1', 'ten', '1 2', '']) expect(withRule({ text: 't', notAsNumber: [value] }), value).toBe(false);
     expect(withRule({ text: 't', notAsNumber: ['0x1c0', '1234.4', '1.5e3'] })).toBe(true);
+    expect(withRule({ text: 't', freesAll: true })).toBe(true);
+    expect(withRule({ text: 't', freesAll: false })).toBe(false);
   });
   it('boss hp/attack must be positive integers and chapter order a non-negative integer', () => {
     const boss = makeBundle().bosses['c01-boss']!;

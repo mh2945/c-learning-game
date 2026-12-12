@@ -344,6 +344,32 @@ describe('MissionScreen', () => {
     expect(within(grading()).getByText('테스트 2개 중 2개를 통과했습니다.')).toBeInTheDocument();
   });
 
+  it('does not pass code that keeps memory back where a rule asks for it, and says where it came from', async () => {
+    const bundle = makeTestBundle();
+    const mission = bundle.missions['c01-m-a'];
+    if (mission === undefined) throw new Error('fixture mission');
+    mission.rules = [{ text: '빌린 메모리는 모두 돌려줍니다.', freesAll: true }];
+    const runner = new FakeRunner();
+    const leaking = pass();
+    const leak = '돌려주지 않은 메모리: 5번째 줄에서 할당받은 20바이트를 끝까지 돌려주지 않았습니다.';
+    runner.respondWith({ ...leaking, results: leaking.results.map((r, i) => (i === 1 ? { ...r, leak } : r)) });
+    const { user, store } = await renderReady({ runner, bundle });
+    await user.click(button(SUBMIT));
+    const rows = within(grading()).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows.at(-1)).toBe(`실패조건: 빌린 메모리는 모두 돌려줍니다.${leak}`);
+    expect(totalXp(store)).toBe(0);
+  });
+
+  it('says on the result plate what a finished run never gave back', async () => {
+    const runner = new FakeRunner();
+    const response = okResponse(['hi\n']);
+    runner.respondWith({ ...response, results: response.results.map((r) => ({ ...r, leak: '돌려주지 않은 메모리: x' })) });
+    const { user } = await renderReady({ runner });
+    await user.click(button(RUN));
+    expect(await screen.findByText('돌려주지 않은 메모리: x')).toBeInTheDocument();
+    expect(screen.getByText('정상 종료')).toBeInTheDocument();
+  });
+
   it('opens the line diff of a failed public test, marking the first different character', async () => {
     const runner = new FakeRunner();
     runner.respondWith(okResponse(['ho\n', 'hi\n'], { passed: [false, true] }));
