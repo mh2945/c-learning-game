@@ -5,11 +5,18 @@ import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
+import { STAGE_LAYOUT } from '../../battle/choreography.ts';
+import type { Fighter } from '../../battle/fighters.ts';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, okResponse } from '../../test/fake-runner.ts';
 import { makeTestBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 import * as seed from '../../util/seed.ts';
+
+// jsdom has no 2D context, so nothing is drawn unless a test gives it one (`watchBodies`); then each fighter's
+// drawing is recorded here instead of painted.
+const drawFighter = vi.hoisted(() => vi.fn<(frame: unknown, fighter: Fighter, now: number) => void>());
+vi.mock('../../battle/fighters.ts', () => ({ drawFighter }));
 
 const BATTLE: Screen = { name: 'battle', nodeId: 'c01-boss-node' };
 const BEFORE_BOSS = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a'];
@@ -96,6 +103,25 @@ async function attack(user: UserEvent, bundle: ContentBundle, right: boolean): P
   await answer(user, bundle, right);
   await user.click(button(TO_BATTLE));
 }
+
+/** Lets the stage draw, and reads what each fighter is shown doing. */
+function watchBodies() {
+  drawFighter.mockClear();
+  const ctx = {
+    createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: () => {},
+    clearRect: () => {},
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  const shown = (spot: number) =>
+    drawFighter.mock.calls.filter(([, f]) => f.spot === spot).map(([, f]) => ({ act: f.doing.act, stance: f.doing.stance, flash: f.flash }));
+  return {
+    hero: () => shown(STAGE_LAYOUT.heroX),
+    boss: () => shown(STAGE_LAYOUT.bossX),
+    forget: () => drawFighter.mockClear(),
+  };
+}
+const PLAIN = { act: null, stance: 'idle', flash: false };
 
 async function compilerReady(): Promise<void> {
   await waitFor(() => expect(screen.queryByText(NO_COMPILER)).not.toBeInTheDocument());
@@ -198,13 +224,75 @@ describe('BattleScreen', () => {
     await user.click(button(ATTACK));
     await answer(user, bundle, true);
     await user.click(button(TO_BATTLE));
-    // The hit locks for 500 ms: the attack stays focusable but inert, and says why.
+    // The hit locks for 900 ms: the attack stays focusable but inert, and says why.
     expect(button(ATTACK)).toHaveAttribute('aria-disabled', 'true');
     expect(button(ATTACK)).toHaveAccessibleDescription(expect.stringContaining('효과가 끝나면 고를 수 있습니다.'));
     await user.click(button(ATTACK));
     expect(document.querySelector('[data-template-id]')).toBeNull();
     await waitFor(() => expect(button(ATTACK)).not.toHaveAttribute('aria-disabled'));
     expect(screen.queryByText('효과가 끝나면 고를 수 있습니다.')).not.toBeInTheDocument();
+  });
+
+  it('takes the life off the gauge when the blow lands, not when the answer is given', async () => {
+    const { user, bundle } = renderBattle({ save: readySave({ motion: true }) });
+    const hp = (name: string): number => Number(meter(name).getAttribute('aria-valuenow'));
+    const bossName = `${bundle.bosses['c01-boss']?.name} 체력`;
+    const full = hp(bossName);
+    await user.click(button(ATTACK));
+    await answer(user, bundle, true);
+    expect(hp(bossName)).toBe(full);
+    await waitFor(() => expect(hp(bossName)).toBeLessThan(full));
+    await user.click(button(TO_BATTLE));
+    await waitFor(() => expect(button(ATTACK)).not.toHaveAttribute('aria-disabled'));
+
+    // A wrong answer: the hero is blocked first, and only then is the boss on him.
+    await user.click(button(ATTACK));
+    await answer(user, bundle, false);
+    expect(hp(`${TEST_PLAYER} 체력`)).toBe(100);
+    await waitFor(() => expect(hp(`${TEST_PLAYER} 체력`)).toBe(50), { timeout: 3000 });
+  });
+
+  it('moves both bodies through a blow: on guard, the strike, the boss struck and flashing', async () => {
+    const bodies = watchBodies();
+    const { user, bundle } = renderBattle({ save: readySave({ motion: true }) });
+    await waitFor(() => expect([bodies.hero().at(-1), bodies.boss().at(-1)]).toEqual([PLAIN, PLAIN]));
+    await user.click(button(ATTACK));
+    await waitFor(() => expect(bodies.hero().at(-1)).toMatchObject({ stance: 'ready' }));
+    await answer(user, bundle, true);
+    expect(document.querySelectorAll('[data-state="losing"]'), 'no cell goes out before the blow').toHaveLength(0);
+    await waitFor(() => expect(bodies.hero().at(-1)).toMatchObject({ act: 'attack' }));
+    await waitFor(() => expect(bodies.boss().at(-1)).toMatchObject({ act: 'hurt', flash: true }));
+    await waitFor(() => expect(document.querySelectorAll('[data-state="losing"]').length).toBeGreaterThan(0));
+    await waitFor(() => expect(bodies.boss().at(-1)).toMatchObject({ flash: false }));
+  });
+
+  it('holds the weapon up while casting, goes down in defeat, and stands again for the next fight', async () => {
+    const bodies = watchBodies();
+    const { user, bundle } = renderBattle({ runner: new FakeRunner() });
+    await compilerReady();
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    await waitFor(() => expect(bodies.hero().at(-1)).toMatchObject({ stance: 'cast' }));
+    await user.click(button(CANCEL));
+    await waitFor(() => expect(bodies.hero().at(-1)).toMatchObject({ stance: 'idle' }));
+    await attack(user, bundle, false);
+    expect(bodies.boss().some((b) => b.act === 'claw')).toBe(true);
+    await attack(user, bundle, false);
+    await waitFor(() => expect(bodies.hero().at(-1)).toMatchObject({ act: 'kneel' }));
+    await user.click(button('다시 도전'));
+    bodies.forget();
+    await waitFor(() => expect([bodies.hero().at(-1), bodies.boss().at(-1)]).toEqual([PLAIN, PLAIN]));
+  });
+
+  it('keeps the defeat notice when reduced motion is turned off under it', async () => {
+    const { user, store, bundle } = renderBattle();
+    await attack(user, bundle, false);
+    await attack(user, bundle, false);
+    expect(screen.getByRole('region', { name: '전투에서 졌습니다.' })).toBeInTheDocument();
+    act(() => void store.update((s) => ({ ...s, settings: { ...s.settings, reducedMotion: 'off' } })));
+    expect(screen.getByRole('region', { name: '전투에서 졌습니다.' })).toBeInTheDocument();
+    expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuenow', '0');
   });
 
   it('lets the boss strike back after a wrong answer, without a review card', async () => {
