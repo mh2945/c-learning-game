@@ -1,6 +1,8 @@
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
-import { describeTrap } from './trap.ts';
+import { placeOf } from './lines.ts';
+import { MemoryError, describeMemory, memoryImports } from './memory.ts';
+import { describeTrap, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
 export interface ExecResult {
@@ -15,10 +17,15 @@ export interface ExecResult {
 const WASI_MODULE = 'wasi_snapshot_preview1';
 const ENOSYS = 52;
 
-// The program's __stack_pointer as u32, when the module exports it (clangArgs makes the linker do so).
-function stackPointerOf(instance: WebAssembly.Instance | undefined): number | undefined {
-  const sp = instance?.exports.__stack_pointer;
-  return sp instanceof WebAssembly.Global && typeof sp.value === 'number' ? sp.value >>> 0 : undefined;
+// The program's stack, when the module exports where it is (clangArgs makes the linker do so).
+function stackOf(instance: WebAssembly.Instance | undefined): StackState | undefined {
+  const read = (name: string): number | undefined => {
+    const global = instance?.exports[name];
+    return global instanceof WebAssembly.Global && typeof global.value === 'number' ? global.value >>> 0 : undefined;
+  };
+  const pointer = read('__stack_pointer');
+  const high = read('__stack_high');
+  return pointer === undefined || high === undefined ? undefined : { pointer, high };
 }
 
 function memoryOf(instance: WebAssembly.Instance | undefined): ArrayBufferLike | undefined {
@@ -38,10 +45,13 @@ function flushStdio(instance: WebAssembly.Instance | undefined): void {
   }
 }
 
+const ENV_IMPORTS = { ...undefinedImports, ...memoryImports };
+
+/** `file`, the bytes `module` was compiled from, lets a reason name the line. */
 export function executeWasm(
   module: WebAssembly.Module,
   stdin: string,
-  opts: { outputLimitBytes?: number } = {},
+  opts: { outputLimitBytes?: number; file?: Uint8Array } = {},
 ): ExecResult {
   const started = performance.now();
   const wasi = createWasi({
@@ -70,7 +80,7 @@ export function executeWasm(
 
   const wasiImports: Record<string, WebAssembly.ImportValue> = {};
   for (const imp of WebAssembly.Module.imports(module)) {
-    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(undefinedImports, imp.name)) continue;
+    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(ENV_IMPORTS, imp.name)) continue;
     if (imp.module !== WASI_MODULE || imp.kind !== 'function') {
       return finish('crash', null, `알 수 없는 실행 오류: 지원하지 않는 import ${imp.module}.${imp.name}`);
     }
@@ -85,7 +95,7 @@ export function executeWasm(
   try {
     instance = new WebAssembly.Instance(module, {
       [WASI_MODULE]: wasiImports,
-      [UB_IMPORT_MODULE]: undefinedImports,
+      [UB_IMPORT_MODULE]: ENV_IMPORTS,
     });
     const { memory, _start } = instance.exports;
     if (!(memory instanceof WebAssembly.Memory) || typeof _start !== 'function') {
@@ -101,7 +111,9 @@ export function executeWasm(
     const reason =
       err instanceof UndefinedBehaviour
         ? describeUndefined(err, memoryOf(instance))
-        : describeTrap(err, stackPointerOf(instance));
+        : err instanceof MemoryError
+          ? describeMemory(err.report, placeOf(err.stack, opts.file))
+          : describeTrap(err, stackOf(instance));
     flushStdio(instance);
     return finish('crash', null, reason);
   }

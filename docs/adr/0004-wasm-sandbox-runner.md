@@ -32,6 +32,7 @@ ADR-0002대로 MSYS2 ucrt64 gcc 16.2를 설치하고 컴파일까지는 됐다. 
 ### 구현 확인 (M2)
 
 - 링커 옵션은 `-Wl,--max-memory=67108864 -Wl,-z,stack-size=1048576 -Wl,--export=__stack_pointer`이다. 스택은 선형 메모리 [0, 1MiB)에 놓이고 1MiB에서 아래로 자란다.
+  - (M13) `O0`과 `trap`에서는 메모리 검사의 표시가 스택 아래에 놓이므로 스택이 [9.4MiB, 10.4MiB)이다. 함수에 들어갈 때마다 스택이 남았는지 확인하고(`-finstrument-function-entry-bare`), 넘으면 스택 오버플로로 알린다. `O2`는 위와 같다.
 - V8이 내는 트랩 메시지는 `divide by zero`/`remainder by zero`다. 스택 소진은 V8 스택이 먼저 바닥나면 `RangeError: Maximum call stack size exceeded`, 1MiB 선형 메모리 스택이 먼저 바닥나면 `__stack_pointer`가 0 아래로 넘어가(u32로 1MiB 위) `memory access out of bounds`로 나타난다. 실행기는 트랩 직후 export된 `__stack_pointer`를 읽어 두 경우 모두(끝없는 재귀, 스택보다 큰 지역 배열) 스택 오버플로로 알린다.
 - `system`은 실행 시 실패가 아니라 링크 오류(`undefined symbol: system`)다. `fopen`은 NULL, `getenv`는 NULL, `argc`는 1이다.
 - `main`이 없거나 철자가 틀리면 wasm-ld가 트랩 스텁(`undefined_weak:main`)을 링크해 링크가 성공한다. 실행기는 wasm name 섹션에서 이 스텁을 찾아 `undefined symbol: main` 컴파일 오류로 바꾼다.

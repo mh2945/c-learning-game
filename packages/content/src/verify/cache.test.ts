@@ -38,6 +38,7 @@ describe('cacheKey', () => {
     expect(cacheKey(req, { ...fp, args: { ...fp.args, O0: [...fp.args.O0, '-Wl,-z,stack-size=1'] } })).not.toBe(cacheKey(req));
     expect(cacheKey(req, { ...fp, args: { ...fp.args, O2: fp.args.O2.filter((a) => a !== '-Werror') } })).not.toBe(cacheKey(req));
     expect(cacheKey(req, { ...fp, args: { ...fp.args, trap: [...fp.args.trap, '-fsanitize=float-divide-by-zero'] } })).not.toBe(cacheKey(req));
+    expect(cacheKey(req, { ...fp, memoryRuntime: `${fp.memoryRuntime} ` })).not.toBe(cacheKey(req));
   });
 });
 

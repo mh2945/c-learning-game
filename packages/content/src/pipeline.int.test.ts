@@ -71,12 +71,13 @@ describe('buildContent (bad fixture)', () => {
     expect(r.bundle).toBeNull();
     const text = (needle: string) => r.issues.find((i) => i.message.includes(needle));
     expect(text('-O0과 -O2 결과가 다릅니다')?.where).toContain('c01-q-ub');
-    // Every variant writes past its array through a pointer, and only the trap run notices.
-    const trapped = r.issues.filter((i) => i.where.startsWith('01-bad/quizzes/c01-q-bounds.yaml 변형'));
-    expect(trapped).toHaveLength(6);
-    for (const i of trapped) {
+    // Every variant writes past its array through a pointer: the output is right, and only the checks notice.
+    const stopped = r.issues.filter((i) => i.where.startsWith('01-bad/quizzes/c01-q-bounds.yaml 변형'));
+    expect(stopped).toHaveLength(6);
+    for (const i of stopped) {
       expect(i.message).toBe(
-        '검사 실행이 멈췄습니다. 메모리 접근 위반: 7번째 줄에서 배열이나 할당받은 공간의 범위를 벗어났습니다.',
+        '실행이 정상 종료되지 않았습니다: crash (배열 범위 초과: 7번째 줄에서 16바이트 공간 밖에 값을 쓰려 했습니다. ' +
+          '4바이트 칸으로 세면 인덱스가 4인데, 쓸 수 있는 인덱스는 0부터 3까지입니다.)',
       );
     }
     expect(text('오답 보기 "%i"')).toBeDefined();

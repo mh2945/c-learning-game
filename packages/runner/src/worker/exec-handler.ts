@@ -6,7 +6,7 @@ import type { FromExecutor, ToExecutor } from '../protocol.ts';
 export async function handleExecutorMessage(msg: ToExecutor): Promise<FromExecutor> {
   try {
     const module = await WebAssembly.compile(msg.wasm as BufferSource);
-    return { type: 'executed', id: msg.id, result: executeWasm(module, msg.stdin) };
+    return { type: 'executed', id: msg.id, result: executeWasm(module, msg.stdin, { file: msg.wasm }) };
   } catch (err) {
     return { type: 'error', id: msg.id, message: err instanceof Error ? err.message : String(err) };
   }
