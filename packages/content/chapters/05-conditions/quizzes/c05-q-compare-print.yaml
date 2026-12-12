@@ -15,7 +15,8 @@ template: |
       int red = {{a}};
       int blue = {{b}};
       printf("빨강 %d, 파랑 %d\n", red, blue);
-      printf("%d %d %d\n", red < blue, red == blue, red != blue);
+      printf("%d %d %d\n",
+             red < blue, red == blue, red != blue);
       return 0;
   }
 params:

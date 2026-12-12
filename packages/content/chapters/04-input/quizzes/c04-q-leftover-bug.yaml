@@ -31,7 +31,8 @@ template: |
       scanf("%d", &moves);
       scanf("%c", &school);
       scanf("%d", &rounds);
-      printf("초식 %d개, %c유파, %d회\n", moves, school, rounds);
+      printf("초식 %d개, %c유파, %d회\n",
+             moves, school, rounds);
       return 0;
   }
 fixed: |
@@ -44,7 +45,8 @@ fixed: |
       scanf("%d", &moves);
       scanf(" %c", &school);
       scanf("%d", &rounds);
-      printf("초식 %d개, %c유파, %d회\n", moves, school, rounds);
+      printf("초식 %d개, %c유파, %d회\n",
+             moves, school, rounds);
       return 0;
   }
 stdin: "{{a}}\n{{c}}\n{{k}}\n"
