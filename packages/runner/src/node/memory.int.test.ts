@@ -50,6 +50,18 @@ const mistakes: Array<[string, string, string, string?]> = [
     `할당 범위 초과: 6번째 줄에서 할당받은 20바이트 밖에 값을 쓰려 했습니다. 4바이트 칸으로 세면 인덱스가 5인데, ${SIZES}`,
   ],
   [
+    'a number read past an array',
+    'void read(int *p,int n){\nfor(int i=0;i<n;i++)scanf("%d",&p[i]);}\nint main(void){int a[2]; read(a,3); printf("%d\\n",a[0]);}',
+    '배열 범위 초과: 6번째 줄에서 scanf 함수가 4바이트를 쓰려 했는데, 쓸 수 있는 자리는 0바이트입니다.',
+    '1 2 3',
+  ],
+  [
+    'a word read past malloc',
+    main('char *p=malloc(4);', 'scanf("%9s",p); free(p);'),
+    '할당 범위 초과: 6번째 줄에서 scanf 함수가 5바이트를 쓰려 했는데, 쓸 수 있는 자리는 4바이트입니다. 글자 뒤의 널 문자도 한 칸을 씁니다.',
+    'moon',
+  ],
+  [
     'a read after free',
     main('int *p=malloc(20); p[0]=3; free(p);', 'printf("%d\\n",p[0]);'),
     '해제한 메모리 접근: 6번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.',

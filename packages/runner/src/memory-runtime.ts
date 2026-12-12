@@ -38,7 +38,7 @@ export const TAKEN_IMPORT = 'clg_taken';
 export const LEAK_IMPORT = 'clg_leak';
 /** Only so many blocks are told of as they are handed out: each costs a stack trace. */
 export const TRACED_BLOCKS = 500;
-export const REPORT_KINDS = ['read', 'write', 'text', 'free-twice', 'free-other', 'stack', 'size'] as const;
+export const REPORT_KINDS = ['read', 'write', 'text', 'free-twice', 'free-other', 'stack', 'size', 'word'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** What the shadow holds for bytes the program may not use (clang's values for the stack). */
@@ -64,7 +64,7 @@ export const MEMORY_RUNTIME = String.raw`
 typedef unsigned char u8;
 typedef unsigned uptr;
 
-enum { READ, WRITE, TEXT, FREE_TWICE, FREE_OTHER, STACK, SIZE };
+enum { READ, WRITE, TEXT, FREE_TWICE, FREE_OTHER, STACK, SIZE, WORD };
 enum { LEFT = ${SHADOW.stackLeft}, RIGHT = ${SHADOW.stackRight}, RETURNED = ${SHADOW.returned}, SCOPE = ${SHADOW.scope},
        UNSET = 0xbe, GLOBAL = ${SHADOW.global}, HEAP = ${SHADOW.heap}, FREED = ${SHADOW.freed}, NOTHING = ${SHADOW.nothing} };
 #define MEMORY_END ${MAX_MEMORY}u
@@ -453,7 +453,7 @@ static void places(const char *f, va_list args, int done) {
       check(WRITE, to, size);
     } else if (c != 'n') {
       if (seen++ >= done) return;
-      if (is_text && l == 0) check(WRITE, to, length(to) + 1);
+      if (is_text && l == 0) check(WORD, to, length(to) + 1);
     }
   }
 }
