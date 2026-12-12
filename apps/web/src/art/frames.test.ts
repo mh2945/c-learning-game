@@ -130,7 +130,23 @@ describe('bossFigure', () => {
       expect([rig.w, rig.h, rig.facing], id).toEqual([rows[0]?.length, rows.length, -1]);
       expect(frames.strike, id).toBe(frames.stand);
       expect(rig.waist, id).toBeGreaterThan(24);
-      if (rig.arm !== undefined) expect(rig.arm.joint, id).toBeLessThan(20);
+      const inCloth = (x: number, y: number): boolean => rig.cloth.some((c) => y >= c.top && y <= c.bottom && x > c.root);
+      const { arm } = rig;
+      const inArm = (x: number, y: number): boolean => arm !== undefined && y >= arm.top && y <= arm.bottom && x <= arm.joint;
+      rows.forEach((row, y) => {
+        [...row].forEach((key, x) => {
+          if (key === '.') return;
+          // The face stays on the head, and no cell is asked to do two things.
+          if (key === 'e') expect(inCloth(x, y) || inArm(x, y), `${id} eye at (${x}, ${y})`).toBe(false);
+          expect(inCloth(x, y) && inArm(x, y), `${id} at (${x}, ${y})`).toBe(false);
+        });
+      });
+      if (arm !== undefined) {
+        expect(arm.joint, id).toBeLessThan(20);
+        // An arm that reaches out is drawn out from its joint's own cells: without any it comes off the body.
+        const joined = rows.slice(arm.top, arm.bottom + 1).filter((row) => row[arm.joint] !== '.');
+        expect(joined.length, `${id} joint`).toBeGreaterThan(1);
+      }
       for (const c of rig.cloth) {
         expect(c.dir, id).toBe(1);
         const waving = rows.slice(c.top, c.bottom + 1).some((row) => /[^.]/.test(row.slice(c.root + 1)));

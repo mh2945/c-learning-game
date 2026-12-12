@@ -416,10 +416,10 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c01-boss': C01_RIG,
   // The empty sleeve, with the phantom hand and the shards before it.
   'c02-boss': { ...BOSS_RIG, waist: 27, arm: { top: 0, bottom: 27, joint: 9 }, cloth: [{ top: 13, bottom: 17, root: 27, dir: 1 }] },
-  // The abacus and the fist that holds it.
-  'c03-boss': { ...BOSS_RIG, waist: 28, arm: { top: 3, bottom: 13, joint: 13 }, cloth: [{ top: 8, bottom: 11, root: 27, dir: 1 }] },
+  // The abacus, the fist and the forearm that hold it.
+  'c03-boss': { ...BOSS_RIG, waist: 28, arm: { top: 3, bottom: 17, joint: 13 }, cloth: [{ top: 8, bottom: 11, root: 27, dir: 1 }] },
   // The capsule and the falling drop.
-  'c04-boss': { ...BOSS_RIG, waist: 28, arm: { top: 20, bottom: 35, joint: 7 }, cloth: [{ top: 16, bottom: 20, root: 27, dir: 1 }] },
+  'c04-boss': { ...BOSS_RIG, waist: 28, arm: { top: 23, bottom: 35, joint: 7 }, cloth: [{ top: 16, bottom: 20, root: 27, dir: 1 }] },
   // The near sword.
   'c05-boss': { ...BOSS_RIG, waist: 29, arm: { top: 0, bottom: 19, joint: 9 }, cloth: [{ top: 1, bottom: 11, root: 25, dir: 1 }] },
   // His hands are hidden: only the cape's edge stirs.
