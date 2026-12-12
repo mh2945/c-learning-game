@@ -428,6 +428,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c07-boss': { ...BOSS_RIG, waist: 28, arm: { top: 9, bottom: 29, joint: 8 }, cloth: [{ top: 8, bottom: 18, root: 24, dir: 1 }, { top: 19, bottom: 30, root: 28, dir: 1 }] },
   // The bare arm, reaching; the mane behind. The legs fold at the springs, so a crouch presses them flat.
   'c08-boss': { ...BOSS_RIG, waist: 27, arm: { top: 14, bottom: 19, joint: 8 }, cloth: [{ top: 1, bottom: 12, root: 25, dir: 1 }] },
+  // The forearm and its open hand. Nothing waves: a wave would tear the double's lines of light.
+  'c09-boss': { ...BOSS_RIG, waist: 28, arm: { top: 22, bottom: 24, joint: 5 }, cloth: [] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
