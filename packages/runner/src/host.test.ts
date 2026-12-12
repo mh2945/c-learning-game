@@ -153,6 +153,12 @@ describe('WasmCodeRunner', () => {
     expect(res.results[0]).toMatchObject({ passed: false, outcome: 'crash', crashReason: 'x' });
   });
 
+  it('passes on what the program never gave back, without failing the test for it', async () => {
+    f.onExec = (msg) => executed(msg.id, { stdout: 'hello', leak: 'x' });
+    const res = await runner.run({ code: CODE, tests: [testCase('hello')] });
+    expect(res.results[0]).toMatchObject({ passed: true, outcome: 'ok', leak: 'x' });
+  });
+
   it('runs once with req.stdin and passed null when there are no tests', async () => {
     f.onExec = (msg) => executed(msg.id, { stdout: `got ${msg.stdin}` });
     const withStdin = await runner.run({ code: CODE, stdin: '5' });

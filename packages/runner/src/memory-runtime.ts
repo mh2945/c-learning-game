@@ -2,6 +2,8 @@
 // program may use in a "shadow" (one byte for each eight) and asks it before every access. No runtime for those
 // marks exists for wasm, so this is one, small and for a single thread. It is compiled once and linked into every
 // checked program (compile.ts), and it reports through one import, clg_memory, which memory.ts puts into words.
+// Two more tell of memory never given back: clg_taken as each of the first blocks is handed out, so that its line is
+// known, and clg_leak when the program ends with some left.
 //
 // Besides the compiler's calls it stands in for malloc and the string functions (wasm-ld's --wrap), because the C
 // library itself is not checked: strcpy past an array, or a text without its NUL given to printf, happens inside it.
@@ -32,6 +34,10 @@ export const WRAPPED_FUNCTIONS: readonly string[] = [
 
 /** The import the runtime reports through, and the kinds of report, in the order of the C enum below. */
 export const MEMORY_IMPORT = 'clg_memory';
+export const TAKEN_IMPORT = 'clg_taken';
+export const LEAK_IMPORT = 'clg_leak';
+/** Only so many blocks are told of as they are handed out: each costs a stack trace. */
+export const TRACED_BLOCKS = 500;
 export const REPORT_KINDS = ['read', 'write', 'text', 'free-twice', 'free-other', 'stack', 'size'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
@@ -69,6 +75,8 @@ enum { LEFT = ${SHADOW.stackLeft}, RIGHT = ${SHADOW.stackRight}, RETURNED = ${SH
 
 __attribute__((import_module("env"), import_name("${MEMORY_IMPORT}")))
 _Noreturn void clg_memory(int kind, uptr at, uptr start, uptr size, uptr object, uptr object_size, int shadow);
+__attribute__((import_module("env"), import_name("${TAKEN_IMPORT}"))) void clg_taken(uptr number);
+__attribute__((import_module("env"), import_name("${LEAK_IMPORT}"))) void clg_leak(uptr blocks, uptr bytes, uptr first);
 
 /* ---- marks ---- */
 
@@ -99,10 +107,10 @@ struct global { uptr at, size, marked, name, module, dynamic, location, odr; };
 static struct global *globals;
 static uptr global_count;
 
-struct block { uptr size, raw, total; struct block *next, *prev; uptr state, unused[2]; };
+struct block { uptr size, raw, total; struct block *next, *prev; uptr state, number, unused; };
 enum { BEFORE = sizeof(struct block), LIVE = 0x4c495645, DEAD = 0x44454144, KEEP = 1 << 20 };
 static struct block *live, *oldest, *newest;
-static uptr kept;
+static uptr kept, taken;
 
 struct object { uptr at, size, distance; };
 static void nearest(struct object *o, uptr from, uptr at, uptr size) {
@@ -267,12 +275,19 @@ static void *take(uptr align, uptr size) {
   while (!(raw = (uptr)__real_malloc(total))) if (!give_back_oldest()) return 0;
   uptr at = (raw + BEFORE + align - 1) & ~(align - 1);
   struct block *b = (struct block *)(at - BEFORE);
-  *b = (struct block){.size = size, .raw = raw, .total = total & ~7u, .next = live, .state = LIVE};
+  *b = (struct block){.size = size, .raw = raw, .total = total & ~7u, .next = live, .state = LIVE, .number = taken++};
   if (live) live->prev = b;
   live = b;
   mark(at - BEFORE, BEFORE + size + after, HEAP);
   allow(at, size);
+  if (b->number < ${TRACED_BLOCKS}) clg_taken(b->number);
   return (void *)at;
+}
+/* Registered before main, so it runs after everything the program itself left for its end. */
+__attribute__((destructor)) static void count_live(void) {
+  uptr blocks = 0, bytes = 0, first = 0;
+  for (struct block *b = live; b; b = b->next) { blocks++; bytes += b->size; first = b->number; } /* newest first */
+  if (blocks) clg_leak(blocks, bytes, first);
 }
 static struct block *owned(void *p) {
   uptr at = (uptr)p;

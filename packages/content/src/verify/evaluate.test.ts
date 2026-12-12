@@ -24,6 +24,7 @@ const crash = (reason: string): RunResponse => ({
   compile,
   results: [{ ...res(''), outcome: 'crash', exitCode: null, crashReason: reason }],
 });
+const leaky = (stdout: string): RunResponse => ({ compile, results: [{ ...res(stdout), leak: '돌려주지 않은 메모리: x' }] });
 const cfail = (message: string): RunResponse => ({
   compile: { ok: false, diagnostics: [{ line: 1, column: 1, severity: 'error', message }], durationMs: 1 },
   results: [],
@@ -90,6 +91,11 @@ describe('predict-output', () => {
   it('flags an -O2-only compile failure', () => {
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), (id) => (id.endsWith('O2') ? cfail('w') : ok('1\n')));
     expect(msgs(e)[0]).toContain('-Werror');
+  });
+
+  it('flags code that never gives its memory back', () => {
+    const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), () => leaky('1\n'));
+    expect(msgs(e)).toEqual(['돌려주지 않은 메모리: x']);
   });
 
   it('reports a crash with its reason', () => {
@@ -163,6 +169,10 @@ describe('fill-blank', () => {
     const e = run(emptyContent(), tpl('t-f', 'fill-blank', [fb(['5', '6', '7'])]), byId(ok('5 \n')));
     expect(msgs(e)[0]).toContain('"6"');
     expect(e.templates[T('t-f')]).toBeUndefined();
+  });
+
+  it('accepts a wrong option that prints the same output but never gives its memory back', () => {
+    expect(run(emptyContent(), tpl('t-f', 'fill-blank', [fb(['5', '6', '7'])]), byId(leaky('5\n'))).issues).toEqual([]);
   });
 
   it('accepts a wrong option that fails to compile', () => {
@@ -239,6 +249,10 @@ describe('find-bug', () => {
     const v = fx('a\nbad', 'a\ngood');
     expect(msgs(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(ok('3\n'))))[0]).toContain('같은 출력');
     expect(run(emptyContent(), tpl('t-b', 'find-bug', [v]), byId(cfail('x'))).issues).toEqual([]);
+  });
+
+  it('accepts a bug that only keeps memory back', () => {
+    expect(run(emptyContent(), tpl('t-b', 'find-bug', [fx('a\nbad', 'a\ngood')]), byId(leaky('3\n'))).issues).toEqual([]);
   });
 
   it('rejects a pragma in the fixed program or in the buggy code', () => {
@@ -321,6 +335,14 @@ describe('mcq', () => {
     expect(msgs(check(v, () => ok('1\n')))).toEqual(['컴파일되지 않아야 하는 코드가 컴파일됩니다']);
   });
 
+  it('checks that code said to leak does, and that no other code does', () => {
+    const v = shows({ expect: 'leak' });
+    expect(check(v, () => leaky('1\n')).issues).toEqual([]);
+    expect(msgs(check(v, () => ok('1\n')))).toEqual(['메모리를 돌려주지 않아야 하는 코드가 모두 돌려줍니다']);
+    expect(msgs(check(v, (id) => (id.endsWith('/trap') ? crash('x') : leaky('1\n'))))).toEqual([TRAPPED]);
+    expect(msgs(check(shows({ expect: 'runs' }), () => leaky('1\n')))).toEqual(['돌려주지 않은 메모리: x']);
+  });
+
   it('checks that code said to be undefined compiles and is caught', () => {
     const v = shows({ expect: 'undefined' });
     expect(check(v, (id) => (id.endsWith('/trap') ? crash('x') : ok('1\n'))).issues).toEqual([]);
@@ -372,6 +394,14 @@ describe('missions', () => {
   it('flags a solution failing under -O2 -Werror', () => {
     const e = run(mission(), {}, (id) => (id.endsWith('solution/O2') ? cfail('w') : good(id)));
     expect(msgs(e)[0]).toContain('-O2 -Werror에서');
+  });
+
+  it('flags a solution that never gives its memory back', () => {
+    const e = run(mission(), {}, (id) => {
+      const r = good(id);
+      return id.includes('/solution') ? { ...r, results: r.results.map((x) => ({ ...x, leak: '돌려주지 않은 메모리: x' })) } : r;
+    });
+    expect(msgs(e)).toEqual(['모범답안: 돌려주지 않은 메모리: x']);
   });
 
   it('flags a solution that the trap run stops', () => {
@@ -468,6 +498,10 @@ describe('lesson blocks', () => {
   it('flags a block that the trap run stops', () => {
     const e = run(lesson('```c\nint a;\n```\n'), {}, (id) => (id.endsWith('/trap') ? crash('x') : ok('1')));
     expect(msgs(e)).toEqual([TRAPPED]);
+  });
+
+  it('flags a block that never gives its memory back', () => {
+    expect(msgs(run(lesson('```c\nint a;\n```\n'), {}, () => leaky('1')))).toEqual(['돌려주지 않은 메모리: x']);
   });
 
   it('rejects "#  pragma once" in a block', () => {

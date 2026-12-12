@@ -99,7 +99,7 @@ export function RunOutput({ response, error, running = false, listDiagnostics = 
     status = compileFailureText(response.compile.diagnostics);
   } else if (response !== null) {
     failed = result !== undefined && result.outcome !== 'ok';
-    status = result !== undefined && failed ? outcomeText(result) : RUN_TEXT.finished;
+    status = result !== undefined && failed ? outcomeText(result) : (result?.leak ?? RUN_TEXT.finished);
   }
   const shown = !running && error === null;
 

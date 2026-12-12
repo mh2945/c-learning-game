@@ -23,6 +23,21 @@ describe('judgeMission', () => {
   it('passes cleanly when all tests pass without warnings', () => {
     expect(judgeMission(resp([true, true, true]), mission(3), '')).toEqual({ passed: true, clean: true, unmet: [], testsPassed: true });
   });
+  it('holds a rule about memory against what the runs left, whatever the code says', () => {
+    const FREES: SourceRule = { text: '빌린 메모리는 모두 돌려줍니다.', freesAll: true };
+    const tidy = resp([true, true]);
+    expect(judgeMission(tidy, mission(2, [FREES]), 'x')).toEqual({ passed: true, clean: true, unmet: [], testsPassed: true });
+    const leaking = resp([true, true]);
+    leaking.results[1]!.leak = '돌려주지 않은 메모리: x';
+    expect(judgeMission(leaking, mission(2, [SHIFT, FREES]), 'x << 1')).toEqual({
+      passed: false,
+      clean: false,
+      unmet: [FREES],
+      testsPassed: true,
+    });
+    expect(judgeMission(leaking, mission(2, [FREES, SHIFT]), 'x').unmet).toEqual([FREES, SHIFT]);
+    expect(judgeMission(leaking, mission(2, [SHIFT]), 'x << 1').passed).toBe(true);
+  });
   it('is not clean with a warning', () => {
     expect(judgeMission(resp([true, true, true], [diag('warning')]), mission(3), '')).toEqual({
       passed: true,

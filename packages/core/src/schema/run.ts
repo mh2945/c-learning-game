@@ -64,6 +64,8 @@ export const testRunResultSchema = z.object({
   exitCode: z.number().int().nullable(),
   outcome: z.enum(['ok', 'timeout', 'crash', 'output-limit']),
   crashReason: z.string().optional(),
+  /** What the program never gave back of the memory it was given, in a sentence; only for a run that came to its end. */
+  leak: z.string().optional(),
   durationMs: z.number().nonnegative(),
 });
 export type TestRunResult = z.infer<typeof testRunResultSchema>;

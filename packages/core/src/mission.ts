@@ -11,14 +11,16 @@ export interface MissionJudgement {
   passed: boolean;
   /** Passed without a compiler warning. */
   clean: boolean;
-  /** The mission's rules the code breaks, whatever the tests say. */
+  /** The mission's rules the code or its runs break, whatever the tests say, in the mission's order. */
   unmet: SourceRule[];
 }
 
 /** Judges a submission: the runner's response for `code`, against the mission's tests and its rules. */
 export function judgeMission(resp: RunResponse, mission: Pick<Mission, 'tests' | 'rules'>, code: string): MissionJudgement {
   const testCount = mission.tests.length;
-  const unmet = unmetRules(mission.rules, code);
+  const broken = new Set(unmetRules(mission.rules, code));
+  const leaks = resp.results.some((r) => r.leak !== undefined);
+  const unmet = mission.rules.filter((rule) => broken.has(rule) || (leaks && rule.freesAll === true));
   const testsPassed =
     testCount > 0 &&
     resp.compile.ok &&

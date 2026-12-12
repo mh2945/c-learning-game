@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { placeOf } from './lines.ts';
-import { MemoryError, describeMemory, memoryImports, type MemoryReport } from './memory.ts';
-import { MEMORY_IMPORT, REPORT_KINDS, SHADOW } from './memory-runtime.ts';
+import { MemoryError, describeMemory, memoryImports, watchLeaks, type MemoryReport } from './memory.ts';
+import { LEAK_IMPORT, MEMORY_IMPORT, REPORT_KINDS, SHADOW, TAKEN_IMPORT } from './memory-runtime.ts';
 
 // The messages for real mistakes are checked in node/memory.int.test.ts; here are the ones a compiled program
 // hardly reaches, and the numbers a program can make up by calling the import itself.
@@ -73,6 +73,27 @@ describe('the import', () => {
     const before = limit();
     expect(() => memoryImports[MEMORY_IMPORT]!(0)).toThrow(MemoryError);
     expect(limit()).toBe(before);
+  });
+});
+
+describe('watchLeaks', () => {
+  it('knows of nothing until the program says so', () => {
+    const watch = watchLeaks();
+    watch.imports[TAKEN_IMPORT]!(0);
+    expect(watch.describe(undefined)).toBeUndefined();
+  });
+
+  it('puts whatever a program passes into words', () => {
+    const watch = watchLeaks();
+    watch.imports[TAKEN_IMPORT]!(Number.NaN, 'x');
+    watch.imports[LEAK_IMPORT]!(1, 12, 4_000);
+    expect(watch.describe(undefined)).toBe(
+      '돌려주지 않은 메모리: 할당받은 12바이트를 끝까지 돌려주지 않았습니다. 다 쓴 메모리는 free 함수로 돌려주십시오.',
+    );
+    watch.imports[LEAK_IMPORT]!('나쁜 말', -1);
+    expect(watch.describe(undefined)).toBe(
+      '돌려주지 않은 메모리: 끝까지 돌려주지 않은 것이 0개, 모두 4294967295바이트입니다. 다 쓴 메모리는 free 함수로 돌려주십시오.',
+    );
   });
 });
 

@@ -43,9 +43,11 @@ export const sourceRuleSchema = z
     notInText: z.array(z.string().min(1)).min(1).optional(),
     /** Numbers the code may not write, in any notation. */
     notAsNumber: z.array(z.string().refine(isNumber, { error: 'notAsNumber에는 부호 없는 C 정수나 실수를 적습니다' })).min(1).optional(),
+    /** Every test's run gives back all the memory it was given. Read off the runs, not the code (`judgeMission`). */
+    freesAll: z.literal(true).optional(),
   })
-  .refine((r) => r.uses !== undefined || r.format !== undefined || r.notInText !== undefined || r.notAsNumber !== undefined, {
-    error: '조건에는 uses, format, notInText, notAsNumber 가운데 하나 이상이 필요합니다',
+  .refine((r) => Object.entries(r).some(([key, check]) => key !== 'text' && check !== undefined), {
+    error: '조건에는 uses, format, notInText, notAsNumber, freesAll 가운데 하나 이상이 필요합니다',
   });
 export type SourceRule = z.infer<typeof sourceRuleSchema>;
 

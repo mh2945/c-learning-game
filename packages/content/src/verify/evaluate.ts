@@ -48,8 +48,12 @@ function trapProblem(rt: RunResponse, same: boolean): string | undefined {
 /**
  * 프로그램 하나를 모든 수준으로 실행한 결과의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지.
  * `warns`는 일부러 경고가 나는 코드다. -Werror로는 컴파일되지 않으므로 -O2 결과는 트랩 실행으로만 비교한다.
+ * `leaks`는 일부러 메모리를 돌려주지 않는 코드다. 나머지 코드는 빌린 메모리를 모두 돌려주어야 한다.
  */
-function baseline(run: (level: OptLevel) => RunResponse, warns = false): { stdout: string } | { error: string } {
+function baseline(
+  run: (level: OptLevel) => RunResponse,
+  { warns = false, leaks = false }: { warns?: boolean; leaks?: boolean } = {},
+): { stdout: string } | { error: string } {
   const r0 = run('O0');
   const r2 = run('O2');
   if (!r0.compile.ok) return { error: `컴파일되지 않습니다: ${firstError(r0)}` };
@@ -71,7 +75,9 @@ function baseline(run: (level: OptLevel) => RunResponse, warns = false): { stdou
   const t = rt.results[0];
   const same = t?.outcome === a.outcome && t.stdout === a.stdout && t.exitCode === a.exitCode;
   const problem = trapProblem(rt, same);
-  return problem === undefined ? { stdout: a.stdout } : { error: problem };
+  if (problem !== undefined) return { error: problem };
+  if (leaks) return a.leak === undefined ? { error: '메모리를 돌려주지 않아야 하는 코드가 모두 돌려줍니다' } : { stdout: a.stdout };
+  return a.leak === undefined ? { stdout: a.stdout } : { error: a.leak };
 }
 
 /** The output an mcq option states: each inline code span is one line; an option with no span is all output. */
@@ -90,7 +96,7 @@ function mcqCodeProblems(v: Extract<DraftVariant, { type: 'mcq' }>, run: (level:
   const problem = codeProblem(v.code ?? '');
   if (problem !== undefined) return [problem];
   if (v.expect === 'compile-error') return run('O0').compile.ok ? ['컴파일되지 않아야 하는 코드가 컴파일됩니다'] : [];
-  const b = baseline(run, v.warns);
+  const b = baseline(run, { warns: v.warns === true, leaks: v.expect === 'leak' });
   if (v.expect === 'undefined') {
     if (!run('O0').compile.ok) return 'error' in b ? [b.error] : [];
     return 'error' in b ? [] : ['미정의 동작이 있어야 하는 코드에서 아무 문제도 찾지 못했습니다'];
@@ -109,9 +115,10 @@ function mcqCodeProblems(v: Extract<DraftVariant, { type: 'mcq' }>, run: (level:
   return problems;
 }
 
+/** Whether a wrong program does just what the right one does: the same output, with all memory given back. */
 function sameOutput(r: RunResponse, expected: string): boolean {
   const res = r.compile.ok ? r.results[0] : undefined;
-  return res !== undefined && res.outcome === 'ok' && compareOutput(res.stdout, expected, 'lenient');
+  return res !== undefined && res.outcome === 'ok' && res.leak === undefined && compareOutput(res.stdout, expected, 'lenient');
 }
 
 function paramLabel(params: ParamValues): string {
@@ -264,6 +271,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     const s2 = need(results, jobId.mission(m.id, 'solution', 'O2'));
     const st = need(results, jobId.mission(m.id, 'solution', 'trap'));
     const trapped = trapProblem(st, testsPass(st, m.solution));
+    const leak = s0.results.find((r) => r.leak !== undefined)?.leak;
     if (!testsPass(s0, m.solution)) {
       if (!s0.compile.ok) {
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
@@ -275,6 +283,8 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
       push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
     } else if (trapped !== undefined) {
       push('error', `모범답안: ${trapped}`);
+    } else if (leak !== undefined) {
+      push('error', `모범답안: ${leak}`);
     } else {
       s0.results.forEach((r, k) => {
         if (r.durationMs > HEADROOM_MS) {
