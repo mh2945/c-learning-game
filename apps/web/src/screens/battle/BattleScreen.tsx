@@ -19,6 +19,7 @@ import { drawFighter, type Fighter } from '../../battle/fighters.ts';
 import { atBlow, contactOf, type Doing, type Stance } from '../../battle/motion.ts';
 import { useLanded } from '../../battle/useLanded.ts';
 import { useBattle } from '../../battle/useBattle.ts';
+import { drawMotes } from '../../battle/motes.ts';
 import { stagePicture } from '../../battle/stage-bg.ts';
 import { packColor } from '../../fx/actor.ts';
 import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
@@ -150,6 +151,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const drawActors = (frame: Frame, now: number): void => {
     const s = scene.current;
     const opts = { floorY: groundY, reducedMotion: motion.current };
+    drawMotes(frame, now, opts.reducedMotion);
     const hero: Fighter = { ...s.hero, figure: heroBody, spot: heroX, trail: heroTrail, beat: 0 };
     const foe: Fighter = { ...s.boss, figure: bossBody, spot: bossX, trail: packColor(BOSS_TRAIL), beat: BOSS_BEAT_S };
     // Whoever is out of its own spot is in front, so the blow is never behind the body it lands on.

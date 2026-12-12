@@ -19,8 +19,14 @@ const FLASH_DARK = packColor('#4A1410');
 const FLASH_LIGHT = packColor('#FF7A6B');
 const INK = packColor('#1F2430');
 
-/** The neon's glow on the cells round it, how far it swells, and how long a swell takes. */
+/** The reflection in the wet floor: how tall it is beside the body, how solid, and how fast it ripples. */
+const MIRROR_HEIGHT = 0.55;
+const MIRROR_ALPHA = 0.22;
+const MIRROR_RIPPLE = 1.5;
+
+/** The neon's glow on the cells round it: how strong, how many cells far, how far it swells, and how long a swell takes. */
 const GLOW = 0.075;
+const GLOW_REACH = 4;
 const GLOW_SWELL = 0.45;
 const GLOW_S = 1.6;
 
@@ -56,6 +62,28 @@ function drawShadow(frame: Frame, x: number, floorY: number, lift: number): void
   }
 }
 
+/**
+ * The body upside down in the wet floor, from the row under `floorY`, each row pushed a cell aside by the ripple
+ * at `time`. It fills empty cells only, so the shadow at the feet and the other fighter stay on top.
+ */
+function drawMirror(frame: Frame, actor: PixelActor, fx: number, fy: number, floorY: number, time: number): void {
+  const { w, h } = actor;
+  for (let y = floorY + 1; y < frame.oy + frame.h; y++) {
+    const up = Math.round((y - floorY - 1) / MIRROR_HEIGHT) + 1;
+    const j = floorY - up - fy - actor.y;
+    if (j < 0) break;
+    if (j >= h) continue;
+    const ripple = Math.round(Math.sin(y * 1.9 + time * MIRROR_RIPPLE));
+    for (let i = 0; i < w; i++) {
+      const colour = actor.pixels[j * w + i] ?? 0;
+      const x = fx + actor.x + i + ripple - frame.ox;
+      const at = (y - frame.oy) * frame.w + x;
+      if (colour === 0 || x < 0 || x >= frame.w || frame.color[at] !== 0) continue;
+      frame.color[at] = ((Math.round(255 * MIRROR_ALPHA) << 24) | (colour & 0xffffff)) >>> 0;
+    }
+  }
+}
+
 /** The silhouette in one see-through colour: an afterimage. */
 function drawTrail(frame: Frame, actor: PixelActor, fx: number, fy: number, colour: number, alpha: number): void {
   const ghost = ((Math.round(255 * alpha) << 24) | (colour & 0xffffff)) >>> 0;
@@ -79,17 +107,17 @@ function drawGlow(frame: Frame, actor: PixelActor, fx: number, fy: number, neon:
     if (colour === 0 || !lit.has(colour)) return;
     const x = fx + actor.x + (at % w);
     const y = fy + actor.y + Math.floor(at / w);
-    for (let dy = -2; dy <= 2; dy++) {
-      for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = -GLOW_REACH; dy <= GLOW_REACH; dy++) {
+      for (let dx = -GLOW_REACH; dx <= GLOW_REACH; dx++) {
         const d = Math.abs(dx) + Math.abs(dy);
         const over = frame.color[(y + dy - frame.oy) * frame.w + x + dx - frame.ox] ?? 0;
-        if (d <= 2 && !lit.has(over)) p.light(x + dx, y + dy, colour, (k * GLOW) / Math.max(1, d));
+        if (d <= GLOW_REACH && !lit.has(over)) p.light(x + dx, y + dy, colour, (k * GLOW) / Math.max(1, d));
       }
     }
   });
 }
 
-/** Draws the fighter as it is held at stage time `now`: its shadow, the afterimages of a rush, then the body. */
+/** Draws the fighter as it is held at stage time `now`: its shadow and reflection, the afterimages of a rush, then the body. */
 export function drawFighter(frame: Frame, fighter: Fighter, now: number, opts: { floorY: number; reducedMotion: boolean }): void {
   const { figure, doing, spot, beat } = fighter;
   const { rig } = figure;
@@ -104,14 +132,16 @@ export function drawFighter(frame: Frame, fighter: Fighter, now: number, opts: {
     };
   };
   const is = place(now);
+  const shown = fighter.flash ? flashOf(is.body) : is.body;
   drawShadow(frame, is.x, floorY, floorY - is.y);
+  drawMirror(frame, shown, is.x, is.y, floorY, reducedMotion ? 0 : now);
   if (is.rush > 0) {
     for (const { ago, alpha } of TRAIL) {
       const was = place(Math.max(doing.since, now - ago));
       if (was.x !== is.x) drawTrail(frame, was.body, was.x, was.y, fighter.trail, alpha);
     }
   }
-  drawActorPixels(frame, fighter.flash ? flashOf(is.body) : is.body, is.x, is.y, { outline: RIM });
+  drawActorPixels(frame, shown, is.x, is.y, { outline: RIM });
   const swell = reducedMotion ? 0 : GLOW_SWELL * Math.sin(((now + beat) / GLOW_S) * Math.PI * 2);
   if (!fighter.flash) drawGlow(frame, is.body, is.x, is.y, figure.neon, 1 + swell);
 }
