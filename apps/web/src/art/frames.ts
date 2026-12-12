@@ -319,11 +319,14 @@ function widened(rows: readonly string[]): string[][] {
   return [...Array.from({ length: ABOVE }, () => [...'.'.repeat(w)]), ...rows.map((row) => [...side, ...row, ...side])];
 }
 
+/** Lays a block's cells over the grid. A cell off the grid is a mistake in the drawing, so it throws. */
 function lay(grid: string[][], { x, y, rows }: Block): void {
   rows.forEach((row, j) => {
     [...row].forEach((cell, i) => {
+      if (cell === '.') return;
       const line = grid[y + j + ABOVE];
-      if (cell !== '.' && line !== undefined && line[x + i + SIDE] !== undefined) line[x + i + SIDE] = cell;
+      if (line?.[x + i + SIDE] === undefined) throw new RangeError(`a cell at (${x + i}, ${y + j}) is off the grid`);
+      line[x + i + SIDE] = cell;
     });
   });
 }

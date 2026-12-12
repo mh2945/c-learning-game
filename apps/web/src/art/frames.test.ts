@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { packColor } from '../fx/actor.ts';
 import { STILL, poseActor, type Drawing } from '../fx/pose.ts';
 import { bossFigure, heroFigure, type FrameName } from './frames.ts';
-import { HERO_GRID } from './heroes.ts';
+import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
@@ -87,6 +87,31 @@ describe('heroFigure', () => {
       const { stand, windup } = heroFigure(who, []).frames;
       expect(stand.rigid?.some((r) => r === 1) ?? false, who).toBe(false);
       expect(windup.rigid?.some((r) => r === 1), who).toBe(true);
+    }
+  });
+
+  it('wears the cape through every blow, with no scarf tail flying out from under it', () => {
+    const cape = new Set(['#D9584A', '#A82A20', '#74201A'].map(packColor));
+    const worn = (d: Drawing): Set<string> => new Set(cells(d).filter(([x, y]) => cape.has(d.pixels[(y - d.y) * d.w + x - d.x] ?? 0)).map(String));
+    for (const who of FACTION_IDS) {
+      const { frames } = heroFigure(who, ['cape-red']);
+      const { pal } = heroSprite(who, []);
+      const scarf = new Set([...SCARF_TAIL.keys].flatMap((key) => (pal[key] === undefined ? [] : [packColor(pal[key])])));
+      const standing = worn(frames.stand);
+      expect(standing.size, who).toBeGreaterThan(80);
+      for (const f of FRAMES) {
+        const d = frames[f];
+        // A blow's arm or staff may cross the cape, never move or tear it.
+        const now = worn(d);
+        for (const at of now) expect(standing.has(at), `${who} ${f} ${at}`).toBe(true);
+        expect(now.size, `${who} ${f}`).toBeGreaterThan(standing.size * 0.6);
+        // Behind the shoulder, only a drawn arm (rigid) has the scarf's colours.
+        const loose = cells(d).filter(([x, y]) => {
+          const at = (y - d.y) * d.w + x - d.x;
+          return x < SCARF_TAIL.right - HERO_GRID.w / 2 && d.rigid?.[at] === 0 && scarf.has(d.pixels[at] ?? 0);
+        });
+        expect(loose, `${who} ${f}`).toEqual([]);
+      }
     }
   });
 

@@ -12,7 +12,7 @@ import { HEROES, SCARF_TAIL } from './heroes.ts';
 
 /**
  * The red cape (붉은 피풍의), the size of a hero, with only the cape's cells filled. It fits every hero in
- * `HEROES`, as they share one near shoulder (x 15 to 18, rows 20 to 22): fastened with a gold clasp beside the
+ * `HEROES`, as they share one near shoulder (x 16 to 19, rows 20 to 22): fastened with a gold clasp beside the
  * scarf, it lies over the shoulder and flies back to the shins (left, as the heroes face right). Laid over the
  * hero, its cells win. The scarf's tail goes under it (`heroSprite`); the scarf at the neck stays in sight.
  */

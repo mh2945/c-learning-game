@@ -105,3 +105,16 @@
     zoom: calc(2 / 3);
   }
 }
+
+/* The narrowest phones: the books give up their stitched edges, so all three stay on the page. */
+@media (max-width: 400px) {
+  .faction-shelf__books {
+    gap: var(--s-1);
+  }
+  .faction-book {
+    padding-inline: var(--bw);
+  }
+  .faction-book::before {
+    display: none;
+  }
+}

@@ -259,3 +259,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A phone: four screen pixels a cell instead of six, so the hero's scarf and sword stay on the page. */
+@media (max-width: 600px) {
+  .character-proof {
+    padding: var(--s-4);
+  }
+  .character-proof .sprite-canvas {
+    zoom: calc(2 / 3);
+  }
+}

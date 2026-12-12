@@ -1,6 +1,6 @@
 import { FACTION_IDS } from '@clg/core';
 import { describe, expect, it } from 'vitest';
-import { HERO_GRID, HEROES } from '../art/heroes.ts';
+import { HERO_GRID, HEROES, SCARF_TAIL } from '../art/heroes.ts';
 import { CAPE_ROWS, heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from './actor.ts';
 import { createFrame } from './pixelfx.ts';
@@ -68,9 +68,9 @@ describe('hero sprite', () => {
     for (const faction of FACTION_IDS) {
       const row = HEROES[faction].rows[HERO_GRID.shoulder] ?? '';
       const mantle = filled(CAPE_ROWS[HERO_GRID.shoulder] ?? '');
-      // The shoulder's four cells, from the arm's outer edge: the cape rests on them, not in the air beside.
-      for (const x of [15, 16, 17, 18]) {
-        expect(row[x], `${faction} shoulder at ${x}`).not.toBe('.');
+      // The shoulder's plate, not the scarf's tail beside it: the cape rests on it, not in the air.
+      for (const x of [16, 17, 18, 19]) {
+        expect(`.${SCARF_TAIL.keys}`, `${faction} shoulder at ${x}`).not.toContain(row[x]);
         expect(mantle, `cape at ${x}`).toContain(x);
       }
     }
