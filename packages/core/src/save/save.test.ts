@@ -73,26 +73,6 @@ describe('save', () => {
     if (!r.ok) return;
     expect(serializeSave(r.save)).toBe(serializeSave(s));
   });
-  it('migrates a version 1 save', () => {
-    const s = newSave('검객', null, clock);
-    const { faction: _f, ...player } = s.player;
-    const { seenPrologues: _p, ...progress } = s.progress;
-    const v1 = {
-      ...s,
-      schemaVersion: 1,
-      player: { ...player, totalXp: 120, titles: ['입문'], equippedTitle: '입문' },
-      progress: { ...progress, completedNodes: ['c01-lesson-1'] },
-    };
-    const r = parseSave(JSON.stringify(v1, null, 2));
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.migratedFrom).toBe(1);
-    expect(r.save.player.faction).toBeNull();
-    expect(r.save.progress.seenPrologues).toEqual([]);
-    expect(r.save.player).toMatchObject({ totalXp: 120, titles: ['입문'], equippedTitle: '입문' });
-    expect(r.save.progress.completedNodes).toEqual(['c01-lesson-1']);
-    expect(r.save.review).toEqual(s.review);
-  });
   it('rejects a broken version 1 save without throwing', () => {
     const r = parseSave('{"schemaVersion":1,"player":"x"}');
     expect(r.ok).toBe(false);

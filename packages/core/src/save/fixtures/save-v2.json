@@ -1,0 +1,1222 @@
+{
+  "schemaVersion": 2,
+  "player": {
+    "name": "비급 수련생",
+    "faction": "mudang",
+    "totalXp": 1788,
+    "equippedTitle": "첫 초식의 개척자",
+    "titles": [
+      "첫 초식의 개척자",
+      "그릇을 다스리는 자",
+      "셈의 달인",
+      "버퍼를 비우는 자",
+      "갈림길의 판관",
+      "윤회를 끊은 자"
+    ],
+    "cosmetics": [
+      "cape-red"
+    ]
+  },
+  "progress": {
+    "completedNodes": [
+      "c01-lesson-first-program",
+      "c01-quiz-print",
+      "c01-mission-intro",
+      "c01-lesson-numbers",
+      "c01-quiz-numbers",
+      "c01-mission-radix",
+      "c01-boss-node",
+      "c02-lesson-variables",
+      "c02-quiz-variables",
+      "c02-mission-profile",
+      "c02-lesson-types",
+      "c02-quiz-types",
+      "c02-mission-receipt",
+      "c02-boss-node",
+      "c03-lesson-arith",
+      "c03-quiz-arith",
+      "c03-mission-time-split",
+      "c03-lesson-assign",
+      "c03-quiz-assign",
+      "c03-mission-stock",
+      "c03-lesson-bits",
+      "c03-quiz-bits",
+      "c03-mission-flags",
+      "c03-boss-node",
+      "c04-lesson-scanf",
+      "c04-quiz-scanf",
+      "c04-mission-order-total",
+      "c04-lesson-buffer",
+      "c04-quiz-buffer",
+      "c04-mission-grade-card",
+      "c04-boss-node",
+      "c05-lesson-if",
+      "c05-quiz-if",
+      "c05-mission-ticket-price",
+      "c05-lesson-logic",
+      "c05-quiz-logic",
+      "c05-mission-leap-year",
+      "c05-boss-node",
+      "c06-lesson-loops",
+      "c06-quiz-loops",
+      "c06-mission-sum-until-zero",
+      "c06-lesson-control",
+      "c06-quiz-control",
+      "c06-mission-type-tray",
+      "c06-boss-node"
+    ],
+    "mastery": {
+      "c01.comment": 86.651611328125,
+      "c01.structure": 96.85436226427555,
+      "c01.printf": 99.24830531817861,
+      "c01.radix": 90.08188843727112,
+      "c01.bits": 86.93804550170898,
+      "c02.declare": 98.94762744545005,
+      "c02.int": 97.62427359819412,
+      "c02.char": 73.73266220092773,
+      "c02.format": 77.09165418073535,
+      "c02.real": 88.87170791625977,
+      "c03.precedence": 79.81492233276367,
+      "c03.int-div": 95.97837425768375,
+      "c03.arith": 97.36241208855063,
+      "c03.incdec": 75.49761581420898,
+      "c03.assign": 95.77648639678955,
+      "c03.twos-complement": 86.651611328125,
+      "c03.bitwise": 90.08188843727112,
+      "c04.address": 81.312255859375,
+      "c04.scanf": 89.30753969028592,
+      "c04.format": 98.50774685386568,
+      "c04.buffer": 83.90777587890625,
+      "c05.if": 88.82072448730469,
+      "c05.compare": 92.87537358701229,
+      "c05.else": 95.77648639678955,
+      "c05.logical": 86.74430847167969,
+      "c06.for": 95.77648639678955,
+      "c06.while": 86.651611328125,
+      "c06.do-while": 83.90777587890625,
+      "c06.break-continue": 76.26953125,
+      "c06.nested": 61.85546875
+    },
+    "quizHistory": {
+      "seen": {
+        "c01-q-comment-skip": [
+          1,
+          5,
+          3
+        ],
+        "c01-q-missing-semicolon": [
+          4,
+          5,
+          1,
+          0
+        ],
+        "c01-q-include-stdio": [
+          2,
+          1,
+          0
+        ],
+        "c01-q-escape-output": [
+          4,
+          6,
+          7
+        ],
+        "c01-q-printf-order": [
+          1,
+          0,
+          5
+        ],
+        "c01-q-main-role": [
+          0,
+          2,
+          1
+        ],
+        "c01-q-comment-token": [
+          4,
+          5
+        ],
+        "c01-q-comment-hides-code": [
+          4,
+          6
+        ],
+        "c01-q-binary-value": [
+          1,
+          2
+        ],
+        "c01-q-hex-to-dec": [
+          2,
+          4,
+          0
+        ],
+        "c01-q-dec-to-hex": [
+          3,
+          6
+        ],
+        "c01-q-bit-byte": [
+          1,
+          2,
+          0
+        ],
+        "c01-q-octal-literal": [
+          2,
+          5
+        ],
+        "c01-q-byte-bits": [
+          2,
+          4,
+          5
+        ],
+        "c01-q-radix-specifier": [
+          0,
+          2
+        ],
+        "c01-q-byte-range": [
+          4,
+          3,
+          7
+        ],
+        "c02-q-identifier": [
+          2,
+          0,
+          1
+        ],
+        "c02-q-redeclare": [
+          4,
+          5,
+          3
+        ],
+        "c02-q-int-args": [
+          1,
+          7,
+          6
+        ],
+        "c02-q-reassign": [
+          3,
+          4,
+          1
+        ],
+        "c02-q-copy-value": [
+          1,
+          2
+        ],
+        "c02-q-init-value": [
+          2,
+          1,
+          0
+        ],
+        "c02-q-arg-order": [
+          4,
+          3
+        ],
+        "c02-q-wrong-variable": [
+          4,
+          7
+        ],
+        "c02-q-char-code": [
+          7,
+          2,
+          3,
+          5
+        ],
+        "c02-q-precision-bug": [
+          0,
+          5
+        ],
+        "c02-q-char-quote": [
+          1,
+          3
+        ],
+        "c02-q-float-double": [
+          3,
+          1,
+          0
+        ],
+        "c02-q-char-specifier": [
+          3,
+          4
+        ],
+        "c02-q-type-choice": [
+          0,
+          1
+        ],
+        "c02-q-specifier-match": [
+          0,
+          2
+        ],
+        "c02-q-precision": [
+          6,
+          5
+        ],
+        "c03-q-precedence-rule": [
+          0,
+          2,
+          1
+        ],
+        "c03-q-int-avg-bug": [
+          6,
+          5
+        ],
+        "c03-q-split-bug": [
+          7,
+          6
+        ],
+        "c03-q-paren-fill": [
+          1,
+          4,
+          5
+        ],
+        "c03-q-mixed-division": [
+          4,
+          3,
+          6
+        ],
+        "c03-q-mod-sign": [
+          0,
+          1,
+          2
+        ],
+        "c03-q-int-division": [
+          5,
+          1,
+          6
+        ],
+        "c03-q-precedence-eval": [
+          3,
+          0
+        ],
+        "c03-q-unsequenced": [
+          1,
+          0
+        ],
+        "c03-q-incdec-meaning": [
+          2,
+          0
+        ],
+        "c03-q-postfix-print": [
+          6,
+          0,
+          2
+        ],
+        "c03-q-postfix-bug": [
+          0,
+          1
+        ],
+        "c03-q-plus-assign-bug": [
+          1,
+          7
+        ],
+        "c03-q-compound": [
+          6,
+          2
+        ],
+        "c03-q-compound-fill": [
+          5,
+          0
+        ],
+        "c03-q-assign-chain": [
+          0,
+          3
+        ],
+        "c03-q-negative-hex": [
+          6,
+          7
+        ],
+        "c03-q-mask-fill": [
+          2,
+          5
+        ],
+        "c03-q-byte-wrap-bug": [
+          0,
+          7
+        ],
+        "c03-q-shift-meaning": [
+          0,
+          2
+        ],
+        "c03-q-shift-dir-bug": [
+          6,
+          3
+        ],
+        "c03-q-shift-value": [
+          4,
+          5
+        ],
+        "c03-q-twos-negate": [
+          0,
+          1
+        ],
+        "c03-q-bit-and-or": [
+          1,
+          5
+        ],
+        "c04-q-ampersand": [
+          0,
+          2
+        ],
+        "c04-q-read-sum": [
+          5,
+          6
+        ],
+        "c04-q-separator-fill": [
+          3,
+          4
+        ],
+        "c04-q-lf-vs-f": [
+          2,
+          1,
+          0
+        ],
+        "c04-q-read-order": [
+          3,
+          7,
+          4
+        ],
+        "c04-q-separator-bug": [
+          3
+        ],
+        "c04-q-read-double": [
+          7
+        ],
+        "c04-q-wrong-target": [
+          5
+        ],
+        "c04-q-whitespace-skip": [
+          0,
+          2
+        ],
+        "c04-q-char-leftover": [
+          5
+        ],
+        "c04-q-space-fill": [
+          6
+        ],
+        "c04-q-leftover-bug": [
+          3,
+          6
+        ],
+        "c04-q-scanf-count": [
+          5,
+          6
+        ],
+        "c04-q-missing-spec-bug": [
+          0
+        ],
+        "c04-q-return-value": [
+          1
+        ],
+        "c04-q-space-percent-c": [
+          5
+        ],
+        "c05-q-assign-in-if": [
+          0
+        ],
+        "c05-q-else-if-order": [
+          2,
+          1
+        ],
+        "c05-q-grade-chain": [
+          7,
+          3
+        ],
+        "c05-q-compare-print": [
+          4,
+          0
+        ],
+        "c05-q-semicolon-if": [
+          3,
+          2
+        ],
+        "c05-q-compare-value": [
+          1,
+          0
+        ],
+        "c05-q-compare-fill": [
+          3
+        ],
+        "c05-q-if-branch": [
+          1,
+          2
+        ],
+        "c05-q-dangling-else": [
+          0,
+          2
+        ],
+        "c05-q-short-circuit": [
+          0
+        ],
+        "c05-q-not-or": [
+          0
+        ],
+        "c05-q-short-circuit-run": [
+          5,
+          4
+        ],
+        "c05-q-and-or-bug": [
+          3
+        ],
+        "c05-q-chained-compare-bug": [
+          7
+        ],
+        "c05-q-logic-fill": [
+          7
+        ],
+        "c05-q-range-check": [
+          6
+        ],
+        "c06-q-for-count": [
+          7,
+          4
+        ],
+        "c06-q-while-bound-fill": [
+          5
+        ],
+        "c06-q-do-while-once": [
+          2,
+          1,
+          0
+        ],
+        "c06-q-for-parts": [
+          2,
+          0
+        ],
+        "c06-q-do-while-cond-bug": [
+          1,
+          3
+        ],
+        "c06-q-for-off-by-one": [
+          1
+        ],
+        "c06-q-while-sum": [
+          5,
+          4
+        ],
+        "c06-q-do-while-false": [
+          1
+        ],
+        "c06-q-loop-choice": [
+          2,
+          0
+        ],
+        "c06-q-continue-skip": [
+          2
+        ],
+        "c06-q-break-first": [
+          6
+        ],
+        "c06-q-break-continue-bug": [
+          1,
+          4
+        ],
+        "c06-q-break-scope": [
+          0
+        ],
+        "c06-q-nested-bound-fill": [
+          5
+        ],
+        "c06-q-nested-grid": [
+          4
+        ],
+        "c06-q-inner-start-bug": [
+          1
+        ]
+      },
+      "last": {
+        "c01-q-comment-skip": 3,
+        "c01-q-missing-semicolon": 0,
+        "c01-q-include-stdio": 0,
+        "c01-q-escape-output": 7,
+        "c01-q-printf-order": 5,
+        "c01-q-main-role": 1,
+        "c01-q-comment-token": 5,
+        "c01-q-comment-hides-code": 6,
+        "c01-q-binary-value": 2,
+        "c01-q-hex-to-dec": 0,
+        "c01-q-dec-to-hex": 6,
+        "c01-q-bit-byte": 2,
+        "c01-q-octal-literal": 5,
+        "c01-q-byte-bits": 5,
+        "c01-q-radix-specifier": 2,
+        "c01-q-byte-range": 7,
+        "c02-q-identifier": 1,
+        "c02-q-redeclare": 3,
+        "c02-q-int-args": 6,
+        "c02-q-reassign": 1,
+        "c02-q-copy-value": 2,
+        "c02-q-init-value": 0,
+        "c02-q-arg-order": 3,
+        "c02-q-wrong-variable": 7,
+        "c02-q-char-code": 5,
+        "c02-q-precision-bug": 5,
+        "c02-q-char-quote": 3,
+        "c02-q-float-double": 0,
+        "c02-q-char-specifier": 4,
+        "c02-q-type-choice": 1,
+        "c02-q-specifier-match": 2,
+        "c02-q-precision": 5,
+        "c03-q-precedence-rule": 1,
+        "c03-q-int-avg-bug": 5,
+        "c03-q-split-bug": 6,
+        "c03-q-paren-fill": 5,
+        "c03-q-mixed-division": 6,
+        "c03-q-mod-sign": 2,
+        "c03-q-int-division": 6,
+        "c03-q-precedence-eval": 0,
+        "c03-q-unsequenced": 0,
+        "c03-q-incdec-meaning": 0,
+        "c03-q-postfix-print": 2,
+        "c03-q-postfix-bug": 1,
+        "c03-q-plus-assign-bug": 7,
+        "c03-q-compound": 2,
+        "c03-q-compound-fill": 0,
+        "c03-q-assign-chain": 3,
+        "c03-q-negative-hex": 7,
+        "c03-q-mask-fill": 5,
+        "c03-q-byte-wrap-bug": 7,
+        "c03-q-shift-meaning": 2,
+        "c03-q-shift-dir-bug": 3,
+        "c03-q-shift-value": 5,
+        "c03-q-twos-negate": 1,
+        "c03-q-bit-and-or": 5,
+        "c04-q-ampersand": 2,
+        "c04-q-read-sum": 6,
+        "c04-q-separator-fill": 4,
+        "c04-q-lf-vs-f": 0,
+        "c04-q-read-order": 4,
+        "c04-q-separator-bug": 3,
+        "c04-q-read-double": 7,
+        "c04-q-wrong-target": 5,
+        "c04-q-whitespace-skip": 2,
+        "c04-q-char-leftover": 5,
+        "c04-q-space-fill": 6,
+        "c04-q-leftover-bug": 6,
+        "c04-q-scanf-count": 6,
+        "c04-q-missing-spec-bug": 0,
+        "c04-q-return-value": 1,
+        "c04-q-space-percent-c": 5,
+        "c05-q-assign-in-if": 0,
+        "c05-q-else-if-order": 1,
+        "c05-q-grade-chain": 3,
+        "c05-q-compare-print": 0,
+        "c05-q-semicolon-if": 2,
+        "c05-q-compare-value": 0,
+        "c05-q-compare-fill": 3,
+        "c05-q-if-branch": 2,
+        "c05-q-dangling-else": 2,
+        "c05-q-short-circuit": 0,
+        "c05-q-not-or": 0,
+        "c05-q-short-circuit-run": 4,
+        "c05-q-and-or-bug": 3,
+        "c05-q-chained-compare-bug": 7,
+        "c05-q-logic-fill": 7,
+        "c05-q-range-check": 6,
+        "c06-q-for-count": 4,
+        "c06-q-while-bound-fill": 5,
+        "c06-q-do-while-once": 0,
+        "c06-q-for-parts": 0,
+        "c06-q-do-while-cond-bug": 3,
+        "c06-q-for-off-by-one": 1,
+        "c06-q-while-sum": 4,
+        "c06-q-do-while-false": 1,
+        "c06-q-loop-choice": 0,
+        "c06-q-continue-skip": 2,
+        "c06-q-break-first": 6,
+        "c06-q-break-continue-bug": 4,
+        "c06-q-break-scope": 0,
+        "c06-q-nested-bound-fill": 5,
+        "c06-q-nested-grid": 4,
+        "c06-q-inner-start-bug": 1
+      }
+    },
+    "missionHints": {
+      "c01-m-boss-banner": 1,
+      "c02-m-profile": 2,
+      "c02-m-receipt": 2,
+      "c02-m-boss-ledger": 1,
+      "c03-m-boss-checksum": 1,
+      "c04-m-order-total": 2,
+      "c04-m-grade-card": 2,
+      "c04-m-boss-ticket": 1,
+      "c05-m-boss-gate": 1,
+      "c06-m-sum-until-zero": 2,
+      "c06-m-type-tray": 2,
+      "c06-m-boss-press": 1
+    },
+    "cleanMissions": [
+      "c01-m-intro",
+      "c01-m-radix",
+      "c03-m-time-split",
+      "c03-m-stock",
+      "c03-m-flags",
+      "c05-m-ticket-price",
+      "c05-m-leap-year"
+    ],
+    "seenPrologues": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c05",
+      "c06"
+    ]
+  },
+  "review": {
+    "cards": {
+      "c01-q-comment-skip": {
+        "templateId": "c01-q-comment-skip",
+        "box": 4,
+        "due": "2026-12-20"
+      },
+      "c01-q-missing-semicolon": {
+        "templateId": "c01-q-missing-semicolon",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c01-q-include-stdio": {
+        "templateId": "c01-q-include-stdio",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c01-q-escape-output": {
+        "templateId": "c01-q-escape-output",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c01-q-printf-order": {
+        "templateId": "c01-q-printf-order",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c01-q-main-role": {
+        "templateId": "c01-q-main-role",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c01-q-comment-token": {
+        "templateId": "c01-q-comment-token",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c01-q-comment-hides-code": {
+        "templateId": "c01-q-comment-hides-code",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c01-q-binary-value": {
+        "templateId": "c01-q-binary-value",
+        "box": 3,
+        "due": "2026-12-16"
+      },
+      "c01-q-hex-to-dec": {
+        "templateId": "c01-q-hex-to-dec",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c01-q-dec-to-hex": {
+        "templateId": "c01-q-dec-to-hex",
+        "box": 3,
+        "due": "2026-12-16"
+      },
+      "c01-q-bit-byte": {
+        "templateId": "c01-q-bit-byte",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c01-q-octal-literal": {
+        "templateId": "c01-q-octal-literal",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c01-q-byte-bits": {
+        "templateId": "c01-q-byte-bits",
+        "box": 4,
+        "due": "2026-12-21"
+      },
+      "c01-q-radix-specifier": {
+        "templateId": "c01-q-radix-specifier",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c01-q-byte-range": {
+        "templateId": "c01-q-byte-range",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c02-q-identifier": {
+        "templateId": "c02-q-identifier",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c02-q-redeclare": {
+        "templateId": "c02-q-redeclare",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c02-q-int-args": {
+        "templateId": "c02-q-int-args",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c02-q-reassign": {
+        "templateId": "c02-q-reassign",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c02-q-copy-value": {
+        "templateId": "c02-q-copy-value",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c02-q-init-value": {
+        "templateId": "c02-q-init-value",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c02-q-arg-order": {
+        "templateId": "c02-q-arg-order",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c02-q-wrong-variable": {
+        "templateId": "c02-q-wrong-variable",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c02-q-char-code": {
+        "templateId": "c02-q-char-code",
+        "box": 1,
+        "due": "2026-12-17"
+      },
+      "c02-q-precision-bug": {
+        "templateId": "c02-q-precision-bug",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c02-q-char-quote": {
+        "templateId": "c02-q-char-quote",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c02-q-float-double": {
+        "templateId": "c02-q-float-double",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c02-q-char-specifier": {
+        "templateId": "c02-q-char-specifier",
+        "box": 3,
+        "due": "2026-12-17"
+      },
+      "c02-q-type-choice": {
+        "templateId": "c02-q-type-choice",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c02-q-specifier-match": {
+        "templateId": "c02-q-specifier-match",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c02-q-precision": {
+        "templateId": "c02-q-precision",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c03-q-precedence-rule": {
+        "templateId": "c03-q-precedence-rule",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c03-q-int-avg-bug": {
+        "templateId": "c03-q-int-avg-bug",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-split-bug": {
+        "templateId": "c03-q-split-bug",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-paren-fill": {
+        "templateId": "c03-q-paren-fill",
+        "box": 1,
+        "due": "2026-12-18"
+      },
+      "c03-q-mixed-division": {
+        "templateId": "c03-q-mixed-division",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-mod-sign": {
+        "templateId": "c03-q-mod-sign",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-int-division": {
+        "templateId": "c03-q-int-division",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-precedence-eval": {
+        "templateId": "c03-q-precedence-eval",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-unsequenced": {
+        "templateId": "c03-q-unsequenced",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c03-q-incdec-meaning": {
+        "templateId": "c03-q-incdec-meaning",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-postfix-print": {
+        "templateId": "c03-q-postfix-print",
+        "box": 1,
+        "due": "2026-12-19"
+      },
+      "c03-q-postfix-bug": {
+        "templateId": "c03-q-postfix-bug",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-plus-assign-bug": {
+        "templateId": "c03-q-plus-assign-bug",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-compound": {
+        "templateId": "c03-q-compound",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-compound-fill": {
+        "templateId": "c03-q-compound-fill",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-assign-chain": {
+        "templateId": "c03-q-assign-chain",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c03-q-negative-hex": {
+        "templateId": "c03-q-negative-hex",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c03-q-mask-fill": {
+        "templateId": "c03-q-mask-fill",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c03-q-byte-wrap-bug": {
+        "templateId": "c03-q-byte-wrap-bug",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c03-q-shift-meaning": {
+        "templateId": "c03-q-shift-meaning",
+        "box": 3,
+        "due": "2026-12-18"
+      },
+      "c03-q-shift-dir-bug": {
+        "templateId": "c03-q-shift-dir-bug",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-shift-value": {
+        "templateId": "c03-q-shift-value",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-twos-negate": {
+        "templateId": "c03-q-twos-negate",
+        "box": 3,
+        "due": "2026-12-22"
+      },
+      "c03-q-bit-and-or": {
+        "templateId": "c03-q-bit-and-or",
+        "box": 1,
+        "due": "2026-12-18"
+      },
+      "c04-q-ampersand": {
+        "templateId": "c04-q-ampersand",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-read-sum": {
+        "templateId": "c04-q-read-sum",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-separator-fill": {
+        "templateId": "c04-q-separator-fill",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c04-q-lf-vs-f": {
+        "templateId": "c04-q-lf-vs-f",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c04-q-read-order": {
+        "templateId": "c04-q-read-order",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c04-q-separator-bug": {
+        "templateId": "c04-q-separator-bug",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-read-double": {
+        "templateId": "c04-q-read-double",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-wrong-target": {
+        "templateId": "c04-q-wrong-target",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-whitespace-skip": {
+        "templateId": "c04-q-whitespace-skip",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c04-q-char-leftover": {
+        "templateId": "c04-q-char-leftover",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-space-fill": {
+        "templateId": "c04-q-space-fill",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-leftover-bug": {
+        "templateId": "c04-q-leftover-bug",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c04-q-scanf-count": {
+        "templateId": "c04-q-scanf-count",
+        "box": 3,
+        "due": "2026-12-19"
+      },
+      "c04-q-missing-spec-bug": {
+        "templateId": "c04-q-missing-spec-bug",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-return-value": {
+        "templateId": "c04-q-return-value",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c04-q-space-percent-c": {
+        "templateId": "c04-q-space-percent-c",
+        "box": 2,
+        "due": "2026-12-17"
+      },
+      "c05-q-assign-in-if": {
+        "templateId": "c05-q-assign-in-if",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-else-if-order": {
+        "templateId": "c05-q-else-if-order",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-grade-chain": {
+        "templateId": "c05-q-grade-chain",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-compare-print": {
+        "templateId": "c05-q-compare-print",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c05-q-semicolon-if": {
+        "templateId": "c05-q-semicolon-if",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c05-q-compare-value": {
+        "templateId": "c05-q-compare-value",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-compare-fill": {
+        "templateId": "c05-q-compare-fill",
+        "box": 1,
+        "due": "2026-12-17"
+      },
+      "c05-q-if-branch": {
+        "templateId": "c05-q-if-branch",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-dangling-else": {
+        "templateId": "c05-q-dangling-else",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c05-q-short-circuit": {
+        "templateId": "c05-q-short-circuit",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-not-or": {
+        "templateId": "c05-q-not-or",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-short-circuit-run": {
+        "templateId": "c05-q-short-circuit-run",
+        "box": 3,
+        "due": "2026-12-20"
+      },
+      "c05-q-and-or-bug": {
+        "templateId": "c05-q-and-or-bug",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-chained-compare-bug": {
+        "templateId": "c05-q-chained-compare-bug",
+        "box": 1,
+        "due": "2026-12-17"
+      },
+      "c05-q-logic-fill": {
+        "templateId": "c05-q-logic-fill",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c05-q-range-check": {
+        "templateId": "c05-q-range-check",
+        "box": 2,
+        "due": "2026-12-18"
+      },
+      "c06-q-for-count": {
+        "templateId": "c06-q-for-count",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-while-bound-fill": {
+        "templateId": "c06-q-while-bound-fill",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-do-while-once": {
+        "templateId": "c06-q-do-while-once",
+        "box": 1,
+        "due": "2026-12-18"
+      },
+      "c06-q-for-parts": {
+        "templateId": "c06-q-for-parts",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-do-while-cond-bug": {
+        "templateId": "c06-q-do-while-cond-bug",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c06-q-for-off-by-one": {
+        "templateId": "c06-q-for-off-by-one",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-while-sum": {
+        "templateId": "c06-q-while-sum",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-do-while-false": {
+        "templateId": "c06-q-do-while-false",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-loop-choice": {
+        "templateId": "c06-q-loop-choice",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c06-q-continue-skip": {
+        "templateId": "c06-q-continue-skip",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-break-first": {
+        "templateId": "c06-q-break-first",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-break-continue-bug": {
+        "templateId": "c06-q-break-continue-bug",
+        "box": 3,
+        "due": "2026-12-21"
+      },
+      "c06-q-break-scope": {
+        "templateId": "c06-q-break-scope",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-nested-bound-fill": {
+        "templateId": "c06-q-nested-bound-fill",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-nested-grid": {
+        "templateId": "c06-q-nested-grid",
+        "box": 2,
+        "due": "2026-12-19"
+      },
+      "c06-q-inner-start-bug": {
+        "templateId": "c06-q-inner-start-bug",
+        "box": 1,
+        "due": "2026-12-18"
+      }
+    },
+    "streak": {
+      "count": 6,
+      "best": 6,
+      "lastCompleted": "2026-12-17",
+      "shields": 0
+    },
+    "quest": {
+      "date": "2026-12-18",
+      "templateIds": [
+        "c03-q-plus-assign-bug",
+        "c03-q-postfix-bug",
+        "c03-q-postfix-print",
+        "c03-q-precedence-eval",
+        "c03-q-shift-dir-bug",
+        "c03-q-shift-value",
+        "c03-q-split-bug",
+        "c03-q-twos-negate",
+        "c01-q-binary-value",
+        "c01-q-dec-to-hex"
+      ],
+      "answered": [
+        "c03-q-plus-assign-bug",
+        "c03-q-postfix-bug",
+        "c03-q-postfix-print",
+        "c03-q-precedence-eval",
+        "c03-q-shift-dir-bug",
+        "c03-q-shift-value",
+        "c03-q-split-bug",
+        "c03-q-twos-negate"
+      ]
+    }
+  },
+  "settings": {
+    "reducedMotion": "system",
+    "lastExportAt": "2026-12-18T02:16:00.000Z"
+  },
+  "createdAt": "2026-12-12T01:00:00.000Z",
+  "updatedAt": "2026-12-18T02:16:00.000Z"
+}

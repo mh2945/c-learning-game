@@ -297,6 +297,7 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 - localStorage에 `{ schemaVersion, player, progress, review, settings, createdAt, updatedAt }` 형태로 저장한다. 날짜는 ISO 8601이다.
 - 상태가 바뀔 때마다 자동 저장하고 debounce를 건다.
 - JSON 내보내기·가져오기를 제공한다. 가져올 때 zod로 검증하고 마이그레이션한다.
+- (M11) 저장 형식 버전마다 그 버전의 게임이 쓴 파일을 `packages/core/src/save/fixtures/save-v<N>.json`에 고정해 둔다. `schemaVersion`을 올리면 새 버전의 파일도 함께 넣어야 테스트가 통과한다. 고정한 파일은 고치지 않는다.
 - 원본 주소는 `127.0.0.1:5173`으로 고정한다. 주간 백업 알림을 띄운다.
 
 ## 10. 테스트 전략
