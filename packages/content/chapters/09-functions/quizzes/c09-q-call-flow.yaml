@@ -1,0 +1,27 @@
+id: c09-q-call-flow
+type: predict-output
+concepts: [c09.define, c09.return]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  함수 호출이 겹치면 안쪽 호출부터 실행합니다. 안쪽 호출이 `들어옴 {{a}}`를 찍고 {{a}} + {{k}}의 값을 돌려주면, 그 값이 바깥 호출의 인수가 됩니다. 바깥 호출이 다시 {{k}}만큼 더한 값을 돌려주므로 `main`은 그 값을 마지막에 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int step(int n) {
+      printf("들어옴 %d\n", n);
+      return n + {{k}};
+  }
+
+  int main(void) {
+      int result = step(step({{a}}));
+      printf("받음 %d\n", result);
+      return 0;
+  }
+params:
+  a: { pick: [2, 4, 5, 9] }
+  k: { int: [2, 9] }
+variants: 8

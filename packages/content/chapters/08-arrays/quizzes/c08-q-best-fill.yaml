@@ -1,0 +1,40 @@
+id: c08-q-best-fill
+type: fill-blank
+concepts: [c08.index]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 어떤 비교 연산자를 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `best`는 지금까지 고른 칸의 번호입니다. `a[1]`과 `a[3]`의 값은 둘 다 가장 큰 {{big}}입니다. 빈칸이 `>`이면 더 클 때만 바꾸므로 먼저 나온 1번 칸이 남습니다. `>=`이면 같을 때도 바꾸므로 나중에 나온 3번 칸이 남습니다. `<`이면 더 작은 값으로 바꾸어 가장 작은 값의 칸을 찾습니다. 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int a[5] = {{{v0}}, {{big}}, {{v2}}, {{big}}, {{v4}}};
+      int best = 0;
+      for (int i = 1; i < 5; i++) {
+          if (a[i] ____ a[best]) {
+              best = i;
+          }
+      }
+      printf("%d번 칸의 %d\n", best, a[best]);
+      return 0;
+  }
+params:
+  v0: { int: [30, 49] }
+  v2: { int: [10, 29] }
+  v4: { int: [50, 69] }
+  big: { int: [80, 99] }
+  good: { pick: ['>', '>=', '<'] }
+  bad1: { pick: ['>', '>=', '<'] }
+  bad2: { pick: ['>', '>=', '<'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == '>=') + 2 * (bad1 == '<') < (bad2 == '>=') + 2 * (bad2 == '<')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

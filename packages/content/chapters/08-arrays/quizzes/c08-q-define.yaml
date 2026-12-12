@@ -1,0 +1,52 @@
+id: c08-q-define
+type: mcq
+concepts: [c08.sizeof, c08.declare]
+source: https://en.cppreference.com/w/c/preprocessor/replace
+variants:
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+      #define SIZE 4;
+
+      int main(void) {
+          int herbs[SIZE] = {3, 8, 2, 7};
+          printf("%d\n", herbs[0]);
+          return 0;
+      }
+    explain: |
+      `#define`은 컴파일하기 전에 `SIZE`를 뒤에 적힌 글자 그대로 바꿔 넣습니다. 세미콜론까지 적었으므로 `int herbs[4;] = ...`가 되어 컴파일 오류가 납니다. `#define` 줄 끝에는 세미콜론을 붙이지 않습니다.
+    options:
+      - '`SIZE` 자리에 세미콜론까지 들어가서 컴파일 오류가 납니다'
+      - '컴파일되고, 실행하면 `3`이 찍힙니다'
+      - '컴파일되지만, `SIZE`의 값이 0이 됩니다'
+      - 컴파일되지만, 실행하면 멈춥니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int gates[] = {3, 1, 4, 1, 5, 9};
+          int count = sizeof(gates) / sizeof(gates[0]);
+          printf("%d\n", count);
+          return 0;
+      }
+    explain: |
+      `sizeof(gates)`는 배열 전체의 바이트 수이고 `sizeof(gates[0])`은 한 칸의 바이트 수입니다. 나누면 칸 수가 나옵니다. 값을 여섯 개 적었으므로 칸은 6개입니다. `sizeof(gates)`만 쓰면 바이트 수인 24가 나와 칸 수로 쓸 수 없습니다.
+    options:
+      - '`6`'
+      - '`24`'
+      - '`4`'
+      - '`5`'
+    answer: 0
+  - prompt: '`#define SIZE 8`이라고 적은 코드에서 `SIZE`는 무엇입니까?'
+    explain: |
+      `#define`은 컴파일하기 전에 코드 속의 `SIZE`를 모두 `8`로 바꿔 놓습니다. 변수가 생기는 것이 아니므로 `SIZE = 9;`처럼 대입할 수 없고, 메모리도 차지하지 않습니다. 큰따옴표 안의 글자는 바뀌지 않습니다.
+    options:
+      - 컴파일하기 전에 `8`로 바뀌는 이름입니다
+      - 값이 8인 `int` 변수입니다
+      - 칸이 8개인 배열입니다
+      - 실행할 때 8을 돌려주는 함수입니다
+    answer: 0

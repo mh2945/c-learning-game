@@ -1,0 +1,49 @@
+id: c08-q-largest-bug
+type: find-bug
+concepts: [c08.index]
+prompt: |
+  다음 프로그램은 영하의 기온 네 개 가운데 가장 높은 기온을 아래와 같이 찍어야 합니다. 그런데 배열에 없는 0이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `highest`를 0에서 시작하면 모든 기온이 0보다 낮으므로 `if`의 조건식이 한 번도 참이 되지 않습니다. 그래서 배열에 없는 0이 그대로 남습니다. 견주는 일은 배열에 실제로 있는 값에서 시작해야 합니다. 그 줄을 `int highest = t[0];`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int t[4] = {-{{v0}}, -{{v1}}, -{{v2}}, -{{v3}}};
+      int highest = 0;
+      for (int i = 0; i < 4; i++) {
+          if (t[i] > highest) {
+              highest = t[i];
+          }
+      }
+      printf("가장 높은 기온 %d\n", highest);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int t[4] = {-{{v0}}, -{{v1}}, -{{v2}}, -{{v3}}};
+      int highest = t[0];
+      for (int i = 0; i < 4; i++) {
+          if (t[i] > highest) {
+              highest = t[i];
+          }
+      }
+      printf("가장 높은 기온 %d\n", highest);
+      return 0;
+  }
+params:
+  v0: { int: [1, 25] }
+  v1: { int: [1, 25] }
+  v2: { int: [1, 25] }
+  v3: { int: [1, 25] }
+variants: 8

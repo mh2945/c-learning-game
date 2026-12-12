@@ -1,0 +1,30 @@
+id: c08-q-running-sum
+type: predict-output
+concepts: [c08.index]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `i`가 1일 때부터 바로 앞 칸의 값을 더해 제자리에 다시 담습니다. 앞 칸은 이미 더한 뒤의 값이므로 합이 계속 쌓입니다. 그래서 칸마다 처음부터 그 칸까지의 합이 들어갑니다. 첫 칸은 바뀌지 않고, 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int a[4] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}};
+      for (int i = 1; i < 4; i++) {
+          a[i] += a[i - 1];
+      }
+      for (int i = 0; i < 4; i++) {
+          printf("%d ", a[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  v0: { int: [1, 9] }
+  v1: { int: [1, 9] }
+  v2: { int: [1, 9] }
+  v3: { int: [1, 9] }
+variants: 8

@@ -1,0 +1,56 @@
+id: c09-q-scope-rule
+type: mcq
+concepts: [c09.scope]
+source: https://en.cppreference.com/w/c/language/scope
+variants:
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      void show(void) {
+          printf("%d\n", total);
+      }
+
+      int main(void) {
+          int total = 30;
+          show();
+          return total;
+      }
+    explain: |
+      `total`은 `main` 안에서 선언한 지역 변수이므로 `main`의 몸통 안에서만 쓸 수 있습니다. `show`에는 `total`이라는 이름이 없어서 컴파일 오류가 납니다. `main`이 `show`를 부른다고 해서 변수까지 보이는 것은 아닙니다. `void show(int total)`로 바꾸고 값을 인수로 넘겨야 합니다.
+    options:
+      - '`show`에서는 `main`의 변수를 쓸 수 없어서 컴파일 오류가 납니다'
+      - '컴파일되고, 실행하면 `30`이 찍힙니다'
+      - '컴파일되고, 실행하면 `0`이 찍힙니다'
+      - 컴파일되고, 실행하면 정해지지 않은 값이 찍힙니다
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int i = 0; i < 3; i++) {
+              printf("*");
+          }
+          printf("%d\n", i);
+          return 0;
+      }
+    explain: |
+      `for`의 초기식에서 선언한 `i`는 그 반복문 안에서만 쓸 수 있습니다. 반복이 끝난 뒤의 `printf`에는 `i`라는 이름이 없으므로 컴파일 오류가 납니다. 반복이 끝난 뒤에도 값이 필요하면 `int i = 0;`을 반복문 앞에 따로 선언합니다.
+    options:
+      - '`i`는 반복문 안에서만 쓸 수 있어서 컴파일 오류가 납니다'
+      - '컴파일되고, 별 세 개 뒤에 `3`이 찍힙니다'
+      - '컴파일되고, 별 세 개 뒤에 `2`가 찍힙니다'
+      - '컴파일되고, 별 세 개 뒤에 `0`이 찍힙니다'
+    answer: 0
+  - prompt: '`main`과 다른 함수 `count`에 각각 `int n;`을 선언했습니다. 두 변수의 관계로 옳은 것은 무엇입니까?'
+    explain: |
+      지역 변수의 이름은 선언한 블록 안에서만 통합니다. 서로 다른 함수의 `n`은 이름만 같은 별개의 변수라서, 한쪽을 바꿔도 다른 쪽은 그대로입니다. 이름이 겹쳐도 오류가 아니므로 함수마다 마음 편히 이름을 지을 수 있습니다.
+    options:
+      - 이름만 같은 별개의 변수입니다
+      - 같은 변수라서 한쪽을 바꾸면 다른 쪽도 바뀝니다
+      - 이름이 겹쳐서 컴파일 오류가 납니다
+      - '`main`의 `n`이 다른 함수의 `n`을 가립니다'
+    answer: 0

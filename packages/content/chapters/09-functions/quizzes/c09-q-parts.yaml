@@ -1,0 +1,61 @@
+id: c09-q-parts
+type: mcq
+concepts: [c09.define, c09.return]
+source: https://en.cppreference.com/w/c/language/function_definition
+variants:
+  - prompt: '`double area(int w, int h) { return w * h * 0.5; }`에 대한 설명으로 옳은 것은 무엇입니까?'
+    explain: |
+      맨 앞의 `double`이 반환형이므로 함수가 내놓는 값은 `double`입니다. 괄호 안의 `int w`와 `int h`가 매개변수이므로 정수 두 개를 받습니다. 이름은 `area`입니다. 정의만으로는 실행되지 않고, `area(3, 4)`처럼 호출해야 몸통이 실행됩니다.
+    options:
+      - '정수 두 개를 받아 `double` 값을 내놓는 함수입니다'
+      - '`double` 두 개를 받아 정수를 내놓는 함수입니다'
+      - 값을 내놓지 않는 함수입니다
+      - 정의한 자리에서 곧바로 한 번 실행됩니다
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      void greet(int n) {
+          printf("%d번 인사합니다\n", n);
+      }
+
+      int main(void) {
+          int count = greet(3);
+          printf("%d\n", count);
+          return 0;
+      }
+    explain: |
+      `greet`의 반환형은 `void`입니다. 내놓는 값이 없으므로 `int count = greet(3);`처럼 받으려고 하면 컴파일 오류가 납니다. 값을 받아야 한다면 반환형을 `int`로 바꾸고 `return`으로 값을 내놓게 해야 합니다.
+    options:
+      - 값을 내놓지 않는 함수의 결과를 받으려고 해서 컴파일 오류가 납니다
+      - '컴파일되고, `count`에는 3이 들어갑니다'
+      - '컴파일되고, `count`에는 0이 들어갑니다'
+      - 컴파일되지만 함수가 실행되지 않습니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int check(int n) {
+          if (n > 10) {
+              return 1;
+          }
+          printf("작습니다\n");
+          return 0;
+      }
+
+      int main(void) {
+          printf("%d\n", check(20));
+          return 0;
+      }
+    explain: |
+      `return`은 값을 정하면서 그 자리에서 함수를 끝냅니다. `n`이 20이므로 첫 `return 1;`에서 함수가 끝나고, 아래의 `printf`와 `return 0;`은 실행되지 않습니다. 그래서 `main`이 받은 값 `1`만 찍힙니다.
+    options:
+      - '`1`만 찍힙니다'
+      - '`작습니다`, `1`이 차례로 찍힙니다'
+      - '`작습니다`, `0`이 차례로 찍힙니다'
+      - '`1`, `0`이 차례로 찍힙니다'
+    answer: 0

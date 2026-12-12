@@ -1,0 +1,32 @@
+id: c08-q-shift-left
+type: predict-output
+concepts: [c08.index]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  먼저 첫 칸의 값 {{v0}}을 `first`에 챙겨 둡니다. 반복문은 바로 뒤 칸의 값을 앞으로 한 칸씩 당깁니다. `i`가 2일 때 `a[3]`을 `a[2]`로 옮기고 끝나므로 마지막 칸에는 원래 값이 그대로 남아 있습니다. 거기에 챙겨 둔 값을 넣으면 모두 왼쪽으로 한 칸씩 돈 모양이 됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int a[4] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}};
+      int first = a[0];
+      for (int i = 0; i < 3; i++) {
+          a[i] = a[i + 1];
+      }
+      a[3] = first;
+      for (int i = 0; i < 4; i++) {
+          printf("%d ", a[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  v0: { pick: [13, 16, 10, 18] }
+  v1: { int: [20, 39] }
+  v2: { int: [40, 59] }
+  v3: { int: [60, 79] }
+variants: 8

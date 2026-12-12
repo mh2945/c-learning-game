@@ -1,0 +1,31 @@
+id: c09-q-argument-cast
+type: predict-output
+concepts: [c09.prototype, c09.params]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  원형이 있으므로 컴파일러는 `share`가 `int` 두 개를 받고 `double`을 내놓는다는 것을 압니다. `weight`의 값은 `int` 매개변수로 건너가면서 소수점 아래가 버려져 {{a}}만 남습니다. `total / count`는 `int`끼리의 나눗셈이라 몫만 나오고, 그 몫이 반환형인 `double`로 바뀌어 돌아옵니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  double share(int total, int count);
+
+  int main(void) {
+      double weight = {{a}}.{{f}};
+      printf("%.1f\n", share(weight, {{c}}));
+      return 0;
+  }
+
+  double share(int total, int count) {
+      printf("%d %d\n", total, count);
+      return total / count;
+  }
+params:
+  a: { int: [20, 79] }
+  f: { pick: ['5', '75'] }
+  c: { int: [3, 7] }
+constraints: ['a % c != 0']
+variants: 8

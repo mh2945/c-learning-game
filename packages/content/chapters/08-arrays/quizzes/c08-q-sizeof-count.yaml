@@ -1,0 +1,23 @@
+id: c08-q-sizeof-count
+type: predict-output
+concepts: [c08.sizeof]
+prompt: 이 게임에서 `char`는 1바이트, `int`는 4바이트, `double`은 8바이트입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `sizeof(a)`는 배열 전체의 바이트 수이고, `sizeof(a[0])`은 한 칸의 바이트 수입니다. 칸의 형이 `{{t}}`이므로 한 칸의 바이트 수에 칸 수 {{n}}을 곱한 것이 전체 바이트 수입니다. 둘을 나누면 다시 칸 수가 나옵니다. 배열에 어떤 값이 들어 있는지는 상관이 없습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      {{t}} a[{{n}}] = {0};
+      int count = sizeof(a) / sizeof(a[0]);
+      printf("%zu %zu %d\n", sizeof(a), sizeof(a[0]), count);
+      return 0;
+  }
+params:
+  t: { pick: ['char', 'int', 'double'] }
+  n: { pick: [3, 6, 7, 8, 10, 13] }
+variants: 8

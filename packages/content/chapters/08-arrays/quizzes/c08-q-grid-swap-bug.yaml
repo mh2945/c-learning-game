@@ -1,0 +1,59 @@
+id: c08-q-grid-swap-bug
+type: find-bug
+concepts: [c08.two-d, c08.bounds]
+prompt: |
+  다음 프로그램은 2행 4열인 격자를 아래와 같이 모두 찍어야 합니다. 그런데 줄마다 두 칸만 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  안쪽 반복은 한 행의 칸을 차례로 지나야 하므로 열의 수인 `COLS`까지 세어야 합니다. 지금은 행의 수인 `ROWS`, 곧 2까지만 세어 열이 두 개만 찍힙니다. 그 줄을 `for (int c = 0; c < COLS; c++) {`로 고치면 다음과 같이 출력됩니다. 행이 열보다 많은 격자였다면 반대로 범위를 벗어났을 것입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #define ROWS 2
+  #define COLS 4
+
+  int main(void) {
+      int g[ROWS][COLS];
+      for (int r = 0; r < ROWS; r++) {
+          for (int c = 0; c < COLS; c++) {
+              g[r][c] = {{a}} + {{k}} * r + c;
+          }
+      }
+      for (int r = 0; r < ROWS; r++) {
+          for (int c = 0; c < ROWS; c++) {
+              printf("%d ", g[r][c]);
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #define ROWS 2
+  #define COLS 4
+
+  int main(void) {
+      int g[ROWS][COLS];
+      for (int r = 0; r < ROWS; r++) {
+          for (int c = 0; c < COLS; c++) {
+              g[r][c] = {{a}} + {{k}} * r + c;
+          }
+      }
+      for (int r = 0; r < ROWS; r++) {
+          for (int c = 0; c < COLS; c++) {
+              printf("%d ", g[r][c]);
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+params:
+  a: { int: [1, 30] }
+  k: { pick: [4, 10, 20] }
+variants: 8

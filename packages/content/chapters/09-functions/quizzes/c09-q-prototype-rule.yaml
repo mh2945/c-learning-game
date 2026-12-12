@@ -1,0 +1,58 @@
+id: c09-q-prototype-rule
+type: mcq
+concepts: [c09.prototype]
+source: https://en.cppreference.com/w/c/language/function_declaration
+variants:
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", triple(5));
+          return 0;
+      }
+
+      int triple(int n) {
+          return n * 3;
+      }
+    explain: |
+      컴파일러는 위에서 아래로 읽습니다. `main`에서 `triple(5)`를 만났을 때는 `triple`이라는 함수를 아직 본 적이 없으므로 컴파일 오류가 납니다. `main` 위에 원형 `int triple(int n);`을 적거나, 함수의 정의를 `main` 위로 옮기면 됩니다.
+    options:
+      - '`triple`을 아직 본 적이 없어서 컴파일 오류가 납니다'
+      - '컴파일되고, 실행하면 `15`가 찍힙니다'
+      - '컴파일되지만, 실행하면 `0`이 찍힙니다'
+      - 컴파일되지만, 실행하면 멈춥니다
+    answer: 0
+  - prompt: '`int area(int w, int h);`는 무엇입니까?'
+    explain: |
+      몸통 없이 세미콜론으로 끝나므로 함수의 원형입니다. `area`라는 함수가 `int` 두 개를 받아 `int`를 내놓는다는 것을 컴파일러에게 미리 알려 줍니다. 호출이라면 형을 적지 않고 `area(3, 4);`처럼 값을 넣고, 정의라면 중괄호 몸통이 있어야 합니다.
+    options:
+      - 함수의 모양을 미리 알려 주는 원형
+      - 함수를 부르는 호출
+      - 몸통이 비어 있는 함수의 정의
+      - '`int` 변수 세 개의 선언'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int half(int n);
+
+      int main(void) {
+          printf("%d\n", half(9));
+          return 0;
+      }
+
+      double half(int n) {
+          return n / 2.0;
+      }
+    explain: |
+      원형은 `int`를 내놓는다고 했는데 정의는 `double`을 내놓습니다. 같은 이름의 함수인데 모양이 서로 다르므로 컴파일 오류가 납니다. 원형과 정의는 반환형과 매개변수의 형이 모두 같아야 합니다. 하나를 고치면 다른 하나도 함께 고치십시오.
+    options:
+      - 원형과 정의의 반환형이 달라서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `4`가 찍힙니다'
+      - '컴파일되고, 실행하면 `4.5`가 찍힙니다'
+      - 컴파일되고, 원형은 무시됩니다
+    answer: 0

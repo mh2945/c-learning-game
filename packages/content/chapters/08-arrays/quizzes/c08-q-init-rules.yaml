@@ -1,0 +1,41 @@
+id: c08-q-init-rules
+type: mcq
+concepts: [c08.declare]
+source: https://en.cppreference.com/w/c/language/array_initialization
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int bags[5] = {3, 4};
+          printf("%d %d\n", bags[1], bags[4]);
+          return 0;
+      }
+    explain: |
+      중괄호의 값은 앞 칸부터 들어갑니다. `bags[0]`은 3, `bags[1]`은 4입니다. 값을 칸 수보다 적게 적었으므로 나머지 세 칸은 모두 0이 됩니다. 정해지지 않은 값이 남는 것은 중괄호를 아예 쓰지 않은 지역 배열뿐입니다.
+    options:
+      - '`4 0`'
+      - '`3 4`'
+      - '`4 4`'
+      - '`3 0`'
+    answer: 0
+  - prompt: '`int steps[] = {2, 4, 6, 8};`로 선언한 배열은 칸이 몇 개입니까?'
+    explain: |
+      칸 수를 비워 두면 컴파일러가 중괄호 안의 값을 세어 정합니다. 값이 네 개이므로 칸도 4개이고, 인덱스는 0부터 3까지입니다. 이렇게 정해진 칸 수는 나중에 늘어나지 않습니다.
+    options:
+      - 4개
+      - 0개
+      - 8개
+      - 정해지지 않아서 컴파일 오류가 납니다
+    answer: 0
+  - prompt: '함수 안에서 `int marks[3];`이라고만 선언했습니다. 값을 넣기 전의 `marks[0]`에는 무엇이 들어 있습니까?'
+    explain: |
+      초기화하지 않은 지역 변수처럼, 초기화하지 않은 지역 배열의 칸에는 정해지지 않은 값이 들어 있습니다. 우연히 0일 수도 있지만 믿으면 안 됩니다. 모두 0에서 시작하고 싶다면 `int marks[3] = {0};`처럼 값을 하나라도 적으십시오. 나머지 칸은 저절로 0이 됩니다.
+    options:
+      - 정해지지 않은 값
+      - 언제나 0
+      - 언제나 칸의 번호와 같은 값
+      - 아무것도 없어서 읽으면 컴파일 오류가 납니다
+    answer: 0

@@ -1,0 +1,108 @@
+id: c09-m-report
+concepts: [c09.define, c09.params, c09.prototype]
+title: 장부를 나누어 쓰기
+prompt: |
+  제자들의 수련 점수를 정리하는 긴 프로그램을 함수 셋으로 나누어 완성하십시오. 제자마다 점수 세 개를 읽어 평균과 등급을 출력합니다. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  2
+  90 80 100
+  70 65 81
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  ------------
+  1번 90.0 A
+  2번 72.0 C
+  ------------
+  ```
+
+  - 첫 수는 제자의 수이고 1 이상 20 이하입니다. 이어서 제자마다 0 이상 100 이하인 정수 점수가 세 개씩 들어옵니다.
+  - `void line(int width)`: `-`를 `width`개 찍고 줄을 바꿉니다. 맨 위와 맨 아래에 폭 12로 부릅니다.
+  - `double average(int a, int b, int c)`: 세 점수의 평균을 실수로 내놓습니다.
+  - `char grade(double score)`: 90 이상이면 `'A'`, 80 이상이면 `'B'`, 70 이상이면 `'C'`, 나머지는 `'F'`를 내놓습니다.
+  - 제자마다 번호, 소수점 아래 첫째 자리까지의 평균, 등급을 한 줄에 찍습니다. 등급은 반올림하지 않은 평균으로 정합니다.
+  - 시작 코드에는 세 함수의 원형이 있습니다. `main` 아래에 정의를 쓰고 `main`을 완성하십시오.
+starter: |
+  #include <stdio.h>
+
+  void line(int width);
+  double average(int a, int b, int c);
+  char grade(double score);
+
+  int main(void) {
+      int n = 0;
+      scanf("%d", &n);
+      // 여기에 코드를 작성하십시오
+
+      return 0;
+  }
+
+  // 여기에 함수 셋을 정의하십시오
+solution: |
+  #include <stdio.h>
+
+  void line(int width);
+  double average(int a, int b, int c);
+  char grade(double score);
+
+  int main(void) {
+      int n = 0;
+      scanf("%d", &n);
+      line(12);
+      for (int i = 1; i <= n; i++) {
+          int a = 0;
+          int b = 0;
+          int c = 0;
+          scanf("%d %d %d", &a, &b, &c);
+          double score = average(a, b, c);
+          printf("%d번 %.1f %c\n", i, score, grade(score));
+      }
+      line(12);
+      return 0;
+  }
+
+  void line(int width) {
+      for (int i = 0; i < width; i++) {
+          printf("-");
+      }
+      printf("\n");
+  }
+
+  double average(int a, int b, int c) {
+      return (a + b + c) / 3.0;
+  }
+
+  char grade(double score) {
+      if (score >= 90) {
+          return 'A';
+      }
+      if (score >= 80) {
+          return 'B';
+      }
+      if (score >= 70) {
+          return 'C';
+      }
+      return 'F';
+  }
+hints:
+  - '정의의 첫 줄은 원형에서 세미콜론을 빼고 중괄호 몸통을 붙인 모양입니다. 원형의 형을 그대로 옮기십시오. 다르면 `conflicting types` 오류가 납니다.'
+  - '점수가 모두 `int`이므로 `(a + b + c) / 3`은 소수점 아래를 버립니다. `3.0`으로 나누면 `double`로 계산합니다.'
+  - '`grade`는 높은 등급부터 차례로 견주며 맞으면 바로 `return`하십시오. `return`이 함수를 끝내므로 `else`가 없어도 아래 조건은 나머지 점수만 봅니다.'
+rules:
+  - text: '세 함수를 원형과 같은 모양으로 정의해 씁니다.'
+    uses: ['void line(int', 'double average(int', 'char grade(double']
+tests:
+  - stdin: "2\n90 80 100\n70 65 81\n"
+    expected: "------------\n1번 90.0 A\n2번 72.0 C\n------------\n"
+    visible: true
+  - stdin: "1\n90 90 89\n"
+    expected: "------------\n1번 89.7 B\n------------\n"
+  - stdin: "3\n0 0 0\n80 80 80\n70 70 70\n"
+    expected: "------------\n1번 0.0 F\n2번 80.0 B\n3번 70.0 C\n------------\n"
+  - stdin: "2\n100 100 100\n69 70 70\n"
+    expected: "------------\n1번 100.0 A\n2번 69.7 F\n------------\n"
+  - stdin: "1\n90 90 90\n"
+    expected: "------------\n1번 90.0 A\n------------\n"

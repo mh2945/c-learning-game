@@ -1,0 +1,29 @@
+id: c09-q-copy-trace
+type: predict-output
+concepts: [c09.params, c09.scope]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `main`의 `qi`와 `grow`의 `qi`는 이름만 같은 다른 변수입니다. `grow(qi)`를 부르면 {{a}}의 값이 복사되고, 함수 안에서 {{k}}만큼 더한 값을 찍습니다. `main`의 `qi`는 여전히 {{a}}입니다. `next`에는 함수가 돌려준 값, 곧 더한 값의 두 배가 들어갑니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int grow(int qi) {
+      qi += {{k}};
+      printf("%d\n", qi);
+      return qi * 2;
+  }
+
+  int main(void) {
+      int qi = {{a}};
+      int next = grow(qi);
+      printf("%d %d\n", qi, next);
+      return 0;
+  }
+params:
+  a: { int: [10, 40] }
+  k: { int: [3, 9] }
+variants: 8

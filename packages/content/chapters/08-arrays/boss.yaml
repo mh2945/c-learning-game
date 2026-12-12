@@ -1,0 +1,27 @@
+id: c08-boss
+name: 월장귀(越牆鬼)
+hp: 150
+attack: 30
+templateIds:
+  - c08-q-init-rules
+  - c08-q-array-assign
+  - c08-q-read-cell
+  - c08-q-running-sum
+  - c08-q-shift-left
+  - c08-q-best-fill
+  - c08-q-sum-start-bug
+  - c08-q-largest-bug
+  - c08-q-bounds-rule
+  - c08-q-start-fill
+  - c08-q-sizeof-count
+  - c08-q-define
+  - c08-q-sizeof-bug
+  - c08-q-reverse-bug
+  - c08-q-grid-rows
+  - c08-q-grid-shape
+  - c08-q-grid-swap-bug
+  - c08-q-column-fill
+finisherMissionId: c08-m-boss-wall
+reward:
+  title: 담을 지킨 자
+  cosmetic: null

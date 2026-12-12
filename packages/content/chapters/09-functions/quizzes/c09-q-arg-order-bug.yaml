@@ -1,0 +1,47 @@
+id: c09-q-arg-order-bug
+type: find-bug
+concepts: [c09.params]
+prompt: |
+  다음 프로그램은 은자 {{a}}냥에서 {{b}}냥을 쓰고 남은 돈을 아래와 같이 찍어야 합니다. 그런데 음수가 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  인수는 이름이 아니라 순서로 매개변수와 짝을 짓습니다. `remain(spent, purse)`라고 부르면 `from`에 쓴 돈이, `amount`에 가진 돈이 들어가 거꾸로 뺍니다. 둘 다 `int`라서 컴파일러는 알려 주지 않습니다. 그 줄을 `int left = remain(purse, spent);`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int remain(int from, int amount) {
+      return from - amount;
+  }
+
+  int main(void) {
+      int purse = {{a}};
+      int spent = {{b}};
+      int left = remain(spent, purse);
+      printf("남은 돈 %d냥\n", left);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int remain(int from, int amount) {
+      return from - amount;
+  }
+
+  int main(void) {
+      int purse = {{a}};
+      int spent = {{b}};
+      int left = remain(purse, spent);
+      printf("남은 돈 %d냥\n", left);
+      return 0;
+  }
+params:
+  a: { int: [60, 99] }
+  b: { int: [10, 49] }
+variants: 8
