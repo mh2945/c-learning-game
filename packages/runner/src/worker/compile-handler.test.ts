@@ -5,7 +5,7 @@ function fakeClang(state: { failing: boolean }) {
   class Exit extends Error {}
   const clang = vi.fn(async () => {
     if (state.failing) throw new Error('ENOENT: C:\\Users\\learner\\node_modules\\@yowasp\\clang\\gen\\llvm.core.wasm');
-    return {};
+    return { 'memory.o': new Uint8Array(1) };
   });
   return { module: { version: '1.2.3', Exit, commands: { clang } }, clang };
 }
@@ -32,9 +32,9 @@ describe('handleCompilerMessage with compiler resources that fail to load', () =
       id: 2,
       version: 'clang 1.2.3',
     });
-    // The failed preload was retried once, then cached.
+    // The failed preload was retried once and the memory checker compiled once; both are then cached.
     await handleCompilerMessage({ type: 'version', id: 3 });
-    expect(clang).toHaveBeenCalledTimes(2);
+    expect(clang).toHaveBeenCalledTimes(3);
   });
 
   it('fails a compile while the resources cannot load', async () => {

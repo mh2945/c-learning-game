@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionNames } from './wasm-names.ts';
+import { codeStart, customSection, functionNames } from './wasm-names.ts';
 
 // Hand-built wasm binaries: just the parts the parser reads.
 const enc = new TextEncoder();
@@ -30,19 +30,19 @@ describe('functionNames', () => {
       section(1, [0x00]), // an (empty) type section before it
       custom('name', [...section(0, str('main.wasm')), ...section(1, nameMap(['_start', 'undefined_weak:main']))]),
     );
-    expect(functionNames(bytes)).toEqual(['_start', 'undefined_weak:main']);
+    expect([...functionNames(bytes)]).toEqual([[0, '_start'], [1, 'undefined_weak:main']]);
   });
 
   it('handles section sizes that need more than one LEB128 byte', () => {
     const many = Array.from({ length: 40 }, (_, i) => `function_number_${i}`);
     const bytes = wasm(custom('name', section(1, nameMap(many))));
     expect(bytes.length).toBeGreaterThan(128 + HEADER.length);
-    expect(functionNames(bytes)).toEqual(many);
+    expect([...functionNames(bytes).values()]).toEqual(many);
   });
 
   it('ignores the text in other sections, such as a string literal in data', () => {
     const data = section(11, [0x01, 0x00, 0x41, 0x00, 0x0b, ...str('undefined_weak:main')]);
-    expect(functionNames(wasm(data))).toEqual([]);
+    expect(functionNames(wasm(data)).size).toBe(0);
   });
 
   it('ignores other custom sections and other name subsections', () => {
@@ -50,11 +50,11 @@ describe('functionNames', () => {
       custom('producers', str('undefined_weak:main')),
       custom('name', [...section(0, str('undefined_weak:main')), ...section(2, [0x00])]),
     );
-    expect(functionNames(bytes)).toEqual([]);
+    expect(functionNames(bytes).size).toBe(0);
   });
 
   it('returns no names when there is no name section', () => {
-    expect(functionNames(wasm(section(1, [0x00])))).toEqual([]);
+    expect(functionNames(wasm(section(1, [0x00]))).size).toBe(0);
   });
 
   it.each([
@@ -64,5 +64,19 @@ describe('functionNames', () => {
     ['an unterminated LEB128', wasm([0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01])],
   ])('rejects a malformed module: %s', (_name, bytes) => {
     expect(() => functionNames(bytes)).toThrow(/wasm/);
+  });
+});
+
+describe('sections', () => {
+  const bytes = wasm(section(1, [0x00]), section(10, [0x07, 0x08]), custom('.debug_line', [1, 2, 3]));
+
+  it('finds where the code begins', () => {
+    expect(bytes[codeStart(bytes)]).toBe(0x07);
+    expect(() => codeStart(wasm(section(1, [0x00])))).toThrow(/no code/);
+  });
+
+  it('reads a custom section by its name', () => {
+    expect(customSection(bytes, '.debug_line')).toEqual(new Uint8Array([1, 2, 3]));
+    expect(customSection(bytes, 'name')).toBeUndefined();
   });
 });

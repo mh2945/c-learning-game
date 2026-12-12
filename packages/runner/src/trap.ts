@@ -12,18 +12,26 @@ const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/unreachable/, '비정상 종료: abort()가 호출되었거나 실행이 도달하면 안 되는 곳에 도달했습니다.'],
 ];
 
-// `stackPointer` is the program's __stack_pointer (as u32) when it trapped, if known. The linker
-// puts the stack at [0, stackSizeBytes) growing down, so an exhausted stack wraps the pointer past
-// stackSizeBytes and the next frame access traps as out of bounds. Without that, a deep recursion
-// reads as RangeError only when the engine's own stack runs out first.
-export function describeTrap(err: unknown, stackPointer?: number): string {
+/** The program's stack pointer (as u32) and where its stack began. */
+export interface StackState {
+  pointer: number;
+  high: number;
+}
+
+// The stack grows down from `high`, with nothing but the memory checker's marks between it and address 0
+// (limits.ts). So an exhausted stack leaves the pointer below its room, or wrapped around to a huge address,
+// and the next frame access can trap as out of bounds. Without that, a deep recursion reads as RangeError only
+// when the engine's own stack runs out first.
+const isExhausted = ({ pointer, high }: StackState): boolean => pointer > high || pointer < high - LIMITS.stackSizeBytes;
+
+export function describeTrap(err: unknown, stack?: StackState): string {
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof RangeError && /call stack/i.test(message)) return STACK_OVERFLOW_REASON;
   if (
     err instanceof WebAssembly.RuntimeError &&
     OUT_OF_BOUNDS.test(message) &&
-    stackPointer !== undefined &&
-    stackPointer > LIMITS.stackSizeBytes
+    stack !== undefined &&
+    isExhausted(stack)
   ) {
     return STACK_OVERFLOW_REASON;
   }
