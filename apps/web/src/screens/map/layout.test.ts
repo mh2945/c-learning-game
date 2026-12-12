@@ -48,6 +48,27 @@ describe('layoutChapter', () => {
   });
 });
 
+describe('layoutChapter rows', () => {
+  it('keeps the longest way on in the top row and hangs a side branch below it', () => {
+    const chapter = [
+      { id: 'lesson-1', requires: [] },
+      { id: 'quiz-1', requires: ['lesson-1'] },
+      { id: 'mission-1', requires: ['quiz-1'] },
+      { id: 'lesson-2', requires: ['quiz-1'] },
+      { id: 'quiz-2', requires: ['lesson-2'] },
+      { id: 'boss', requires: ['mission-1', 'quiz-2'] },
+    ].map((n) => ({ ...n, kind: 'lesson', title: n.id, body: '' })) as unknown as MapNode[];
+    expect(layoutChapter(chapter)).toEqual([
+      { id: 'lesson-1', col: 0, row: 0 },
+      { id: 'quiz-1', col: 1, row: 0 },
+      { id: 'mission-1', col: 2, row: 1 },
+      { id: 'lesson-2', col: 2, row: 0 },
+      { id: 'quiz-2', col: 3, row: 0 },
+      { id: 'boss', col: 4, row: 0 },
+    ]);
+  });
+});
+
 describe('neighbor', () => {
   const cells = layoutChapter(c01.nodes);
 

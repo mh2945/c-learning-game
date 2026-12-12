@@ -11,9 +11,10 @@ export type ArrowKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
 
 /**
  * Lays out one chapter's nodes. A node's column is the length of the longest chain of requirements
- * that leads to it inside the chapter (a requirement from another chapter counts as column 0); nodes
- * in the same column take rows in the order the chapter declares them. A cycle (which content
- * verification rejects) is cut where it closes, so this always ends.
+ * that leads to it inside the chapter (a requirement from another chapter counts as column 0). Nodes in
+ * the same column take rows by the longest chain that goes on from them, so the way through the chapter
+ * stays in the top row and a side mission hangs below it; equals keep the order the chapter declares. A
+ * cycle (which content verification rejects) is cut where it closes, so this always ends.
  */
 export function layoutChapter(nodes: readonly MapNode[]): NodeCell[] {
   const byId = new Map<NodeId, MapNode>();
@@ -34,13 +35,27 @@ export function layoutChapter(nodes: readonly MapNode[]): NodeCell[] {
     return col;
   };
 
+  const ahead = new Map<NodeId, number>();
+  const aheadOf = (id: NodeId): number => {
+    const known = ahead.get(id);
+    if (known !== undefined) return known;
+    ahead.set(id, 0);
+    let steps = 0;
+    for (const node of byId.values()) if (node.requires.includes(id)) steps = Math.max(steps, aheadOf(node.id) + 1);
+    ahead.set(id, steps);
+    return steps;
+  };
+
+  const ids = [...byId.keys()];
+  const rows = new Map<NodeId, number>();
   const rowsUsed = new Map<number, number>();
-  return [...byId.keys()].map((id) => {
+  for (const id of ids.toSorted((a, b) => aheadOf(b) - aheadOf(a))) {
     const col = colOf(id);
     const row = rowsUsed.get(col) ?? 0;
     rowsUsed.set(col, row + 1);
-    return { id, col, row };
-  });
+    rows.set(id, row);
+  }
+  return ids.map((id) => ({ id, col: colOf(id), row: rows.get(id) ?? 0 }));
 }
 
 /**

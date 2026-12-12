@@ -1,6 +1,6 @@
 /*
- * WorldMap (design §7): the chapters are the folds of a thread-bound book. The open chapter is a sewn
- * page with its node graph; the others fold to a spine with the chapter's name set top to bottom.
+ * WorldMap (design §7): the map is a thread-bound book. The open chapter is a sewn page with its node graph;
+ * the table of contents under it lists every chapter, name and progress joined by a dotted leader.
  * Nodes are type sorts: an open node stands raised and ready to press, a finished one is a flat seal
  * impression, a locked one is an empty slot drawn in dashes. The detail page sits on the right.
  * Two classes where a frame class (.page, .btn) is overridden: App, and so this file, loads before
@@ -14,30 +14,21 @@
   gap: var(--s-4);
 }
 
-/* The book: folds side by side under one unblurred shadow. */
+/* The open page, the detail on its right beside both rows, and the contents under the page. */
 .map-book {
-  display: flex;
   min-width: 0;
-  filter: drop-shadow(6px 6px 0 var(--cover-shade));
 }
-
-.map-fold {
-  background-color: var(--paper);
-  border: var(--bw) solid var(--ink);
-}
-.map-fold + .map-fold {
-  border-left: 0;
+.map-detail {
+  grid-row: span 2;
 }
 
 /* The open chapter: a sewn page (the binding comes from .page). */
 .page.map-fold--open {
-  flex: 1;
   min-width: 0;
   display: grid;
   align-content: start;
   gap: var(--s-3);
   padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--bind-w) + var(--s-4));
-  box-shadow: none;
 }
 
 .map-chapter__head {
@@ -85,71 +76,102 @@
   box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 4px var(--paper-hi);
 }
 
-/* Folded chapters: a narrow spine, the name read top to bottom. A spine is as tall as the open page
-   (its own text never makes the book taller); the note below the name wraps into more columns. */
-.map-fold--shut,
-.map-fold--locked {
-  flex: none;
-  width: 56px;
-  contain: size;
-  background-color: var(--paper-deep);
-  box-shadow: inset 6px 0 0 color-mix(in srgb, var(--ink) 10%, transparent);
+/* The contents, read down its columns like a printed one: 22 chapters take three columns of eight lines. */
+.map-contents {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--cover-shade);
 }
 
-.map-fold__heading {
-  height: 100%;
+.map-contents__title {
   margin: 0;
+  font: 700 var(--fs-body)/var(--lh-body) var(--font-ui);
 }
 
-/* A spine is a column of rows: the name, the padlock (locked only), and the note in the height left.
-   Grid, not flex: a grid row gives the vertical note a definite height to wrap in. */
+.map-contents__list {
+  columns: 3 224px;
+  column-gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-contents__hint {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.map-fold {
+  break-inside: avoid;
+}
+
 .map-fold__toggle,
 .map-fold--locked {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  justify-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--s-1) 0;
 }
 .map-fold--locked {
-  grid-template-rows: auto auto minmax(0, 1fr);
   color: var(--ink-soft);
 }
 
 .map-fold__toggle {
-  width: 100%;
-  height: 100%;
   font: inherit;
   color: var(--ink);
+  text-align: left;
   background: none;
   border: 0;
   cursor: pointer;
 }
 .map-fold__toggle:hover {
-  background-color: var(--paper);
-}
-.map-fold__toggle:focus-visible {
-  outline-offset: -6px;
+  background-color: var(--paper-hi);
 }
 
 .map-fold__title {
-  margin: 0;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  font: 700 var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+}
+.map-fold--locked .map-fold__title {
+  font-weight: 400;
+}
+/* The chapter on the page above: set in reverse, like the node its detail shows. */
+.map-fold__toggle[aria-current='true'] .map-fold__title {
+  padding: 0 var(--s-1);
+  color: var(--paper-hi);
+  background-color: var(--ink);
 }
 
-/* Fills the last row, so it breaks into a second column only when it must. */
+/* The leader: square pixel dots on the base of the line. */
+.map-fold__leader {
+  flex: 1;
+  align-self: end;
+  min-width: var(--s-3);
+  height: 2px;
+  margin-bottom: 6px;
+  background: repeating-linear-gradient(90deg, var(--locked) 0 2px, transparent 2px 6px);
+}
+
 .map-fold__note {
-  margin: 0;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  font: var(--fs-micro)/var(--lh-micro) var(--font-micro);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
   color: var(--ink-soft);
+}
+.map-fold__note[data-done='true'] {
+  font-weight: 700;
+  color: var(--seal);
 }
 
 .map-fold__lock {
+  flex: none;
   display: block;
+  height: 14px;
+  width: 10px;
 }
 
 /* The node graph: a grid of cells, the lines drawn underneath in one SVG. */
@@ -506,40 +528,12 @@
   line-height: var(--lh-ui);
 }
 
-/* Narrower windows: the detail moves under the book (design §6.3), then the folds stack. */
+/* Narrower windows: the detail moves under the open page, above the contents (design §6.3). */
 @media (max-width: 1023px) {
   .worldmap {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-@media (max-width: 719px) {
-  .map-book {
-    flex-direction: column;
-  }
-  .map-fold + .map-fold {
-    border-top: 0;
-    border-left: var(--bw) solid var(--ink);
-  }
-  .map-fold--shut,
-  .map-fold--locked {
-    width: auto;
-    contain: none;
-    box-shadow: inset 0 6px 0 color-mix(in srgb, var(--ink) 10%, transparent);
-  }
-  /* Spines turn into one-line strips: the name, the padlock, then the note at the right. */
-  .map-fold--locked,
-  .map-fold__toggle {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    padding: var(--s-2) var(--s-3);
-  }
-  .map-fold__title,
-  .map-fold__note {
-    writing-mode: horizontal-tb;
-  }
-  .map-fold__note {
-    margin-left: auto;
+  .map-detail {
+    grid-row: auto;
   }
 }
