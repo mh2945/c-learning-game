@@ -27,6 +27,8 @@
 }
 
 .question__code {
+  /* Holds the blank's hidden word, which would otherwise widen the page past a phone's edge. */
+  position: relative;
   margin: 0;
   padding: var(--s-3);
   overflow-x: auto;

@@ -1,16 +1,21 @@
 /*
  * Battle (design §7): at the left the 조판대 plate with the 320 x 180 stage, whole-number scaled and
  * pixelated, its numbers (HUD), words and the compiling notice in the DOM over it, and the battle log on
- * a sewn page under it; at the right, 384px wide, the page that holds the step in hand (the actions, a
- * question, the finisher mission, the result). While the finisher is cast that page widens for its
- * editor. At 1023px and below it is one column: stage, step, log.
+ * a sewn page under it; at the right, the page that holds the step in hand (the actions, a question, the
+ * finisher mission, the result): 384px wide, and wider for a question's code or the finisher's editor.
+ * At 1023px and below it is one column: stage, step, log.
  * Two classes where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads
  * before frames.css.
  */
 
 .battle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 384px;
+  /* A question's code shows whole: --code-cols columns (set by BattleScreen; a column is half the code
+     size) beside the plate's and the page's paddings, borders and binding (88px). The stage keeps the rest,
+     at least 372px, where the canvas still shows whole (at 1x). */
+  grid-template-columns:
+    minmax(372px, 1fr)
+    minmax(0, max(384px, calc(var(--code-cols, 0) * var(--fs-editor) / 2 + 88px)));
   grid-template-areas: 'main side';
   align-items: start;
   gap: var(--s-4);
@@ -31,28 +36,10 @@
 /* Casting (T11-r3): the code is the work now, so the step page takes the room. 820px holds 56 columns of
    24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the
    plate's border and the page's padding and binding (56px): 815px, and a little to spare. The stage
-   keeps the rest, at least 372px, where the canvas still shows whole (at 1x) with both HUD plates; it
-   grows back the moment the cast ends, in time for the blow. */
+   keeps the rest and grows back the moment the cast ends, in time for the blow. */
 @media (min-width: 1024px) {
   .battle[data-phase='casting'] {
     grid-template-columns: minmax(372px, 1fr) minmax(0, 820px);
-  }
-  /* The HUD plates move closer to the corners, so they keep a gap over the small stage. They must also
-     clear the boss, whose head is at row 112 of the 180 (STAGE_LAYOUT): the boss's plate hangs at the
-     top right just under the hero's (70px tall: its name, its health and its focus), one row instead
-     of two, so its bottom edge stays above that line even at the narrowest two-column width. */
-  .battle[data-phase='casting'] .battle-hud {
-    top: var(--s-1);
-  }
-  .battle[data-phase='casting'] .battle-hud--hero {
-    left: var(--s-1);
-  }
-  .battle[data-phase='casting'] .battle-hud--boss {
-    top: calc(var(--s-1) + 70px + var(--s-1));
-    right: var(--s-1);
-    grid-auto-flow: column;
-    align-items: center;
-    gap: var(--s-2);
   }
 }
 
@@ -100,6 +87,8 @@
   overflow: hidden;
   /* The light blends with the stage, never with the plate behind it. */
   isolation: isolate;
+  /* The HUD lays itself out by this box: it narrows for a cast, for a question's code and on a phone. */
+  container: battle-stage / inline-size;
 }
 
 .battle-stage__canvas,
@@ -130,8 +119,11 @@
   background-color: var(--plate-2);
   border: var(--bw) solid var(--brass);
 }
+/* A long name gives way (…) before the plate reaches the boss's. */
 .battle-hud--hero {
   left: var(--s-2);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: calc(50% - var(--s-2));
 }
 .battle-hud--boss {
   right: var(--s-2);
@@ -142,14 +134,19 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  min-width: 0;
   margin: 0;
+  white-space: nowrap;
 }
 
 .battle-hud__name {
+  overflow: hidden;
   font-weight: 700;
+  text-overflow: ellipsis;
 }
 
 .battle-hud__num {
+  flex: none;
   color: var(--plate-muted);
 }
 
@@ -224,6 +221,36 @@
 }
 .battle-drops__drop[data-full='true'] {
   background-color: var(--gold);
+}
+
+/* A narrow stage has no room for two plates side by side (a long name each). They move closer to the
+   corners, and the boss's plate hangs under the hero's (70px tall: its name, its health and its focus), in
+   one row instead of two: its bottom edge must stay above the boss's head, at row 112 of the 180
+   (STAGE_LAYOUT), even at 1x. */
+@container battle-stage (max-width: 520px) {
+  .battle-hud {
+    top: var(--s-1);
+  }
+  .battle-hud--hero {
+    left: var(--s-1);
+    max-width: calc(100% - 2 * var(--s-1));
+  }
+  .battle-hud--boss {
+    top: calc(var(--s-1) + 70px + var(--s-1));
+    right: var(--s-1);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--s-2);
+  }
+}
+/* At 1x the longest boss name leaves 80px or so for its health: the same cells, slimmer. */
+@container battle-stage (max-width: 440px) {
+  .battle-hud--boss .battle-gauge {
+    gap: 1px;
+  }
+  .battle-hud--boss .battle-gauge__cell {
+    width: 4px;
+  }
 }
 
 /* Korean words over the canvas (the canvas only draws digits), stacked under the HUD. */
@@ -384,7 +411,7 @@
   min-width: 0;
 }
 
-/* A question in the 384px page: one option to a row, so a long answer is not broken a syllable a line. */
+/* A question in the step page: one option to a row, so a long answer is not broken a syllable a line. */
 .battle-side .question__options {
   grid-template-columns: minmax(0, 1fr);
 }
