@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 1,
+  "player": {
+    "name": "먹물 수련생",
+    "totalXp": 1031,
+    "equippedTitle": "첫 출력의 개척자",
+    "titles": [
+      "첫 출력의 개척자",
+      "변수 상자지기",
+      "셈의 장인"
+    ],
+    "cosmetics": [
+      "cape-red"
+    ]
+  },
+  "progress": {
+    "completedNodes": [
+      "c01-lesson-first-program",
+      "c01-quiz-print",
+      "c01-mission-intro",
+      "c01-lesson-numbers",
+      "c01-quiz-numbers",
+      "c01-mission-radix",
+      "c01-boss-node",
+      "c02-lesson-variables",
+      "c02-quiz-variables",
+      "c02-mission-profile",
+      "c02-lesson-types",
+      "c02-quiz-types",
+      "c02-mission-receipt",
+      "c02-boss-node",
+      "c03-lesson-arith",
+      "c03-quiz-arith",
+      "c03-mission-time-split",
+      "c03-lesson-assign",
+      "c03-quiz-assign",
+      "c03-mission-stock",
+      "c03-lesson-bits",
+      "c03-quiz-bits",
+      "c03-mission-flags",
+      "c03-boss-node",
+      "c04-lesson-scanf",
+      "c04-quiz-scanf"
+    ],
+    "mastery": {
+      "c01.comment": 78.543701171875,
+      "c01.structure": 83.96335124969482,
+      "c01.printf": 86.80921646723073,
+      "c01.radix": 89.90238910913467,
+      "c01.bits": 82.2021484375,
+      "c02.declare": 91.09533858299255,
+      "c02.int": 89.98870849609375,
+      "c02.char": 86.651611328125,
+      "c02.real": 82.2021484375,
+      "c02.format": 94.36864852905273,
+      "c03.arith": 86.651611328125,
+      "c03.int-div": 86.651611328125,
+      "c03.precedence": 57.8125,
+      "c03.incdec": 76.26953125,
+      "c03.assign": 57.8125,
+      "c03.bitwise": 64.66796875,
+      "c03.twos-complement": 57.8125,
+      "c04.format": 57.8125,
+      "c04.address": 43.75,
+      "c04.scanf": 34.796875
+    },
+    "quizHistory": {
+      "seen": {
+        "c01-q-comment-skip": [
+          1,
+          5,
+          7
+        ],
+        "c01-q-missing-semicolon": [
+          4,
+          3
+        ],
+        "c01-q-include-stdio": [
+          2,
+          0,
+          1
+        ],
+        "c01-q-escape-output": [
+          4,
+          6,
+          3
+        ],
+        "c01-q-printf-order": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "c01-q-octal-literal": [
+          1,
+          2
+        ],
+        "c01-q-byte-range": [
+          1,
+          0
+        ],
+        "c01-q-bit-byte": [
+          0,
+          2
+        ],
+        "c01-q-radix-specifier": [
+          0,
+          3,
+          1
+        ],
+        "c01-q-binary-value": [
+          1,
+          2
+        ],
+        "c01-q-main-role": [
+          2
+        ],
+        "c01-q-comment-hides-code": [
+          5,
+          6
+        ],
+        "c01-q-comment-token": [
+          2,
+          3
+        ],
+        "c01-q-byte-bits": [
+          2,
+          7
+        ],
+        "c01-q-dec-to-hex": [
+          5,
+          2,
+          0
+        ],
+        "c01-q-hex-to-dec": [
+          7,
+          1
+        ],
+        "c02-q-redeclare": [
+          7,
+          3
+        ],
+        "c02-q-init-value": [
+          2,
+          1,
+          0
+        ],
+        "c02-q-reassign": [
+          0,
+          4,
+          6
+        ],
+        "c02-q-arg-order": [
+          4,
+          6
+        ],
+        "c02-q-copy-value": [
+          6,
+          2
+        ],
+        "c02-q-type-choice": [
+          0,
+          2
+        ],
+        "c02-q-specifier-match": [
+          0,
+          2
+        ],
+        "c02-q-precision-bug": [
+          0,
+          2
+        ],
+        "c02-q-char-specifier": [
+          4,
+          1
+        ],
+        "c02-q-char-code": [
+          2,
+          7
+        ],
+        "c02-q-identifier": [
+          2
+        ],
+        "c02-q-int-args": [
+          1
+        ],
+        "c02-q-float-double": [
+          1
+        ],
+        "c03-q-int-division": [
+          1,
+          5
+        ],
+        "c03-q-int-avg-bug": [
+          0
+        ],
+        "c03-q-paren-fill": [
+          1
+        ],
+        "c03-q-precedence-rule": [
+          2,
+          1
+        ],
+        "c03-q-mod-sign": [
+          1,
+          0
+        ],
+        "c03-q-unsequenced": [
+          1,
+          0
+        ],
+        "c03-q-incdec-meaning": [
+          2
+        ],
+        "c03-q-postfix-print": [
+          6
+        ],
+        "c03-q-plus-assign-bug": [
+          6
+        ],
+        "c03-q-postfix-bug": [
+          3
+        ],
+        "c03-q-shift-value": [
+          7
+        ],
+        "c03-q-twos-negate": [
+          1
+        ],
+        "c03-q-shift-dir-bug": [
+          2
+        ],
+        "c03-q-negative-hex": [
+          7
+        ],
+        "c03-q-mask-fill": [
+          4,
+          6
+        ],
+        "c03-q-mixed-division": [
+          3
+        ],
+        "c04-q-separator-fill": [
+          3
+        ],
+        "c04-q-lf-vs-f": [
+          1
+        ],
+        "c04-q-ampersand": [
+          2
+        ],
+        "c04-q-read-sum": [
+          2,
+          1
+        ],
+        "c04-q-read-order": [
+          4
+        ]
+      },
+      "last": {
+        "c01-q-comment-skip": 7,
+        "c01-q-missing-semicolon": 3,
+        "c01-q-include-stdio": 1,
+        "c01-q-escape-output": 3,
+        "c01-q-printf-order": 6,
+        "c01-q-octal-literal": 2,
+        "c01-q-byte-range": 0,
+        "c01-q-bit-byte": 2,
+        "c01-q-radix-specifier": 1,
+        "c01-q-binary-value": 2,
+        "c01-q-main-role": 2,
+        "c01-q-comment-hides-code": 6,
+        "c01-q-comment-token": 3,
+        "c01-q-byte-bits": 7,
+        "c01-q-dec-to-hex": 0,
+        "c01-q-hex-to-dec": 1,
+        "c02-q-redeclare": 3,
+        "c02-q-init-value": 0,
+        "c02-q-reassign": 6,
+        "c02-q-arg-order": 6,
+        "c02-q-copy-value": 2,
+        "c02-q-type-choice": 2,
+        "c02-q-specifier-match": 2,
+        "c02-q-precision-bug": 2,
+        "c02-q-char-specifier": 1,
+        "c02-q-char-code": 7,
+        "c02-q-identifier": 2,
+        "c02-q-int-args": 1,
+        "c02-q-float-double": 1,
+        "c03-q-int-division": 5,
+        "c03-q-int-avg-bug": 0,
+        "c03-q-paren-fill": 1,
+        "c03-q-precedence-rule": 1,
+        "c03-q-mod-sign": 0,
+        "c03-q-unsequenced": 0,
+        "c03-q-incdec-meaning": 2,
+        "c03-q-postfix-print": 6,
+        "c03-q-plus-assign-bug": 6,
+        "c03-q-postfix-bug": 3,
+        "c03-q-shift-value": 7,
+        "c03-q-twos-negate": 1,
+        "c03-q-shift-dir-bug": 2,
+        "c03-q-negative-hex": 7,
+        "c03-q-mask-fill": 6,
+        "c03-q-mixed-division": 3,
+        "c04-q-separator-fill": 3,
+        "c04-q-lf-vs-f": 1,
+        "c04-q-ampersand": 2,
+        "c04-q-read-sum": 1,
+        "c04-q-read-order": 4
+      }
+    },
+    "missionHints": {
+      "c02-m-profile": 2,
+      "c02-m-receipt": 2,
+      "c02-m-boss-ledger": 1,
+      "c04-m-order-total": 1
+    },
+    "cleanMissions": [
+      "c01-m-intro",
+      "c01-m-radix",
+      "c03-m-time-split",
+      "c03-m-stock",
+      "c03-m-flags"
+    ]
+  },
+  "review": {
+    "cards": {
+      "c01-q-comment-skip": {
+        "templateId": "c01-q-comment-skip",
+        "box": 4,
+        "due": "2026-12-16"
+      },
+      "c01-q-missing-semicolon": {
+        "templateId": "c01-q-missing-semicolon",
+        "box": 3,
+        "due": "2026-12-13"
+      },
+      "c01-q-include-stdio": {
+        "templateId": "c01-q-include-stdio",
+        "box": 3,
+        "due": "2026-12-13"
+      },
+      "c01-q-escape-output": {
+        "templateId": "c01-q-escape-output",
+        "box": 3,
+        "due": "2026-12-13"
+      },
+      "c01-q-printf-order": {
+        "templateId": "c01-q-printf-order",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c01-q-octal-literal": {
+        "templateId": "c01-q-octal-literal",
+        "box": 3,
+        "due": "2026-12-13"
+      },
+      "c01-q-byte-range": {
+        "templateId": "c01-q-byte-range",
+        "box": 3,
+        "due": "2026-12-12"
+      },
+      "c01-q-bit-byte": {
+        "templateId": "c01-q-bit-byte",
+        "box": 3,
+        "due": "2026-12-12"
+      },
+      "c01-q-radix-specifier": {
+        "templateId": "c01-q-radix-specifier",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c01-q-binary-value": {
+        "templateId": "c01-q-binary-value",
+        "box": 3,
+        "due": "2026-12-12"
+      },
+      "c01-q-comment-hides-code": {
+        "templateId": "c01-q-comment-hides-code",
+        "box": 3,
+        "due": "2026-12-13"
+      },
+      "c01-q-comment-token": {
+        "templateId": "c01-q-comment-token",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c01-q-byte-bits": {
+        "templateId": "c01-q-byte-bits",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c01-q-dec-to-hex": {
+        "templateId": "c01-q-dec-to-hex",
+        "box": 2,
+        "due": "2026-12-13"
+      },
+      "c01-q-hex-to-dec": {
+        "templateId": "c01-q-hex-to-dec",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c02-q-redeclare": {
+        "templateId": "c02-q-redeclare",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-init-value": {
+        "templateId": "c02-q-init-value",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-reassign": {
+        "templateId": "c02-q-reassign",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c02-q-arg-order": {
+        "templateId": "c02-q-arg-order",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c02-q-copy-value": {
+        "templateId": "c02-q-copy-value",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-type-choice": {
+        "templateId": "c02-q-type-choice",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-specifier-match": {
+        "templateId": "c02-q-specifier-match",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-precision-bug": {
+        "templateId": "c02-q-precision-bug",
+        "box": 3,
+        "due": "2026-12-15"
+      },
+      "c02-q-char-specifier": {
+        "templateId": "c02-q-char-specifier",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c02-q-char-code": {
+        "templateId": "c02-q-char-code",
+        "box": 3,
+        "due": "2026-12-14"
+      },
+      "c02-q-float-double": {
+        "templateId": "c02-q-float-double",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-int-division": {
+        "templateId": "c03-q-int-division",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-int-avg-bug": {
+        "templateId": "c03-q-int-avg-bug",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-paren-fill": {
+        "templateId": "c03-q-paren-fill",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-precedence-rule": {
+        "templateId": "c03-q-precedence-rule",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-mod-sign": {
+        "templateId": "c03-q-mod-sign",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-unsequenced": {
+        "templateId": "c03-q-unsequenced",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c03-q-incdec-meaning": {
+        "templateId": "c03-q-incdec-meaning",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-postfix-print": {
+        "templateId": "c03-q-postfix-print",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-plus-assign-bug": {
+        "templateId": "c03-q-plus-assign-bug",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-postfix-bug": {
+        "templateId": "c03-q-postfix-bug",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-shift-value": {
+        "templateId": "c03-q-shift-value",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-twos-negate": {
+        "templateId": "c03-q-twos-negate",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-shift-dir-bug": {
+        "templateId": "c03-q-shift-dir-bug",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-negative-hex": {
+        "templateId": "c03-q-negative-hex",
+        "box": 2,
+        "due": "2026-12-11"
+      },
+      "c03-q-mask-fill": {
+        "templateId": "c03-q-mask-fill",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c04-q-separator-fill": {
+        "templateId": "c04-q-separator-fill",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c04-q-lf-vs-f": {
+        "templateId": "c04-q-lf-vs-f",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c04-q-ampersand": {
+        "templateId": "c04-q-ampersand",
+        "box": 2,
+        "due": "2026-12-12"
+      },
+      "c04-q-read-sum": {
+        "templateId": "c04-q-read-sum",
+        "box": 1,
+        "due": "2026-12-12"
+      },
+      "c04-q-read-order": {
+        "templateId": "c04-q-read-order",
+        "box": 2,
+        "due": "2026-12-12"
+      }
+    },
+    "streak": {
+      "count": 4,
+      "best": 4,
+      "lastCompleted": "2026-12-10",
+      "shields": 0
+    },
+    "quest": {
+      "date": "2026-12-11",
+      "templateIds": [
+        "c02-q-copy-value",
+        "c02-q-init-value",
+        "c02-q-precision-bug",
+        "c02-q-redeclare",
+        "c02-q-specifier-match",
+        "c02-q-type-choice",
+        "c01-q-dec-to-hex",
+        "c04-q-read-sum",
+        "c01-q-comment-token",
+        "c02-q-float-double"
+      ],
+      "answered": [
+        "c02-q-copy-value",
+        "c02-q-init-value",
+        "c02-q-precision-bug",
+        "c02-q-redeclare",
+        "c02-q-specifier-match",
+        "c02-q-type-choice",
+        "c01-q-dec-to-hex",
+        "c04-q-read-sum"
+      ]
+    }
+  },
+  "settings": {
+    "reducedMotion": "system",
+    "lastExportAt": "2026-12-11T01:40:00.000Z"
+  },
+  "createdAt": "2026-12-07T01:00:00.000Z",
+  "updatedAt": "2026-12-11T01:40:00.000Z"
+}
