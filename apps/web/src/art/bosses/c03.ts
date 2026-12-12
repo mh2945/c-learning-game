@@ -1,80 +1,77 @@
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
-// one character per cell: '.' is empty, any other character a key of the palette.
+// one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
+// direction doc §13: big flat masses, no ink outline, a plain face.
 
 /**
- * 역산마(逆算魔), the chapter 3 boss: a broad-shouldered 혼돈문 giant who twists precedence, overflow and the
- * sign of a remainder, facing left at the hero, 40 x 38. A small bun tied with a brass ring, cropped hair, heavy
- * brows over small fierce eyes and a thick black beard; a torn ink cloth tied at his neck, lined in verdigris,
- * flies back over a layered steel guard on the far shoulder; an open verdigris vest over a bare chest. His near
- * fist holds up a big brass-framed abacus upside down, the beam low with one bead under it, its beads a
- * calculator: the counted ones lit in verdigris neon. A bundle of thick cables is wound round his waist for a
- * belt, a loop hanging at the hip, and 혼돈문's knot is tied over it, the neon lit in its middle. Wide trousers
- * and heavy boots. Lit from the top left. What must read: the abacus held upside down.
+ * 역산마(逆算魔), the chapter 3 boss: a broad 혼돈문 giant who twists precedence, overflow and the sign of a
+ * remainder, facing left at the hero. A small bun in a brass ring, a thick black beard, small fierce eyes; an open
+ * verdigris vest over a bare chest, a steel guard on the far shoulder, a torn ink cloth flying back. His near fist
+ * holds up a brass abacus upside down, the beam low, its counted beads lit in verdigris neon. Cables wound round the
+ * waist for a belt, 혼돈문's knot tied over them. What must read: the abacus held upside down.
  */
 export const ROWS: readonly string[] = [
-  '........................................',
-  '.....................kkk................',
-  '....................kdyk................',
-  '..................kkkGbkkk..............',
-  '.................kdyyyddddk.............',
-  '.................kaassssddk.............',
-  'kkkkkkkkkkkkkkkk.kkkskkksdk.............',
-  'kGGGGGGGGGGGGGbk.kseSseSsdk.....kk.k....',
-  'kGxTxxTxxTxxTxbkkssssssSSdk.kkkkHHkHk...',
-  'kGBTBxTxBTBxTxbk.kdddssSddkSHHhhhhvwk...',
-  'kGxTxBTBxTxBTBbk.kdmmddddkSShhvvwwkk....',
-  'kGTnTxTxxTxxTxbk.kdyddddkSSSwkkkkkkk....',
-  'kGxTxTnTTnTTnTkkkkkdddksssssvkttttTTTk..',
-  'kbBBBBBBBBBBBkaaskvkvssssssskttTTTTTDk..',
-  'kbxTxTnTxTxTnkasskvvvssssssskDDDDDDDDk..',
-  'kbTnTxTxTnTxTkSSSkvvvssSsssvktTTTTTDDk..',
-  'kbBBBBBBBBBBBBkkkssvvsssSssvwkTTTTDDk...',
-  'kkkkkkkkkkkkkkkksSSvvssSsssvwwkkkkkkk...',
-  '..............kssSSvvvsssssvwwwwssSSk...',
-  '...............kvvvvvvssssvwwwwwssSSk...',
-  '...............kvvvvvvssssvwwwwwssSSk...',
-  '...............kvvvvvvssssvwwwwwssSSSk..',
-  '...............kvvkgvkvvvvvwwwwwssSSSk..',
-  '..............kycckvnvTyccyccTTycsSSSk..',
-  '..............kcTckwvwcTTccyccTccsSSSk..',
-  '..............kccykvwkcccyTTccyccsssk...',
-  '.............kyccHHkvkhhhhhhhhhhhkkk....',
-  '............kcycHHhhkhhhhhhhiiiiik......',
-  '............kyccHHhhhhhhhhhhhiiiik......',
-  '.............kcycHhhhhhkkhhhhhiiiik.....',
-  '..............kHHhhhhhhk.khhhhiiiik.....',
-  '.............kHHhhhhhhhk.khhhhiiiik.....',
-  '............kHHhhhhhhhhk.khhhhiiiiik....',
-  '...........kkHHhhhhhhhhk.khhhhiiiiikk...',
-  '..........kTTTTDDDDDDDDk.kTTTDDDDDDDDk..',
-  '.........kDDDDDDDDDDDDDk.kDDDDDDDDDDDDk.',
-  '.........kiiiiiiiiiiiiik.kiiiiiiiiiiiik.',
-  '..........kkkkkkkkkkkkk...kkkkkkkkkkkk..',
+  '....................ddd.................',
+  '...................ddddd................',
+  '....................GGb.................',
+  'GGGGGGGGGGGGb....dddddddd...............',
+  'GxTxxTxxTxxTb...dddddddddd..............',
+  'GnnxBBxBBxnnb..ddddddddddd..............',
+  'GBBxnnxBBxnnb..aadaaadddddd.............',
+  'GBBxBBxnnxBBb..llllallllddd.............',
+  'GxTxxTxxTxxTb..aaaaaaasSddd...hhhhh.....',
+  'bbbbbbbbbbbbb..elaaalesSddd.hhhvvvhh....',
+  'GnnxxTxnnaaaa..elaaalesSdddhhvvwwwvvhh..',
+  'GxTxBBxxTssss..aaaaaaasSdddvvw.....wvh..',
+  'bbbbbbbbbaaaS..dddddddddddd.............',
+  '.........assS..ddddddddddd...tttTTT.....',
+  '.........aasssvvdddddddddvvwtttTTTTD....',
+  '..........asssvvadddddddvvvttTTTTTDD....',
+  '..........aassvvaadddddsSvvTTTTTTDDD....',
+  '...........assvvaaaaasssSvvvTTTDDDD.....',
+  '...........gvvvvaaaaasssSvvvvDDDDDS.....',
+  '............vvvvaaaassssSvvvwwaassSS....',
+  '............vvvvaaaasssSSvvvwwaassSS....',
+  '............vvvvaaassssSSvvww.aassSS....',
+  '............cCCcccCCcccCCcccc..KKKK.....',
+  '............vvvcCCccccCCccccc..KKKK.....',
+  '............vnvccccCCccccCCcc..aasS.....',
+  '...........HwvwhhhhhhhhhhhhiiiaassSS....',
+  '...........HvhwhhhhhhhhhhhhhiiiassS.....',
+  '..........HHHhhhhhhhhhhhhhhhiiissS......',
+  '..........HHhhhhhhhhiihhhhhhhiii........',
+  '.........HHHhhhhhhhi..hhhhhhhiii........',
+  '.........HHhhhhhhhi....hhhhhhhiii.......',
+  '.........HHhhhhhhi......hhhhhhiii.......',
+  '........HHHhhhhhhi......hhhhhhhii.......',
+  '........HHhhhhhhi........hhhhhhii.......',
+  '.........iiiiiiii........iiiiiii........',
+  '.........KKKKKKKK........KKKKKKK........',
+  '........KKKKKKKKK........KKKKKKKK.......',
+  '.......KKKKKKKKKK........KKKKKKKK.......',
 ];
 
-/** 역산마's colours: tanned skin, black hair, brass (the chapter's accent), steel, verdigris and dark cables. */
 export const PAL: Readonly<Record<string, string>> = {
-  k: '#1F2430', // outline (먹)
-  a: '#E7B48A', // skin, lit
-  s: '#C98E64', // skin
-  S: '#9A6646', // skin, shaded
-  e: '#FFF0C8', // the eyes' glint
-  m: '#5A2A22', // mouth
-  d: '#2A2530', // hair and beard
-  y: '#463F4C', // hair and beard, lit; the cables' shine
-  G: '#E7B743', // brass, lit (금박)
-  b: '#B08A43', // brass (놋쇠): the abacus frame and the ring in the hair
-  B: '#7E6230', // brass, deep: the beam and the beads not counted
-  t: '#9AA3B0', // steel, lit
-  T: '#5B6472', // steel: the abacus rods, the shoulder guard, the cable ties and the boots
-  D: '#2B303B', // steel, shaded
-  x: '#14171F', // behind the abacus beads
-  n: '#41E0A8', // the counted beads and the knot's light (녹청 네온)
+  H: '#59617C', // ink cloth, lit
+  h: '#3C4259', // ink cloth (먹)
+  i: '#2A2E42', // ink cloth, shaded
   g: '#3E8C6E', // verdigris, lit
-  v: '#256A52', // verdigris (녹청): the vest, the neck cloth's lining and the knot
+  v: '#256A52', // verdigris (녹청)
   w: '#18473A', // verdigris, shaded
-  c: '#262A35', // the cables
-  H: '#68738C', // trousers and the torn neck cloth, lit
-  h: '#434B5F', // trousers and the torn neck cloth (먹)
-  i: '#30364A', // trousers and boots, shaded
+  n: '#41E0A8', // verdigris neon (녹청 네온)
+  t: '#AAB2C0', // steel, lit
+  T: '#6C7586', // steel
+  D: '#3A404F', // steel, shaded
+  K: '#16171F', // soles and gloves
+  a: '#E9BC97', // skin, lit
+  s: '#CB9470', // skin
+  S: '#9C6A50', // skin, shaded
+  e: '#FFF0C8', // the eyes' glint
+  l: '#1B171F', // lash and eye
+  d: '#262029', // hair and beard
+  G: '#E0B04E', // brass, lit (금박)
+  b: '#A87F3E', // brass (놋쇠): the abacus's beam and frame
+  B: '#6E5530', // the beads not counted
+  x: '#15151F', // behind the beads
+  c: '#23242F', // the cables
+  C: '#454552', // the cables, lit
 };

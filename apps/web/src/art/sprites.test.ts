@@ -33,10 +33,10 @@ const KNOT_CLOTH = ['#3E8C6E', '#256A52', '#18473A'];
  */
 const WAIST_ROWS: Readonly<Record<BossKey, readonly [number, number]>> = {
   'c01-boss': [21, 26], // the verdigris sash, rows 23-24
-  'c02-boss': [20, 25], // the verdigris sash, rows 22-23
-  'c03-boss': [21, 27], // the belt of cables, rows 23-25
-  'c04-boss': [16, 21], // the verdigris sash, rows 18-19
-  'c05-boss': [19, 24], // the ink belt, rows 21-22
+  'c02-boss': [21, 26], // the verdigris sash, rows 23-24
+  'c03-boss': [20, 26], // the belt of cables, rows 22-24
+  'c04-boss': [22, 27], // the verdigris sash, rows 24-25
+  'c05-boss': [20, 26], // the ink belt and the knot under it, rows 22-24
   'c06-boss': [22, 27], // the verdigris sash, rows 24-25
 };
 
@@ -263,6 +263,18 @@ describe('bossSprite', () => {
     expect(bossSprite('constructor')).toEqual(fallback);
     // It is a drawing the stage can use.
     expect(() => actorFromSprite(fallback.rows, fallback.pal)).not.toThrow();
+  });
+
+  it('draws every boss taller than the heroes, on the floor, without an ink outline', () => {
+    for (const id of BOSS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const drawn = rows.flatMap((row, y) => (/[^.]/.test(row) ? [y] : []));
+      expect(drawn.at(-1), id).toBe(37);
+      expect(drawn.length, id).toBeGreaterThanOrEqual(36);
+      expect(keysOf(pal, INK), id).toHaveLength(0);
+      // No key without a cell: the palette says what is drawn.
+      for (const key of Object.keys(pal)) expect(rows.join(''), `${id} ${key}`).toContain(key);
+    }
   });
 
   it('keeps the face in the upper two thirds', () => {

@@ -16,8 +16,6 @@ export interface Figure {
   rig: Rig;
   /** The neons it is drawn with: their cells glow. */
   neon: readonly string[];
-  /** Whether a pale rim goes round it: the drawings with an ink outline need one on the dark stage. */
-  rim: boolean;
 }
 
 /** A block of cells laid over the hero, its top-left at (x, y) in the hero's own columns and rows. */
@@ -403,25 +401,29 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
     frames: { stand: frame(), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), strike: frame(LUNGE, moves.strike) },
     rig: cosmetics.includes('cape-red') ? { ...rig, cloth: rig.cloth.map((c) => (c === SCARF ? CAPE : c)) } : rig,
     neon: HERO_NEON[who],
-    rim: false,
   };
 }
 
 const BOSS_RIG = { w: 40, h: 38, facing: -1 } as const;
 const C01_RIG: Rig = {
   ...BOSS_RIG,
-  waist: 29,
-  arm: { top: 15, bottom: 26, joint: 8 },
-  cloth: [{ top: 7, bottom: 12, root: 25, dir: 1 }],
+  waist: 27,
+  arm: { top: 17, bottom: 28, joint: 7 },
+  cloth: [{ top: 3, bottom: 13, root: 24, dir: 1 }],
 };
 
 const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c01-boss': C01_RIG,
-  'c02-boss': { ...BOSS_RIG, waist: 28, arm: { top: 0, bottom: 24, joint: 11 }, cloth: [{ top: 6, bottom: 14, root: 27, dir: 1 }] },
-  'c03-boss': { ...BOSS_RIG, waist: 29, arm: { top: 4, bottom: 18, joint: 16 }, cloth: [{ top: 7, bottom: 11, root: 28, dir: 1 }] },
-  'c04-boss': { ...BOSS_RIG, waist: 27, arm: { top: 14, bottom: 24, joint: 11 }, cloth: [{ top: 14, bottom: 19, root: 29, dir: 1 }] },
-  'c05-boss': { ...BOSS_RIG, waist: 30, arm: { top: 1, bottom: 16, joint: 13 }, cloth: [{ top: 4, bottom: 13, root: 25, dir: 1 }] },
-  'c06-boss': { ...BOSS_RIG, waist: 28, cloth: [] },
+  // The empty sleeve, with the phantom hand and the shards before it.
+  'c02-boss': { ...BOSS_RIG, waist: 27, arm: { top: 0, bottom: 27, joint: 9 }, cloth: [{ top: 13, bottom: 17, root: 27, dir: 1 }] },
+  // The abacus, the fist and the forearm that hold it.
+  'c03-boss': { ...BOSS_RIG, waist: 28, arm: { top: 3, bottom: 17, joint: 13 }, cloth: [{ top: 8, bottom: 11, root: 27, dir: 1 }] },
+  // The capsule and the falling drop.
+  'c04-boss': { ...BOSS_RIG, waist: 28, arm: { top: 23, bottom: 35, joint: 7 }, cloth: [{ top: 16, bottom: 20, root: 27, dir: 1 }] },
+  // The near sword.
+  'c05-boss': { ...BOSS_RIG, waist: 29, arm: { top: 0, bottom: 19, joint: 9 }, cloth: [{ top: 1, bottom: 11, root: 25, dir: 1 }] },
+  // His hands are hidden: only the cape's edge stirs.
+  'c06-boss': { ...BOSS_RIG, waist: 28, cloth: [{ top: 20, bottom: 36, root: 33, dir: 1 }] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
@@ -429,5 +431,5 @@ export function bossFigure(id: BossId): Figure {
   const { rows, pal } = bossSprite(id);
   const actor = actorFromSprite(rows, pal);
   const rig = (Object.hasOwn(BOSS_RIGS, id) ? BOSS_RIGS[id] : undefined) ?? C01_RIG;
-  return { frames: { stand: actor, windup: actor, dash: actor, strike: actor }, rig, neon: BOSS_NEON, rim: true };
+  return { frames: { stand: actor, windup: actor, dash: actor, strike: actor }, rig, neon: BOSS_NEON };
 }

@@ -85,12 +85,6 @@ describe('drawFighter', () => {
     expect([...color.filter((c) => c >>> 24 === 255)]).toEqual([packColor('#4A1410'), packColor('#FF7A6B')]);
   });
 
-  it('rings only the drawings that ask for it', () => {
-    const ring = packColor('#4A5366');
-    expect(drawn(hero(), 0).color.includes(ring)).toBe(false);
-    expect(drawn(hero(null, { figure: bossFigure('c01-boss' as BossId), spot: bossX }), 0).color.includes(ring)).toBe(true);
-  });
-
   it('lights the cells round a neon but never the neon itself, so each side keeps its own colour', () => {
     const boss = { ...hero(), figure: bossFigure('c01-boss' as BossId), spot: bossX };
     const { color, light } = drawn(boss, 0);

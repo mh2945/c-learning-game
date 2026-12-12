@@ -62,7 +62,7 @@ const WAVE_RISE = 4;
 
 /**
  * `actor` held in `pose` (its `x` and `y` are left to the caller, who places the feet). The result is an
- * actor of its own with the same feet, so the rim and the effects treat it as any other. `actor` may be
+ * actor of its own with the same feet, so the reflection and the effects treat it as any other. `actor` may be
  * drawn on a wider grid than the rig's base: its own x and y say where the base's columns start.
  */
 export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
