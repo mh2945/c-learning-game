@@ -381,9 +381,10 @@ export class WasmCodeRunner implements CodeRunner {
       logInternal('executor', checked.detail);
       return executorCrash(INTERNAL_ERROR_MESSAGE, durationMs);
     }
-    const { outcome: kind, stdout, stderr, exitCode, crashReason } = checked.value;
+    const { outcome: kind, stdout, stderr, exitCode, crashReason, leak } = checked.value;
     const result: ExecOutcome = { outcome: kind, stdout, stderr, exitCode, durationMs };
     if (crashReason !== undefined) result.crashReason = crashReason;
+    if (leak !== undefined) result.leak = leak;
     return result;
   }
 }

@@ -1,8 +1,17 @@
 // What the memory checker (memory-runtime.ts) found, in words. The numbers come from the program, which can also call
 // the import itself with anything, so nothing here trusts them beyond printing them.
 
-import type { Place } from './lines.ts';
-import { MEMORY_IMPORT, REPORT_KINDS, SHADOW, WRAPPED_FUNCTIONS, type ReportKind } from './memory-runtime.ts';
+import { placeOf, type Place } from './lines.ts';
+import {
+  LEAK_IMPORT,
+  MEMORY_IMPORT,
+  REPORT_KINDS,
+  SHADOW,
+  TAKEN_IMPORT,
+  TRACED_BLOCKS,
+  WRAPPED_FUNCTIONS,
+  type ReportKind,
+} from './memory-runtime.ts';
 import { STACK_OVERFLOW_REASON } from './trap.ts';
 
 export interface MemoryReport {
@@ -51,6 +60,41 @@ export const memoryImports: Readonly<Record<string, (...args: unknown[]) => neve
     );
   },
 };
+
+/** What one run left allocated when it ended. */
+export interface LeakWatch {
+  imports: Readonly<Record<string, (...args: unknown[]) => void>>;
+  /** In words, for the program's `file`; undefined when it gave everything back or never came to its end. */
+  describe(file: Uint8Array | undefined): string | undefined;
+}
+
+export function watchLeaks(): LeakWatch {
+  const traces = new Map<number, Error>();
+  let left: { blocks: number; bytes: number; first: number } | undefined;
+  const whole = (n: unknown): number => Math.trunc(Number(n)) >>> 0;
+  return {
+    imports: {
+      [TAKEN_IMPORT]: (number) => {
+        const key = whole(number);
+        if (key < TRACED_BLOCKS) traces.set(key, withLongTrace(() => new Error()));
+      },
+      [LEAK_IMPORT]: (blocks, bytes, first) => {
+        left = { blocks: whole(blocks), bytes: whole(bytes), first: whole(first) };
+      },
+    },
+    describe: (file) => {
+      if (left === undefined) return undefined;
+      const { blocks, bytes, first } = left;
+      const { line } = placeOf(traces.get(first)?.stack, file);
+      const from = line > 0 ? `${line}번째 줄에서 ` : '';
+      const what =
+        blocks === 1
+          ? `${from}할당받은 ${bytes}바이트를 끝까지 돌려주지 않았습니다.`
+          : `끝까지 돌려주지 않은 것이 ${blocks}개, 모두 ${bytes}바이트입니다.${from === '' ? '' : ` 처음 것은 ${from}할당받았습니다.`}`;
+      return `돌려주지 않은 메모리: ${what} 다 쓴 메모리는 free 함수로 돌려주십시오.`;
+    },
+  };
+}
 
 const POINTER_CHECK = '포인터에 올바른 주소를 넣었는지 확인하십시오.';
 const NULL_CHECK = '포인터가 NULL인지 먼저 확인하십시오.';

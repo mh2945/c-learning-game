@@ -262,8 +262,48 @@ describe('a right program', () => {
   it.each(right)('runs %s', async (_name, code, stdout, stdin) => {
     for (const level of ['O0', 'trap'] as const) {
       const r = await run(code, level, stdin);
-      expect([level, r.outcome, r.stdout, r.crashReason]).toEqual([level, 'ok', stdout, undefined]);
+      expect([level, r.outcome, r.stdout, r.crashReason, r.leak]).toEqual([level, 'ok', stdout, undefined, undefined]);
     }
+  });
+
+  const ONE = '다 쓴 메모리는 free 함수로 돌려주십시오.';
+  const leaks: Array<[string, string, string]> = [
+    [
+      'one block',
+      main('int *p=malloc(20); p[0]=1;', 'printf("%d\\n",p[0]);'),
+      `돌려주지 않은 메모리: 5번째 줄에서 할당받은 20바이트를 끝까지 돌려주지 않았습니다. ${ONE}`,
+    ],
+    [
+      'the first of several, by the line that asked for it',
+      'int *make(int n){\nreturn malloc(n*sizeof(int));}\nint main(void){\nint *kept=make(1); free(kept);\nfor(int i=1;i<4;i++)make(i);\nreturn 0;}',
+      `돌려주지 않은 메모리: 끝까지 돌려주지 않은 것이 3개, 모두 24바이트입니다. 처음 것은 6번째 줄에서 할당받았습니다. ${ONE}`,
+    ],
+    [
+      'the block realloc gave',
+      main('int *p=malloc(4);', 'p=realloc(p,40); p[9]=1;'),
+      `돌려주지 않은 메모리: 6번째 줄에서 할당받은 40바이트를 끝까지 돌려주지 않았습니다. ${ONE}`,
+    ],
+    [
+      'a block left by exit in the middle',
+      main('char *p=malloc(8); strcpy(p,"끝");', 'puts(p); exit(3);'),
+      `돌려주지 않은 메모리: 5번째 줄에서 할당받은 8바이트를 끝까지 돌려주지 않았습니다. ${ONE}`,
+    ],
+    [
+      'a block asked for after many others, without its line',
+      main('for(int i=0;i<5000;i++)free(malloc(8));', 'if(malloc(8)==NULL)return 1;'),
+      `돌려주지 않은 메모리: 할당받은 8바이트를 끝까지 돌려주지 않았습니다. ${ONE}`,
+    ],
+  ];
+  it.each(leaks)('says what was never given back: %s', async (_name, code, leak) => {
+    const r = await run(code, 'O0');
+    expect([r.outcome, r.leak]).toEqual(['ok', leak]);
+  });
+
+  it('says nothing of leaks when all was given back, or when the program was stopped', async () => {
+    const tidy = await run(main('int *p=malloc(20); p[0]=1;', 'printf("%d\\n",p[0]); free(p);'), 'O0');
+    expect([tidy.outcome, tidy.leak]).toEqual(['ok', undefined]);
+    const stopped = await run(main('int *p=malloc(20);', 'p[5]=1;'), 'O0');
+    expect([stopped.outcome, stopped.leak]).toEqual(['crash', undefined]);
   });
 
   it('runs fifty million array accesses behind a pointer within the limit', async () => {

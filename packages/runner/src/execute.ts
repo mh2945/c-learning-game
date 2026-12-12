@@ -1,7 +1,7 @@
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
 import { placeOf } from './lines.ts';
-import { MemoryError, describeMemory, memoryImports } from './memory.ts';
+import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
 import { describeTrap, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
@@ -11,6 +11,8 @@ export interface ExecResult {
   stderr: string;
   exitCode: number | null;
   crashReason?: string;
+  /** What a program that came to its end never gave back (a checked run only). */
+  leak?: string;
   durationMs: number;
 }
 
@@ -45,8 +47,6 @@ function flushStdio(instance: WebAssembly.Instance | undefined): void {
   }
 }
 
-const ENV_IMPORTS = { ...undefinedImports, ...memoryImports };
-
 /** `file`, the bytes `module` was compiled from, lets a reason name the line. */
 export function executeWasm(
   module: WebAssembly.Module,
@@ -58,6 +58,9 @@ export function executeWasm(
     stdin: new TextEncoder().encode(stdin),
     outputLimitBytes: opts.outputLimitBytes ?? LIMITS.outputLimitBytes,
   });
+
+  const leaks = watchLeaks();
+  const envImports = { ...undefinedImports, ...memoryImports, ...leaks.imports };
 
   const finish = (
     outcome: ExecResult['outcome'],
@@ -75,12 +78,14 @@ export function executeWasm(
       durationMs: performance.now() - started,
     };
     if (crashReason !== undefined) result.crashReason = crashReason;
+    const leak = outcome === 'ok' ? leaks.describe(opts.file) : undefined;
+    if (leak !== undefined) result.leak = leak;
     return result;
   };
 
   const wasiImports: Record<string, WebAssembly.ImportValue> = {};
   for (const imp of WebAssembly.Module.imports(module)) {
-    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(ENV_IMPORTS, imp.name)) continue;
+    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(envImports, imp.name)) continue;
     if (imp.module !== WASI_MODULE || imp.kind !== 'function') {
       return finish('crash', null, `알 수 없는 실행 오류: 지원하지 않는 import ${imp.module}.${imp.name}`);
     }
@@ -95,7 +100,7 @@ export function executeWasm(
   try {
     instance = new WebAssembly.Instance(module, {
       [WASI_MODULE]: wasiImports,
-      [UB_IMPORT_MODULE]: ENV_IMPORTS,
+      [UB_IMPORT_MODULE]: envImports,
     });
     const { memory, _start } = instance.exports;
     if (!(memory instanceof WebAssembly.Memory) || typeof _start !== 'function') {
