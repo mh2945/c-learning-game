@@ -75,9 +75,10 @@ const codeTemplateFields = {
  *   (an option with no span is the output as it is);
  * - `runs`: it runs cleanly; the question is about something else;
  * - `compile-error`: it does not compile;
- * - `undefined`: it compiles, and its behaviour is undefined.
+ * - `undefined`: it compiles, and its behaviour is undefined;
+ * - `leak`: it runs cleanly but never gives back some of the memory it was given (no other code may do that).
  */
-export const MCQ_EXPECTATIONS = ['output', 'runs', 'compile-error', 'undefined'] as const;
+export const MCQ_EXPECTATIONS = ['output', 'runs', 'compile-error', 'undefined', 'leak'] as const;
 export type McqExpectation = (typeof MCQ_EXPECTATIONS)[number];
 
 const mcqVariantSchema = z
