@@ -4,6 +4,9 @@ const OUT_OF_BOUNDS = /memory access out of bounds/;
 
 export const STACK_OVERFLOW_REASON = '스택 오버플로: 재귀 호출이 끝나는지, 지역 배열이 너무 크지 않은지 확인하십시오.';
 
+// A call through a pointer that holds NULL, a number, or a function of another type. Each engine has its own words.
+const BAD_CALL = /signature mismatch|indirect call|table index is out of bounds|undefined element|uninitialized element/i;
+
 const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [OUT_OF_BOUNDS, '메모리 접근 위반: 배열 범위를 벗어났거나 잘못된 포인터를 썼습니다.'],
   [/divide by zero|remainder by zero/, '0으로 나눔: 나누는 값이 0인지 확인하십시오.'],
@@ -24,7 +27,8 @@ export interface StackState {
 // when the engine's own stack runs out first.
 const isExhausted = ({ pointer, high }: StackState): boolean => pointer > high || pointer < high - LIMITS.stackSizeBytes;
 
-export function describeTrap(err: unknown, stack?: StackState): string {
+/** `line` is where in main.c it stopped, 0 when unknown. */
+export function describeTrap(err: unknown, stack?: StackState, line = 0): string {
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof RangeError && /call stack/i.test(message)) return STACK_OVERFLOW_REASON;
   if (
@@ -34,6 +38,10 @@ export function describeTrap(err: unknown, stack?: StackState): string {
     isExhausted(stack)
   ) {
     return STACK_OVERFLOW_REASON;
+  }
+  if (err instanceof WebAssembly.RuntimeError && BAD_CALL.test(message)) {
+    const where = line > 0 ? `${line}번째 줄에서 ` : '';
+    return `잘못된 함수 포인터: ${where}함수 포인터로 함수를 부를 수 없습니다. 포인터가 NULL인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.`;
   }
   for (const [pattern, reason] of RULES) {
     if (pattern.test(message)) return reason;

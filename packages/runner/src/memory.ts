@@ -128,7 +128,7 @@ export function describeMemory(report: MemoryReport, place: Place): string {
 
   switch (shadow) {
     case SHADOW.freed:
-      return `해제한 메모리 접근: ${who}free로 돌려준 메모리${use} 돌려준 뒤에는 그 포인터를 쓰지 마십시오.`;
+      return `해제한 메모리 접근: ${who}이미 돌려준 메모리${use} free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.`;
     case SHADOW.returned:
       return `사라진 변수 접근: ${who}이미 끝난 함수의 지역 변수${writes ? '에 값을 쓰려' : '를 읽으려'} 했습니다. 지역 변수는 함수가 끝나면 사라집니다.`;
     case SHADOW.scope:

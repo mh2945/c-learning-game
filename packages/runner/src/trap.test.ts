@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { describeTrap } from './trap.ts';
 
 const STACK = '스택 오버플로: 재귀 호출이 끝나는지, 지역 배열이 너무 크지 않은지 확인하십시오.';
+const FUNCTION =
+  '잘못된 함수 포인터: 함수 포인터로 함수를 부를 수 없습니다. 포인터가 NULL인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.';
 const OOB = '메모리 접근 위반: 배열 범위를 벗어났거나 잘못된 포인터를 썼습니다.';
 
 describe('describeTrap', () => {
@@ -12,12 +14,20 @@ describe('describeTrap', () => {
     [new WebAssembly.RuntimeError('integer overflow'), '정수 오버플로: 나눗셈 결과가 int 범위를 넘었습니다.'],
     [new WebAssembly.RuntimeError('float unrepresentable in integer range'), '변환 오류: 실수 값이 정수 범위를 넘었습니다.'],
     [new WebAssembly.RuntimeError('unreachable'), '비정상 종료: abort()가 호출되었거나 실행이 도달하면 안 되는 곳에 도달했습니다.'],
+    [new WebAssembly.RuntimeError('null function or function signature mismatch'), FUNCTION],
+    [new WebAssembly.RuntimeError('indirect call to null'), FUNCTION],
+    [new WebAssembly.RuntimeError('table index is out of bounds'), FUNCTION],
     [new RangeError('Maximum call stack size exceeded'), STACK],
     [new RangeError('Invalid array length'), '알 수 없는 실행 오류: Invalid array length'],
     [new Error('boom'), '알 수 없는 실행 오류: boom'],
     ['plain string', '알 수 없는 실행 오류: plain string'],
   ])('maps %s', (err, expected) => {
     expect(describeTrap(err)).toBe(expected);
+  });
+
+  it('names the line of a bad call through a pointer when it is known', () => {
+    const err = new WebAssembly.RuntimeError('function signature mismatch');
+    expect(describeTrap(err, undefined, 7)).toBe(FUNCTION.replace('함수 포인터로 함수를', '7번째 줄에서 함수 포인터로 함수를'));
   });
 
   // An unchecked program's stack is [0, 1 MiB), so an exhausted one wraps __stack_pointer (read as u32) to just

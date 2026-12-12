@@ -66,7 +66,7 @@ typedef unsigned uptr;
 
 enum { READ, WRITE, TEXT, FREE_TWICE, FREE_OTHER, STACK, SIZE };
 enum { LEFT = ${SHADOW.stackLeft}, RIGHT = ${SHADOW.stackRight}, RETURNED = ${SHADOW.returned}, SCOPE = ${SHADOW.scope},
-       GLOBAL = ${SHADOW.global}, HEAP = ${SHADOW.heap}, FREED = ${SHADOW.freed}, NOTHING = ${SHADOW.nothing} };
+       UNSET = 0xbe, GLOBAL = ${SHADOW.global}, HEAP = ${SHADOW.heap}, FREED = ${SHADOW.freed}, NOTHING = ${SHADOW.nothing} };
 #define MEMORY_END ${MAX_MEMORY}u
 #define FRAMES (MEMORY_END / 8)
 #define STACK_LOW ${MEMORY_LAYOUT.reservedBytes}u
@@ -280,6 +280,7 @@ static void *take(uptr align, uptr size) {
   live = b;
   mark(at - BEFORE, BEFORE + size + after, HEAP);
   allow(at, size);
+  memset((void *)at, UNSET, size); /* 0 would look like a value the program had set */
   if (b->number < ${TRACED_BLOCKS}) clg_taken(b->number);
   return (void *)at;
 }

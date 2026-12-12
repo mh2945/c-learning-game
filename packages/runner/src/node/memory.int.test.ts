@@ -52,7 +52,7 @@ const mistakes: Array<[string, string, string, string?]> = [
   [
     'a read after free',
     main('int *p=malloc(20); p[0]=3; free(p);', 'printf("%d\\n",p[0]);'),
-    '해제한 메모리 접근: 6번째 줄에서 free로 돌려준 메모리의 값을 읽으려 했습니다. 돌려준 뒤에는 그 포인터를 쓰지 마십시오.',
+    '해제한 메모리 접근: 6번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.',
   ],
   [
     'free twice',
@@ -264,6 +264,22 @@ describe('a right program', () => {
       const r = await run(code, level, stdin);
       expect([level, r.outcome, r.stdout, r.crashReason, r.leak]).toEqual([level, 'ok', stdout, undefined, undefined]);
     }
+  });
+
+  it.each([
+    ['NULL', 'int (*f)(int)=NULL;'],
+    ['a function of another type', 'int (*f)(int)=(int (*)(int))add;'],
+  ])('stops a call through a pointer to %s, naming the line', async (_name, decl) => {
+    const r = await run(`int add(int a,int b){return a+b;}\n${main(decl, 'printf("%d\\n",f(3));')}`, 'O0');
+    expect([r.outcome, r.crashReason]).toEqual(['crash', expect.stringMatching(/^잘못된 함수 포인터: 7번째 줄에서 /)]);
+  });
+
+  it('hands out memory that holds nothing useful, unless calloc was asked', async () => {
+    const r = await run(
+      main('int *p=malloc(12); int *q=calloc(3,4);', 'printf("%d %d\\n",p[0]==0||p[2]==0,q[2]); p[1]=5; int *w=realloc(p,20); printf("%d %d\\n",w[1],w[4]==0); free(q); free(w);'),
+      'O0',
+    );
+    expect([r.outcome, r.stdout]).toEqual(['ok', '0 0\n5 0\n']);
   });
 
   const ONE = '다 쓴 메모리는 free 함수로 돌려주십시오.';
