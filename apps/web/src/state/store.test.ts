@@ -199,6 +199,7 @@ describe('createGameStore: new game and autosave', () => {
   it('stops autosaving when another tab writes the save', () => {
     const { store, saves } = setup({ raw: serializeSave(saveWith()) });
     const write = vi.spyOn(saves, 'save');
+    store.go({ name: 'map' });
     store.update(toggleMotion);
     saves.emitExternalChange();
     expect(store.getState().staleTab).toBe(true);
@@ -210,6 +211,61 @@ describe('createGameStore: new game and autosave', () => {
     expect(write).not.toHaveBeenCalled();
     // Play goes on in memory: system -> on -> off.
     expect(store.getState().save?.settings.reducedMotion).toBe('off');
+  });
+
+  it("takes the game over from another tab: that tab's save, on the map, and saving again", () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    store.go({ name: 'lesson', nodeId: 'c01-lesson-a' });
+    store.update(toggleMotion);
+    const theirs = saveWith(['c01-lesson-a']);
+    saves.raw = serializeSave(theirs);
+    saves.emitExternalChange();
+
+    store.resumeHere();
+    expect(store.getState()).toMatchObject({ staleTab: false, saveStatus: 'saved', levelUp: null, screen: { name: 'map' } });
+    expect(store.getState().save).toEqual(theirs);
+    store.update(toggleMotion);
+    vi.advanceTimersByTime(300);
+    expect(stored(saves)).toMatchObject({
+      progress: { completedNodes: ['c01-lesson-a'] },
+      settings: { reducedMotion: 'on' },
+    });
+  });
+
+  it('does nothing on resumeHere while the tab is not stale', () => {
+    const { store } = setup({ raw: serializeSave(saveWith()) });
+    store.go({ name: 'map' });
+    store.update(toggleMotion);
+    const before = store.getState();
+    store.resumeHere();
+    expect(store.getState()).toBe(before);
+  });
+
+  it('goes to the title when the save it would take over cannot be read, and backs that save up first', () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    store.go({ name: 'map' });
+    saves.raw = '{x';
+    saves.emitExternalChange();
+    store.resumeHere();
+    expect(store.getState()).toMatchObject({
+      save: null,
+      staleTab: false,
+      screen: { name: 'title' },
+      storedSaveError: 'JSON 형식이 아닙니다',
+      unreadableBackupKey: BACKUP_KEY,
+    });
+    store.newGame('a', null);
+    expect(saves.backups).toEqual([{ key: BACKUP_KEY, raw: '{x' }]);
+  });
+
+  it("shows another tab's save at once on the title screen, where nothing is being played", () => {
+    const { store, saves } = setup({ raw: serializeSave(saveWith()) });
+    const theirs = saveWith(['c01-lesson-a']);
+    saves.raw = serializeSave(theirs);
+    saves.emitExternalChange();
+    expect(store.getState().staleTab).toBe(false);
+    expect(store.getState().save).toEqual(theirs);
+    expect(store.getState().screen).toEqual({ name: 'title' });
   });
 });
 

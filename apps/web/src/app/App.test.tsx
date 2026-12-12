@@ -1,5 +1,5 @@
-import { fixedClock, newSave, type SaveData } from '@clg/core';
-import { act, render, screen } from '@testing-library/react';
+import { fixedClock, newSave, serializeSave, type Reward, type SaveData } from '@clg/core';
+import { act, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { setReducedMotion } from '../state/save-actions.ts';
 import { TEST_NOW, renderApp } from '../test/render.tsx';
@@ -7,7 +7,9 @@ import { App } from './App.tsx';
 import { TopBar } from './TopBar.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
-const STALE_TEXT = '다른 탭에서 진행도가 바뀌었습니다. 이 탭을 새로 고치십시오.';
+const STALE_TITLE = '다른 탭에서 게임이 이어졌습니다';
+const TAKE_OVER = '이 탭에서 계속하기';
+const NO_REWARD: Reward = { xp: 0, levelsGained: [], completed: [], titles: [], cosmetics: [] };
 const SAVE_FAILED_TEXT = '진행도를 저장하지 못했습니다. 세이브를 내보내 백업하십시오.';
 
 function saveWithMotion(value: SaveData['settings']['reducedMotion']): SaveData {
@@ -46,10 +48,24 @@ describe('App', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('warns over every screen when another tab changed the save', () => {
-    const { saves } = renderApp(<App />);
-    act(() => saves.emitExternalChange());
-    expect(screen.getByRole('alert')).toHaveTextContent(STALE_TEXT);
+  it('stops play when another tab went on with the game, until the player takes it over here', async () => {
+    const save = newSave('견습생', 'mudang', fixedClock(TEST_NOW));
+    const { saves, store, user } = renderApp(<App />, { save, screen: { name: 'lesson', nodeId: 'c01-lesson-a' } });
+    saves.raw = serializeSave({ ...save, player: { ...save.player, totalXp: 120 } });
+    // A level-up this tab was about to celebrate is not saved any more: the question comes alone.
+    act(() => {
+      store.apply((s) => ({ save: s, reward: { ...NO_REWARD, levelsGained: [2] } }));
+      saves.emitExternalChange();
+    });
+    const dialog = screen.getByRole('dialog', { name: STALE_TITLE });
+    expect(screen.getAllByRole('dialog')).toEqual([dialog]);
+    await user.keyboard('{Escape}');
+    expect(dialog).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: TAKE_OVER }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: '지도' })).toHaveFocus();
+    expect(store.getState().save?.player.totalXp).toBe(120);
   });
 
   it('warns when the progress could not be written', () => {

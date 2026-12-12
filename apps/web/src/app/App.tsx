@@ -12,6 +12,7 @@ import type { Screen } from '../state/store.ts';
 import { FactionGate } from './FactionGate.tsx';
 import { LevelUpOverlay } from './LevelUpOverlay.tsx';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary.tsx';
+import { StaleTabDialog } from './StaleTabDialog.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 
 function ScreenView({ screen }: { screen: Screen }) {
@@ -44,12 +45,6 @@ export function App() {
     <div className="app">
       {/* The tab always shows the game's name (index.html has it too; React keeps it in <head>). */}
       <title>C언어 비급서</title>
-      {staleTab && (
-        <p role="alert" className="app-alert">
-          <span aria-hidden="true">■ </span>
-          다른 탭에서 진행도가 바뀌었습니다. 이 탭을 새로 고치십시오.
-        </p>
-      )}
       {saveFailed && (
         <p role="alert" className="app-alert">
           <span aria-hidden="true">■ </span>
@@ -62,8 +57,14 @@ export function App() {
         </ScreenErrorBoundary>
       </main>
       {/* Over every screen. After <main>, so a result panel that focuses itself on mount does so first. */}
-      <FactionGate />
-      {levelUp !== null && <LevelUpOverlay level={levelUp} />}
+      {staleTab ? (
+        <StaleTabDialog />
+      ) : (
+        <>
+          <FactionGate />
+          {levelUp !== null && <LevelUpOverlay level={levelUp} />}
+        </>
+      )}
     </div>
   );
 }

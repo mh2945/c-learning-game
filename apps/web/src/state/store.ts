@@ -37,7 +37,10 @@ export interface GameState {
   storedSaveError: string | null;
   /** The localStorage key that keeps that unreadable save once a new or imported save replaces it. */
   unreadableBackupKey: string | null;
-  /** Another tab wrote the save: this tab stops saving so it cannot overwrite that progress. */
+  /**
+   * Another tab wrote the save while this one was playing: this tab stops saving, so it cannot overwrite that
+   * progress, until `resumeHere`.
+   */
   staleTab: boolean;
   saveStatus: SaveStatus;
   /** The level to celebrate (the highest one newly reached), until dismissed; one held back is not here yet. */
@@ -52,6 +55,11 @@ export interface GameStore {
   /** Starts over with `newSave` (a bad name throws its RangeError and changes nothing). */
   newGame(name: string, faction: FactionId | null): void;
   replaceSave(save: SaveData): void;
+  /**
+   * Takes the game over from the tab that made this one stale: that tab's save, on the map, and this tab saves
+   * again (which in turn makes the other one stale). An unreadable save goes to the title. No-op when not stale.
+   */
+  resumeHere(): void;
   apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
   update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
   go(screen: Screen): void;
@@ -100,17 +108,29 @@ export function createGameStore(deps: {
 }): GameStore {
   const { bundle, clock, saves, debounceMs = 300 } = deps;
 
-  const raw = saves.load();
-  const parsed = raw === null ? null : parseSave(raw);
-  // Kept until backed up: nothing may overwrite the unreadable save before then.
-  let unreadable: string | null = parsed !== null && !parsed.ok ? raw : null;
-  const unreadableBackupKey = unreadable === null ? null : backupKeyAt(clock.now());
+  // An unreadable stored save, kept until backed up: nothing may overwrite it before then.
+  let unreadable: string | null = null;
 
+  /** What is stored now, read into the state's shape; `renamed`: the stored save has a title's old name. */
+  const readStored = (): { stored: Pick<GameState, 'save' | 'storedSaveError' | 'unreadableBackupKey'>; renamed: boolean } => {
+    const raw = saves.load();
+    const parsed = raw === null ? null : parseSave(raw);
+    if (parsed === null || parsed.ok) {
+      unreadable = null;
+      const save = parsed === null ? null : normalizeTitles(parsed.save, bundle);
+      return { stored: { save, storedSaveError: null, unreadableBackupKey: null }, renamed: save !== (parsed?.save ?? null) };
+    }
+    unreadable = raw;
+    return {
+      stored: { save: null, storedSaveError: parsed.error, unreadableBackupKey: backupKeyAt(clock.now()) },
+      renamed: false,
+    };
+  };
+
+  const start = readStored();
   let state: GameState = {
-    save: parsed !== null && parsed.ok ? normalizeTitles(parsed.save, bundle) : null,
+    ...start.stored,
     screen: { name: 'title' },
-    storedSaveError: parsed !== null && !parsed.ok ? parsed.error : null,
-    unreadableBackupKey,
     staleTab: false,
     saveStatus: saves.available ? 'saved' : 'unavailable',
     levelUp: null,
@@ -139,9 +159,9 @@ export function createGameStore(deps: {
   };
 
   const backupUnreadable = (): boolean => {
-    if (unreadable === null || unreadableBackupKey === null) return true;
+    if (unreadable === null || state.unreadableBackupKey === null) return true;
     try {
-      saves.backup(unreadableBackupKey, unreadable);
+      saves.backup(state.unreadableBackupKey, unreadable);
       unreadable = null;
       return true;
     } catch {
@@ -204,7 +224,7 @@ export function createGameStore(deps: {
     (next === 'map' ? null : nodeScreen(next)) ?? { name: 'map' };
 
   // Titles renamed while loading: write the new names back instead of waiting for the next change.
-  if (parsed !== null && parsed.ok && state.save !== parsed.save && canWrite()) {
+  if (start.renamed && canWrite()) {
     set({ saveStatus: 'pending' });
     timer = setTimeout(write, debounceMs);
   }
@@ -217,7 +237,9 @@ export function createGameStore(deps: {
   document.addEventListener('visibilitychange', onVisibilityChange);
   const stopExternal = saves.onExternalChange(() => {
     cancelWrite();
-    if (!state.staleTab) set({ staleTab: true });
+    // Nothing is being played on the title screen, so it just shows the save as it is now.
+    if (state.screen.name === 'title') set(readStored().stored);
+    else if (!state.staleTab) set({ staleTab: true });
   });
 
   return {
@@ -234,6 +256,18 @@ export function createGameStore(deps: {
     },
     replaceSave(save) {
       replace(save);
+    },
+    resumeHere() {
+      if (!state.staleTab) return;
+      heldLevel = null;
+      const { stored } = readStored();
+      set({
+        ...stored,
+        staleTab: false,
+        saveStatus: saves.available ? 'saved' : 'unavailable',
+        levelUp: null,
+        screen: { name: stored.save === null ? 'title' : 'map' },
+      });
     },
     apply(action) {
       const save = state.save;
