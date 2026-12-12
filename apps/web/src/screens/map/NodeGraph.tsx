@@ -4,10 +4,19 @@ import { useReducedMotion } from '../../app/useReducedMotion.ts';
 import { KIND_NAMES, STATUS_NAMES, type NodeStatus } from '../../state/selectors.ts';
 import { layoutChapter, neighbor, type ArrowKey } from './layout.ts';
 
-/** One grid cell, in CSS pixels. The lines join sort centres, which sit `SORT_Y` below a cell's top. */
-const CELL_W = 160;
-const CELL_H = 160;
+/** Room for the columns on the open page in a 1280px window. */
+const GRID_W = 848;
+/** The lines join sort centres, which sit this far below a cell's top. */
 const SORT_Y = 64;
+
+/**
+ * One grid cell for a chapter of `cols` columns, in CSS pixels: narrower the more columns there are, so up to
+ * eight fit `GRID_W`. Names wrap into more lines in a narrow cell, hence its extra height.
+ */
+function cellSize(cols: number): { w: number; h: number } {
+  const w = Math.max(106, Math.min(160, Math.floor(GRID_W / cols)));
+  return { w, h: w === 160 ? 160 : 180 };
+}
 
 /** Pixel drawings, one string per row; any character but '.' is a filled pixel. */
 const DRAWINGS = {
@@ -58,8 +67,6 @@ export function LockIcon({ className }: { className?: string }) {
 const ARROW_KEYS: ReadonlySet<string> = new Set<ArrowKey>(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 const isArrowKey = (key: string): key is ArrowKey => ARROW_KEYS.has(key);
 
-const centre = (col: number, row: number) => ({ x: col * CELL_W + CELL_W / 2, y: row * CELL_H + SORT_Y });
-
 export interface NodeGraphProps {
   /** The chapter's nodes, in the order it declares them. */
   nodes: readonly MapNode[];
@@ -99,6 +106,8 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
 
   const cols = Math.max(0, ...cells.map((c) => c.col)) + 1;
   const rows = Math.max(0, ...cells.map((c) => c.row)) + 1;
+  const cell = cellSize(cols);
+  const centre = (col: number, row: number) => ({ x: col * cell.w + cell.w / 2, y: row * cell.h + SORT_Y });
   const cellOf = new Map(cells.map((c) => [c.id, c]));
   const tabStop = activeId !== null && cellOf.has(activeId) ? activeId : selectedId;
 
@@ -125,8 +134,8 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
 
   // map.css places each sort so its centre is --sort-y below the top of its cell, where the lines end.
   const gridStyle = {
-    gridTemplateColumns: `repeat(${cols}, ${CELL_W}px)`,
-    gridTemplateRows: `repeat(${rows}, ${CELL_H}px)`,
+    gridTemplateColumns: `repeat(${cols}, ${cell.w}px)`,
+    gridTemplateRows: `repeat(${rows}, ${cell.h}px)`,
     '--sort-y': `${SORT_Y}px`,
   } as CSSProperties;
 
@@ -142,9 +151,9 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
         >
           <svg
             className="map-graph__lines"
-            width={cols * CELL_W}
-            height={rows * CELL_H}
-            viewBox={`0 0 ${cols * CELL_W} ${rows * CELL_H}`}
+            width={cols * cell.w}
+            height={rows * cell.h}
+            viewBox={`0 0 ${cols * cell.w} ${rows * cell.h}`}
             shapeRendering="crispEdges"
             aria-hidden="true"
             focusable="false"
@@ -154,8 +163,8 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
             ))}
           </svg>
           {nodes.map((node) => {
-            const cell = cellOf.get(node.id);
-            if (cell === undefined) return null;
+            const place = cellOf.get(node.id);
+            if (place === undefined) return null;
             const status = statuses.get(node.id) ?? 'locked';
             const isNext = node.id === nextId;
             return (
@@ -171,7 +180,7 @@ export function NodeGraph({ nodes, statuses, nextId, selectedId, onSelect, label
                 className="map-node"
                 data-kind={node.kind}
                 data-status={status}
-                style={{ gridColumn: cell.col + 1, gridRow: cell.row + 1 }}
+                style={{ gridColumn: place.col + 1, gridRow: place.row + 1 }}
                 tabIndex={node.id === tabStop ? 0 : -1}
                 aria-label={`${node.title}, ${KIND_NAMES[node.kind]}, ${STATUS_NAMES[status]}`}
                 aria-describedby={isNext ? nextMarkId : undefined}
