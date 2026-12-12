@@ -2,7 +2,7 @@ id: c01-q-bounds
 type: predict-output
 concepts: [c01.basics]
 prompt: 다음 프로그램의 출력은 무엇입니까?
-explain: 마지막 반복에서 포인터로 배열 밖에 쓰지만 -O0과 -O2의 출력은 같습니다.
+explain: 마지막 반복에서 포인터로 배열 밖에 씁니다. 화면에 찍히는 값은 맞아서 출력만 보면 알 수 없습니다.
 template: |
   #include <stdio.h>
 
