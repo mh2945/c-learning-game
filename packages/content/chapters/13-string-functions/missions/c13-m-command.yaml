@@ -1,0 +1,97 @@
+id: c13-m-command
+concepts: [c13.parse, c13.compare]
+title: 한 줄 명령 풀이하기
+prompt: |
+  탑의 창고지기 기계는 한 줄짜리 명령을 듣고 약재 자루를 세어 줍니다. 명령을 한 줄씩 읽어 풀이하는 프로그램을 완성하십시오. 창고에는 처음에 자루가 하나도 없습니다. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  put 30
+  take 12
+  take 50
+  put many
+  show
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  넣음: 30
+  꺼냄: 12
+  모자람: 50
+  모르는 명령
+  남은 자루: 18
+  ```
+
+  - `put 수`: 자루를 그만큼 넣고 `넣음: 수`를 출력합니다.
+  - `take 수`: 남은 자루가 그 수보다 적으면 `모자람: 수`를 출력하고 그대로 둡니다. 아니면 꺼내고 `꺼냄: 수`를 출력합니다.
+  - `show`: `남은 자루: 수`를 출력합니다.
+  - 그 밖의 줄은 모두 `모르는 명령`입니다. `put`이나 `take` 뒤에 수가 없는 줄도 그렇습니다. 수나 `show` 뒤에 다른 글이 더 붙은 줄은 들어오지 않습니다.
+  - 줄의 앞이나 낱말과 수 사이에 공백이 여럿 있을 수도 있습니다. 한 줄은 60글자 이하이고 빈 줄은 없습니다. 수는 1 이상 10000 이하이고, 명령은 100줄 이하입니다. 입력이 끝날 때까지 읽습니다.
+  - 시작 코드는 수를 제대로 읽었는지 살피지 않아, 틀린 줄에서도 앞줄의 수를 다시 씁니다.
+starter: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char line[80];
+      char word[10] = "";
+      int bags = 0;
+      int n = 0;
+      while (fgets(line, sizeof(line), stdin) != NULL) {
+          sscanf(line, "%9s %d", word, &n);
+          if (strcmp(word, "put") == 0) {
+              bags += n;
+              printf("넣음: %d\n", n);
+          }
+          if (strcmp(word, "show") == 0) {
+              printf("남은 자루: %d\n", bags);
+          }
+          // 여기에 나머지 명령을 쓰십시오
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char line[80];
+      char word[10] = "";
+      int bags = 0;
+      int n = 0;
+      while (fgets(line, sizeof(line), stdin) != NULL) {
+          int got = sscanf(line, "%9s %d", word, &n);
+          if (got == 2 && strcmp(word, "put") == 0) {
+              bags += n;
+              printf("넣음: %d\n", n);
+          } else if (got == 2 && strcmp(word, "take") == 0) {
+              if (n > bags) {
+                  printf("모자람: %d\n", n);
+              } else {
+                  bags -= n;
+                  printf("꺼냄: %d\n", n);
+              }
+          } else if (strcmp(word, "show") == 0) {
+              printf("남은 자루: %d\n", bags);
+          } else {
+              printf("모르는 명령\n");
+          }
+      }
+      return 0;
+  }
+hints:
+  - '`sscanf`는 채운 변수의 개수를 돌려줍니다. `int got = sscanf(...)`로 받아 두십시오. `put 30`이면 2, `put`이나 `put many`이면 1입니다.'
+  - '`put`과 `take`는 낱말이 맞고 **개수도 2일 때만** 명령입니다. 두 조건을 `&&`로 잇습니다. `show`는 낱말만 봅니다.'
+  - '`put`, `take`, `show`를 `else if`로 잇고 마지막 `else`에서 `모르는 명령`을 찍으십시오. 그러면 틀린 줄이 모두 거기로 모입니다.'
+tests:
+  - stdin: "put 30\ntake 12\ntake 50\nput many\nshow\n"
+    expected: "넣음: 30\n꺼냄: 12\n모자람: 50\n모르는 명령\n남은 자루: 18\n"
+    visible: true
+  - stdin: "show\n"
+    expected: "남은 자루: 0\n"
+  - stdin: "put 5\nput\ntake\nshow\ntake 5\nshow\n"
+    expected: "넣음: 5\n모르는 명령\n모르는 명령\n남은 자루: 5\n꺼냄: 5\n남은 자루: 0\n"
+  - stdin: "Put 3\nputs 3\nshowing\nput 10000\ntake 10001\n"
+    expected: "모르는 명령\n모르는 명령\n모르는 명령\n넣음: 10000\n모자람: 10001\n"
+  - stdin: "take 1\n  put   7\n7 put\nopenthegate 9\nshow"
+    expected: "모자람: 1\n넣음: 7\n모르는 명령\n모르는 명령\n남은 자루: 7\n"

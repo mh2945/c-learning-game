@@ -1,0 +1,24 @@
+id: c13-q-copy-cut
+type: predict-output
+concepts: [c13.copy]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `cup`은 {{n}}칸입니다. `snprintf`는 널 문자까지 그 크기를 넘지 않게 쓰므로, 글자는 많아야 칸 수보다 하나 적게 들어갑니다. `{{w}}`의 글자가 그보다 많으면 뒤가 잘립니다. 돌아온 값은 실제로 쓴 글자 수가 아니라, 잘리지 않았다면 썼을 글자 수입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char word[] = "{{w}}";
+      char cup[{{n}}];
+      int need = snprintf(cup, sizeof(cup), "%s", word);
+      printf("[%s] %d\n", cup, need);
+      return 0;
+  }
+params:
+  w: { pick: ['angae', 'gureum', 'yongmul', 'baramgil'] }
+  n: { pick: [4, 5, 6, 7] }
+variants: 8

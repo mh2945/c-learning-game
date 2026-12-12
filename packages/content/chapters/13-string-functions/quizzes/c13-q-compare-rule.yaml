@@ -1,0 +1,81 @@
+id: c13-q-compare-rule
+type: mcq
+concepts: [c13.compare]
+source: https://en.cppreference.com/w/c/string/byte/strcmp
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char mine[8] = "dal";
+          char yours[8] = "dal";
+          const char *a = mine;
+          const char *b = yours;
+          printf("%d %d\n", a == b, strcmp(a, b) == 0);
+          return 0;
+      }
+    explain: |
+      `a == b`는 두 포인터에 든 주소를 견줍니다. `mine`과 `yours`는 서로 다른 배열이라 주소가 다르므로 0입니다. `strcmp(a, b)`는 글자를 하나씩 견주고, 내용이 같으면 0을 돌려줍니다. 그래서 `strcmp(a, b) == 0`은 참, 곧 1입니다.
+    options:
+      - '`0 1`'
+      - '`1 1`'
+      - '`1 0`'
+      - '`0 0`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          const char *floor = "10";
+          const char *goal = "9";
+          if (strcmp(floor, goal) < 0) {
+              printf("앞\n");
+          } else {
+              printf("뒤\n");
+          }
+          return 0;
+      }
+    explain: |
+      `strcmp`는 수가 아니라 글자를 견줍니다. 첫 글자 `'1'`의 번호가 `'9'`보다 작으므로 거기서 결과가 정해지고, `"10"`이 사전에서 앞입니다. 수의 크기로 견주려면 먼저 수로 바꾸어야 합니다.
+    options:
+      - '`앞`'
+      - '`뒤`'
+      - 글자 수가 달라서 실행 중에 멈춥니다
+    answer: 0
+  - prompt: '`if (strcmp(word, "open"))`의 몸통은 언제 실행됩니까?'
+    explain: |
+      `strcmp`는 내용이 같을 때 0을, 다를 때 0이 아닌 수를 돌려줍니다. C에서 0은 거짓이고 나머지는 참이므로 이 조건식은 두 문자열이 **다를 때** 참입니다. 같을 때 실행하려면 `strcmp(word, "open") == 0`이라고 적어야 합니다.
+    options:
+      - '`word`의 내용이 `open`과 다를 때'
+      - '`word`의 내용이 `open`과 같을 때'
+      - '`word`가 `open`보다 길 때만'
+      - 언제나
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char line[10] = "seomun\n";
+          if (strcmp(line, "seomun") == 0) {
+              printf("열림\n");
+          } else {
+              printf("닫힘\n");
+          }
+          return 0;
+      }
+    explain: |
+      `line`의 끝에는 개행이 하나 더 있습니다. `fgets`로 읽은 줄이 이런 모양입니다. 눈에는 같아 보여도 `strcmp`에게는 다른 문자열입니다. 견주기 전에 `line[strcspn(line, "\n")] = '\0';`으로 개행을 지워야 합니다.
+    options:
+      - '`닫힘`'
+      - '`열림`'
+      - 컴파일 오류가 납니다
+    answer: 0

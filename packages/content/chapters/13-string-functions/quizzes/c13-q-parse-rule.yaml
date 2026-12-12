@@ -1,0 +1,43 @@
+id: c13-q-parse-rule
+type: mcq
+concepts: [c13.parse]
+source: https://en.cppreference.com/w/c/string/byte/strtol
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int coins = 5;
+          int bags = 5;
+          int got = sscanf("12 nyang 30", "%d %d", &coins, &bags);
+          printf("%d %d %d\n", got, coins, bags);
+          return 0;
+      }
+    explain: |
+      첫 `%d`는 12를 읽습니다. 둘째 `%d`는 글자 `n`을 만나 수로 읽지 못하고 거기서 끝납니다. 30까지 건너뛰어 찾지 않습니다. 채운 변수는 하나이므로 1이 돌아오고, `bags`에는 처음 값 5가 그대로 남습니다. 돌아온 개수를 살피지 않으면 이 5를 읽은 값으로 착각합니다.
+    options:
+      - '`1 12 5`'
+      - '`2 12 30`'
+      - '`1 12 0`'
+      - '`0 5 5`'
+    answer: 0
+  - prompt: '`strtol(text, &rest, 10)`을 부른 뒤, 글 전체가 정수였는지 알려면 무엇을 살핍니까? `text`는 빈 문자열이 아닙니다.'
+    explain: |
+      `rest`는 읽기를 멈춘 자리를 가리킵니다. 그 자리가 널 문자이면 끝까지 모두 수로 읽은 것입니다. 돌아온 값이 0인지만 보면 글이 `"0"`이었는지 수가 아니었는지 구별할 수 없습니다. `rest == text`이면 한 글자도 읽지 못한 것입니다. `strtol`은 `rest`에 언제나 글 안의 주소를 적으므로 `rest == NULL`은 참이 되지 않습니다.
+    options:
+      - "`*rest == '\\0'`인지 살핍니다"
+      - 돌아온 값이 0이 아닌지 살핍니다
+      - '`rest == text`인지 살핍니다'
+      - '`rest == NULL`인지 살핍니다'
+    answer: 0
+  - prompt: '`"42"`라는 문자열에 1을 더한 43을 얻으려고 합니다. 옳은 방법은 무엇입니까?'
+    explain: |
+      `"42"`는 글자 두 개와 널 문자가 든 배열입니다. `"42" + 1`은 수의 덧셈이 아니라 한 칸 뒤의 주소입니다. `(int)"42"`는 주소를 정수로 바꾼 값이고, `strlen("42")`는 글자 수 2라서 1을 더하면 3입니다. `strtol`로 글자를 읽어 수로 바꾼 다음에 더해야 합니다.
+    options:
+      - '`strtol("42", NULL, 10) + 1`'
+      - '`"42" + 1`'
+      - '`(int)"42" + 1`'
+      - '`strlen("42") + 1`'
+    answer: 0

@@ -1,0 +1,30 @@
+id: c13-q-last-fill
+type: fill-blank
+concepts: [c13.length]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  첫 글자가 0번 칸에 있으므로 마지막 글자는 `strlen(gate) - 1`번 칸에, 그 앞의 글자는 `strlen(gate) - 2`번 칸에 있습니다. `strlen(gate)`번 칸에 있는 것은 글자가 아니라 널 문자입니다. `{{w}}`에서 목표 출력과 같은 글자를 고르는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char gate[16] = "{{w}}";
+      int spot = ____;
+      printf("%c\n", gate[spot]);
+      return 0;
+  }
+params:
+  w: { pick: ['dongmun', 'seomun', 'angae', 'bawi', 'pokpo', 'gyegok'] }
+  good: { pick: ['strlen(gate) - 1', 'strlen(gate) - 2'] }
+  bad: { pick: ['strlen(gate) - 1', 'strlen(gate) - 2'] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', 'strlen(gate)']
+answer: 0
+variants: 8

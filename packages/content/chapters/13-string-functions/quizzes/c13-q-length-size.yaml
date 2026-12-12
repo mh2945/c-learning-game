@@ -1,0 +1,23 @@
+id: c13-q-length-size
+type: predict-output
+concepts: [c13.length]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `strlen(tower)`는 첫 글자부터 널 문자 앞까지 세므로 `{{w}}`의 글자 수입니다. 널 문자는 세지 않습니다. `sizeof(tower)`는 무엇이 담겼는지와 상관없이 배열 전체의 바이트 수이고, `char`는 1바이트이므로 칸 수인 {{n}}입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char tower[{{n}}] = "{{w}}";
+      printf("%zu %zu\n", strlen(tower), sizeof(tower));
+      return 0;
+  }
+params:
+  w: { pick: ['an', 'gae', 'bawi', 'gyegok', 'pokpo', 'golmoki'] }
+  n: { pick: [12, 16, 20, 32] }
+variants: 8

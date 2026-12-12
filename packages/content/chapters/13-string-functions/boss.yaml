@@ -1,0 +1,27 @@
+id: c13-boss
+name: 범람마(氾濫魔)
+hp: 200
+attack: 35
+templateIds:
+  - c13-q-length-size
+  - c13-q-length-cut
+  - c13-q-length-rule
+  - c13-q-last-fill
+  - c13-q-compare-rule
+  - c13-q-compare-fill
+  - c13-q-compare-bug
+  - c13-q-dictionary
+  - c13-q-copy-rule
+  - c13-q-copy-cut
+  - c13-q-size-fill
+  - c13-q-fit-bug
+  - c13-q-concat-trace
+  - c13-q-concat-rule
+  - c13-q-concat-bug
+  - c13-q-parse-trace
+  - c13-q-parse-rule
+  - c13-q-parse-fill
+finisherMissionId: c13-m-boss-flood
+reward:
+  title: 그릇을 잰 자
+  cosmetic: null

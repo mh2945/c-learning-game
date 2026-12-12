@@ -1,0 +1,34 @@
+id: c13-q-size-fill
+type: fill-blank
+concepts: [c13.copy, c13.length]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  둘째 인자는 널 문자까지 쳐서 쓸 수 있는 칸 수입니다. `sizeof(to)`는 16이라 글자가 모두 들어갑니다. `strlen(from)`을 넣으면 글자 수만큼의 칸에 널 문자까지 넣어야 하므로 마지막 글자가 잘립니다. `4`를 넣으면 앞의 3글자만 남습니다. 목표 출력과 같은 것은 `{{good}}`입니다. 복사할 때 쓰는 바른 값은 받는 배열의 크기 `sizeof(to)`입니다.
+template: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char from[] = "{{w}}";
+      char to[16] = "";
+      snprintf(to, ____, "%s", from);
+      printf("[%s] %zu\n", to, strlen(to));
+      return 0;
+  }
+params:
+  w: { pick: ['angae', 'gureum', 'yongmul', 'baramgil', 'dalbit'] }
+  good: { pick: ['sizeof(to)', 'strlen(from)', '4'] }
+  bad1: { pick: ['sizeof(to)', 'strlen(from)', '4'] }
+  bad2: { pick: ['sizeof(to)', 'strlen(from)', '4'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'strlen(from)') + 2 * (bad1 == '4') < (bad2 == 'strlen(from)') + 2 * (bad2 == '4')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8
