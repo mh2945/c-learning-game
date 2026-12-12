@@ -212,11 +212,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
     });
   };
 
-  const submit = async (): Promise<void> => {
-    const submitted = code;
-    const resp = await run.start('submit', missionRunRequest(mission, submitted));
-    if (resp === null || !mounted.current) return;
-    setLatest(resp);
+  /** Grades a submission's response and records a pass in the save. */
+  const grade = (resp: RunResponse, submitted: string): Graded => {
     const judged = judgeMission(resp, mission.tests.length);
     const directive = suppressesDiagnostics(submitted);
     const clean = judged.clean && !directive;
@@ -227,7 +224,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
     const firstPass = result?.reward.completed.includes(node.id) ?? false;
     const bonus = firstPass && clean ? XP.cleanCode : 0;
     const after = result?.save ?? before;
-    setGraded({
+    return {
       response: resp,
       passed: judged.passed,
       warnings: resp.compile.diagnostics.filter((d) => d.severity === 'warning').length,
@@ -237,7 +234,21 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
       sealBonus: firstPass ? 0 : (result?.reward.xp ?? 0),
       bossLeft: after === null ? null : nodesBeforeBoss(node.id, store.context().bundle, after),
       next: judged.passed && after !== null ? nextNodeOf(store.context().bundle, after) : null,
+    };
+  };
+
+  const submit = async (): Promise<void> => {
+    const submitted = code;
+    const player = store.getState().save?.createdAt;
+    // Graded as soon as it is back, even when the learner has left the mission meanwhile: the pass is theirs.
+    // A save is told apart by when it was made (as for drafts), so a new game never gets the last one's pass.
+    let result: Graded | null = null;
+    const resp = await run.start('submit', missionRunRequest(mission, submitted), (r) => {
+      if (store.getState().save?.createdAt === player) result = grade(r, submitted);
     });
+    if (resp === null || !mounted.current) return;
+    setLatest(resp);
+    setGraded(result);
   };
 
   const toMap = (): void => store.go({ name: 'map' });
@@ -347,7 +358,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
  * with run and submit, the code's lint marks and the proof slips; then the learner's own input run,
  * the result plate and the grading page with the 무결 seal. Submitting runs every test, grades with
  * `judgeMission` (no seal when the code switches diagnostics off) and records `applyMissionResult`.
- * Runs are never aborted; one runs at a time and a late one is dropped. Locked: `LockedNotice`.
+ * Runs are never aborted and one runs at a time; a submission that comes back after the learner left is
+ * still recorded, and any other late run is dropped. Locked: `LockedNotice`.
  */
 export function MissionScreen({ nodeId }: { nodeId: NodeId }) {
   const node = useOpenNode(nodeId, 'mission');

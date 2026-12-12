@@ -15,8 +15,9 @@ export interface RunApi {
   /**
    * Runs `req` and resolves to its response. Resolves to null without running while this hook's
    * previous run is still in flight, and null when the run fails or is forgotten (cancel, unmount).
+   * `onSettled` gets the response even when the run was forgotten, for what must be recorded anyway.
    */
-  start(kind: RunKind, req: RunRequest): Promise<RunResponse | null>;
+  start(kind: RunKind, req: RunRequest, onSettled?: (resp: RunResponse) => void): Promise<RunResponse | null>;
   /** Forgets the run in flight: back to idle, its response dropped. The runner still finishes it. */
   cancel(): void;
 }
@@ -49,7 +50,7 @@ export function useRun(runner: CodeRunner, onResponse?: (resp: RunResponse) => v
   );
 
   const start = useCallback(
-    async (kind: RunKind, req: RunRequest): Promise<RunResponse | null> => {
+    async (kind: RunKind, req: RunRequest, onSettled?: (resp: RunResponse) => void): Promise<RunResponse | null> => {
       if (inFlight.current !== null) return null;
       const id = ++generation.current;
       inFlight.current = id;
@@ -61,7 +62,10 @@ export function useRun(runner: CodeRunner, onResponse?: (resp: RunResponse) => v
         // Handled below: a failed run has no response.
       }
       if (inFlight.current === id) inFlight.current = null;
-      if (response !== null) report.current?.(response);
+      if (response !== null) {
+        report.current?.(response);
+        onSettled?.(response);
+      }
       if (id !== generation.current) return null;
       setState(
         response === null
