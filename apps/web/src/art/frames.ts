@@ -362,7 +362,7 @@ function patched(rows: readonly string[], worn: readonly string[], patches: read
   };
 }
 
-/** Each faction's neon, and 혼돈문's verdigris and the seal neon of 쌍갈래 검마's near sword (direction §11.1). */
+/** Each faction's neon, and the bosses' verdigris and the seal neon of 쌍갈래 검마's near sword (direction §11.1). */
 const HERO_NEON: Readonly<Record<FactionId, readonly string[]>> = { mudang: ['#6FC3FF'], sorim: ['#FFB938'], magyo: ['#FF4A5C'] };
 const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C'];
 
@@ -424,6 +424,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c05-boss': { ...BOSS_RIG, waist: 29, arm: { top: 0, bottom: 19, joint: 9 }, cloth: [{ top: 1, bottom: 11, root: 25, dir: 1 }] },
   // His hands are hidden: only the cape's edge stirs.
   'c06-boss': { ...BOSS_RIG, waist: 28, cloth: [{ top: 20, bottom: 36, root: 33, dir: 1 }] },
+  // The sleeve, the hand and the spare mask in it; behind, the long hair and the far sleeve.
+  'c07-boss': { ...BOSS_RIG, waist: 28, arm: { top: 9, bottom: 29, joint: 8 }, cloth: [{ top: 8, bottom: 18, root: 24, dir: 1 }, { top: 19, bottom: 30, root: 28, dir: 1 }] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
