@@ -17,11 +17,14 @@ import { PlayerStrip } from './PlayerStrip.tsx';
 import { nextNodeId } from './layout.ts';
 import './map.css';
 
-const LOCKED_CHAPTER = '앞 장의 보스를 물리치면 열립니다';
+const LOCKED_CHAPTERS = '잠긴 장은 앞 장의 보스를 물리치면 열립니다.';
 const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
 const MASTERY_CELLS = Array.from({ length: 10 }, (_, i) => i);
 
 const chapterName = (chapter: Chapter): string => `${chapter.order}장 ${chapter.title}`;
+
+const isUnlocked = (chapter: Chapter, statuses: ReadonlyMap<NodeId, NodeStatus>): boolean =>
+  chapter.nodes.some((node) => statuses.get(node.id) !== 'locked');
 
 function progressText(chapter: Chapter, statuses: ReadonlyMap<NodeId, NodeStatus>): string {
   const done = chapter.nodes.filter((node) => statuses.get(node.id) === 'done').length;
@@ -56,7 +59,7 @@ function ChapterPage({
   const masteryId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Opening a folded chapter removes the button that was pressed; the new page's heading takes focus.
+  // A chapter opened from the contents: its heading takes focus, above the button that was pressed.
   useEffect(() => {
     if (focusOnMount) headingRef.current?.focus();
   }, [focusOnMount]);
@@ -127,31 +130,70 @@ function ChapterPage({
   );
 }
 
-/** A chapter with something open or done, folded to its spine; pressing it opens it. */
-function FoldedChapter({ chapter, note, onOpen }: { chapter: Chapter; note: string; onOpen: () => void }) {
-  return (
-    <section className="map-fold map-fold--shut">
-      <h2 className="map-fold__heading">
-        <button type="button" className="map-fold__toggle" aria-expanded="false" onClick={onOpen}>
-          <span className="map-fold__title">{chapterName(chapter)}</span>{' '}
-          <span className="map-fold__note">{note}</span>
-        </button>
-      </h2>
-    </section>
-  );
-}
-
-/** A chapter whose nodes are all locked: its spine, a padlock and what opens it. */
-function LockedChapter({ chapter }: { chapter: Chapter }) {
+/**
+ * The table of contents under the open chapter: each chapter with how much of it is done, and the way to
+ * open another. A locked one has a padlock and no button; one sentence says what opens them.
+ */
+function Contents({
+  chapters,
+  openId,
+  statuses,
+  onOpen,
+}: {
+  chapters: readonly Chapter[];
+  openId: string | undefined;
+  statuses: ReadonlyMap<NodeId, NodeStatus>;
+  onOpen: (chapterId: string) => void;
+}) {
   const headingId = useId();
+  const anyLocked = chapters.some((chapter) => !isUnlocked(chapter, statuses));
   return (
-    <section className="map-fold map-fold--locked" aria-labelledby={headingId}>
-      <h2 id={headingId} className="map-fold__title">
-        {chapterName(chapter)}
+    <nav className="map-contents" aria-labelledby={headingId}>
+      <h2 id={headingId} className="map-contents__title">
+        차례
       </h2>
-      <LockIcon className="map-fold__lock" />
-      <p className="map-fold__note">{LOCKED_CHAPTER}</p>
-    </section>
+      {/* role="list": Safari drops the list role from a list drawn without markers. */}
+      <ol role="list" className="map-contents__list">
+        {chapters.map((chapter) => {
+          const name = <span className="map-fold__title">{chapterName(chapter)}</span>;
+          const leader = <span className="map-fold__leader" aria-hidden="true" />;
+          if (!isUnlocked(chapter, statuses)) {
+            return (
+              <li key={chapter.id} className="map-fold map-fold--locked">
+                {name} {leader}
+                <LockIcon className="map-fold__lock" />
+                <span className="visually-hidden">잠김</span>
+              </li>
+            );
+          }
+          const total = chapter.nodes.length;
+          const done = chapter.nodes.filter((node) => statuses.get(node.id) === 'done').length;
+          return (
+            <li key={chapter.id} className="map-fold map-fold--shut">
+              <button
+                type="button"
+                className="map-fold__toggle"
+                aria-current={chapter.id === openId ? 'true' : undefined}
+                onClick={() => onOpen(chapter.id)}
+              >
+                {name} {leader}
+                {done === total ? (
+                  <span className="map-fold__note" data-done="true">
+                    완료
+                  </span>
+                ) : (
+                  <>
+                    <span className="map-fold__note" aria-hidden="true">{`${done}/${total}`}</span>
+                    <span className="visually-hidden">{progressText(chapter, statuses)}</span>
+                  </>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {anyLocked && <p className="map-contents__hint">{LOCKED_CHAPTERS}</p>}
+    </nav>
   );
 }
 
@@ -164,14 +206,12 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
   const [opened, setOpened] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<NodeId | null>(null);
 
-  const isUnlocked = (chapter: Chapter): boolean => chapter.nodes.some((n) => statuses.get(n.id) !== 'locked');
   const allDone = statuses.size > 0 && [...statuses.values()].every((status) => status === 'done');
-  const lastChapter = chapters.at(-1);
   // Unless a chapter was opened by hand: the chapter of the next node, else (all done) the last one open.
   const expanded =
     chapters.find((c) => c.id === opened) ??
     chapters.find((c) => c.nodes.some((n) => n.id === nextId)) ??
-    chapters.findLast(isUnlocked);
+    chapters.findLast((c) => isUnlocked(c, statuses));
 
   // The detail follows the open chapter: the node chosen there, else its next node, else its first.
   const chapterNodes = expanded?.nodes ?? [];
@@ -193,33 +233,19 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
       </TopBar>
       <div className="worldmap">
         <div className="map-book">
-          {chapters.map((chapter) => {
-            const finale = allDone && chapter === lastChapter;
-            if (chapter === expanded && selected !== null) {
-              return (
-                <ChapterPage
-                  key={chapter.id}
-                  chapter={chapter}
-                  statuses={statuses}
-                  nextId={nextId}
-                  selectedId={selected.id}
-                  onSelect={setSelectedId}
-                  mastery={save.progress.mastery}
-                  allDone={finale}
-                  focusOnMount={opened === chapter.id}
-                />
-              );
-            }
-            if (!isUnlocked(chapter)) return <LockedChapter key={chapter.id} chapter={chapter} />;
-            return (
-              <FoldedChapter
-                key={chapter.id}
-                chapter={chapter}
-                note={finale ? ALL_CHAPTERS_DONE : progressText(chapter, statuses)}
-                onOpen={() => openChapter(chapter.id)}
-              />
-            );
-          })}
+          {expanded !== undefined && selected !== null && (
+            <ChapterPage
+              key={expanded.id}
+              chapter={expanded}
+              statuses={statuses}
+              nextId={nextId}
+              selectedId={selected.id}
+              onSelect={setSelectedId}
+              mastery={save.progress.mastery}
+              allDone={allDone}
+              focusOnMount={opened === expanded.id}
+            />
+          )}
         </div>
         <NodeDetail
           node={selected}
@@ -227,15 +253,15 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
           bundle={bundle}
           save={save}
         />
+        <Contents chapters={chapters} openId={expanded?.id} statuses={statuses} onOpen={openChapter} />
       </div>
     </>
   );
 }
 
 /**
- * The world map: chapters as the folds of a book (the open one shows its node graph and concept
- * mastery, locked ones fold to a spine), the selected node's detail beside it, and the player strip in
- * the top bar. Opening the map sets today's review quest (once a day; core keeps an existing one).
+ * The world map: the open chapter with its node graph and concept mastery, the table of contents under it,
+ * the selected node's detail beside it, and the player strip in the top bar. Opening the map sets today's review quest (once a day; core keeps an existing one).
  */
 export function WorldMapScreen() {
   const store = useGameStore();

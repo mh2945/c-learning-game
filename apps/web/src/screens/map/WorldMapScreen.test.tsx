@@ -7,7 +7,7 @@ import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const C01_ALL = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
 const ALL_DONE = [...C01_ALL, 'c02-lesson-a'];
-const LOCKED_CHAPTER = '앞 장의 보스를 물리치면 열립니다';
+const LOCKED_CHAPTER = '잠긴 장은 앞 장의 보스를 물리치면 열립니다.';
 const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
 
 function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
@@ -21,6 +21,7 @@ function renderMap(save: SaveData = saveWith([])) {
 
 const node = (name: string): HTMLElement => screen.getByRole('button', { name });
 const detail = (): HTMLElement => screen.getByRole('complementary', { name: '노드 상세' });
+const index = (): HTMLElement => screen.getByRole('navigation', { name: '차례' });
 const startButton = (): HTMLElement => within(detail()).getByRole('button', { name: '시작하기' });
 
 describe('WorldMapScreen', () => {
@@ -205,28 +206,32 @@ describe('WorldMapScreen', () => {
     expect(store.getState().screen).toEqual({ name: 'character' });
   });
 
-  it('folds a chapter whose nodes are all locked', () => {
+  it('lists every chapter under the open one, a locked one with no button', () => {
     renderMap();
-    const c02 = screen.getByRole('heading', { name: '2장 둘째 장' }).closest('section');
-    expect(c02).toHaveTextContent(LOCKED_CHAPTER);
+    const rows = within(index()).getAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual(['1장 첫 장 0/4노드 4개 중 0개 완료', '2장 둘째 장 잠김']);
+    expect(within(index()).getAllByRole('button')).toHaveLength(1);
+    expect(within(index()).getByRole('button', { name: '1장 첫 장 노드 4개 중 0개 완료' })).toHaveAttribute('aria-current', 'true');
+    expect(within(index()).getByText(LOCKED_CHAPTER)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^변수, / })).toBeNull();
     expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
   });
 
-  it('opens the chapter of the next node and folds the finished one, which opens on request', async () => {
+  it('opens the chapter of the next node, and another one from the list', async () => {
     const { user } = renderMap(saveWith(C01_ALL));
     expect(screen.queryByText(LOCKED_CHAPTER)).toBeNull();
     expect(node('변수, 레슨, 열림')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^첫 출력, / })).toBeNull();
 
-    const c01 = screen.getByRole('button', { name: /^1장 첫 장/ });
-    expect(c01).toHaveAttribute('aria-expanded', 'false');
+    const c01 = within(index()).getByRole('button', { name: '1장 첫 장 완료' });
+    expect(c01).not.toHaveAttribute('aria-current');
     await user.click(c01);
     expect(node('첫 출력, 레슨, 완료')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '1장 첫 장' })).toHaveFocus();
     expect(within(detail()).getByRole('heading', { name: '첫 출력' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^변수, / })).toBeNull();
-    expect(screen.getByRole('button', { name: /^2장 둘째 장/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(index()).getByRole('button', { name: '1장 첫 장 완료' })).toHaveAttribute('aria-current', 'true');
+    expect(within(index()).getByRole('button', { name: /^2장 둘째 장/ })).not.toHaveAttribute('aria-current');
   });
 
   it('sends the player back to the title when there is no save', async () => {
