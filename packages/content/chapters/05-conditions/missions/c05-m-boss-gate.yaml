@@ -29,7 +29,8 @@ starter: |
       int age = 0;
       int qi = 0;
       scanf(" %c %d %d", &grade, &age, &qi);
-      // 검마가 남긴 낡은 심사표입니다. 들여쓰기를 믿지 마십시오.
+      // 검마가 남긴 낡은 심사표입니다.
+      // 들여쓰기를 믿지 마십시오.
       if (age >= 14)
           if (grade == 'A')
               printf("출입 허가: 정식 제자입니다\n");

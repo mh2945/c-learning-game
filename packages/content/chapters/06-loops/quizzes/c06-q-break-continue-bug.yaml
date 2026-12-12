@@ -26,7 +26,8 @@ template: |
           }
           logged++;
       }
-      printf("기록한 초식 %d개, 마지막 번호 %d\n", logged, moveNo);
+      printf("기록한 초식 %d개, 마지막 번호 %d\n",
+             logged, moveNo);
       return 0;
   }
 fixed: |
@@ -42,7 +43,8 @@ fixed: |
           }
           logged++;
       }
-      printf("기록한 초식 %d개, 마지막 번호 %d\n", logged, moveNo);
+      printf("기록한 초식 %d개, 마지막 번호 %d\n",
+             logged, moveNo);
       return 0;
   }
 # moveNo++ 문장이 몸통 맨 앞이라 두 프로그램 모두 바퀴마다 moveNo 값이 1씩 커진다. 수정본은 n바퀴(많아야 20바퀴),

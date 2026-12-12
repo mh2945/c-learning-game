@@ -17,11 +17,11 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int mondayPages = {{a}};
-      int tuesdayPages = {{b}};
-      int wednesdayPages = {{c}};
-      double firstAvg = (mondayPages + tuesdayPages) / 2{{s1}};
-      double secondAvg = (tuesdayPages + wednesdayPages) / 2{{s2}};
+      int monPages = {{a}};
+      int tuePages = {{b}};
+      int wedPages = {{c}};
+      double firstAvg = (monPages + tuePages) / 2{{s1}};
+      double secondAvg = (tuePages + wedPages) / 2{{s2}};
       printf("월화 평균 %.1f쪽\n", firstAvg);
       printf("화수 평균 %.1f쪽\n", secondAvg);
       return 0;
@@ -30,11 +30,11 @@ fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int mondayPages = {{a}};
-      int tuesdayPages = {{b}};
-      int wednesdayPages = {{c}};
-      double firstAvg = (mondayPages + tuesdayPages) / 2.0;
-      double secondAvg = (tuesdayPages + wednesdayPages) / 2.0;
+      int monPages = {{a}};
+      int tuePages = {{b}};
+      int wedPages = {{c}};
+      double firstAvg = (monPages + tuePages) / 2.0;
+      double secondAvg = (tuePages + wedPages) / 2.0;
       printf("월화 평균 %.1f쪽\n", firstAvg);
       printf("화수 평균 %.1f쪽\n", secondAvg);
       return 0;

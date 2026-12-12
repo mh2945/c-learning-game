@@ -20,9 +20,11 @@ template: |
       int herbs = {{a}};
       int qi = {{b}};
       if (herbs >= {{p}} || qi >= {{q}}) {
-          printf("약재 %d근, 내공 %d점: 수련 시작\n", herbs, qi);
+          printf("약재 %d근, 내공 %d점: 수련 시작\n",
+                 herbs, qi);
       } else {
-          printf("약재 %d근, 내공 %d점: 재료 부족\n", herbs, qi);
+          printf("약재 %d근, 내공 %d점: 재료 부족\n",
+                 herbs, qi);
       }
       return 0;
   }
@@ -33,9 +35,11 @@ fixed: |
       int herbs = {{a}};
       int qi = {{b}};
       if (herbs >= {{p}} && qi >= {{q}}) {
-          printf("약재 %d근, 내공 %d점: 수련 시작\n", herbs, qi);
+          printf("약재 %d근, 내공 %d점: 수련 시작\n",
+                 herbs, qi);
       } else {
-          printf("약재 %d근, 내공 %d점: 재료 부족\n", herbs, qi);
+          printf("약재 %d근, 내공 %d점: 재료 부족\n",
+                 herbs, qi);
       }
       return 0;
   }

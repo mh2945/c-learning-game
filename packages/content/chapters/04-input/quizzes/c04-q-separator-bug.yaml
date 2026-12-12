@@ -28,7 +28,8 @@ template: |
       int moveCount = 0;
       int stanceCount = 0;
       scanf("%d,%d", &moveCount, &stanceCount);
-      printf("초식 %d개, 자세 %d개\n", moveCount, stanceCount);
+      printf("초식 %d개, 자세 %d개\n",
+             moveCount, stanceCount);
       return 0;
   }
 fixed: |
@@ -38,7 +39,8 @@ fixed: |
       int moveCount = 0;
       int stanceCount = 0;
       scanf("%d %d", &moveCount, &stanceCount);
-      printf("초식 %d개, 자세 %d개\n", moveCount, stanceCount);
+      printf("초식 %d개, 자세 %d개\n",
+             moveCount, stanceCount);
       return 0;
   }
 stdin: "{{a}} {{b}}\n"

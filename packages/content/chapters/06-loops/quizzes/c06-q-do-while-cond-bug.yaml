@@ -23,7 +23,8 @@ template: |
           pills -= {{s}};
           doses++;
       } while (pills >= 0);
-      printf("%d번 복용하고 단약 %d알이 남았습니다\n", doses, pills);
+      printf("%d번 복용하고 단약 %d알이 남았습니다\n",
+             doses, pills);
       return 0;
   }
 fixed: |
@@ -36,7 +37,8 @@ fixed: |
           pills -= {{s}};
           doses++;
       } while (pills > 0);
-      printf("%d번 복용하고 단약 %d알이 남았습니다\n", doses, pills);
+      printf("%d번 복용하고 단약 %d알이 남았습니다\n",
+             doses, pills);
       return 0;
   }
 params:

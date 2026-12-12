@@ -17,28 +17,28 @@ template: |
   #include <stdio.h>
 
   int main(void) {
-      int torchCount = {{a}};
-      int scrollCount = {{b}};
-      int pillCount = {{c}};
-      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
-      {{t1}}torchCount = {{d}};
-      {{t2}}scrollCount = {{e}};
-      {{t3}}pillCount = {{f}};
-      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
+      int torches = {{a}};
+      int scrolls = {{b}};
+      int pills = {{c}};
+      printf("%d %d %d\n", torches, scrolls, pills);
+      {{t1}}torches = {{d}};
+      {{t2}}scrolls = {{e}};
+      {{t3}}pills = {{f}};
+      printf("%d %d %d\n", torches, scrolls, pills);
       return 0;
   }
 fixed: |
   #include <stdio.h>
 
   int main(void) {
-      int torchCount = {{a}};
-      int scrollCount = {{b}};
-      int pillCount = {{c}};
-      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
-      torchCount = {{d}};
-      scrollCount = {{e}};
-      pillCount = {{f}};
-      printf("%d %d %d\n", torchCount, scrollCount, pillCount);
+      int torches = {{a}};
+      int scrolls = {{b}};
+      int pills = {{c}};
+      printf("%d %d %d\n", torches, scrolls, pills);
+      torches = {{d}};
+      scrolls = {{e}};
+      pills = {{f}};
+      printf("%d %d %d\n", torches, scrolls, pills);
       return 0;
   }
 params:
