@@ -2,7 +2,7 @@ import { FACTION_IDS, type FactionId } from '@clg/core';
 import { useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { FACTIONS } from '../../app/factions.ts';
 import { SpriteCanvas } from '../../art/SpriteCanvas.tsx';
-import { heroSprite } from '../../art/sprites.ts';
+import { heroSprite, trimColumns } from '../../art/sprites.ts';
 import './faction-shelf.css';
 
 const NONE_CHOSEN = '문파를 고르십시오';
@@ -24,7 +24,10 @@ function Spine({
 }) {
   const info = FACTIONS[faction];
   // The bare hero: a faction's look before any boss gives a cosmetic.
-  const sprite = useMemo(() => heroSprite(faction, []), [faction]);
+  const sprite = useMemo(() => {
+    const { rows, pal } = heroSprite(faction, []);
+    return { rows: trimColumns(rows), pal };
+  }, [faction]);
   return (
     <button
       ref={setRef}

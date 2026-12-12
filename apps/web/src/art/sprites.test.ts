@@ -8,7 +8,7 @@ import * as C04 from './bosses/c04.ts';
 import * as C05 from './bosses/c05.ts';
 import * as C06 from './bosses/c06.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
-import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite } from './sprites.ts';
+import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
 /** A boss that has no drawing of its own yet. */
 const UNDRAWN = 'c07-boss' as BossId;
@@ -220,6 +220,18 @@ describe('heroSprite', () => {
     first.rows[0] = 'x';
     first.pal['k'] = '#000000';
     expect(heroSprite('sorim', [])).not.toEqual(first);
+  });
+});
+
+describe('trimColumns', () => {
+  it('cuts the empty columns at both sides, and only those', () => {
+    expect(trimColumns(['..a..', '.....', '.b.c.'])).toEqual(['.a.', '...', 'b.c']);
+    expect(trimColumns(['ab', 'c.'])).toEqual(['ab', 'c.']);
+  });
+
+  it('gives a drawing with nothing in it no columns', () => {
+    expect(trimColumns(['...', '...'])).toEqual(['', '']);
+    expect(trimColumns([])).toEqual([]);
   });
 });
 

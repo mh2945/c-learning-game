@@ -95,6 +95,14 @@ export function heroSprite(faction: FactionId | null, cosmetics: readonly string
   return { rows: [...hero.rows], pal: { ...hero.pal } };
 }
 
+/** `rows` without the empty columns at their left and right, for a place with no room to spare. */
+export function trimColumns(rows: readonly string[]): string[] {
+  const used = rows.flatMap((row) => [...row].flatMap((cell, x) => (cell === '.' ? [] : [x])));
+  const left = used.reduce((a, b) => Math.min(a, b), Infinity);
+  const right = used.reduce((a, b) => Math.max(a, b), -Infinity);
+  return rows.map((row) => (used.length === 0 ? '' : row.slice(left, right + 1)));
+}
+
 /**
  * Each boss's drawing, by boss id: the six fighters of 혼돈문, one module each (bosses/c0N.ts), 40 x 38 and
  * facing left at the hero. 무성객, 허상수, 역산마, 잔류객, 쌍갈래 검마 and the sect's master 윤회마군.
