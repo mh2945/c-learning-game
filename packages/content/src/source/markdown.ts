@@ -21,13 +21,18 @@ export function findRawHtml(md: string): { line: number; html: string }[] {
   return out;
 }
 
-/** lang이 c인 코드 블록. */
-export function cCodeBlocks(md: string): { line: number; code: string }[] {
-  const out: { line: number; code: string }[] = [];
+/** 코드 블록 전부. `lang`은 없으면 빈 문자열이다. */
+export function codeBlocks(md: string): { line: number; lang: string; code: string }[] {
+  const out: { line: number; lang: string; code: string }[] = [];
   for (const n of collect(md)) {
-    if (n.type === 'code' && n.lang === 'c') out.push({ line: n.position?.start.line ?? 1, code: n.value });
+    if (n.type === 'code') out.push({ line: n.position?.start.line ?? 1, lang: n.lang ?? '', code: n.value });
   }
   return out;
+}
+
+/** lang이 c인 코드 블록. */
+export function cCodeBlocks(md: string): { line: number; code: string }[] {
+  return codeBlocks(md).flatMap(({ line, lang, code }) => (lang === 'c' ? [{ line, code }] : []));
 }
 
 /** 본문 글자 수(코드 블록·인라인 코드 제외). */

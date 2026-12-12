@@ -13,6 +13,7 @@ export * from './review/leitner.ts';
 export * from './review/streak.ts';
 export * from './review/daily.ts';
 export * from './quiz.ts';
+export * from './code-width.ts';
 export * from './battle.ts';
 export * from './save/schema.ts';
 export * from './save/save.ts';
