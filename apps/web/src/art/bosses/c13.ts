@@ -1,0 +1,75 @@
+// Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
+// one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
+// direction doc §13: big flat masses, no ink outline, a plain face.
+
+/**
+ * 범람마(氾濫魔), the chapter 13 boss, a fighter of 망각곡 who pours more than the bowl holds, the buffer overflow, facing
+ * left at the hero. A broad, heavy man with a long drooping moustache in a verdigris coat. On his back a steel coolant
+ * tank stands higher than his head, full over its rim; an open steel channel runs from it over his near shoulder and
+ * spills into the celadon bowl in his hand, which runs over to the floor. The belt carries 망각곡's strip of eight lights,
+ * here 0011 0011, the bits of the character '3', the chapter's last digit. What must read: the tank and the water running
+ * over.
+ */
+export const ROWS: readonly string[] = [
+  '......................uuuuUUUUUUc.......',
+  '.....................uttttTTTTTTDU......',
+  '............dddddd..ttttTTTTTTTTTDU.....',
+  '...........dyyydddd.tTTTTTTTTTTTDDU.....',
+  '..........ddyyddddddDDDDDDDDDDDDDDU.....',
+  '..........dssdsddddddtTTTTTTTTTTDDc.....',
+  '..........lllsllllSddtTTTTTnTTTTDD......',
+  '..........elssselsSddtTTTTKKKTTTDDU.....',
+  '..........elssselsSTdtTTTTKUKTTTDD......',
+  '.........ssssssssSSTdtTTTTKUKTTTDD......',
+  '.........sssddddsSSSStTTTTKUKTTTDDc.....',
+  '.........sdddssdddSSStTTTTKUKTTTDD......',
+  '.........ddsssssSddSStTTTTKUKTTTDD......',
+  '.........d.sssssSSuuUUTTTTKUKTTTDD......',
+  '.........d..SSuuuuttTTvvvwKKKTTTDD......',
+  '..........uuuuttttTTTDvvvvwwTTTTDD......',
+  '......uuuuttttTTTTDDDvvvvvwwwDDDDD......',
+  '...uuuttttTTTTDDDDvvvvvvvvwwwwTTDD......',
+  '..uuUTTTTTDDuDvgvvwvvvvvvvwwwwTTDD......',
+  '..uUUDDuDDgvUvggvvvwvvvvvvwwwwTTDD......',
+  '..uUu..U.ggvcggvvvvwvvvvvvvwwwTTDD......',
+  '..uUc....ggvggvvvvwvvvvvvvvwwwTTDD......',
+  '..uuUU...ggggvvvvwvvvvvvvvvwwwTTDD......',
+  'uuuuuuUU.gggvvvvwvvvvvvvvvvwwwTTDD......',
+  'uggggggU.gggvvvvwttttttttTTTDDDDDD......',
+  'U.gvvvw.ggggvvvwTwwnnwwnnTDDDDDDD.......',
+  'u..vvwsgggvvvvwTTTTTTTTTTTDDD...........',
+  'U...ssssgvvvwwhhhhhhhhhhhhiii...........',
+  'uU....SSwwwwhhhhhhhhhhhhhhhiii..........',
+  'uU.....u...HHhhhhhhhhhhhhhhiii..........',
+  'U......U...HHhhhhhhi.hhhhhhiii..........',
+  '.u....uU...HHhhhhhi..hhhhhhiii..........',
+  'uU....U....HHhhhhhi...hhhhhiii..........',
+  'U......u...HHhhhhhi...hhhhhiii..........',
+  '.u.....U....vvvvvw....vvvvvww...........',
+  'uUu...Uc....hhhhhi....hhhhiii...........',
+  'uuUu.UUcc..KKKKKKK...KKKKKKKK...........',
+  'UUUUUUccccKKKKKKKK..KKKKKKKKK...........',
+];
+
+export const PAL: Readonly<Record<string, string>> = {
+  u: '#D3ECEA', // water, lit
+  U: '#8FBFC2', // water (냉각수)
+  c: '#5A8A93', // water, shaded
+  H: '#59617C', // ink cloth, lit
+  h: '#3C4259', // ink cloth (먹)
+  i: '#2A2E42', // ink cloth, shaded
+  g: '#3E8C6E', // verdigris, lit
+  v: '#256A52', // verdigris (녹청)
+  w: '#18473A', // verdigris, shaded; the strip's dark cells
+  n: '#41E0A8', // verdigris neon (녹청 네온)
+  t: '#AAB2C0', // steel, lit
+  T: '#6C7586', // steel
+  D: '#3A404F', // steel, shaded
+  K: '#16171F', // soles
+  y: '#443A4A', // hair, lit
+  d: '#241D29', // hair and moustache
+  s: '#D9A884', // skin
+  S: '#A27355', // skin, shaded
+  l: '#1B171F', // lash and eye
+  e: '#E8F6F4', // the eyes' glint
+};
