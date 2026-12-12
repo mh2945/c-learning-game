@@ -47,6 +47,8 @@ export interface Stage {
   /** Where to put the picture this frame, in whole pixels. Always [0, 0] when motion is reduced. */
   readonly shake: readonly [number, number];
   readonly frozen: boolean;
+  /** Stage time in seconds: it stands still while frozen, so bodies that move by it stop with the effects. */
+  readonly now: number;
   /** How many effects are still playing. */
   readonly active: number;
   /** Stops every effect: all are gone within 0.3 s. */
@@ -109,6 +111,7 @@ export function createStage(opts: StageOptions): Stage {
   const registry: Record<string, FxEntry> = opts.registry ?? FX_REGISTRY;
   const frame = createFrame(width, height);
   let playing: Playing[] = [];
+  let now = 0;
   let freeze = 0;
   let shakeLeft = 0;
   let shakeLength = 0;
@@ -172,6 +175,7 @@ export function createStage(opts: StageOptions): Stage {
       if (freeze > 0) {
         freeze = freeze - dt <= EPSILON ? 0 : freeze - dt;
       } else if (dt > 0) {
+        now += dt;
         for (const p of playing) {
           const from = p.fx.t;
           p.fx.update(dt);
@@ -195,6 +199,9 @@ export function createStage(opts: StageOptions): Stage {
     },
     get frozen() {
       return freeze > 0;
+    },
+    get now() {
+      return now;
     },
     get active() {
       return playing.filter(live).length;
