@@ -95,6 +95,7 @@ docs/             설계 문서, ADR, curriculum.md
   - Node(Vitest 테스트, `verify:content`)는 `worker_threads`로 같은 코드를 쓴다.
   - 대비책: 브라우저 통합이 막히면 같은 패키지를 얇은 Node HTTP 서버로 감싼다. 이때는 ADR-0002의 보안 장치를 적용한다.
 - **컴파일**: `@yowasp/clang`(버전 정확히 고정), `--target=wasm32-wasip1 -std=c11 -Wall -Wextra -O0 -fno-color-diagnostics`에 미정의 동작 검사(`-fsanitize=undefined -fno-sanitize-recover=all`, M11)와 메모리 검사(`-fsanitize=address`, M13)를 더한다. 메모리 상한 약 64MB(링커 옵션). 컴파일러 인스턴스는 Worker 하나에서 재사용하고, 앱이 시작될 때 워밍업 컴파일을 한다. 컴파일은 15초로 제한한다.
+  - C 라이브러리는 `read`와 `writev`라는 이름의 함수로 읽고 쓴다. 학습자가 같은 이름의 함수나 전역 변수를 만들면 `scanf`와 `printf`가 망가지므로, 컴파일할 때 학습자 것의 링크 이름만 바꾼다(`limits.ts`의 `NAMES_FILE`). 진단에는 학습자가 쓴 이름이 그대로 나온다.
 - **실행**: 한 번 컴파일한 wasm으로 모든 테스트를 실행한다.
   - 직접 만든 최소 WASI preview1 구현 위에서 돌린다. stdin은 미리 넣은 문자열을 읽고 끝나면 EOF다. stdout·stderr는 메모리로 받는다.
   - 파일 시스템, 네트워크, 프로세스 기능은 없다(`fopen`, `system`은 실패).

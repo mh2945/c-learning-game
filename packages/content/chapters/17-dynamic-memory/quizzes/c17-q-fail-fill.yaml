@@ -1,0 +1,34 @@
+id: c17-q-fail-fill
+type: fill-blank
+concepts: [c17.failure]
+prompt: |
+  빌리지 못했을 때만 `메모리 부족`을 찍고 끝내려고 합니다. 이번에는 빌리는 데 성공해 아래와 같이 출력됩니다. 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  빌리지 못하면 `malloc`이 `NULL`을 돌려주므로 `gold == NULL`로 확인합니다. `gold != NULL`은 거꾸로라서, 빌렸는데도 `메모리 부족`을 찍고 끝납니다. `gold = NULL`은 비교가 아니라 대입입니다. 빌린 주소를 지워 버리고, 조건은 거짓이 되어 그다음 줄에서 `NULL`을 따라갑니다.
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      int *gold = malloc({{n}} * sizeof(int));
+      if (____) {
+          printf("메모리 부족\n");
+          return 1;
+      }
+      gold[0] = {{a}};
+      gold[{{n}} - 1] = {{b}};
+      printf("%d\n", gold[0] + gold[{{n}} - 1]);
+      free(gold);
+      return 0;
+  }
+params:
+  n: { int: [2, 9] }
+  a: { int: [10, 50] }
+  b: { int: [10, 50] }
+options: ['gold == NULL', 'gold != NULL', 'gold = NULL']
+answer: 0
+variants: 8
