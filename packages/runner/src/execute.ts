@@ -1,6 +1,7 @@
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
 import { describeTrap } from './trap.ts';
+import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
 export interface ExecResult {
   outcome: 'ok' | 'crash' | 'output-limit';
@@ -18,6 +19,23 @@ const ENOSYS = 52;
 function stackPointerOf(instance: WebAssembly.Instance | undefined): number | undefined {
   const sp = instance?.exports.__stack_pointer;
   return sp instanceof WebAssembly.Global && typeof sp.value === 'number' ? sp.value >>> 0 : undefined;
+}
+
+function memoryOf(instance: WebAssembly.Instance | undefined): ArrayBufferLike | undefined {
+  const memory = instance?.exports.memory;
+  return memory instanceof WebAssembly.Memory ? memory.buffer : undefined;
+}
+
+// Writes out the text stdio still holds, such as a line without its end. A real program that stops here
+// loses it, but a learner needs to see how far the program got.
+function flushStdio(instance: WebAssembly.Instance | undefined): void {
+  const flush = instance?.exports.__stdio_exit;
+  if (typeof flush !== 'function') return;
+  try {
+    (flush as () => void)();
+  } catch {
+    // The program is over either way; what was written so far stays.
+  }
 }
 
 export function executeWasm(
@@ -52,6 +70,7 @@ export function executeWasm(
 
   const wasiImports: Record<string, WebAssembly.ImportValue> = {};
   for (const imp of WebAssembly.Module.imports(module)) {
+    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(undefinedImports, imp.name)) continue;
     if (imp.module !== WASI_MODULE || imp.kind !== 'function') {
       return finish('crash', null, `알 수 없는 실행 오류: 지원하지 않는 import ${imp.module}.${imp.name}`);
     }
@@ -64,7 +83,10 @@ export function executeWasm(
 
   let instance: WebAssembly.Instance | undefined;
   try {
-    instance = new WebAssembly.Instance(module, { [WASI_MODULE]: wasiImports });
+    instance = new WebAssembly.Instance(module, {
+      [WASI_MODULE]: wasiImports,
+      [UB_IMPORT_MODULE]: undefinedImports,
+    });
     const { memory, _start } = instance.exports;
     if (!(memory instanceof WebAssembly.Memory) || typeof _start !== 'function') {
       return finish('crash', null, '알 수 없는 실행 오류: memory 또는 _start export가 없습니다.');
@@ -75,6 +97,12 @@ export function executeWasm(
   } catch (err) {
     if (err instanceof ProcExit) return finish('ok', err.code);
     if (err instanceof OutputLimitExceeded) return finish('output-limit', null);
-    return finish('crash', null, describeTrap(err, stackPointerOf(instance)));
+    // Read before the flush, which runs more of the program.
+    const reason =
+      err instanceof UndefinedBehaviour
+        ? describeUndefined(err, memoryOf(instance))
+        : describeTrap(err, stackPointerOf(instance));
+    flushStdio(instance);
+    return finish('crash', null, reason);
   }
 }

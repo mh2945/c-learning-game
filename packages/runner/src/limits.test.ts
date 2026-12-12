@@ -10,9 +10,13 @@ describe('clangArgs', () => {
       '-Wextra',
       '-fno-color-diagnostics',
       '-O0',
+      '-fsanitize=undefined',
+      '-fno-sanitize-recover=all',
+      '-Wl,--allow-undefined-file=ub.syms',
       '-Wl,--max-memory=67108864',
       '-Wl,-z,stack-size=1048576',
       '-Wl,--export=__stack_pointer',
+      '-Wl,--export-if-defined=__stdio_exit',
       'main.c',
       '-o',
       'main.wasm',
@@ -24,13 +28,14 @@ describe('clangArgs', () => {
     expect(args).toContain('-O2');
     expect(args).toContain('-Werror');
     expect(args).not.toContain('-O0');
+    expect(args.join(' ')).not.toContain('sanitize');
   });
 
-  it('traps undefined behaviour at the trap level and leaves warnings alone', () => {
+  it('stops on undefined behaviour at the trap level and leaves warnings alone', () => {
     const args = clangArgs('trap');
     expect(args).toContain('-O2');
     expect(args).toContain('-fsanitize=undefined,local-bounds');
-    expect(args).toContain('-fsanitize-trap=all');
+    expect(args).toContain('-fno-sanitize-recover=all');
     expect(args).toContain('-ftrivial-auto-var-init=pattern');
     expect(args).not.toContain('-Werror');
     expect(args).not.toContain('-O0');

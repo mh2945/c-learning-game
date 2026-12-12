@@ -46,6 +46,28 @@ test('a mission wants the way its prompt asks for, not only the right output', a
   await expect(grading).toContainText('미션 완료', { timeout: RUN_TIMEOUT_MS });
 });
 
+test('a program that leaves its array stops, and the result says where', async ({ page }) => {
+  await continueWith(page, ['c01-lesson-first-program', 'c01-quiz-print', 'c01-lesson-numbers', 'c01-quiz-numbers']);
+  await openFromMap(page, bundle, 'c01-mission-radix');
+
+  const submit = page.getByRole('button', { name: '제출하기', exact: true });
+  await expect(submit).toBeEnabled({ timeout: COMPILER_TIMEOUT_MS });
+  await writeProgram(
+    page,
+    '#include <stdio.h>\nint main(void) {\n  int a[3] = {1, 2, 3};\n  for (int i = 0; i <= 3; i++)\n    printf("%d ", a[i]);\n  return 0;\n}',
+  );
+  const reason =
+    '배열 범위 초과: 5번째 줄에서 칸이 3개인 배열의 범위를 벗어났습니다. 인덱스가 3인데, 쓸 수 있는 인덱스는 0부터 2까지입니다.';
+  await submit.click();
+  await expect(page.getByRole('region', { name: '채점 결과' })).toContainText(reason, { timeout: RUN_TIMEOUT_MS });
+
+  // A plain run also shows how far the program got.
+  await page.getByRole('button', { name: '실행하기', exact: true }).click();
+  const plate = page.getByRole('region', { name: '실행 결과' });
+  await expect(plate).toContainText(reason, { timeout: RUN_TIMEOUT_MS });
+  await expect(plate).toContainText('1 2 3');
+});
+
 test('a finisher with the right output but a broken rule is held: nothing lost, the reason under the editor', async ({ page }) => {
   const node = allNodes(bundle).find((n) => n.id === 'c02-boss-node');
   if (node?.kind !== 'boss') throw new Error('no c02 boss node');

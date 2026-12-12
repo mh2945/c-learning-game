@@ -50,8 +50,7 @@ function run(content: LoadedContent, expanded: Record<TemplateId, Located<Expand
   const results = new Map(planJobs(content, expanded).map((j) => [j.id, fn(j.id)]));
   return evaluate(content, expanded, results);
 }
-const TRAPPED =
-  '미정의 동작: 배열 범위 밖 접근, NULL 접근, 정수 오버플로, 잘못된 시프트처럼 해서는 안 되는 일을 해서 검사 실행이 멈췄습니다';
+const TRAPPED = '검사 실행이 멈췄습니다. x';
 const UNSET = '미정의 동작 의심: 지역 변수를 다른 값으로 채우고 실행하면 결과가 달라집니다(초기화하지 않은 변수를 읽는지 확인하십시오)';
 const msgs = (e: { issues: { level: string; message: string }[] }, level = 'error') =>
   e.issues.filter((i) => i.level === level).map((i) => i.message);
