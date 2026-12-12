@@ -1,0 +1,97 @@
+id: c10-m-pack
+concepts: [c10.out-param, c10.deref]
+title: 수레에 나누어 싣기
+prompt: |
+  표국에서 짐을 수레에 나누어 싣습니다. 짐의 수와 수레 하나에 싣는 수를 읽어, 가득 찬 수레의 수와 남는 짐의 수를 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  23 5
+  12 4
+  8 0
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  수레 4대, 남은 짐 3개
+  수레 3대, 남은 짐 0개
+  실을 수 없음
+  ```
+
+  - 한 줄에 정수 두 개씩, 입력이 끝날 때까지 들어옵니다. 두 수 모두 0이나 음수일 수 있습니다.
+  - `int pack(int total, int size, int *full, int *rest)` 함수를 만드십시오. 짐이 0개 이상이고 수레에 싣는 수가 1 이상이면 몫을 `*full`에, 나머지를 `*rest`에 적어 넣고 1을 돌려줍니다.
+  - 그 밖의 경우에는 아무것도 적지 않고 0을 돌려줍니다. 그때 `main`은 `실을 수 없음`을 출력합니다.
+  - 시작 코드에는 `pack`의 원형과, 성공인지 묻는 `if`가 있습니다.
+starter: |
+  #include <stdio.h>
+
+  int pack(int total, int size, int *full, int *rest);
+
+  int main(void) {
+      int total = 0;
+      int size = 0;
+      while (scanf("%d %d", &total, &size) == 2) {
+          int full = 0;
+          int rest = 0;
+          if (!pack(total, size, &full, &rest)) {
+              printf("실을 수 없음\n");
+              continue;
+          }
+          printf("수레 %d대, 남은 짐 %d개\n", full, rest);
+      }
+      return 0;
+  }
+
+  int pack(int total, int size, int *full, int *rest) {
+      // 여기에 코드를 작성하십시오
+      *full = total;
+      *rest = size;
+      return 1;
+  }
+solution: |
+  #include <stdio.h>
+
+  int pack(int total, int size, int *full, int *rest);
+
+  int main(void) {
+      int total = 0;
+      int size = 0;
+      while (scanf("%d %d", &total, &size) == 2) {
+          int full = 0;
+          int rest = 0;
+          if (!pack(total, size, &full, &rest)) {
+              printf("실을 수 없음\n");
+              continue;
+          }
+          printf("수레 %d대, 남은 짐 %d개\n", full, rest);
+      }
+      return 0;
+  }
+
+  int pack(int total, int size, int *full, int *rest) {
+      if (total < 0 || size < 1) {
+          return 0;
+      }
+      *full = total / size;
+      *rest = total % size;
+      return 1;
+  }
+hints:
+  - '`return`은 성공했는지 알리는 데 쓰고, 두 결과는 포인터로 적어 넣습니다. `scanf`가 하는 일과 같은 모양입니다.'
+  - '0으로 나누면 미정의 동작입니다. 나누기 **전에** 실을 수 없는 경우를 먼저 걸러 `return 0;`으로 끝내십시오.'
+  - '몫은 `total / size`, 나머지는 `total % size`입니다. 왼쪽에는 별표를 붙여 `*full = ...;`처럼 적습니다.'
+rules:
+  - text: '나누는 일은 `int pack(int total, int size, int *full, int *rest)` 함수로 합니다.'
+    uses: ['int pack(int']
+tests:
+  - stdin: "23 5\n12 4\n8 0\n"
+    expected: "수레 4대, 남은 짐 3개\n수레 3대, 남은 짐 0개\n실을 수 없음\n"
+    visible: true
+  - stdin: "0 7\n"
+    expected: "수레 0대, 남은 짐 0개\n"
+  - stdin: "-3 5\n10 -2\n0 0\n"
+    expected: "실을 수 없음\n실을 수 없음\n실을 수 없음\n"
+  - stdin: "3 10\n"
+    expected: "수레 0대, 남은 짐 3개\n"
+  - stdin: "2000000000 1\n2000000000 7\n"
+    expected: "수레 2000000000대, 남은 짐 0개\n수레 285714285대, 남은 짐 5개\n"

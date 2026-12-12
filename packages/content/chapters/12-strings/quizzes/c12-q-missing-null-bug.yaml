@@ -1,0 +1,45 @@
+id: c12-q-missing-null-bug
+type: find-bug
+concepts: [c12.char-array]
+prompt: |
+  다음 프로그램은 이름표의 옛 이름을 다섯 글자짜리 새 이름으로 덮어써 아래와 같이 찍어야 합니다. 그런데 새 이름 뒤에 옛 이름의 꼬리가 붙어 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `i < LENGTH`이면 글자 다섯 개만 옮기고, 새 이름의 끝에 있는 널 문자는 옮기지 않습니다. 그래서 `tag`에는 옛 이름의 뒷부분과 옛 널 문자가 남아 있고, `%s`는 거기까지 찍습니다. 널 문자가 있는 5번 칸까지 옮기도록 `for (int i = 0; i <= LENGTH; i++) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #define LENGTH 5
+
+  int main(void) {
+      char tag[] = "{{old}}";
+      char fresh[] = "{{w}}";
+      for (int i = 0; i < LENGTH; i++) {
+          tag[i] = fresh[i];
+      }
+      printf("%s\n", tag);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #define LENGTH 5
+
+  int main(void) {
+      char tag[] = "{{old}}";
+      char fresh[] = "{{w}}";
+      for (int i = 0; i <= LENGTH; i++) {
+          tag[i] = fresh[i];
+      }
+      printf("%s\n", tag);
+      return 0;
+  }
+params:
+  old: { pick: ['lantern', 'monastery', 'swordsman', 'mountain'] }
+  w: { pick: ['sorim', 'magyo', 'cloud', 'tiger', 'stone', 'river', 'flame', 'ghost'] }
+variants: 8

@@ -1,6 +1,6 @@
 # 커리큘럼
 
-C 1~9장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
+C 1~13장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
@@ -17,8 +17,12 @@ C 1~9장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [�
 | 7 | 갈래와 형 변환 | `switch`, 이어 실행, 암시적 변환, 캐스트, 부호 섞어 쓰기 | M12 완성 |
 | 8 | 배열 | 선언·초기화, 인덱스, 배열의 끝, `sizeof`, 2차원 배열 | M12 완성 |
 | 9 | 함수 | 정의·호출, 값 복사, 반환값, 원형, 유효 범위 | M12 완성 |
+| 10 | 포인터 | 주소와 역참조, 함수로 값 바꾸기, `NULL`, 포인터의 자료형과 크기 | M13 완성 |
+| 11 | 포인터와 배열 | 배열 이름의 변환, 포인터 산술, 배열 넘기기, `const` | M13 완성 |
+| 12 | 문자열 | 문자 배열과 널 문자, 리터럴, 읽기, 훑기, `<ctype.h>` | M13 완성 |
+| 13 | 문자열 함수 | 길이, 비교, 복사와 버퍼 크기, 이어 붙이기, 수로 바꾸기 | M13 완성 |
 
-장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
+장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 글에는 HTML과 마크다운 표를 쓸 수 없고(게임이 그리지 않는다), 미션 문제의 예시는 한 줄에 32칸까지다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
 
 `chapter.yaml`의 `syntax`에는 그 장에서 **처음 가르치는** 키워드, 표준 라이브러리 이름, 헤더, 연산자, 서식 지정자를 적는다. 레슨, 문항(정답 코드), 미션의 코드가 그 장과 앞 장의 `syntax`에 없는 것을 쓰면 `verify:content`가 오류를 낸다. 적은 이름은 그 장의 레슨에 실제로 나와야 한다. 주소와 곱셈에 함께 쓰는 `*`, `&`와 캐스트처럼 글자만 보고 가릴 수 없는 문법은 이 검사가 알 수 없으므로 사람이 살핀다(`packages/content/src/verify/syntax.ts`)
 
@@ -565,3 +569,257 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c09-m-boss-shadow`(보스 전용): 각 자리 숫자의 합을 되풀이해 한 자리가 될 때까지 찍는다. 시작 코드의 `void digitSum(int n)`은 복사본만 바꾼다. 조건: `int digitSum(int n)`을 정의한다
 - 보상: 칭호 "그림자를 가른 자" (외형 없음)
+
+## 10장 포인터 (`c10`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c10.address` | 주소와 포인터 변수 |
+| `c10.deref` | 역참조 |
+| `c10.out-param` | 함수로 값 바꾸기 |
+| `c10.null` | NULL 포인터 |
+| `c10.type` | 포인터의 자료형과 크기 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c09-boss-node<br/>9장 보스"]
+  N1["c10-lesson-address<br/>레슨: 값이 사는 곳"]
+  N2["c10-lesson-out-param<br/>레슨: 부른 쪽의 변수를 바꾸기"]
+  N3["c10-quiz-address<br/>퀴즈: 주소와 역참조 연습"]
+  N4["c10-mission-order<br/>미션: 가벼운 봉지부터"]
+  N5["c10-lesson-null<br/>레슨: 가리킬 곳이 없을 때"]
+  N6["c10-quiz-null<br/>퀴즈: 빈 주소와 자료형 연습"]
+  N7["c10-mission-pack<br/>미션: 수레에 나누어 싣기"]
+  N8["c10-boss-node<br/>보스: 무주귀"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c10-lesson-address` | 레슨 | `c09-boss-node` | `lessons/01-address.md`: 주소와 포인터 변수, `&`와 `*`, 선언의 별표와 식의 별표, `where = &gold;`와 `*where = 30;`의 차이, `%p`(` ```text `로만) |
+| `c10-lesson-out-param` | 레슨 | `c10-lesson-address` | `lessons/02-out-param.md`: 주소의 복사본이 건너가 부른 쪽의 변수를 고치는 것, 결과 둘 이상 돌려주기, `scanf`에 `&`를 붙이는 까닭, `(*count)++`의 괄호 |
+| `c10-quiz-address` | 퀴즈 (5문항 세트) | `c10-lesson-out-param` | 템플릿 10개: `c10-q-parts`, `c10-q-deref-trace`, `c10-q-retarget`, `c10-q-star-copy`, `c10-q-address-fill`, `c10-q-assign-fill`, `c10-q-overwrite-bug`, `c10-q-out-param`, `c10-q-turn-trace`, `c10-q-raise-bug` |
+| `c10-mission-order` | 미션 | `c10-quiz-address` | `c10-m-order`: `void order(int *light, int *heavy)`를 세 번 불러 세 수를 차례로 놓기. 시작 코드는 값을 덮어써 하나를 잃는다 |
+| `c10-lesson-null` | 레슨 | `c10-quiz-address` | `lessons/03-null.md`: `NULL`과 따라가기 전의 검사, 초기화하지 않은 포인터, 포인터의 자료형과 크기(이 게임은 4바이트), `int *a, b;`의 함정, 지역 변수의 주소를 돌려주지 않기 |
+| `c10-quiz-null` | 퀴즈 (5문항 세트) | `c10-lesson-null` | 템플릿 8개: `c10-q-call-fill`, `c10-q-body-fill`, `c10-q-null-rule`, `c10-q-null-trace`, `c10-q-null-flip-bug`, `c10-q-size`, `c10-q-type-rule`, `c10-q-type-fill` |
+| `c10-mission-pack` | 미션 | `c10-quiz-null` | `c10-m-pack`: `int pack(int total, int size, int *full, int *rest)`로 몫과 나머지를 함께 받고, 성공했는지는 반환값으로 알리기. 0과 음수를 덮는다 |
+| `c10-boss-node` | 보스 | `c10-mission-order`, `c10-mission-pack` | `c10-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c10.address` | `c10-q-address-fill` (빈칸 채우기), `c10-q-assign-fill` (빈칸 채우기), `c10-q-call-fill` (빈칸 채우기), `c10-q-overwrite-bug` (버그 찾기), `c10-q-parts` (객관식), `c10-q-raise-bug` (버그 찾기), `c10-q-retarget` (출력 예측), `c10-q-star-copy` (출력 예측), `c10-q-type-fill` (빈칸 채우기) | 9 | `c10-m-order` |
+| `c10.deref` | `c10-q-assign-fill` (빈칸 채우기), `c10-q-body-fill` (빈칸 채우기), `c10-q-deref-trace` (출력 예측), `c10-q-overwrite-bug` (버그 찾기), `c10-q-parts` (객관식), `c10-q-retarget` (출력 예측), `c10-q-star-copy` (출력 예측), `c10-q-turn-trace` (출력 예측) | 8 | `c10-m-boss-nowhere`, `c10-m-order`, `c10-m-pack` |
+| `c10.out-param` | `c10-q-body-fill` (빈칸 채우기), `c10-q-call-fill` (빈칸 채우기), `c10-q-null-trace` (출력 예측), `c10-q-out-param` (객관식), `c10-q-raise-bug` (버그 찾기), `c10-q-turn-trace` (출력 예측) | 6 | `c10-m-boss-nowhere`, `c10-m-order`, `c10-m-pack` |
+| `c10.null` | `c10-q-null-flip-bug` (버그 찾기), `c10-q-null-rule` (객관식), `c10-q-null-trace` (출력 예측) | 3 | `c10-m-boss-nowhere` |
+| `c10.type` | `c10-q-size` (출력 예측), `c10-q-type-fill` (빈칸 채우기), `c10-q-type-rule` (객관식) | 3 | 없음 |
+
+### 보스
+
+- `c10-boss` 무주귀(無住鬼): hp 170, attack 30
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c10-m-boss-nowhere`(보스 전용): 번호로 세 사람의 내공을 찾아 고치고, 없는 번호는 막는다. 마지막에 고친 사람을 포인터로 기억한다. 시작 코드는 `NULL`을 검사하지 않고 따라간다. 조건: `int *find(int no, int *a, int *b, int *c)`를 정의한다
+- 보상: 칭호 "빈 주소를 알아본 자" (외형 없음)
+
+## 11장 포인터와 배열 (`c11`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c11.decay` | 배열 이름과 첫 칸의 주소 |
+| `c11.arith` | 포인터 산술 |
+| `c11.array-param` | 배열을 함수에 넘기기 |
+| `c11.const` | const와 포인터 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c10-boss-node<br/>10장 보스"]
+  N1["c11-lesson-walk<br/>레슨: 칸을 따라 걷기"]
+  N2["c11-quiz-walk<br/>퀴즈: 걸음 연습"]
+  N3["c11-mission-reverse<br/>미션: 양 끝에서 다가가기"]
+  N4["c11-lesson-param<br/>레슨: 배열을 함수에 넘기기"]
+  N5["c11-lesson-const<br/>레슨: 고치지 않겠다는 약속"]
+  N6["c11-quiz-param<br/>퀴즈: 배열과 const 연습"]
+  N7["c11-mission-ledger<br/>미션: 장부를 읽는 세 함수"]
+  N8["c11-boss-node<br/>보스: 축지객"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c11-lesson-walk` | 레슨 | `c10-boss-node` | `lessons/01-walk.md`: 배열 이름이 첫 칸의 주소로 바뀌는 것, 한 걸음은 한 칸, `p[i]`와 `*(p + i)`, 포인터의 뺄셈, 마지막 칸 다음 주소까지만 갈 수 있다는 것 |
+| `c11-quiz-walk` | 퀴즈 (5문항 세트) | `c11-lesson-walk` | 템플릿 9개: `c11-q-decay-rule`, `c11-q-same-cell`, `c11-q-offset-trace`, `c11-q-star-plus`, `c11-q-walk-sum`, `c11-q-step-rule`, `c11-q-distance`, `c11-q-end-fill`, `c11-q-end-bug` |
+| `c11-mission-reverse` | 미션 | `c11-quiz-walk` | `c11-m-reverse`: 포인터 `left`와 `right`로 제자리에서 뒤집고, 뒤집어도 같은 길인지 알아내기. 조건: 두 포인터를 쓴다 |
+| `c11-lesson-param` | 레슨 | `c11-quiz-walk` | `lessons/02-param.md`: 함수가 첫 칸의 주소를 받는 것, 칸 수를 함께 넘기기, 매개변수의 `sizeof`(` ```text `로만), 배열의 일부 넘기기 |
+| `c11-lesson-const` | 레슨 | `c11-lesson-param` | `lessons/03-const.md`: `const int *`로 읽기만 하겠다고 약속하기, `const` 배열을 넘길 때, 약속의 범위, 별표의 왼쪽과 오른쪽 |
+| `c11-quiz-param` | 퀴즈 (5문항 세트) | `c11-lesson-const` | 템플릿 8개: `c11-q-param-rule`, `c11-q-raise-trace`, `c11-q-slice`, `c11-q-call-fill`, `c11-q-shift-bug`, `c11-q-const-rule`, `c11-q-const-fill`, `c11-q-const-trace` |
+| `c11-mission-ledger` | 미션 | `c11-quiz-param` | `c11-m-ledger`: `sum`, `highest`, `below` 세 함수로 장부 읽기. 배열의 절반만 넘기고 주소의 차로 날짜를 구한다. 조건: 세 함수가 `const int *`로 받는다 |
+| `c11-boss-node` | 보스 | `c11-mission-reverse`, `c11-mission-ledger` | `c11-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c11.decay` | `c11-q-call-fill` (빈칸 채우기), `c11-q-decay-rule` (객관식), `c11-q-end-bug` (버그 찾기), `c11-q-end-fill` (빈칸 채우기), `c11-q-same-cell` (출력 예측), `c11-q-star-plus` (출력 예측) | 6 | `c11-m-reverse` |
+| `c11.arith` | `c11-q-distance` (출력 예측), `c11-q-end-bug` (버그 찾기), `c11-q-end-fill` (빈칸 채우기), `c11-q-offset-trace` (출력 예측), `c11-q-slice` (출력 예측), `c11-q-star-plus` (출력 예측), `c11-q-step-rule` (객관식), `c11-q-walk-sum` (출력 예측) | 8 | `c11-m-boss-stride`, `c11-m-ledger`, `c11-m-reverse` |
+| `c11.array-param` | `c11-q-call-fill` (빈칸 채우기), `c11-q-param-rule` (객관식), `c11-q-raise-trace` (출력 예측), `c11-q-shift-bug` (버그 찾기), `c11-q-slice` (출력 예측) | 5 | `c11-m-boss-stride`, `c11-m-ledger` |
+| `c11.const` | `c11-q-const-fill` (빈칸 채우기), `c11-q-const-rule` (객관식), `c11-q-const-trace` (출력 예측) | 3 | `c11-m-boss-stride`, `c11-m-ledger` |
+
+### 보스
+
+- `c11-boss` 축지객(縮地客): hp 180, attack 35
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 17개 전부
+- 필살기 미션 `c11-m-boss-stride`(보스 전용): 길 위를 포인터로 걸으며 부른 만큼만 움직이고, 길 밖으로 나가는 걸음은 막는다. 시작 코드는 걸음에 4를 곱하고 끝을 보지 않는다. 조건: `const int *`를 돌려주는 `stride`를 정의한다
+- 보상: 칭호 "걸음을 잰 자" (외형 없음)
+
+## 12장 문자열 (`c12`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c12.char-array` | 문자 배열과 널 문자 |
+| `c12.literal` | 문자열 리터럴 |
+| `c12.read` | 문자열 읽기 |
+| `c12.walk` | 글자 하나씩 훑기 |
+| `c12.ctype` | 문자 분류 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c11-boss-node<br/>11장 보스"]
+  N1["c12-lesson-string<br/>레슨: 끝이 있는 글자 줄"]
+  N2["c12-lesson-read<br/>레슨: 문자열 읽기"]
+  N3["c12-quiz-string<br/>퀴즈: 문자열 연습"]
+  N4["c12-mission-count<br/>미션: 기억패의 글자 세기"]
+  N5["c12-lesson-walk<br/>레슨: 글자 하나씩 훑기"]
+  N6["c12-quiz-walk<br/>퀴즈: 훑기와 분류 연습"]
+  N7["c12-mission-case<br/>미션: 이름 다시 새기기"]
+  N8["c12-boss-node<br/>보스: 무종가객"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c12-lesson-string` | 레슨 | `c11-boss-node` | `lessons/01-string.md`: 널 문자와 한 칸 더 큰 배열, 널 문자까지 세기, 숫자 글자 견주기, 배열에 복사한 문자열과 `const char *`로 받은 리터럴, 포인터의 배열과 2차원 배열, `'a'`와 `"a"` |
+| `c12-lesson-read` | 레슨 | `c12-lesson-string` | `lessons/02-read.md`: `%9s`와 폭, `fgets`와 개행 지우기, `scanf`와 섞어 쓸 때, `gets`를 쓰지 않는 까닭 |
+| `c12-quiz-string` | 퀴즈 (5문항 세트) | `c12-lesson-read` | 템플릿 10개: `c12-q-null-rule`, `c12-q-cut`, `c12-q-terminate-fill`, `c12-q-missing-null-bug`, `c12-q-literal-rule`, `c12-q-literal-pointer`, `c12-q-names`, `c12-q-read-rule`, `c12-q-scanf-split`, `c12-q-newline-bug` |
+| `c12-mission-count` | 미션 | `c12-quiz-string` | `c12-m-count`: 줄마다 길이, 숫자, 공백, 나머지를 세고 가장 긴 줄 찾기. 시작 코드는 개행까지 센다. 빈 줄, 개행 없는 마지막 줄, 60글자를 덮는다 |
+| `c12-lesson-walk` | 레슨 | `c12-quiz-string` | `lessons/03-walk.md`: 포인터로 걷기, `<ctype.h>`(0이 아닌 값, 대입해야 바뀜), `'0'` 빼기, `getchar`와 `int`, `EOF` |
+| `c12-quiz-walk` | 퀴즈 (5문항 세트) | `c12-lesson-walk` | 템플릿 8개: `c12-q-getchar-mark`, `c12-q-walk-pointer`, `c12-q-walk-fill`, `c12-q-mirror-bug`, `c12-q-ctype-trace`, `c12-q-ctype-rule`, `c12-q-ctype-fill`, `c12-q-digit-sum-bug` |
+| `c12-mission-case` | 미션 | `c12-quiz-walk` | `c12-m-case`: 이름의 첫 글자와 `-` 다음 글자만 대문자로 고치기. 조건: `void tidy(char *name)`. 시작 코드는 첫 글자만 고친다 |
+| `c12-boss-node` | 보스 | `c12-mission-count`, `c12-mission-case` | `c12-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c12.char-array` | `c12-q-cut` (출력 예측), `c12-q-missing-null-bug` (버그 찾기), `c12-q-newline-bug` (버그 찾기), `c12-q-null-rule` (객관식), `c12-q-terminate-fill` (빈칸 채우기) | 5 | `c12-m-boss-song`, `c12-m-count` |
+| `c12.literal` | `c12-q-literal-pointer` (출력 예측), `c12-q-literal-rule` (객관식), `c12-q-names` (출력 예측) | 3 | 없음 |
+| `c12.read` | `c12-q-getchar-mark` (출력 예측), `c12-q-newline-bug` (버그 찾기), `c12-q-read-rule` (객관식), `c12-q-scanf-split` (출력 예측) | 4 | `c12-m-boss-song`, `c12-m-case`, `c12-m-count` |
+| `c12.walk` | `c12-q-ctype-trace` (출력 예측), `c12-q-digit-sum-bug` (버그 찾기), `c12-q-getchar-mark` (출력 예측), `c12-q-mirror-bug` (버그 찾기), `c12-q-walk-fill` (빈칸 채우기), `c12-q-walk-pointer` (출력 예측) | 6 | `c12-m-boss-song`, `c12-m-case` |
+| `c12.ctype` | `c12-q-ctype-fill` (빈칸 채우기), `c12-q-ctype-rule` (객관식), `c12-q-ctype-trace` (출력 예측), `c12-q-digit-sum-bug` (버그 찾기) | 4 | `c12-m-boss-song`, `c12-m-case` |
+
+### 보스
+
+- `c12-boss` 무종가객(無終歌客): hp 190, attack 35
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c12-m-boss-song`(보스 전용): 낱말에서 영문자만 골라 소문자로, 숨의 길이까지 옮기고 노래 수를 센다. 시작 코드는 널 문자를 붙이지 않아 앞 노래의 꼬리가 나온다. 조건: `int sing(char *to, const char *from, int breath)`를 정의한다
+- 보상: 칭호 "노래를 끝맺은 자" (외형 없음)
+
+## 13장 문자열 함수 (`c13`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c13.length` | strlen과 size_t |
+| `c13.compare` | strcmp로 견주기 |
+| `c13.copy` | 복사와 버퍼 크기 |
+| `c13.concat` | 이어 붙이기 |
+| `c13.parse` | 문자열을 수로 바꾸기 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c12-boss-node<br/>12장 보스"]
+  N1["c13-lesson-compare<br/>레슨: 길이와 비교"]
+  N2["c13-quiz-compare<br/>퀴즈: 길이와 비교 연습"]
+  N3["c13-mission-roster<br/>미션: 명부에서 이름 찾기"]
+  N4["c13-lesson-copy<br/>레슨: 그릇의 크기"]
+  N5["c13-lesson-parse<br/>레슨: 글에서 수 꺼내기"]
+  N6["c13-quiz-copy<br/>퀴즈: 복사와 변환 연습"]
+  N7["c13-mission-command<br/>미션: 한 줄 명령 풀이하기"]
+  N8["c13-boss-node<br/>보스: 범람마"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c13-lesson-compare` | 레슨 | `c12-boss-node` | `lessons/01-compare.md`: `strlen`과 바이트 수, 부호 없는 `size_t`의 뺄셈 함정, `strcmp`의 0·음수·양수와 사전 순서, `strcspn`으로 개행 지우기 |
+| `c13-quiz-compare` | 퀴즈 (5문항 세트) | `c13-lesson-compare` | 템플릿 8개: `c13-q-length-size`, `c13-q-length-cut`, `c13-q-length-rule`, `c13-q-last-fill`, `c13-q-compare-rule`, `c13-q-compare-fill`, `c13-q-compare-bug`, `c13-q-dictionary` |
+| `c13-mission-roster` | 미션 | `c13-quiz-compare` | `c13-m-roster`: 사전에서 맨 앞 이름과 가장 긴 이름을 찍고, 이름을 받아 내공이나 `없음`을 출력하기. 시작 코드에는 찾는 부분이 비어 있다 |
+| `c13-lesson-copy` | 레슨 | `c13-quiz-compare` | `lessons/02-copy.md`: `strcpy`와 `strcat`에 필요한 칸 수(널 문자 포함), `snprintf`의 잘림과 돌아온 값, 함수에 크기를 함께 넘기기, `gets`와 `strncpy`는 글로만 |
+| `c13-lesson-parse` | 레슨 | `c13-lesson-copy` | `lessons/03-parse.md`: `strtol`의 진수와 멈춘 자리, `atoi`를 쓰지 않는 까닭(글로만), `sscanf`가 돌려주는 개수, `fgets`로 읽고 나서 풀이하기 |
+| `c13-quiz-copy` | 퀴즈 (5문항 세트) | `c13-lesson-parse` | 템플릿 10개: `c13-q-copy-rule`, `c13-q-copy-cut`, `c13-q-size-fill`, `c13-q-fit-bug`, `c13-q-concat-trace`, `c13-q-concat-rule`, `c13-q-concat-bug`, `c13-q-parse-trace`, `c13-q-parse-rule`, `c13-q-parse-fill` |
+| `c13-mission-command` | 미션 | `c13-quiz-copy` | `c13-m-command`: `put`, `take`, `show` 한 줄 명령과 모르는 명령 풀이하기. 시작 코드는 `sscanf`가 돌려준 개수를 버려 틀린 줄에서 앞줄의 수를 다시 쓴다 |
+| `c13-boss-node` | 보스 | `c13-mission-roster`, `c13-mission-command` | `c13-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c13.length` | `c13-q-concat-trace` (출력 예측), `c13-q-fit-bug` (버그 찾기), `c13-q-last-fill` (빈칸 채우기), `c13-q-length-cut` (출력 예측), `c13-q-length-rule` (객관식), `c13-q-length-size` (출력 예측), `c13-q-size-fill` (빈칸 채우기) | 7 | `c13-m-boss-flood`, `c13-m-roster` |
+| `c13.compare` | `c13-q-compare-bug` (버그 찾기), `c13-q-compare-fill` (빈칸 채우기), `c13-q-compare-rule` (객관식), `c13-q-dictionary` (출력 예측) | 4 | `c13-m-boss-flood`, `c13-m-command`, `c13-m-roster` |
+| `c13.copy` | `c13-q-concat-bug` (버그 찾기), `c13-q-copy-cut` (출력 예측), `c13-q-copy-rule` (객관식), `c13-q-fit-bug` (버그 찾기), `c13-q-size-fill` (빈칸 채우기) | 5 | `c13-m-boss-flood` |
+| `c13.concat` | `c13-q-concat-bug` (버그 찾기), `c13-q-concat-rule` (객관식), `c13-q-concat-trace` (출력 예측) | 3 | `c13-m-boss-flood` |
+| `c13.parse` | `c13-q-parse-fill` (빈칸 채우기), `c13-q-parse-rule` (객관식), `c13-q-parse-trace` (출력 예측) | 3 | `c13-m-command` |
+
+### 보스
+
+- `c13-boss` 범람마(氾濫魔): hp 200, attack 35
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c13-m-boss-flood`(보스 전용): 16칸 그릇에 낱말을 `-`로 이어 담고, 넘칠 낱말은 막고, `.`이면 비운다. 시작 코드는 크기를 보지 않고 `strcat`으로 붓는다
+- 보상: 칭호 "그릇을 잰 자" (외형 없음)

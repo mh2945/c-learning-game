@@ -1,0 +1,26 @@
+id: c12-q-literal-pointer
+type: predict-output
+concepts: [c12.literal]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `old = sign;`은 글자를 복사하지 않고 주소만 복사하므로 `old`는 `"{{a}}"`의 첫 글자를 가리킵니다. 그 뒤에 `sign`이 다른 리터럴을 가리키게 바꿔도 `old`는 그대로입니다. `sign + {{k}}` 식은 {{k}}글자 뒤를 가리키는 포인터라서 `%s`가 거기서부터 널 문자까지 찍습니다. `*old`는 글자 하나입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      const char *sign = "{{a}}";
+      const char *old = sign;
+      sign = "{{b}}";
+      printf("%s %s\n", old, sign);
+      printf("%s %c\n", sign + {{k}}, *old);
+      return 0;
+  }
+params:
+  a: { pick: ['cloud', 'tiger', 'stone', 'river'] }
+  b: { pick: ['lantern', 'mountain', 'pavilion', 'traveler'] }
+  k: { int: [2, 5] }
+variants: 8

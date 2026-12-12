@@ -1,0 +1,62 @@
+id: c12-q-mirror-bug
+type: find-bug
+concepts: [c12.walk]
+prompt: |
+  다음 프로그램은 앞에서 읽으나 뒤에서 읽으나 같은 낱말인지 가려 아래와 같이 찍어야 합니다. 그런데 `다름`이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  글자가 `length`개이면 마지막 글자는 `length - 1`번 칸에 있습니다. `i`가 0일 때 `word[length - i]`는 마지막 글자가 아니라 널 문자이므로 첫 글자와 같을 수 없습니다. 그 줄을 `if (word[i] != word[length - 1 - i]) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char word[] = "{{w}}";
+      int length = 0;
+      int same = 1;
+      while (word[length] != '\0') {
+          length++;
+      }
+      for (int i = 0; i < length; i++) {
+          if (word[i] != word[length - i]) {
+              same = 0;
+          }
+      }
+      if (same) {
+          printf("%s: 거울 낱말\n", word);
+      } else {
+          printf("%s: 다름\n", word);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      char word[] = "{{w}}";
+      int length = 0;
+      int same = 1;
+      while (word[length] != '\0') {
+          length++;
+      }
+      for (int i = 0; i < length; i++) {
+          if (word[i] != word[length - 1 - i]) {
+              same = 0;
+          }
+      }
+      if (same) {
+          printf("%s: 거울 낱말\n", word);
+      } else {
+          printf("%s: 다름\n", word);
+      }
+      return 0;
+  }
+params:
+  w: { pick: ['level', 'radar', 'civic', 'noon', 'rotor', 'kayak', 'refer', 'stats'] }
+variants: 8

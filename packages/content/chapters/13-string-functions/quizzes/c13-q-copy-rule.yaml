@@ -1,0 +1,68 @@
+id: c13-q-copy-rule
+type: mcq
+concepts: [c13.copy]
+source: https://en.cppreference.com/w/c/string/byte/strcpy
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char song[8] = "gang";
+          char *same = song;
+          char copy[8];
+          strcpy(copy, song);
+          song[0] = 'b';
+          printf("%s %s\n", same, copy);
+          return 0;
+      }
+    explain: |
+      `char *same = song;`은 글자를 옮기지 않고 같은 배열을 가리키게만 합니다. 그래서 `song`을 바꾸면 `same`으로 보아도 바뀌어 있습니다. `strcpy`는 글자를 `copy`라는 다른 배열로 옮겼으므로 `copy`는 처음 내용 그대로입니다.
+    options:
+      - '`bang gang`'
+      - '`gang gang`'
+      - '`bang bang`'
+      - '`gang bang`'
+    answer: 0
+  - prompt: 다음 프로그램에 대한 설명으로 옳은 것은 무엇입니까?
+    expect: undefined
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          const char *word = "gyegok";
+          char cup[6];
+          strcpy(cup, word);
+          printf("%s\n", cup);
+          return 0;
+      }
+    explain: |
+      `gyegok`은 6글자이지만 널 문자까지 옮기려면 7칸이 필요합니다. `strcpy`는 `cup`이 몇 칸인지 모르므로 널 문자를 배열 밖에 씁니다. 미정의 동작입니다. 이 게임에서는 그 자리에서 멈추지만, 다른 환경에서는 멀쩡해 보이면서 이웃한 변수를 덮을 수 있습니다.
+    options:
+      - 널 문자가 배열 밖에 쓰이므로 어떤 일이 일어날지 정해져 있지 않습니다
+      - '글자가 6개이고 칸도 6개이므로 언제나 바르게 `gyegok`을 찍습니다'
+      - '`strcpy`가 크기에 맞춰 `gyego`까지만 옮깁니다'
+      - 컴파일 오류가 나서 실행할 수 없습니다
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char rank[10] = "jeja";
+          rank = "sabu";
+          printf("%s\n", rank);
+          return 0;
+      }
+    explain: |
+      선언할 때의 `=`는 초기화라서 글자가 배열에 들어갑니다. 그 뒤의 `rank = "sabu";`는 배열에 하는 대입이고, 배열은 대입할 수 없으므로 컴파일 오류가 납니다. 내용을 바꾸려면 `snprintf(rank, sizeof(rank), "%s", "sabu");`처럼 글자를 옮겨야 합니다.
+    options:
+      - 배열에는 대입할 수 없어서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `sabu`가 찍힙니다'
+      - '컴파일되고, 실행하면 `jeja`가 찍힙니다'
+      - 컴파일되지만, 실행하면 멈춥니다
+    answer: 0

@@ -1,0 +1,63 @@
+id: c12-q-read-rule
+type: mcq
+concepts: [c12.read]
+source: https://en.cppreference.com/w/c/io/fgets
+variants:
+  - prompt: '`char name[10];`에 낱말 하나를 읽으려고 합니다. 아무리 긴 낱말이 들어와도 안전한 코드는 무엇입니까?'
+    explain: |
+      `%9s`는 많아야 9글자만 읽고 널 문자를 붙이므로 10칸에 꼭 맞습니다. `%10s`는 10글자 뒤에 널 문자를 하나 더 써서 배열을 넘칩니다. 그냥 `%s`는 글자 수를 막지 않습니다. `%c`는 글자 하나만 읽고 널 문자를 붙이지 않습니다.
+    options:
+      - '`scanf("%9s", name);`'
+      - '`scanf("%10s", name);`'
+      - '`scanf("%s", name);`'
+      - '`scanf("%c", name);`'
+    answer: 0
+  - prompt: '`white tiger`라는 한 줄을 입력했습니다. 다음 프로그램은 무엇을 출력합니까?'
+    expect: output
+    stdin: "white tiger\n"
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char name[20] = "";
+          scanf("%19s", name);
+          printf("%s\n", name);
+          return 0;
+      }
+    explain: |
+      `%s`로 읽으면 글자를 읽다가 공백이나 개행을 만나는 곳에서 멈춥니다. 그래서 `white`만 배열에 들어가고, 공백과 `tiger`는 입력에 남습니다. 공백이 든 한 줄을 통째로 읽으려면 `fgets`를 씁니다.
+    options:
+      - '`white`'
+      - '`white tiger`'
+      - '`tiger`'
+      - '`whitetiger`'
+    answer: 0
+  - prompt: '`char line[20];`에 `fgets(line, sizeof(line), stdin)`으로 `moon`이라는 줄을 읽었습니다. 줄 끝에서 Enter를 눌렀다면 `line`에는 무엇이 들어 있습니까?'
+    explain: |
+      `fgets`는 줄 끝의 개행까지 배열에 담고 그 뒤에 널 문자를 붙입니다. 그래서 그대로 찍으면 줄이 한 번 더 바뀝니다. 개행이 필요 없으면 그 칸에 널 문자를 넣어 지웁니다.
+    options:
+      - '`moon` 뒤에 개행과 널 문자가 있습니다'
+      - '`moon` 뒤에 널 문자만 있습니다'
+      - '`moon` 뒤에 개행만 있고 널 문자는 없습니다'
+      - '`moon`만 있고 끝 표시는 아무것도 없습니다'
+    answer: 0
+  - prompt: '`lantern`이라는 한 줄을 입력했습니다. 다음 프로그램은 무엇을 출력합니까?'
+    expect: output
+    stdin: "lantern\n"
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char part[5] = "";
+          fgets(part, sizeof(part), stdin);
+          printf("%s\n", part);
+          return 0;
+      }
+    explain: |
+      `fgets`는 넘겨받은 크기에서 1을 뺀 만큼만 읽고 널 문자를 붙입니다. `part`는 5칸이므로 글자 네 개와 널 문자가 들어가 `lant`가 찍힙니다. 나머지 `ern`과 개행은 입력에 남아 있어 다음에 읽을 때 들어옵니다.
+    options:
+      - '`lant`'
+      - '`lante`'
+      - '`lantern`'
+      - '`ern`'
+    answer: 0

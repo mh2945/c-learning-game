@@ -1,0 +1,52 @@
+id: c12-q-digit-sum-bug
+type: find-bug
+concepts: [c12.ctype, c12.walk]
+prompt: |
+  다음 프로그램은 부적에 적힌 숫자를 모두 더해 아래와 같이 찍어야 합니다. 그런데 터무니없이 큰 수가 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  숫자 글자의 값은 그 글자가 뜻하는 수가 아니라 글자의 번호입니다. `'0'`은 48, `'1'`은 49이므로 그대로 더하면 글자마다 48씩 커집니다. 숫자 글자는 `'0'`부터 차례로 이어지므로 `total += *p - '0';`으로 고치면 뜻하는 수를 더해 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  int main(void) {
+      const char *charm = "{{a}}{{x}}-{{b}}{{y}}{{z}}";
+      int total = 0;
+      for (const char *p = charm; *p != '\0'; p++) {
+          if (isdigit(*p)) {
+              total += *p;
+          }
+      }
+      printf("숫자의 합 %d\n", total);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  int main(void) {
+      const char *charm = "{{a}}{{x}}-{{b}}{{y}}{{z}}";
+      int total = 0;
+      for (const char *p = charm; *p != '\0'; p++) {
+          if (isdigit(*p)) {
+              total += *p - '0';
+          }
+      }
+      printf("숫자의 합 %d\n", total);
+      return 0;
+  }
+params:
+  a: { pick: ['qi', 'seal', 'fire'] }
+  b: { pick: ['ice', 'wind', 'moon'] }
+  x: { int: [1, 9] }
+  y: { int: [1, 9] }
+  z: { int: [1, 9] }
+variants: 8

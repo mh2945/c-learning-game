@@ -1,0 +1,28 @@
+id: c12-q-names
+type: predict-output
+concepts: [c12.literal]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `gates`는 포인터 네 개짜리 배열이고, 칸마다 문자열 리터럴의 첫 글자를 가리킵니다. 반복문은 {{s}}번 칸부터 마지막 칸까지 한 칸씩 나아가며 문자열을 찍습니다. `gates[{{r}}][{{c}}]`에서 앞의 대괄호는 문자열을, 뒤의 대괄호는 그 문자열의 글자를 고릅니다. 둘 다 0부터 셉니다. 마지막 `printf`는 같은 문자열의 바로 다음 글자를 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      const char *gates[4] = {"east", "west", "south", "north"};
+      for (int i = {{s}}; i < 4; i++) {
+          printf("%s ", gates[i]);
+      }
+      printf("\n");
+      printf("%c", gates[{{r}}][{{c}}]);
+      printf("%c\n", gates[{{r}}][{{c}} + 1]);
+      return 0;
+  }
+params:
+  s: { int: [0, 3] }
+  r: { int: [0, 3] }
+  c: { int: [0, 2] }
+variants: 8

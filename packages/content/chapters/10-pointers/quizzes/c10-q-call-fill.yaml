@@ -1,0 +1,37 @@
+id: c10-q-call-fill
+type: fill-blank
+concepts: [c10.out-param, c10.address]
+prompt: |
+  `share`는 짐 `total`개를 `people`명에게 똑같이 나눕니다. 한 사람의 몫은 `*each`에, 남은 짐은 `*left`에 적어 넣습니다. 프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  결과를 적어 넣을 변수의 주소를 넘겨야 하므로 `&`가 필요합니다. 주소도 순서로 짝을 지으므로, 셋째 자리에 넘긴 변수에 몫이, 넷째 자리에 넘긴 변수에 나머지가 들어갑니다. 목표 출력과 맞는 것은 `{{good}}`입니다. `x, y`처럼 값을 넘기면 포인터 자리에 정수를 넣는 것이라 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  void share(int total, int people, int *each, int *left) {
+      *each = total / people;
+      *left = total % people;
+  }
+
+  int main(void) {
+      int x = 0;
+      int y = 0;
+      share({{t}}, {{p}}, ____);
+      printf("%d %d\n", x, y);
+      return 0;
+  }
+params:
+  t: { int: [40, 99] }
+  p: { pick: [7, 8, 9] }
+  good: { pick: ['&x, &y', '&y, &x'] }
+  bad: { pick: ['&x, &y', '&y, &x'] }
+constraints:
+  - good != bad
+  - t / p != t % p
+options: ['{{good}}', '{{bad}}', 'x, y']
+answer: 0
+variants: 8

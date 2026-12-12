@@ -1,0 +1,27 @@
+id: c10-boss
+name: 무주귀(無住鬼)
+hp: 170
+attack: 30
+templateIds:
+  - c10-q-parts
+  - c10-q-deref-trace
+  - c10-q-retarget
+  - c10-q-star-copy
+  - c10-q-address-fill
+  - c10-q-assign-fill
+  - c10-q-overwrite-bug
+  - c10-q-out-param
+  - c10-q-turn-trace
+  - c10-q-raise-bug
+  - c10-q-call-fill
+  - c10-q-body-fill
+  - c10-q-null-rule
+  - c10-q-null-trace
+  - c10-q-null-flip-bug
+  - c10-q-size
+  - c10-q-type-rule
+  - c10-q-type-fill
+finisherMissionId: c10-m-boss-nowhere
+reward:
+  title: 빈 주소를 알아본 자
+  cosmetic: null

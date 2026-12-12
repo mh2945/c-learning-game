@@ -1,0 +1,33 @@
+id: c10-q-type-fill
+type: fill-blank
+concepts: [c10.type, c10.address]
+prompt: |
+  프로그램이 컴파일되고 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `spot`은 `{{t}}` 변수 `bag`의 주소를 담습니다. 그러니 `{{t}}` 값을 가리키는 포인터여야 하고, 정답은 `{{t}} *`입니다. 별표를 빼면 주소가 아니라 값을 담는 변수가 되고, 다른 형의 포인터로 선언하면 가리키는 형이 맞지 않습니다. 둘 다 컴파일러가 막습니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      {{t}} bag = {{v}};
+      ____spot = &bag;
+      *spot += {{k}};
+      printf("{{f}}\n", bag);
+      return 0;
+  }
+params:
+  t: { pick: ['int', 'double'] }
+  u: { pick: ['int', 'double'] }
+  f: { pick: ['%d', '%.1f'] }
+  v: { int: [10, 49] }
+  k: { int: [2, 9] }
+constraints:
+  - t != u
+  - (t == 'int') == (f == '%d')
+options: ['{{t}} *', '{{t}} ', '{{u}} *']
+answer: 0
+variants: 8

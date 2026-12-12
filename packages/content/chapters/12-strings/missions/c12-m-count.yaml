@@ -1,0 +1,88 @@
+id: c12-m-count
+concepts: [c12.char-array, c12.read]
+title: 기억패의 글자 세기
+prompt: |
+  기억 보관소에서는 기억패에 적힌 글을 한 줄씩 검사합니다. 줄을 차례로 읽어 길이와 글자의 종류를 세고, 마지막에 가장 긴 줄을 알려 주는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  gate 27
+  red moon 3am
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  1번: 7글자, 숫자 2, 공백 1
+  2번: 12글자, 숫자 1, 공백 2
+  가장 긴 줄: 2번
+  ```
+
+  - 입력이 끝날 때까지 줄을 읽습니다. 줄은 하나 이상이고, 한 줄은 60글자 이하입니다. 빈 줄도 한 줄로 칩니다.
+  - 줄 끝의 개행은 글자로 세지 않습니다. 마지막 줄에는 개행이 없을 수도 있습니다.
+  - 글자 수에는 숫자와 공백도 들어갑니다. 숫자는 `'0'`부터 `'9'`까지의 글자, 공백은 `' '`입니다.
+  - 가장 긴 줄이 여럿이면 먼저 나온 줄을 고릅니다.
+  - 시작 코드는 줄을 읽고 길이를 세지만, 개행까지 세어 하나가 많습니다. 종류를 세는 부분과 마지막 줄도 만들어야 합니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      char line[70] = "";
+      int no = 0;
+      while (fgets(line, sizeof(line), stdin) != NULL) {
+          int length = 0;
+          while (line[length] != '\0') {
+              length++;
+          }
+          no++;
+          // 여기에 코드를 작성하십시오
+          printf("%d번: %d글자\n", no, length);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      char line[70] = "";
+      int no = 0;
+      int best = 0;
+      int longest = -1;
+      while (fgets(line, sizeof(line), stdin) != NULL) {
+          int length = 0;
+          int digits = 0;
+          int blanks = 0;
+          while (line[length] != '\0' && line[length] != '\n') {
+              if (line[length] >= '0' && line[length] <= '9') {
+                  digits++;
+              } else if (line[length] == ' ') {
+                  blanks++;
+              }
+              length++;
+          }
+          no++;
+          printf("%d번: %d글자, 숫자 %d, 공백 %d\n",
+                 no, length, digits, blanks);
+          if (length > longest) {
+              longest = length;
+              best = no;
+          }
+      }
+      printf("가장 긴 줄: %d번\n", best);
+      return 0;
+  }
+hints:
+  - '`fgets`는 줄 끝의 개행까지 배열에 담습니다. 세는 반복이 널 문자뿐만 아니라 개행에서도 멈추게 하십시오. 마지막 줄에는 개행이 없을 수 있으므로 두 조건이 모두 필요합니다.'
+  - '길이를 세며 걷는 그 반복 안에서 글자의 종류도 함께 셀 수 있습니다. 숫자는 `line[length] >= ''0''` 조건과 `line[length] <= ''9''` 조건을 `&&`로 이어 가립니다.'
+  - '종류를 세는 변수는 줄마다 0에서 다시 시작해야 하므로 바깥 반복의 몸통 안에 선언합니다. 가장 긴 길이는 바깥에 두고 -1에서 시작하면, 빈 줄만 들어와도 첫 줄을 고릅니다.'
+tests:
+  - stdin: "gate 27\nred moon 3am\n"
+    expected: "1번: 7글자, 숫자 2, 공백 1\n2번: 12글자, 숫자 1, 공백 2\n가장 긴 줄: 2번\n"
+    visible: true
+  - stdin: "abc"
+    expected: "1번: 3글자, 숫자 0, 공백 0\n가장 긴 줄: 1번\n"
+  - stdin: "\n"
+    expected: "1번: 0글자, 숫자 0, 공백 0\n가장 긴 줄: 1번\n"
+  - stdin: "no. 1\n\n2, 3!\n9 9\n"
+    expected: "1번: 5글자, 숫자 1, 공백 1\n2번: 0글자, 숫자 0, 공백 0\n3번: 5글자, 숫자 2, 공백 1\n4번: 3글자, 숫자 2, 공백 1\n가장 긴 줄: 1번\n"
+  - stdin: "0123456789 0123456789 0123456789 0123456789 0123456789 -----\n7"
+    expected: "1번: 60글자, 숫자 50, 공백 5\n2번: 1글자, 숫자 1, 공백 0\n가장 긴 줄: 1번\n"

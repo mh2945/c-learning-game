@@ -1,0 +1,76 @@
+id: c10
+order: 10
+title: 포인터
+concepts:
+  - id: c10.address
+    name: 주소와 포인터 변수
+  - id: c10.deref
+    name: 역참조
+  - id: c10.out-param
+    name: 함수로 값 바꾸기
+  - id: c10.null
+    name: NULL 포인터
+  - id: c10.type
+    name: 포인터의 자료형과 크기
+syntax: ['NULL', '%p']
+nodes:
+  - id: c10-lesson-address
+    kind: lesson
+    title: 값이 사는 곳
+    requires: [c09-boss-node]
+    file: lessons/01-address.md
+  - id: c10-lesson-out-param
+    kind: lesson
+    title: 부른 쪽의 변수를 바꾸기
+    requires: [c10-lesson-address]
+    file: lessons/02-out-param.md
+  - id: c10-quiz-address
+    kind: quiz
+    title: 주소와 역참조 연습
+    requires: [c10-lesson-out-param]
+    templateIds:
+      - c10-q-parts
+      - c10-q-deref-trace
+      - c10-q-retarget
+      - c10-q-star-copy
+      - c10-q-address-fill
+      - c10-q-assign-fill
+      - c10-q-overwrite-bug
+      - c10-q-out-param
+      - c10-q-turn-trace
+      - c10-q-raise-bug
+    setSize: 5
+  - id: c10-mission-order
+    kind: mission
+    title: 가벼운 봉지부터
+    requires: [c10-quiz-address]
+    missionId: c10-m-order
+  - id: c10-lesson-null
+    kind: lesson
+    title: 가리킬 곳이 없을 때
+    requires: [c10-quiz-address]
+    file: lessons/03-null.md
+  - id: c10-quiz-null
+    kind: quiz
+    title: 빈 주소와 자료형 연습
+    requires: [c10-lesson-null]
+    templateIds:
+      - c10-q-call-fill
+      - c10-q-body-fill
+      - c10-q-null-rule
+      - c10-q-null-trace
+      - c10-q-null-flip-bug
+      - c10-q-size
+      - c10-q-type-rule
+      - c10-q-type-fill
+    setSize: 5
+  - id: c10-mission-pack
+    kind: mission
+    title: 수레에 나누어 싣기
+    requires: [c10-quiz-null]
+    missionId: c10-m-pack
+  - id: c10-boss-node
+    kind: boss
+    title: 무주귀
+    requires: [c10-mission-order, c10-mission-pack]
+    bossId: c10-boss

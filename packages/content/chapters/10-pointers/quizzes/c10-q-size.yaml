@@ -1,0 +1,23 @@
+id: c10-q-size
+type: predict-output
+concepts: [c10.type]
+prompt: 이 게임에서 `char`는 1바이트, `int`는 4바이트, `double`은 8바이트이고, 주소는 무엇을 가리키든 4바이트입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `sizeof(b)`는 배열 전체의 크기이므로 `{{t}}` 한 칸의 바이트 수에 칸 수 {{n}}을 곱한 값입니다. `sizeof(p)`는 주소 하나의 크기라서 가리키는 형과 상관없이 4입니다. `sizeof(*p)`는 가리키는 `{{t}}` 값 하나의 크기입니다. 요즘 PC에서 돌리면 가운데 수는 보통 8입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      {{t}} b[{{n}}] = {0};
+      {{t}} *p = &b[0];
+      printf("%zu %zu %zu\n", sizeof(b), sizeof(p), sizeof(*p));
+      return 0;
+  }
+params:
+  t: { pick: ['char', 'int', 'double'] }
+  n: { pick: [3, 6, 7, 10, 13] }
+variants: 8

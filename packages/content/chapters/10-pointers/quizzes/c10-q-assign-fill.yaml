@@ -1,0 +1,41 @@
+id: c10-q-assign-fill
+type: fill-blank
+concepts: [c10.address, c10.deref]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  세 문장은 저마다 다른 것을 옮깁니다. 처음에 `a`는 {{x}}, `b`는 {{y}}입니다.
+
+  - `*p = b;`는 `b`의 값을 `a`에 넣습니다. `a`가 바뀝니다.
+  - `p = &b;`는 포인터만 `b`로 옮깁니다. 두 변수는 그대로이고 `*p`만 `b`의 값이 됩니다.
+  - `b = *p;`는 `a`의 값을 `b`에 넣습니다. `b`가 바뀝니다.
+
+  목표 출력의 세 수와 맞는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int a = {{x}};
+      int b = {{y}};
+      int *p = &a;
+      ____
+      printf("%d %d %d\n", a, b, *p);
+      return 0;
+  }
+params:
+  x: { int: [10, 49] }
+  y: { int: [50, 89] }
+  good: { pick: ['*p = b;', 'p = &b;', 'b = *p;'] }
+  bad1: { pick: ['*p = b;', 'p = &b;', 'b = *p;'] }
+  bad2: { pick: ['*p = b;', 'p = &b;', 'b = *p;'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'p = &b;') + 2 * (bad1 == 'b = *p;') < (bad2 == 'p = &b;') + 2 * (bad2 == 'b = *p;')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

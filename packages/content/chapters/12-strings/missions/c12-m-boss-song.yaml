@@ -1,0 +1,110 @@
+id: c12-m-boss-song
+concepts: [c12.char-array, c12.walk, c12.ctype, c12.read]
+title: 노래 끝맺기
+prompt: |
+  무종가객의 목에 심은 확성기는 꺼지지 않습니다. 새 노래를 불러도 앞 노래의 꼬리가 계속 따라 나옵니다. 낱말마다 영문자만 골라 노래로 옮기고, 숨이 닿는 곳에서 노래를 끝맺는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  5
+  La-la-LAAA ho! 77 Sarang
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  lalal (5글자)
+  ho (2글자)
+  (침묵)
+  saran (5글자)
+  부른 노래: 3곡
+  ```
+
+  - 첫 수는 숨의 길이이고 1 이상 19 이하입니다. 이어서 19글자 이하인 낱말이 공백이나 개행으로 나뉘어, 입력이 끝날 때까지 들어옵니다.
+  - 낱말에서 영문자만 차례로 골라 소문자로 옮깁니다. 숨의 길이만큼 옮겼으면 거기서 끝맺습니다.
+  - 옮긴 글자가 있으면 노래와 글자 수를, 하나도 없으면 `(침묵)`을 출력합니다. 마지막 줄에는 침묵을 뺀 노래의 수를 출력합니다.
+  - 옮기는 일은 `int sing(char *to, const char *from, int breath)`라는 함수로 만듭니다. `from`의 글자를 `to`에 옮기고, 옮긴 글자 수를 내놓습니다.
+  - 시작 코드의 `sing`은 무종가객이 부르던 그대로라 노래를 끝맺지 않습니다. 고치거나 새로 쓰십시오.
+starter: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  // 무종가객의 함수: 노래를 끝맺지 않습니다.
+  int sing(char *to, const char *from, int breath) {
+      int n = 0;
+      for (const char *p = from; *p != '\0'; p++) {
+          if (n < breath) {
+              to[n] = tolower(*p);
+              n++;
+          }
+      }
+      return n;
+  }
+
+  int main(void) {
+      char word[20] = "";
+      char song[20] = "";
+      int breath = 0;
+      scanf("%d", &breath);
+      while (scanf("%19s", word) == 1) {
+          int n = sing(song, word, breath);
+          printf("%s (%d글자)\n", song, n);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  int sing(char *to, const char *from, int breath) {
+      int n = 0;
+      for (const char *p = from; *p != '\0' && n < breath; p++) {
+          if (isalpha(*p)) {
+              to[n] = tolower(*p);
+              n++;
+          }
+      }
+      to[n] = '\0';
+      return n;
+  }
+
+  int main(void) {
+      char word[20] = "";
+      char song[20] = "";
+      int breath = 0;
+      int count = 0;
+      scanf("%d", &breath);
+      while (scanf("%19s", word) == 1) {
+          int n = sing(song, word, breath);
+          if (n > 0) {
+              printf("%s (%d글자)\n", song, n);
+              count++;
+          } else {
+              printf("(침묵)\n");
+          }
+      }
+      printf("부른 노래: %d곡\n", count);
+      return 0;
+  }
+hints:
+  - '글자만 옮기고 끝 표시를 두지 않으면, 같은 배열에 남아 있던 앞 노래의 글자까지 찍힙니다. 다 옮긴 뒤에 널 문자를 어느 칸에 넣어야 하는지 생각해 보십시오.'
+  - '읽는 자리 `p`와 쓰는 자리 `n`은 따로 움직입니다. `p`는 글자마다 나아가고, `n`은 `isalpha`를 통과한 글자를 옮겼을 때만 1 커집니다.'
+  - '반복이 끝나면 `n`은 옮긴 글자 수이면서 바로 다음에 쓸 칸의 번호입니다. 그 칸에 `''\0''`을 넣고 `n`을 내놓으면, `main`은 `n`이 0인지 보고 침묵을 가릴 수 있습니다.'
+rules:
+  - text: '옮기는 일은 `int sing(char *to, const char *from, int breath)` 함수로 만듭니다.'
+    uses:
+      - ['int sing(char *', 'int sing(char to[']
+      - ['const char *', 'char const *', 'const char from[']
+tests:
+  - stdin: "5\nLa-la-LAAA ho! 77 Sarang\n"
+    expected: "lalal (5글자)\nho (2글자)\n(침묵)\nsaran (5글자)\n부른 노래: 3곡\n"
+    visible: true
+  - stdin: "19\nABCDEFGHIJKLMNOPQRS\nz\n"
+    expected: "abcdefghijklmnopqrs (19글자)\nz (1글자)\n부른 노래: 2곡\n"
+  - stdin: "1\nmoon 9sun ?!\n"
+    expected: "m (1글자)\ns (1글자)\n(침묵)\n부른 노래: 2곡\n"
+  - stdin: "8\n"
+    expected: "부른 노래: 0곡\n"
+  - stdin: "3\n1-2-3\n***\n"
+    expected: "(침묵)\n(침묵)\n부른 노래: 0곡\n"
+  - stdin: "10\nr.i.v.e.r  T1i2g3e4r5\nSong-of-The-Valley\nah"
+    expected: "river (5글자)\ntiger (5글자)\nsongofthev (10글자)\nah (2글자)\n부른 노래: 4곡\n"

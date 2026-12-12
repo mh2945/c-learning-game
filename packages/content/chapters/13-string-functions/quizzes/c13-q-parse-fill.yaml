@@ -1,0 +1,35 @@
+id: c13-q-parse-fill
+type: fill-blank
+concepts: [c13.parse]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `sscanf`의 서식에 적은 보통 글자는 글에 나온 글자와 똑같아야 합니다. `text`에는 두 수 사이에 `{{sep}}` 글자가 있으므로 서식에도 같은 글자를 적어야 둘째 수까지 읽고 2를 돌려줍니다. 다른 글자를 적으면 첫 수만 읽고 멈추어 1이 돌아오고, `second`는 0으로 남습니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      const char *text = "{{a}}{{sep}}{{b}}";
+      int first = 0;
+      int second = 0;
+      int got = sscanf(text, ____, &first, &second);
+      printf("%d개: %d %d\n", got, first, second);
+      return 0;
+  }
+params:
+  a: { int: [2, 23] }
+  b: { int: [10, 59] }
+  sep: { pick: [':', '/', ','] }
+  x: { pick: [':', '/', ','] }
+  y: { pick: [':', '/', ','] }
+constraints:
+  - sep != x
+  - sep != y
+  - (x == '/') + 2 * (x == ',') < (y == '/') + 2 * (y == ',')
+options: ['"%d{{sep}}%d"', '"%d{{x}}%d"', '"%d{{y}}%d"']
+answer: 0
+variants: 8

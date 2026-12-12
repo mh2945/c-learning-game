@@ -1,0 +1,38 @@
+id: c12-q-getchar-mark
+type: predict-output
+concepts: [c12.read, c12.walk]
+prompt: |
+  다음 입력을 주고 프로그램을 실행하면 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  `getchar`는 공백과 개행까지 글자를 하나씩 읽습니다. 공백이면 `{{m}}` 글자를 대신 찍고, 개행은 아무 일도 하지 않고 지나갑니다. 나머지 글자만 그대로 찍으면서 `count`를 셉니다. 공백은 세지 않으므로 마지막 수는 두 낱말의 글자 수를 더한 값입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int c = 0;
+      int count = 0;
+      while ((c = getchar()) != EOF) {
+          if (c == ' ') {
+              putchar('{{m}}');
+          } else if (c != '\n') {
+              putchar(c);
+              count++;
+          }
+      }
+      printf(" %d\n", count);
+      return 0;
+  }
+stdin: "{{a}} {{b}}\n"
+params:
+  a: { pick: ['red', 'blue', 'white'] }
+  b: { pick: ['moon', 'tiger', 'ash'] }
+  m: { pick: ['-', '_', '+'] }
+variants: 8

@@ -18,6 +18,7 @@
 | 위키백과, ANSI C (영어판) | https://en.wikipedia.org/wiki/ANSI_C | 표준의 연도와 번호를 봤습니다. |
 | 위키백과, "Hello, World!" program (영어판) | https://en.wikipedia.org/wiki/%22Hello,_World!%22_program | History 절을 봤습니다. |
 | 위키백과, B (영어판) | https://en.wikipedia.org/wiki/B_(programming_language) | 목록에는 쓰지 않았습니다. 아래 "뺀 사실" 절을 보십시오. |
+| cppreference, printf | https://en.cppreference.com/w/c/io/fprintf | snprintf 함수가 들어온 판과 설명을 봤습니다. |
 | 데니스 리치, 「The Development of the C Language」 | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 저자가 공개한 전자 사본입니다(1993년 HOPL-II 발표). `https://www.bell-labs.com/usr/dmr/www/chist.html` 주소는 이 주소로 넘어갑니다. 일부 자동 수집 도구에는 403 오류를 돌려주지만, 브라우저와 curl로는 대개 열립니다(2026-12-11에 curl로 다시 열었습니다). 막히면 웨이백 머신의 사본을 봅니다. 사본 주소는 https://web.archive.org/web/20151231162516/http://www.bell-labs.com/usr/dmr/www/chist.html 입니다. 이 목록이 인용한 대목은 사본에도 똑같이 있습니다. |
 
 ## 1장 — C의 세계로
@@ -149,6 +150,58 @@ f-c99-implicit | 1999 | C99에서 선언하지 않은 함수를 부를 수 있�
 - f-old-decl: 같은 문단의 "In the old style, external functions were declared like this: double sin();"입니다. 연도는 그 꼴을 설명한 K&R 초판의 해를 따랐습니다.
 - f-c99-implicit: cppreference 연표의 1999년 항목 끝에 있는 "removed implicit functions and implicit int"입니다.
 
+## 10장 — 포인터
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-ptr-index | 1969 | BCPL 언어와 B 언어의 포인터는 메모리 배열의 번호를 나타내는 정수였습니다. 그래서 p가 어느 칸의 주소이면 p+1은 다음 칸의 주소였습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-ptr-star | 1969 | 포인터가 가리키는 칸의 내용을 나타낼 때 B 언어는 * 연산자를 썼습니다. BCPL 언어는 같은 일에 처음에는 rv를, 나중에는 ! 기호를 썼습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-ptr-word | 1971 | 포인터를 워드의 번호로 나타내던 B 언어의 규칙은 PDP-11 컴퓨터에서 부담이 되었습니다. 포인터를 쓸 때마다 하드웨어가 받는 바이트 주소로 바꾸는 계산이 실행 중에 필요했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-ptr-int | 1977 | 1977년의 컴파일러는 물론이고 그 뒤의 컴파일러도 오랫동안, 정수와 포인터를 서로 대입하는 코드에 아무 말도 하지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+
+- f-ptr-index: 리치의 논문 "Origins: the languages" 절입니다. 원문은 "Because pointers in BCPL and B are merely integer indices in the memory array, arithmetic on them is meaningful: if p is the address of a cell, then p+1 is the address of the next cell"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
+- f-ptr-star: 같은 절의 "BCPL supplies an operator for this purpose. In the original language it was spelled rv, and later !, while B uses the unary *"입니다.
+- f-ptr-word: 같은 논문의 "The Problems of B" 절입니다. 원문은 "Each pointer reference generated a run-time scale conversion from the pointer to the byte address expected by the hardware"입니다. 연도는 이 문제 때문에 NB를 만들기 시작한 해(f-nb-1971 줄)입니다.
+- f-ptr-int: 같은 논문의 "Critique" 절입니다. 원문은 "Compilers in 1977, and even well after, did not complain about usages such as assigning between integers and pointers"입니다.
+
+## 11장 — 포인터와 배열
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-byte-address | 1971 | 1971년 무렵의 NB 언어에서 포인터에 담는 값은 바이트로 센 기계 주소가 되었습니다. 포인터에 수를 더할 때는 가리키는 것의 크기를 그 수에 곱하게 되었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-array-decay | 1971 | 구조체 안에 배열을 넣으면 첫 칸의 주소를 적어 둘 마땅한 자리가 없었습니다. 데니스 리치는 포인터를 저장해 두는 대신, 배열의 이름이 식에 나올 때 만들기로 했습니다. 그는 이것을 자료형 없는 BCPL 언어에서 자료형 있는 C 언어로 이어지는 흐름의 결정적인 도약이라고 불렀습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-empty-brackets | 1978 | 매개변수를 int a[]; 꼴로 적는 표기는 NB 언어에서 포인터를 선언하던 방식이 남은 것입니다. 이 자리에서만은 a가 배열이 아니라 포인터입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-const-1989 | 1989 | 1989년의 C89 표준은 const 한정자를 C++ 언어에서 가져왔습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
+
+- f-byte-address: 같은 논문의 "Embryonic C" 절입니다. 원문은 "Values stored in the cells bound to array and pointer names were the machine addresses, measured in bytes"와 "to compute iarray[i] or ipointer+i implied scaling the addend i by the size of the object referred to"입니다.
+- f-array-decay: 같은 절의 "The solution constituted the crucial jump in the evolutionary chain between typeless BCPL and typed C"입니다. 연도를 못박은 문장은 없습니다. cppreference 연표가 배열에서 포인터로의 변환을 1971년 항목에 적었으므로 그 해를 따랐습니다. 장면에서는 연도를 말하지 않습니다.
+- f-empty-brackets: 같은 논문의 "Critique" 절입니다. 원문은 "the empty square brackets in the function declaration int f(a) int a[]; { ... } are a living fossil, a remnant of NB's way of declaring a pointer"입니다. 연도는 그 꼴을 설명한 K&R 초판의 해를 따랐습니다.
+- f-const-1989: cppreference 연표의 1989년 항목에 있는 "From C++: const, function prototypes"입니다.
+
+## 12장 — 문자열
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-b-string | 1969 | B 언어의 문자열은 글자 수를 적지 않고, *e라고 쓰는 특별한 글자로 끝을 나타냈습니다. 앞선 BCPL 언어는 문자열의 첫 바이트에 글자 수를 적었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-terminator-why | 1969 | 글자 수 대신 끝 표시를 쓴 까닭은 두 가지였습니다. 8비트나 9비트 칸에 글자 수를 적으면 문자열의 길이가 제한되었고, 글자 수를 맞춰 두는 것보다 끝 표시를 쓰는 편이 편리했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-string-array | 1993 | 1993년에 발표한 논문에서 데니스 리치는 C 언어가 문자열을 끝 표시가 붙은 글자의 배열로 다룬다고 설명했습니다. 문자열을 따로 자료형으로 둔 언어보다 설명하고 번역하기가 간단하다고 했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+
+- f-b-string, f-terminator-why: 같은 논문의 "Origins: the languages" 절입니다. 원문은 "In BCPL, the first packed byte contains the number of characters in the string; in B, there is no count and strings are terminated by a special character, which B spelled `*e'"와 "This change was made partially to avoid the limitation on the length of a string caused by holding the count in an 8- or 9-bit slot, and partly because maintaining the count seemed, in our experience, less convenient than using a terminator"입니다.
+- f-string-array: 같은 논문의 "Critique" 절입니다. 원문은 "C treats strings as arrays of characters conventionally terminated by a marker"와 "the language is simpler to describe and to translate than one incorporating the string as a unique data type"입니다. 연도는 논문을 발표한 해입니다.
+
+## 13장 — 문자열 함수
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-string-cost | 1993 | 1993년에 발표한 논문에서 데니스 리치는 C 언어 문자열의 비용도 적었습니다. 라이브러리 함수가 때때로 문자열의 끝을 찾아야 하고, 문자열을 담을 메모리를 관리하는 부담이 쓰는 사람에게 더 무겁게 놓입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-snprintf-1999 | 1999 | 버퍼의 크기를 함께 받는 snprintf 함수는 C99에서 표준에 들어왔습니다. 크기보다 하나 적은 글자까지만 쓰고 널 문자로 끝맺습니다. | https://en.cppreference.com/w/c/io/fprintf | 2026-12-12
+f-gets-2007 | 2007 | 배열의 크기를 확인하지 않고 한 줄을 읽는 gets 함수는 2007년에 나온 C99의 셋째 정정에서 쓰지 말 것으로 표시되었습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
+f-gets-2011 | 2011 | 2011년의 C11 표준은 gets 함수를 표준 라이브러리에서 뺐습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
+
+- f-string-cost: f-string-array 줄에 이어지는 문단입니다. 원문은 "a library routine must occasionally search for the end of a string"과 "the burden of storage management for strings falls more heavily on the user"입니다.
+- f-snprintf-1999: cppreference의 printf 문서가 snprintf를 "(since C99)"로 적고, "At most bufsz - 1 characters are written"이라고 설명합니다.
+- f-gets-2007, f-gets-2011: cppreference 연표의 2007년 항목(Technical corrigendum 3)에 있는 "deprecated gets"와 2011년 항목에 있는 "removed gets"입니다.
+
 ## 뺀 사실
 
 - **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
@@ -170,6 +223,10 @@ f-c99-implicit | 1999 | C99에서 선언하지 않은 함수를 부를 수 있�
 | 7 | 6 | f-switch-break, f-unsigned-why, f-cast-algol, f-promotion-1989, f-types-1973, f-c99-more |
 | 8 | 3 | f-b-array, f-cpp-1972, f-cpp-optional |
 | 9 | 3 | f-proto-1989, f-old-decl, f-c99-implicit |
+| 10 | 4 | f-ptr-index, f-ptr-star, f-ptr-word, f-ptr-int |
+| 11 | 4 | f-byte-address, f-array-decay, f-empty-brackets, f-const-1989 |
+| 12 | 3 | f-b-string, f-terminator-why, f-string-array |
+| 13 | 4 | f-string-cost, f-snprintf-1999, f-gets-2007, f-gets-2011 |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 

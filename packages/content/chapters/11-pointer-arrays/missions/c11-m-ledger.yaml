@@ -1,0 +1,139 @@
+id: c11-m-ledger
+concepts: [c11.array-param, c11.const, c11.arith]
+title: 장부를 읽는 세 함수
+prompt: |
+  표국의 장부에는 날마다 나른 짐의 수가 적혀 있습니다. 장부를 고치지 않고 읽기만 하는 함수 셋을 만들어 아래와 같이 정리하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  5
+  10 30 5 20 10
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  앞 40, 뒤 35
+  가장 많은 날 2일째 30개
+  평균보다 적은 날 3일
+  ```
+
+  - 첫 수는 날의 수이고 1 이상 30 이하입니다. 이어서 날마다 나른 짐의 수가 들어옵니다. 짐의 수는 0 이상 10000 이하입니다.
+  - `int sum(const int *cells, int count)`: 합계를 내놓습니다. 첫 줄은 이 함수를 두 번 불러 앞 절반과 뒤 절반의 합을 찍습니다. 앞 절반은 날의 수를 2로 나눈 몫만큼이고, 나머지가 뒤 절반입니다.
+  - `const int *highest(const int *cells, int count)`: 가장 큰 칸의 주소를 내놓습니다. 같은 값이 여럿이면 먼저 나온 칸입니다.
+  - `int below(const int *cells, int count, double line)`: `line`보다 작은 칸의 수를 내놓습니다. 평균은 소수점 아래까지 계산합니다.
+  - 시작 코드의 `highest`와 `below`는 아직 일을 하지 않고, `main`은 장부를 절반으로 나누지 않습니다.
+starter: |
+  #include <stdio.h>
+  #define MAX 30
+
+  int sum(const int *cells, int count) {
+      int total = 0;
+      for (int i = 0; i < count; i++) {
+          total += cells[i];
+      }
+      return total;
+  }
+
+  const int *highest(const int *cells, int count) {
+      // 여기에 코드를 작성하십시오
+      return cells + count - 1;
+  }
+
+  int below(const int *cells, int count, double line) {
+      // 여기에 코드를 작성하십시오
+      if (cells[0] < line) {
+          return count;
+      }
+      return 0;
+  }
+
+  int main(void) {
+      int days[MAX] = {0};
+      int n = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%d", &days[i]);
+      }
+      int all = sum(days, n);
+      printf("앞 %d, 뒤 %d\n", all, all);
+      const int *best = highest(days, n);
+      int at = best - days;
+      printf("가장 많은 날 %d일째 %d개\n", at, *best);
+      double average = all / n;
+      int few = below(days, n, average);
+      printf("평균보다 적은 날 %d일\n", few);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #define MAX 30
+
+  int sum(const int *cells, int count) {
+      int total = 0;
+      for (int i = 0; i < count; i++) {
+          total += cells[i];
+      }
+      return total;
+  }
+
+  const int *highest(const int *cells, int count) {
+      const int *best = cells;
+      for (int i = 1; i < count; i++) {
+          if (cells[i] > *best) {
+              best = &cells[i];
+          }
+      }
+      return best;
+  }
+
+  int below(const int *cells, int count, double line) {
+      int found = 0;
+      for (int i = 0; i < count; i++) {
+          if (cells[i] < line) {
+              found++;
+          }
+      }
+      return found;
+  }
+
+  int main(void) {
+      int days[MAX] = {0};
+      int n = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%d", &days[i]);
+      }
+      int half = n / 2;
+      printf("앞 %d, 뒤 %d\n", sum(days, half), sum(days + half, n - half));
+      const int *best = highest(days, n);
+      int at = best - days + 1;
+      printf("가장 많은 날 %d일째 %d개\n", at, *best);
+      double average = (double)sum(days, n) / n;
+      int few = below(days, n, average);
+      printf("평균보다 적은 날 %d일\n", few);
+      return 0;
+  }
+hints:
+  - '배열의 일부는 시작하는 칸의 주소와 칸 수로 넘깁니다. 뒤 절반은 `days + half`에서 시작하고, 칸 수는 전체에서 앞 절반을 뺀 만큼입니다.'
+  - '`highest`에는 가장 큰 칸의 **주소**를 담는 포인터가 필요합니다. 첫 칸의 주소에서 시작해, 더 큰 칸을 만나면 그 칸의 주소로 바꾸십시오.'
+  - '두 포인터를 빼면 0부터 세는 칸 번호가 나오므로 며칠째인지 찍을 때는 1을 더합니다. 평균은 나누기 전에 한쪽을 `double`로 바꾸십시오.'
+rules:
+  - text: '세 함수는 장부를 `const int *`로 받습니다.'
+    uses:
+      - ['int sum(const int *', 'int sum(int const *', 'int sum(const int cells[']
+      - ['*highest(const int *', '*highest(int const *', '*highest(const int cells[']
+      - ['int below(const int *', 'int below(int const *', 'int below(const int cells[']
+tests:
+  - stdin: "5\n10 30 5 20 10\n"
+    expected: "앞 40, 뒤 35\n가장 많은 날 2일째 30개\n평균보다 적은 날 3일\n"
+    visible: true
+  - stdin: "1\n7\n"
+    expected: "앞 0, 뒤 7\n가장 많은 날 1일째 7개\n평균보다 적은 날 0일\n"
+  - stdin: "4\n9 9 9 9\n"
+    expected: "앞 18, 뒤 18\n가장 많은 날 1일째 9개\n평균보다 적은 날 0일\n"
+  - stdin: "4\n1 2 2 2\n"
+    expected: "앞 3, 뒤 4\n가장 많은 날 2일째 2개\n평균보다 적은 날 1일\n"
+  - stdin: "3\n0 0 10000\n"
+    expected: "앞 0, 뒤 10000\n가장 많은 날 3일째 10000개\n평균보다 적은 날 2일\n"
+  - stdin: "6\n5 4 3 2 1 0\n"
+    expected: "앞 12, 뒤 3\n가장 많은 날 1일째 5개\n평균보다 적은 날 3일\n"

@@ -1,0 +1,44 @@
+id: c11-q-decay-rule
+type: mcq
+concepts: [c11.decay]
+source: https://en.cppreference.com/w/c/language/array
+variants:
+  - prompt: '`int jars[5];`가 있을 때 `int *p = jars;`를 실행하면 `p`에는 무엇이 들어갑니까?'
+    explain: |
+      배열의 이름을 식에 쓰면 첫 칸의 주소로 바뀝니다. 그래서 `p`에는 `&jars[0]`과 같은 주소가 들어갑니다. 다섯 칸의 값이 복사되는 것이 아니므로, `p[0] = 3;`이라고 쓰면 `jars[0]`이 바뀝니다.
+    options:
+      - 첫 칸의 주소
+      - 첫 칸의 값
+      - 다섯 칸의 값을 모두 복사한 것
+      - 칸의 수인 5
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int jars[3] = {4, 5, 6};
+          int spare[3] = {7, 8, 9};
+          int *p = spare;
+          jars = p;
+          printf("%d\n", jars[0]);
+          return 0;
+      }
+    explain: |
+      `p = spare;`처럼 포인터에 배열의 첫 칸 주소를 넣는 것은 됩니다. 하지만 배열 이름은 포인터 변수가 아니라서 대입할 수 없고, `jars = p;`에서 컴파일 오류가 납니다. 값을 옮기려면 반복문으로 한 칸씩 복사해야 합니다.
+    options:
+      - 배열 이름에는 대입할 수 없어서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `7`이 찍힙니다'
+      - '컴파일되고, 실행하면 `4`가 찍힙니다'
+      - '포인터에 배열을 넣을 수 없어서 `int *p = spare;`에서 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: 포인터 `p`가 배열의 어느 칸을 가리킬 때, `p[2]`와 뜻이 같은 식은 무엇입니까?
+    explain: |
+      대괄호는 "주소에서 몇 칸 간 곳의 값"이라는 표기입니다. `p[2]`는 `p`에서 두 칸 간 곳의 값이므로 `*(p + 2)`와 같습니다. `*p + 2`는 지금 칸의 값에 2를 더한 것이고, `p + 2`는 값이 아니라 주소입니다. `&p[2]`도 주소입니다.
+    options:
+      - '`*(p + 2)`'
+      - '`*p + 2`'
+      - '`p + 2`'
+      - '`&p[2]`'
+    answer: 0

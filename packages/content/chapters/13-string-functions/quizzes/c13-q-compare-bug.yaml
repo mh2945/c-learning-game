@@ -1,0 +1,51 @@
+id: c13-q-compare-bug
+type: find-bug
+concepts: [c13.compare]
+prompt: |
+  다음 프로그램은 `target`과 같은 이름이 몇 번 칸에 있는지 찾아 아래와 같이 찍어야 합니다. 그런데 엉뚱한 칸이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `strcmp`는 내용이 같을 때 0을 돌려줍니다. 0은 거짓이므로 `if (strcmp(names[i], target))`은 이름이 **다를 때** 몸통을 실행하고, 마지막으로 달랐던 칸이 남습니다. 같을 때 실행하도록 `if (strcmp(names[i], target) == 0) {`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char names[4][8] = {"{{n}}", "dal", "seol", "gang"};
+      const char *target = "{{t}}";
+      int found = -1;
+      for (int i = 0; i < 4; i++) {
+          if (strcmp(names[i], target)) {
+              found = i;
+          }
+      }
+      printf("%s: %d번 칸\n", target, found);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char names[4][8] = {"{{n}}", "dal", "seol", "gang"};
+      const char *target = "{{t}}";
+      int found = -1;
+      for (int i = 0; i < 4; i++) {
+          if (strcmp(names[i], target) == 0) {
+              found = i;
+          }
+      }
+      printf("%s: %d번 칸\n", target, found);
+      return 0;
+  }
+params:
+  n: { pick: ['bora', 'nabi', 'sup'] }
+  t: { pick: ['dal', 'seol', 'gang'] }
+variants: 8

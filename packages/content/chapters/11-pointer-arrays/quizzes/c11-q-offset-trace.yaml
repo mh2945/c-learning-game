@@ -1,0 +1,30 @@
+id: c11-q-offset-trace
+type: predict-output
+concepts: [c11.arith]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `&path[{{i}}]`에서 시작하므로 `*p`는 {{i}}번 칸의 값입니다. 포인터에서 1을 빼면 한 칸 앞, 1을 더하면 한 칸 뒤입니다. `p += 2;`로 두 칸을 옮긴 뒤의 `*p`는 처음 자리에서 두 칸 뒤의 값입니다. 인덱스는 배열의 첫 칸부터 세지만, 포인터의 걸음은 지금 가리키는 칸부터 셉니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int path[6] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}, {{v4}}, {{v5}}};
+      int *p = &path[{{i}}];
+      printf("%d %d %d\n", *(p - 1), *p, *(p + 1));
+      p += 2;
+      printf("%d\n", *p);
+      return 0;
+  }
+params:
+  v0: { int: [10, 19] }
+  v1: { int: [20, 29] }
+  v2: { int: [30, 39] }
+  v3: { int: [40, 49] }
+  v4: { int: [50, 59] }
+  v5: { int: [60, 69] }
+  i: { int: [1, 3] }
+variants: 8

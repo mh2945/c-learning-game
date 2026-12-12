@@ -1,0 +1,26 @@
+id: c11-boss
+name: 축지객(縮地客)
+hp: 180
+attack: 35
+templateIds:
+  - c11-q-decay-rule
+  - c11-q-same-cell
+  - c11-q-offset-trace
+  - c11-q-star-plus
+  - c11-q-walk-sum
+  - c11-q-step-rule
+  - c11-q-distance
+  - c11-q-end-fill
+  - c11-q-end-bug
+  - c11-q-param-rule
+  - c11-q-raise-trace
+  - c11-q-slice
+  - c11-q-call-fill
+  - c11-q-shift-bug
+  - c11-q-const-rule
+  - c11-q-const-fill
+  - c11-q-const-trace
+finisherMissionId: c11-m-boss-stride
+reward:
+  title: 걸음을 잰 자
+  cosmetic: null

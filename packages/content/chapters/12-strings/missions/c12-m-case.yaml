@@ -1,0 +1,89 @@
+id: c12-m-case
+concepts: [c12.walk, c12.ctype, c12.read]
+title: 이름 다시 새기기
+prompt: |
+  골짜기의 안개가 기억패에 새긴 이름의 대문자와 소문자를 뒤섞어 놓았습니다. 이름을 하나씩 읽어 바른 꼴로 고치고, 고친 이름에 번호를 붙여 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  hYE-gAK
+  CHEONG un7
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  1. Hye-Gak
+  2. Cheong
+  3. Un7
+  ```
+
+  - 이름은 공백이나 개행으로 나뉘고 19글자 이하입니다. 입력이 끝날 때까지 읽습니다.
+  - 이름의 첫 글자와 `-` 바로 다음 글자는 대문자로, 나머지 영문자는 소문자로 바꿉니다. 영문자가 아닌 글자는 그대로 둡니다.
+  - 이름을 고치는 일은 `void tidy(char *name)`이라는 함수로 만듭니다. 받은 문자열을 그 자리에서 고칩니다.
+  - 시작 코드의 `tidy`는 첫 글자만 고칩니다.
+starter: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  void tidy(char *name) {
+      name[0] = toupper(name[0]);
+      // 여기에 코드를 작성하십시오
+  }
+
+  int main(void) {
+      char name[20] = "";
+      int no = 0;
+      while (scanf("%19s", name) == 1) {
+          no++;
+          tidy(name);
+          printf("%d. %s\n", no, name);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <ctype.h>
+
+  void tidy(char *name) {
+      int head = 1;
+      for (char *p = name; *p != '\0'; p++) {
+          if (head) {
+              *p = toupper(*p);
+          } else {
+              *p = tolower(*p);
+          }
+          head = (*p == '-');
+      }
+  }
+
+  int main(void) {
+      char name[20] = "";
+      int no = 0;
+      while (scanf("%19s", name) == 1) {
+          no++;
+          tidy(name);
+          printf("%d. %s\n", no, name);
+      }
+      return 0;
+  }
+hints:
+  - '`toupper`와 `tolower`는 바꾼 값을 내놓기만 합니다. 배열의 글자를 고치려면 내놓은 값을 그 칸에 다시 대입해야 합니다. 영문자가 아니면 받은 글자를 그대로 내놓으므로 따로 거르지 않아도 됩니다.'
+  - '첫 글자에서 널 문자까지 걸으며, 지금 글자를 대문자로 쓸 차례인지 기억하는 변수를 하나 두십시오. 처음에는 1입니다.'
+  - '글자 하나를 고친 뒤에 그 글자가 `''-''`이면 기억하는 변수를 1로, 아니면 0으로 바꿉니다. 그러면 바로 다음 글자만 대문자가 됩니다.'
+rules:
+  - text: '이름을 고치는 일은 `void tidy(char *name)` 함수로 만듭니다.'
+    uses: [['void tidy(char *', 'void tidy(char name[']]
+tests:
+  - stdin: "hYE-gAK\nCHEONG un7\n"
+    expected: "1. Hye-Gak\n2. Cheong\n3. Un7\n"
+    visible: true
+  - stdin: "a Z -b c- 7up\n"
+    expected: "1. A\n2. Z\n3. -B\n4. C-\n5. 7up\n"
+  - stdin: "one-TWO-three--FOUR"
+    expected: "1. One-Two-Three--Four\n"
+  - stdin: "ABCDEFGHIJKLMNOPQRS\n"
+    expected: "1. Abcdefghijklmnopqrs\n"
+  - stdin: ""
+    expected: ""
+  - stdin: "  x1Y2   \n\n  M.u_D\n"
+    expected: "1. X1y2\n2. M.u_d\n"

@@ -1,0 +1,27 @@
+id: c12-boss
+name: 무종가객(無終歌客)
+hp: 190
+attack: 35
+templateIds:
+  - c12-q-null-rule
+  - c12-q-cut
+  - c12-q-terminate-fill
+  - c12-q-missing-null-bug
+  - c12-q-literal-rule
+  - c12-q-literal-pointer
+  - c12-q-names
+  - c12-q-read-rule
+  - c12-q-scanf-split
+  - c12-q-newline-bug
+  - c12-q-getchar-mark
+  - c12-q-walk-pointer
+  - c12-q-walk-fill
+  - c12-q-mirror-bug
+  - c12-q-ctype-trace
+  - c12-q-ctype-rule
+  - c12-q-ctype-fill
+  - c12-q-digit-sum-bug
+finisherMissionId: c12-m-boss-song
+reward:
+  title: 노래를 끝맺은 자
+  cosmetic: null

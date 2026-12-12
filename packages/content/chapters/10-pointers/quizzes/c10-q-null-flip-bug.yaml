@@ -1,0 +1,77 @@
+id: c10-q-null-flip-bug
+type: find-bug
+concepts: [c10.null]
+prompt: |
+  다음 프로그램의 `show`는 번호에 맞는 봉지의 무게를 찍고, 없는 번호이면 `없음`을 찍어야 합니다. 아래와 같이 찍혀야 하는데, 없는 번호에서 빈 주소를 따라가다가 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `find`는 맞는 봉지가 없으면 `NULL`을 돌려줍니다. 그런데 조건이 거꾸로라서 `NULL`일 때 `*bag`을 읽고, 찾았을 때는 `없음`을 찍습니다. 빈 주소가 **아닐** 때만 따라가도록 `if (bag != NULL) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int *find(int *a, int *b, int no) {
+      if (no == 1) {
+          return a;
+      }
+      if (no == 2) {
+          return b;
+      }
+      return NULL;
+  }
+
+  void show(int *bag) {
+      if (bag == NULL) {
+          printf("%d근\n", *bag);
+      } else {
+          printf("없음\n");
+      }
+  }
+
+  int main(void) {
+      int ginseng = {{a}};
+      int rice = {{b}};
+      show(find(&ginseng, &rice, {{n}}));
+      show(find(&ginseng, &rice, {{m}}));
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int *find(int *a, int *b, int no) {
+      if (no == 1) {
+          return a;
+      }
+      if (no == 2) {
+          return b;
+      }
+      return NULL;
+  }
+
+  void show(int *bag) {
+      if (bag != NULL) {
+          printf("%d근\n", *bag);
+      } else {
+          printf("없음\n");
+      }
+  }
+
+  int main(void) {
+      int ginseng = {{a}};
+      int rice = {{b}};
+      show(find(&ginseng, &rice, {{n}}));
+      show(find(&ginseng, &rice, {{m}}));
+      return 0;
+  }
+params:
+  a: { int: [2, 9] }
+  b: { int: [20, 60] }
+  n: { int: [1, 2] }
+  m: { int: [3, 9] }
+variants: 8

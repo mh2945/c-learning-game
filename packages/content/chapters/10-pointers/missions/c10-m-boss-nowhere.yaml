@@ -1,0 +1,123 @@
+id: c10-m-boss-nowhere
+concepts: [c10.deref, c10.out-param, c10.null]
+title: 주인 없는 주소
+prompt: |
+  무주귀는 가슴의 주소판에 0만 켜 놓고, 주인 없는 주소로 사람을 이끕니다. 세 사람의 내공을 번호로 찾아 고치되, 없는 번호이면 속지 않고 막아 내는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  1 30
+  7 5
+  3 12
+  1 -4
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  1번 30
+  빈 주소 7
+  3번 12
+  1번 26
+  모두 26 0 12
+  마지막에 고친 값 26
+  ```
+
+  - 한 줄에 번호와 더할 값이 하나씩, 입력이 끝날 때까지 들어옵니다. 세 사람의 내공은 0에서 시작하고 번호는 1, 2, 3입니다.
+  - 있는 번호이면 그 사람의 내공에 값을 더하고 `번호번 내공`을, 없는 번호이면 `빈 주소 번호`를 출력합니다.
+  - 입력이 끝나면 `모두` 뒤에 세 사람의 내공을 출력합니다.
+  - 마지막 줄에는 가장 나중에 고친 사람의 내공을 출력합니다. 한 번도 고치지 않았으면 `고친 적 없음`을 출력합니다.
+  - 번호로 주소를 찾는 일은 `int *find(int no, int *a, int *b, int *c)` 함수로 합니다. 없는 번호이면 `NULL`을 돌려줍니다.
+  - 시작 코드는 무주귀가 빈 주소를 그대로 따라가게 만들어 놓은 코드입니다. 고치거나 새로 쓰십시오.
+starter: |
+  #include <stdio.h>
+
+  int *find(int no, int *a, int *b, int *c) {
+      if (no == 1) {
+          return a;
+      }
+      if (no == 2) {
+          return b;
+      }
+      if (no == 3) {
+          return c;
+      }
+      return NULL;
+  }
+
+  int main(void) {
+      int a = 0;
+      int b = 0;
+      int c = 0;
+      int no = 0;
+      int gain = 0;
+      int *last = NULL;
+      while (scanf("%d %d", &no, &gain) == 2) {
+          // 무주귀가 이끄는 대로 주소를 따라갑니다.
+          last = find(no, &a, &b, &c);
+          *last += gain;
+          printf("%d번 %d\n", no, *last);
+      }
+      printf("모두 %d %d %d\n", a, b, c);
+      printf("마지막에 고친 값 %d\n", *last);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int *find(int no, int *a, int *b, int *c) {
+      if (no == 1) {
+          return a;
+      }
+      if (no == 2) {
+          return b;
+      }
+      if (no == 3) {
+          return c;
+      }
+      return NULL;
+  }
+
+  int main(void) {
+      int a = 0;
+      int b = 0;
+      int c = 0;
+      int no = 0;
+      int gain = 0;
+      int *last = NULL;
+      while (scanf("%d %d", &no, &gain) == 2) {
+          int *found = find(no, &a, &b, &c);
+          if (found == NULL) {
+              printf("빈 주소 %d\n", no);
+              continue;
+          }
+          *found += gain;
+          last = found;
+          printf("%d번 %d\n", no, *found);
+      }
+      printf("모두 %d %d %d\n", a, b, c);
+      if (last == NULL) {
+          printf("고친 적 없음\n");
+      } else {
+          printf("마지막에 고친 값 %d\n", *last);
+      }
+      return 0;
+  }
+hints:
+  - '`find`가 돌려준 주소는 `NULL`일 수 있습니다. 별표를 붙이기 전에 `NULL`인지 먼저 확인하십시오.'
+  - '찾은 주소와 마지막에 고친 주소를 다른 포인터에 담으십시오. 없는 번호가 들어왔을 때 `last`까지 `NULL`이 되면 안 됩니다.'
+  - '`last`는 입력이 끝난 뒤에도 `NULL`일 수 있습니다. 고친 적이 없을 때의 문장을 따로 찍으십시오.'
+rules:
+  - text: '번호로 주소를 찾는 일은 `int *find(int no, int *a, int *b, int *c)` 함수로 합니다.'
+    uses: ['int *find(int']
+tests:
+  - stdin: "1 30\n7 5\n3 12\n1 -4\n"
+    expected: "1번 30\n빈 주소 7\n3번 12\n1번 26\n모두 26 0 12\n마지막에 고친 값 26\n"
+    visible: true
+  - stdin: "2 15\n9 100\n"
+    expected: "2번 15\n빈 주소 9\n모두 0 15 0\n마지막에 고친 값 15\n"
+  - stdin: "0 5\n4 5\n-1 5\n"
+    expected: "빈 주소 0\n빈 주소 4\n빈 주소 -1\n모두 0 0 0\n고친 적 없음\n"
+  - stdin: ""
+    expected: "모두 0 0 0\n고친 적 없음\n"
+  - stdin: "1 1\n2 2\n3 3\n2 -2\n"
+    expected: "1번 1\n2번 2\n3번 3\n2번 0\n모두 1 0 3\n마지막에 고친 값 0\n"

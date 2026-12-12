@@ -1,0 +1,31 @@
+id: c12-q-terminate-fill
+type: fill-blank
+concepts: [c12.char-array]
+prompt: |
+  낱말의 앞 {{k}}글자만 다른 배열로 옮겨 찍는 프로그램입니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  반복문은 0번 칸부터 글자 {{k}}개를 옮기므로, 마지막으로 옮긴 칸은 `COUNT - 1`번입니다. 끝 표시는 그 **다음** 칸인 `COUNT`번에 널 문자 `'\0'`으로 넣어야 합니다. `'0'`은 숫자 글자라서 끝이 되지 않고 뒤에 남아 있던 글자까지 찍힙니다. `COUNT - 1`번에 넣으면 방금 옮긴 마지막 글자가 사라집니다.
+template: |
+  #include <stdio.h>
+  #define COUNT {{k}}
+
+  int main(void) {
+      char from[] = "{{w}}";
+      char to[10] = "#########";
+      for (int i = 0; i < COUNT; i++) {
+          to[i] = from[i];
+      }
+      ____
+      printf("%s\n", to);
+      return 0;
+  }
+params:
+  w: { pick: ['lantern', 'monastery', 'swordsman', 'mountain', 'pavilion', 'traveler'] }
+  k: { int: [2, 5] }
+options: ["to[COUNT] = '\\0';", "to[COUNT] = '0';", "to[COUNT - 1] = '\\0';"]
+answer: 0
+variants: 8

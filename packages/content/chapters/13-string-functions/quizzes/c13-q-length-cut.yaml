@@ -1,0 +1,26 @@
+id: c13-q-length-cut
+type: predict-output
+concepts: [c13.length]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  문자열은 널 문자에서 끝납니다. {{k}}번 칸에 널 문자를 넣으면 그 앞의 글자만 문자열로 남으므로, 다시 잰 길이는 {{k}}입니다. 뒤의 글자는 배열에 그대로 있지만 `strlen`도 `%s`도 거기까지 가지 않습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      char seal[] = "{{w}}";
+      int before = strlen(seal);
+      seal[{{k}}] = '\0';
+      int after = strlen(seal);
+      printf("%d %d %s\n", before, after, seal);
+      return 0;
+  }
+params:
+  w: { pick: ['manggak', 'haneul', 'gureumdari', 'baramgil'] }
+  k: { pick: [2, 3, 4, 5] }
+variants: 8

@@ -1,0 +1,73 @@
+id: c11
+order: 11
+title: 포인터와 배열
+concepts:
+  - id: c11.decay
+    name: 배열 이름과 첫 칸의 주소
+  - id: c11.arith
+    name: 포인터 산술
+  - id: c11.array-param
+    name: 배열을 함수에 넘기기
+  - id: c11.const
+    name: const와 포인터
+syntax: [const]
+nodes:
+  - id: c11-lesson-walk
+    kind: lesson
+    title: 칸을 따라 걷기
+    requires: [c10-boss-node]
+    file: lessons/01-walk.md
+  - id: c11-quiz-walk
+    kind: quiz
+    title: 걸음 연습
+    requires: [c11-lesson-walk]
+    templateIds:
+      - c11-q-decay-rule
+      - c11-q-same-cell
+      - c11-q-offset-trace
+      - c11-q-star-plus
+      - c11-q-walk-sum
+      - c11-q-step-rule
+      - c11-q-distance
+      - c11-q-end-fill
+      - c11-q-end-bug
+    setSize: 5
+  - id: c11-mission-reverse
+    kind: mission
+    title: 양 끝에서 다가가기
+    requires: [c11-quiz-walk]
+    missionId: c11-m-reverse
+  - id: c11-lesson-param
+    kind: lesson
+    title: 배열을 함수에 넘기기
+    requires: [c11-quiz-walk]
+    file: lessons/02-param.md
+  - id: c11-lesson-const
+    kind: lesson
+    title: 고치지 않겠다는 약속
+    requires: [c11-lesson-param]
+    file: lessons/03-const.md
+  - id: c11-quiz-param
+    kind: quiz
+    title: 배열과 const 연습
+    requires: [c11-lesson-const]
+    templateIds:
+      - c11-q-param-rule
+      - c11-q-raise-trace
+      - c11-q-slice
+      - c11-q-call-fill
+      - c11-q-shift-bug
+      - c11-q-const-rule
+      - c11-q-const-fill
+      - c11-q-const-trace
+    setSize: 5
+  - id: c11-mission-ledger
+    kind: mission
+    title: 장부를 읽는 세 함수
+    requires: [c11-quiz-param]
+    missionId: c11-m-ledger
+  - id: c11-boss-node
+    kind: boss
+    title: 축지객
+    requires: [c11-mission-reverse, c11-mission-ledger]
+    bossId: c11-boss

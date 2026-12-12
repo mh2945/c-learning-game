@@ -1,0 +1,52 @@
+id: c13-q-fit-bug
+type: find-bug
+concepts: [c13.copy, c13.length]
+prompt: |
+  다음 프로그램은 낱말이 그릇에 들어갈 때만 옮겨 담고, 들어가지 않으면 아래와 같이 알려야 합니다. 그런데 실행하면 그릇을 벗어나 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `{{w}}`의 글자는 6개이고 그릇도 6칸입니다. 하지만 널 문자의 자리까지 7칸이 필요하므로 들어가지 않습니다. `length <= SIZE`는 이 경우를 들어간다고 잘못 판단합니다. 글자 수가 칸 수보다 작아야 하므로 `if (length < SIZE) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <string.h>
+  #define SIZE 6
+
+  int main(void) {
+      const char *word = "{{w}}";
+      char bowl[SIZE];
+      int length = strlen(word);
+      if (length <= SIZE) {
+          strcpy(bowl, word);
+          printf("담음: %s\n", bowl);
+      } else {
+          printf("넘침: %s (%d글자)\n", word, length);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <string.h>
+  #define SIZE 6
+
+  int main(void) {
+      const char *word = "{{w}}";
+      char bowl[SIZE];
+      int length = strlen(word);
+      if (length < SIZE) {
+          strcpy(bowl, word);
+          printf("담음: %s\n", bowl);
+      } else {
+          printf("넘침: %s (%d글자)\n", word, length);
+      }
+      return 0;
+  }
+params:
+  w: { pick: ['haneul', 'gureum', 'mubaek', 'dalbit', 'seorak', 'namsan', 'baekdu', 'gyegok'] }
+variants: 8

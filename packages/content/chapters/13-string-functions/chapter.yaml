@@ -1,0 +1,76 @@
+id: c13
+order: 13
+title: 문자열 함수
+concepts:
+  - id: c13.length
+    name: strlen과 size_t
+  - id: c13.compare
+    name: strcmp로 견주기
+  - id: c13.copy
+    name: 복사와 버퍼 크기
+  - id: c13.concat
+    name: 이어 붙이기
+  - id: c13.parse
+    name: 문자열을 수로 바꾸기
+syntax: ['<string.h>', strlen, size_t, strcmp, strcspn, strcpy, strcat, snprintf, '<stdlib.h>', strtol, sscanf]
+nodes:
+  - id: c13-lesson-compare
+    kind: lesson
+    title: 길이와 비교
+    requires: [c12-boss-node]
+    file: lessons/01-compare.md
+  - id: c13-quiz-compare
+    kind: quiz
+    title: 길이와 비교 연습
+    requires: [c13-lesson-compare]
+    templateIds:
+      - c13-q-length-size
+      - c13-q-length-cut
+      - c13-q-length-rule
+      - c13-q-last-fill
+      - c13-q-compare-rule
+      - c13-q-compare-fill
+      - c13-q-compare-bug
+      - c13-q-dictionary
+    setSize: 5
+  - id: c13-mission-roster
+    kind: mission
+    title: 명부에서 이름 찾기
+    requires: [c13-quiz-compare]
+    missionId: c13-m-roster
+  - id: c13-lesson-copy
+    kind: lesson
+    title: 그릇의 크기
+    requires: [c13-quiz-compare]
+    file: lessons/02-copy.md
+  - id: c13-lesson-parse
+    kind: lesson
+    title: 글에서 수 꺼내기
+    requires: [c13-lesson-copy]
+    file: lessons/03-parse.md
+  - id: c13-quiz-copy
+    kind: quiz
+    title: 복사와 변환 연습
+    requires: [c13-lesson-parse]
+    templateIds:
+      - c13-q-copy-rule
+      - c13-q-copy-cut
+      - c13-q-size-fill
+      - c13-q-fit-bug
+      - c13-q-concat-trace
+      - c13-q-concat-rule
+      - c13-q-concat-bug
+      - c13-q-parse-trace
+      - c13-q-parse-rule
+      - c13-q-parse-fill
+    setSize: 5
+  - id: c13-mission-command
+    kind: mission
+    title: 한 줄 명령 풀이하기
+    requires: [c13-quiz-copy]
+    missionId: c13-m-command
+  - id: c13-boss-node
+    kind: boss
+    title: 범람마
+    requires: [c13-mission-roster, c13-mission-command]
+    bossId: c13-boss

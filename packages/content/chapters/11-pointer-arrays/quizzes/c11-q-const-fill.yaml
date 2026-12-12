@@ -1,0 +1,40 @@
+id: c11-q-const-fill
+type: fill-blank
+concepts: [c11.const]
+prompt: |
+  프로그램이 컴파일되고 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  선언 바로 다음에 나오는 `{{act}}` 문장이 할 수 있는 일이어야 합니다.
+
+  - `const int *p`는 가리키는 **값**을 고정합니다. 포인터는 옮길 수 있지만 `*p`에 대입할 수 없습니다.
+  - `int *const p`는 **포인터**를 고정합니다. `*p`에 대입할 수 있지만 다른 곳을 가리키게 할 수 없습니다.
+  - `const int *const p`는 둘 다 고정합니다.
+
+  그래서 정답은 `{{good}}`입니다. 나머지는 고정한 것을 바꾸려고 해서 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int near = {{a}};
+      int far = {{b}};
+      ____ = &near;
+      {{act}}
+      printf("%d %d %d\n", near, far, *p);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [50, 89] }
+  act: { pick: ['p = &far;', '*p = 7;'] }
+  good: { pick: ['const int *p', 'int *const p'] }
+  bad: { pick: ['const int *p', 'int *const p'] }
+constraints:
+  - good != bad
+  - (act == 'p = &far;') == (good == 'const int *p')
+options: ['{{good}}', '{{bad}}', 'const int *const p']
+answer: 0
+variants: 8

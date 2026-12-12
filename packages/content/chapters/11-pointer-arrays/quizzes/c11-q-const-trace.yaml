@@ -1,0 +1,27 @@
+id: c11-q-const-trace
+type: predict-output
+concepts: [c11.const]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `const int *watch`는 `watch`로 값을 고치지 않겠다는 약속일 뿐입니다. 가리키는 배열 자체는 `const`가 아니므로 `qi[0]`으로는 고칠 수 있고, 고친 값은 `*watch`로 읽어도 보입니다. 포인터를 옮기는 `watch++`도 약속을 어기지 않습니다. 옮긴 뒤의 `*watch`는 둘째 칸의 값입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int qi[2] = {{{a}}, {{b}}};
+      const int *watch = qi;
+      qi[0] += {{k}};
+      printf("%d\n", *watch);
+      watch++;
+      printf("%d\n", *watch * 2);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [10, 49] }
+  k: { int: [2, 9] }
+variants: 8

@@ -1,0 +1,39 @@
+id: c11-q-slice
+type: predict-output
+concepts: [c11.array-param, c11.arith]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `most(days + {{s}}, {{n}})` 호출은 {{s}}번 칸의 주소를 넘깁니다. 함수 안에서는 그 칸이 `cells[0]`입니다. 그러니 {{s}}번 칸부터 {{n}}칸만 살펴 가장 큰 값을 찾습니다. 그 앞이나 뒤에 더 큰 값이 있어도 함수는 알지 못합니다. 둘째 수는 배열 전체에서 찾은 값입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int most(int *cells, int count) {
+      int best = cells[0];
+      for (int i = 1; i < count; i++) {
+          if (cells[i] > best) {
+              best = cells[i];
+          }
+      }
+      return best;
+  }
+
+  int main(void) {
+      int days[6] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}, {{v4}}, {{v5}}};
+      printf("%d %d\n", most(days + {{s}}, {{n}}), most(days, 6));
+      return 0;
+  }
+params:
+  v0: { int: [60, 99] }
+  v1: { int: [10, 59] }
+  v2: { int: [10, 59] }
+  v3: { int: [10, 59] }
+  v4: { int: [10, 59] }
+  v5: { int: [60, 99] }
+  s: { int: [1, 3] }
+  n: { int: [2, 3] }
+constraints: ['s + n < 6']
+variants: 8

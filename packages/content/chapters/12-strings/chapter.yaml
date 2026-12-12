@@ -1,0 +1,76 @@
+id: c12
+order: 12
+title: 문자열
+concepts:
+  - id: c12.char-array
+    name: 문자 배열과 널 문자
+  - id: c12.literal
+    name: 문자열 리터럴
+  - id: c12.read
+    name: 문자열 읽기
+  - id: c12.walk
+    name: 글자 하나씩 훑기
+  - id: c12.ctype
+    name: 문자 분류
+syntax: ['%s', puts, fgets, stdin, getchar, putchar, '<ctype.h>', isalpha, isdigit, isalnum, isupper, islower, isspace, toupper, tolower]
+nodes:
+  - id: c12-lesson-string
+    kind: lesson
+    title: 끝이 있는 글자 줄
+    requires: [c11-boss-node]
+    file: lessons/01-string.md
+  - id: c12-lesson-read
+    kind: lesson
+    title: 문자열 읽기
+    requires: [c12-lesson-string]
+    file: lessons/02-read.md
+  - id: c12-quiz-string
+    kind: quiz
+    title: 문자열 연습
+    requires: [c12-lesson-read]
+    templateIds:
+      - c12-q-null-rule
+      - c12-q-cut
+      - c12-q-terminate-fill
+      - c12-q-missing-null-bug
+      - c12-q-literal-rule
+      - c12-q-literal-pointer
+      - c12-q-names
+      - c12-q-read-rule
+      - c12-q-scanf-split
+      - c12-q-newline-bug
+    setSize: 5
+  - id: c12-mission-count
+    kind: mission
+    title: 기억패의 글자 세기
+    requires: [c12-quiz-string]
+    missionId: c12-m-count
+  - id: c12-lesson-walk
+    kind: lesson
+    title: 글자 하나씩 훑기
+    requires: [c12-quiz-string]
+    file: lessons/03-walk.md
+  - id: c12-quiz-walk
+    kind: quiz
+    title: 훑기와 분류 연습
+    requires: [c12-lesson-walk]
+    templateIds:
+      - c12-q-getchar-mark
+      - c12-q-walk-pointer
+      - c12-q-walk-fill
+      - c12-q-mirror-bug
+      - c12-q-ctype-trace
+      - c12-q-ctype-rule
+      - c12-q-ctype-fill
+      - c12-q-digit-sum-bug
+    setSize: 5
+  - id: c12-mission-case
+    kind: mission
+    title: 이름 다시 새기기
+    requires: [c12-quiz-walk]
+    missionId: c12-m-case
+  - id: c12-boss-node
+    kind: boss
+    title: 무종가객
+    requires: [c12-mission-count, c12-mission-case]
+    bossId: c12-boss

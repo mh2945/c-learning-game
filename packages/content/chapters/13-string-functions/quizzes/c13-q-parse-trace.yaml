@@ -1,0 +1,25 @@
+id: c13-q-parse-trace
+type: predict-output
+concepts: [c13.parse]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `strtol`은 앞에서부터 정수로 읽을 수 있는 데까지만 읽습니다. 여기서는 {{n}}까지 읽고 멈추며, 멈춘 자리의 주소를 `rest`에 적어 줍니다. 숫자 뒤에 나온 공백, 소수점, 부호, 글자는 10진 정수의 일부가 아니므로 거기부터 뒤가 모두 `rest`로 남습니다. 돌아온 값은 수이므로 두 배로 만들 수 있습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      const char *text = "{{n}}{{tail}}";
+      char *rest = NULL;
+      long value = strtol(text, &rest, 10);
+      printf("%ld [%s]\n", value * 2, rest);
+      return 0;
+  }
+params:
+  n: { int: [12, 60] }
+  tail: { pick: ['nyang', '.5', ' 7', '+3', 'kg'] }
+variants: 8

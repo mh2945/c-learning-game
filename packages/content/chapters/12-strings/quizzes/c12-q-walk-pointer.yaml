@@ -1,0 +1,33 @@
+id: c12-q-walk-pointer
+type: predict-output
+concepts: [c12.walk]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `count`는 받은 주소에서 시작해 널 문자를 만날 때까지 걸으며 `'a'`의 개수를 셉니다. 첫 호출은 문자열 전체를 걷습니다. 둘째 호출은 {{k}}글자를 건너뛴 자리에서 걷기 시작하므로 그 앞에 있는 글자는 세지 않습니다. `%s`도 같은 자리에서 시작해 나머지를 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int count(const char *word) {
+      int n = 0;
+      for (const char *p = word; *p != '\0'; p++) {
+          if (*p == 'a') {
+              n++;
+          }
+      }
+      return n;
+  }
+
+  int main(void) {
+      const char *song = "{{w}}";
+      printf("%d %d\n", count(song), count(song + {{k}}));
+      printf("%s\n", song + {{k}});
+      return 0;
+  }
+params:
+  w: { pick: ['banana', 'caravan', 'savanna', 'alpaca', 'palace', 'marathon'] }
+  k: { int: [2, 5] }
+variants: 8

@@ -1,0 +1,34 @@
+id: c11-q-walk-sum
+type: predict-output
+concepts: [c11.arith]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `i`는 {{s}}에서 출발해 한 바퀴에 2씩 커집니다. `steps + i`는 첫 칸에서 `i`칸 간 주소이므로 `*p`는 `i`번 칸의 값입니다. `i`가 `SIZE`보다 작은 동안만 돌므로 {{s}}번 칸부터 한 칸씩 건너뛴 세 칸만 찍고 더합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #define SIZE 6
+
+  int main(void) {
+      int steps[SIZE] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}, {{v4}}, {{v5}}};
+      int total = 0;
+      for (int i = {{s}}; i < SIZE; i += 2) {
+          int *p = steps + i;
+          printf("%d ", *p);
+          total += *p;
+      }
+      printf("= %d\n", total);
+      return 0;
+  }
+params:
+  v0: { int: [1, 9] }
+  v1: { int: [1, 9] }
+  v2: { int: [1, 9] }
+  v3: { int: [1, 9] }
+  v4: { int: [1, 9] }
+  v5: { int: [1, 9] }
+  s: { int: [0, 1] }
+variants: 8

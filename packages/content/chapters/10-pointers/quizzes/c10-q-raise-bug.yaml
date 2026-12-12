@@ -1,0 +1,53 @@
+id: c10-q-raise-bug
+type: find-bug
+concepts: [c10.out-param, c10.address]
+prompt: |
+  다음 프로그램의 `record`는 새 점수가 더 높으면 최고 점수를 바꿔야 합니다. 그래서 아래와 같이 찍혀야 하는데, 처음 값이 그대로 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `best = &score;`는 `record`가 받은 주소의 복사본을 다른 곳으로 돌려놓을 뿐입니다. `main`의 `top`에는 아무것도 적지 않고, 함수가 끝나면 그 복사본도 사라집니다. 가리키는 변수의 **값**을 바꾸도록 `*best = score;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void record(int *best, int score) {
+      if (score > *best) {
+          best = &score;
+      }
+  }
+
+  int main(void) {
+      int top = {{a}};
+      record(&top, {{b}});
+      record(&top, {{c}});
+      printf("최고 %d점\n", top);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  void record(int *best, int score) {
+      if (score > *best) {
+          *best = score;
+      }
+  }
+
+  int main(void) {
+      int top = {{a}};
+      record(&top, {{b}});
+      record(&top, {{c}});
+      printf("최고 %d점\n", top);
+      return 0;
+  }
+params:
+  a: { int: [40, 59] }
+  b: { int: [60, 99] }
+  c: { int: [60, 99] }
+constraints: ['b != c']
+variants: 8
