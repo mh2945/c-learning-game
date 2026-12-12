@@ -125,5 +125,6 @@ describe('drawFighter', () => {
         }
       }
     }
-  });
+    // Nearly 600 pictures: a second on an idle machine, five on a busy one.
+  }, 30_000);
 });
