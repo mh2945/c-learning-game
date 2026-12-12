@@ -7,21 +7,29 @@ import * as C03 from './bosses/c03.ts';
 import * as C04 from './bosses/c04.ts';
 import * as C05 from './bosses/c05.ts';
 import * as C06 from './bosses/c06.ts';
+import * as C07 from './bosses/c07.ts';
+import * as C08 from './bosses/c08.ts';
+import * as C09 from './bosses/c09.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
-/** A boss that has no drawing of its own yet. */
-const UNDRAWN = 'c07-boss' as BossId;
+/** A boss that has no drawing of its own: a chapter the book does not have. */
+const UNDRAWN = 'c99-boss' as BossId;
 
-/** Each chapter's boss, a fighter of 혼돈문, drawn in its own module. */
-const BOSS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
+/** The bosses of 혼돈문 (chapters 1 to 6), each drawn in its own module. */
+const CHAOS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
+/** The bosses of 망각곡 (from chapter 7), each drawn in its own module. */
+const VALLEY_MODULES = { 'c07-boss': C07, 'c08-boss': C08, 'c09-boss': C09 };
+const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES };
 
-type BossKey = keyof typeof BOSS_MODULES;
+type ChaosKey = keyof typeof CHAOS_MODULES;
 
-/** The six chapters' bosses. */
-const BOSS_IDS = Object.keys(BOSS_MODULES) as BossKey[];
+const CHAOS_IDS = Object.keys(CHAOS_MODULES) as ChaosKey[];
+const VALLEY_IDS = Object.keys(VALLEY_MODULES) as (keyof typeof VALLEY_MODULES)[];
+/** Every boss drawn so far. */
+const BOSS_IDS = [...CHAOS_IDS, ...VALLEY_IDS];
 
-/** 혼돈문's verdigris neon (direction §11.1): the light in every boss's knot. */
+/** The bosses' verdigris neon (direction §11.1): the light in 혼돈문's knot and in 망각곡's strip. */
 const KNOT_NEON = '#41E0A8';
 
 /** The verdigris cloth of 혼돈문's knot, lit, plain and shaded (녹청, direction §2 and §12.3). */
@@ -31,7 +39,7 @@ const KNOT_CLOTH = ['#3E8C6E', '#256A52', '#18473A'];
  * Each boss's waist: the rows of its sash or belt with two to spare either way, where 혼돈문's knot is tied.
  * A band, not a cell, so a redraw may move the knot a row or two.
  */
-const WAIST_ROWS: Readonly<Record<BossKey, readonly [number, number]>> = {
+const WAIST_ROWS: Readonly<Record<ChaosKey, readonly [number, number]>> = {
   'c01-boss': [21, 26], // the verdigris sash, rows 23-24
   'c02-boss': [21, 26], // the verdigris sash, rows 23-24
   'c03-boss': [20, 26], // the belt of cables, rows 22-24
@@ -63,6 +71,32 @@ function knotsAtWaist(
     }
   }
   return knots;
+}
+
+/** 망각곡's light strip (direction §13.5): the eight bits of a byte, the lost ones dark, set in steel. */
+const STRIP_BITS = 8;
+const STRIP_DARK = '#18473A';
+const STEEL = ['#AAB2C0', '#6C7586', '#3A404F'];
+
+/**
+ * The light strips of a drawing, as the [x, y] of their first cell: exactly `STRIP_BITS` cells side by side in one row,
+ * each lit (`KNOT_NEON`) or dark (`STRIP_DARK`) and at least two of each, with steel at both ends and all along
+ * above and below. The steel keeps it apart from neon lines and from shaded cloth of the same colours.
+ */
+function lightStrips(rows: readonly string[], pal: Readonly<Record<string, string>>): [number, number][] {
+  const colour = (x: number, y: number): string | undefined => pal[rows[y]?.[x] ?? '.']?.toUpperCase();
+  const steel = (x: number, y: number): boolean => STEEL.includes(colour(x, y) ?? '');
+  const strips: [number, number][] = [];
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const bits = Array.from({ length: STRIP_BITS }, (_, i) => x + i);
+      const lit = bits.filter((at) => colour(at, y) === KNOT_NEON).length;
+      const dark = bits.filter((at) => colour(at, y) === STRIP_DARK).length;
+      if (lit < 2 || dark < 2 || lit + dark !== STRIP_BITS) continue;
+      if (steel(x - 1, y) && steel(x + STRIP_BITS, y) && bits.every((at) => steel(at, y - 1) && steel(at, y + 1))) strips.push([x, y]);
+    }
+  });
+  return strips;
 }
 
 /** How many cells of a drawing are filled. */
@@ -287,8 +321,8 @@ describe('bossSprite', () => {
     }
   });
 
-  it('marks every boss with the glowing 혼돈문 knot', () => {
-    for (const id of BOSS_IDS) {
+  it('marks every 혼돈문 boss with the glowing knot', () => {
+    for (const id of CHAOS_IDS) {
       const { rows, pal } = bossSprite(id);
       const glow = keysOf(pal, KNOT_NEON);
       expect(glow, id).not.toHaveLength(0);
@@ -297,8 +331,8 @@ describe('bossSprite', () => {
     }
   });
 
-  it("ties each boss's glowing knot at its waist", () => {
-    for (const id of BOSS_IDS) {
+  it("ties each 혼돈문 boss's glowing knot at its waist", () => {
+    for (const id of CHAOS_IDS) {
       const { rows, pal } = bossSprite(id);
       const knots = knotsAtWaist(rows, pal, WAIST_ROWS[id]);
       expect(knots, id).not.toHaveLength(0);
@@ -310,6 +344,20 @@ describe('bossSprite', () => {
       );
       expect(knotsAtWaist(cut, pal, WAIST_ROWS[id]), `${id} without its knot`).toHaveLength(0);
     }
+  });
+
+  it("marks every 망각곡 boss with one strip of eight lights, some gone dark, and no 혼돈문 boss", () => {
+    for (const id of VALLEY_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const strips = lightStrips(rows, pal);
+      expect(strips, id).toHaveLength(1);
+      // Seven lights, with steel over the last one, are not a strip: the check counts the cells.
+      const [x, y] = strips[0] ?? [0, 0];
+      const steel = keysOf(pal, '#6C7586')[0] ?? '.';
+      const short = rows.map((row, r) => (r === y ? `${row.slice(0, x + STRIP_BITS - 1)}${steel}${row.slice(x + STRIP_BITS)}` : row));
+      expect(lightStrips(short, pal), `${id} with seven lights`).toHaveLength(0);
+    }
+    for (const id of CHAOS_IDS) expect(lightStrips(bossSprite(id).rows, bossSprite(id).pal), id).toHaveLength(0);
   });
 
   it("keeps the heroes' neons off the bosses, but for 쌍갈래 검마's seal-neon sword", () => {

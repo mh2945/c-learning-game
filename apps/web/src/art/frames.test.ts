@@ -7,7 +7,9 @@ import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
-const BOSSES = [1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId);
+/** 망각곡's bosses, who wear its strip of eight lights. */
+const VALLEY = [7, 8, 9].map((n) => `c0${n}-boss` as BossId);
+const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
@@ -155,8 +157,32 @@ describe('bossFigure', () => {
     }
   });
 
+  it("keeps 망각곡's strip of eight lights in sight however the body is held", () => {
+    const bits = [VERDIGRIS, packColor('#18473A')];
+    const steel = ['#AAB2C0', '#6C7586', '#3A404F'].map(packColor);
+    const strips = (d: Drawing): number => {
+      const at = (i: number): number => d.pixels[i] ?? 0;
+      return [...d.pixels.keys()].filter((i) => {
+        const cells = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => at(i + n));
+        return cells.every((c) => bits.includes(c)) && new Set(cells).size === 2 && steel.includes(at(i - 1)) && steel.includes(at(i + 8));
+      }).length;
+    };
+    for (const id of VALLEY) {
+      const { rig, frames } = bossFigure(id);
+      expect(strips(frames.stand), id).toBe(1);
+      // As far as motion.ts bends a boss: sunk and thrown back, the arm drawn in, then out with the blow.
+      for (const pose of [
+        { crouch: 4, lean: -4, reach: -3, sway: 2 },
+        { crouch: 3, lean: 5, reach: 4, sway: 2 },
+        { crouch: 7, lean: -5, reach: 0, sway: 2 },
+      ]) {
+        for (const phase of [0, 1.6, 3.1, 4.7]) expect(strips(poseActor(frames.stand, rig, { ...STILL, ...pose, phase })), `${id} reach ${pose.reach}`).toBe(1);
+      }
+    }
+  });
+
   it("moves a boss not drawn yet like the first chapter's (R11b)", () => {
-    expect(bossFigure('c07-boss' as BossId).rig).toEqual(bossFigure('c01-boss' as BossId).rig);
+    expect(bossFigure('c99-boss' as BossId).rig).toEqual(bossFigure('c01-boss' as BossId).rig);
     expect(bossFigure('constructor' as BossId).rig).toEqual(bossFigure('c01-boss' as BossId).rig);
   });
 });
