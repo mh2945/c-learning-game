@@ -1,0 +1,116 @@
+id: c11-m-boss-stride
+concepts: [c11.arith, c11.array-param, c11.const]
+title: 한 걸음은 한 칸
+prompt: |
+  축지객은 걸음마다 보폭이 달라지는 바퀴 신을 신고, 한 걸음에 한 칸이라는 약속을 어겨 길 밖으로 사람을 끌어냅니다. 길 위를 포인터로 걸으며 정확히 부른 만큼만 움직이고, 길을 벗어나는 걸음은 막아 내는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  5
+  10 20 30 40 50
+  2 -1 5 3
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  2번 칸 30
+  1번 칸 20
+  길 밖 5
+  4번 칸 50
+  머문 값의 합 110
+  ```
+
+  - 첫 수는 길의 칸 수이고 1 이상 10 이하입니다. 이어서 칸의 값이 그 수만큼 들어옵니다. 0번 칸에서 출발합니다.
+  - 그 뒤로 입력이 끝날 때까지 걸음 수가 들어옵니다. 양수면 뒤쪽으로, 음수면 앞쪽으로 갑니다. 0이면 제자리에 다시 머문 것으로 보고, 그 칸을 찍고 값도 한 번 더 더합니다. 걸음 수는 -1000000 이상 1000000 이하입니다.
+  - 도착할 곳이 길 안이면 옮겨 가서 `번호번 칸 값`을 출력합니다. 길 밖이면 움직이지 않고 `길 밖 걸음수`를 출력합니다.
+  - 마지막 줄에는 출발한 0번 칸과 옮겨 가서 머문 칸의 값을 모두 더해 출력합니다. 막은 걸음은 세지 않습니다.
+  - 걸음은 `const int *stride(const int *path, int count, const int *here, int move)` 함수로 합니다. 도착한 칸의 주소를, 길 밖이면 `NULL`을 돌려줍니다.
+  - 시작 코드는 축지객이 걸음을 네 배로 늘려 놓은 코드입니다. 고치거나 새로 쓰십시오.
+starter: |
+  #include <stdio.h>
+  #define MAX 10
+
+  // int가 4바이트이니 네 배로 걸어야 한다고 속입니다.
+  const int *stride(const int *path, int count,
+                    const int *here, int move) {
+      if (here == path + count) {
+          return NULL;
+      }
+      return here + move * 4;
+  }
+
+  int main(void) {
+      int path[MAX] = {0};
+      int n = 0;
+      int move = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%d", &path[i]);
+      }
+      const int *here = path;
+      int total = *here;
+      while (scanf("%d", &move) == 1) {
+          here = stride(path, n, here, move);
+          int at = here - path;
+          printf("%d번 칸 %d\n", at, *here);
+          total += *here;
+      }
+      printf("머문 값의 합 %d\n", total);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #define MAX 10
+
+  const int *stride(const int *path, int count,
+                    const int *here, int move) {
+      int at = here - path;
+      if (at + move < 0 || at + move >= count) {
+          return NULL;
+      }
+      return here + move;
+  }
+
+  int main(void) {
+      int path[MAX] = {0};
+      int n = 0;
+      int move = 0;
+      scanf("%d", &n);
+      for (int i = 0; i < n; i++) {
+          scanf("%d", &path[i]);
+      }
+      const int *here = path;
+      int total = *here;
+      while (scanf("%d", &move) == 1) {
+          const int *next = stride(path, n, here, move);
+          if (next == NULL) {
+              printf("길 밖 %d\n", move);
+              continue;
+          }
+          here = next;
+          int at = here - path;
+          printf("%d번 칸 %d\n", at, *here);
+          total += *here;
+      }
+      printf("머문 값의 합 %d\n", total);
+      return 0;
+  }
+hints:
+  - '포인터에 더하는 수는 바이트가 아니라 칸입니다. 4를 곱하지 마십시오. 컴파일러가 이미 곱해 줍니다.'
+  - '길 밖의 주소는 만들기만 해도 미정의 동작입니다. 옮기기 **전에** `here - path`로 지금 번호를 구하고, 거기에 걸음을 더한 번호가 0 이상이고 칸 수보다 작은지 보십시오.'
+  - '돌아온 주소를 곧바로 `here`에 넣으면 길 밖일 때 서 있던 자리를 잃습니다. 다른 포인터로 받아 `NULL`이 아닐 때만 옮기십시오.'
+rules:
+  - text: '걸음은 `const int *`를 돌려주는 `stride` 함수로 합니다.'
+    uses: [['*stride(const int *', '*stride(int const *', '*stride(const int path[']]
+tests:
+  - stdin: "5\n10 20 30 40 50\n2 -1 5 3\n"
+    expected: "2번 칸 30\n1번 칸 20\n길 밖 5\n4번 칸 50\n머문 값의 합 110\n"
+    visible: true
+  - stdin: "1\n7\n1 -1 0\n"
+    expected: "길 밖 1\n길 밖 -1\n0번 칸 7\n머문 값의 합 14\n"
+  - stdin: "3\n-5 0 5\n"
+    expected: "머문 값의 합 -5\n"
+  - stdin: "10\n1 2 3 4 5 6 7 8 9 10\n9 1 -9 -1 1000000 -1000000\n"
+    expected: "9번 칸 10\n길 밖 1\n0번 칸 1\n길 밖 -1\n길 밖 1000000\n길 밖 -1000000\n머문 값의 합 12\n"
+  - stdin: "4\n4 3 2 1\n1\n1\n1\n1\n-3\n"
+    expected: "1번 칸 3\n2번 칸 2\n3번 칸 1\n길 밖 1\n0번 칸 4\n머문 값의 합 14\n"

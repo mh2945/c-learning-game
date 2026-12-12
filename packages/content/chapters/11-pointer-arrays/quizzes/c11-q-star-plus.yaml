@@ -1,0 +1,26 @@
+id: c11-q-star-plus
+type: predict-output
+concepts: [c11.arith, c11.decay]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  별표는 덧셈보다 먼저 묶입니다. `*p + {{k}}`에서는 첫 칸의 값을 읽은 뒤 그 **값**에 {{k}}만큼 더합니다. `*(p + {{k}})`에서는 괄호 때문에 **주소**를 {{k}}칸 옮긴 뒤 그 칸의 값을 읽습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int jars[4] = {{{v0}}, {{v1}}, {{v2}}, {{v3}}};
+      int *p = jars;
+      printf("%d %d\n", *p + {{k}}, *(p + {{k}}));
+      return 0;
+  }
+params:
+  v0: { int: [10, 39] }
+  v1: { int: [40, 59] }
+  v2: { int: [60, 79] }
+  v3: { int: [80, 99] }
+  k: { int: [1, 3] }
+variants: 8

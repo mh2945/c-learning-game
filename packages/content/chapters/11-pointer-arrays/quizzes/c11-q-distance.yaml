@@ -1,0 +1,29 @@
+id: c11-q-distance
+type: predict-output
+concepts: [c11.arith]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  같은 배열을 가리키는 두 포인터를 빼면 바이트 수가 아니라 **칸의 수**가 나옵니다. `far`는 {{j}}번 칸, `near`는 {{i}}번 칸을 가리키므로 `far - near`는 두 번호의 차입니다. 순서를 바꿔 빼면 부호만 바뀝니다. `*far - *near`는 주소가 아니라 두 칸에 든 값의 차입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int tower[8] = {5, 9, 14, 20, 27, 35, 44, 54};
+      int *near = tower + {{i}};
+      int *far = &tower[{{j}}];
+      int steps = {{x}} - {{y}};
+      printf("%d칸\n", steps);
+      printf("%d층\n", *far - *near);
+      return 0;
+  }
+params:
+  i: { int: [0, 3] }
+  j: { int: [4, 7] }
+  x: { pick: ['far', 'near'] }
+  y: { pick: ['far', 'near'] }
+constraints: ['x != y']
+variants: 8

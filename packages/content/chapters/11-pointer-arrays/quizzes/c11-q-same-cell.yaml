@@ -1,0 +1,29 @@
+id: c11-q-same-cell
+type: predict-output
+concepts: [c11.decay]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `int *p = jars;`는 배열을 복사하지 않고 첫 칸의 주소만 담습니다. 그래서 `*p`는 `jars[0]`과 같은 칸이고, `p[{{i}}]` 역시 `jars[{{i}}]` 칸입니다. 포인터로 고친 값이 배열에 그대로 남습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int jars[3] = {{{a}}, {{b}}, {{c}}};
+      int *p = jars;
+      p[{{i}}] = {{v}};
+      *p += {{k}};
+      printf("%d %d %d\n", jars[0], jars[1], jars[2]);
+      return 0;
+  }
+params:
+  a: { int: [10, 29] }
+  b: { int: [30, 49] }
+  c: { int: [50, 69] }
+  i: { int: [1, 2] }
+  v: { int: [70, 99] }
+  k: { int: [2, 9] }
+variants: 8

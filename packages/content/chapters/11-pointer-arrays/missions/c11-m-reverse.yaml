@@ -1,0 +1,110 @@
+id: c11-m-reverse
+concepts: [c11.decay, c11.arith]
+title: 양 끝에서 다가가기
+prompt: |
+  두 제자가 길의 양 끝에서 마주 걸어오며 발밑의 돌을 서로 바꿉니다. 둘이 만나면 길이 거꾸로 뒤집힙니다. 돌의 번호를 읽어 다른 배열을 쓰지 않고 제자리에서 뒤집어 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  4
+  1 2 3 4
+  3
+  7 5 7
+  ```
+
+  다음 두 줄을 출력합니다.
+
+  ```text
+  4 3 2 1
+  7 5 7 거울 길
+  ```
+
+  - 길마다 돌의 수가 먼저 나오고, 이어서 그 수만큼 정수가 나옵니다. 돌의 수는 1 이상 20 이하입니다. 입력이 끝날 때까지 길이 이어집니다.
+  - 뒤집은 길의 번호를 공백 하나씩 띄워 출력합니다. 뒤집어도 처음과 똑같은 길이면 뒤에 ` 거울 길`을 붙입니다.
+  - 첫 칸을 가리키는 포인터 `left`와 마지막 칸을 가리키는 포인터 `right`를 씁니다.
+  - 시작 코드에서는 두 제자가 걷기만 하고 돌을 바꾸지 않습니다.
+starter: |
+  #include <stdio.h>
+  #define MAX 20
+
+  int main(void) {
+      int road[MAX] = {0};
+      int n = 0;
+      while (scanf("%d", &n) == 1) {
+          for (int i = 0; i < n; i++) {
+              scanf("%d", road + i);
+          }
+          int *left = road;
+          int *right = road + n - 1;
+          while (left < right) {
+              // 여기에 코드를 작성하십시오
+              left++;
+              right--;
+          }
+          for (int i = 0; i < n; i++) {
+              if (i > 0) {
+                  printf(" ");
+              }
+              printf("%d", road[i]);
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #define MAX 20
+
+  int main(void) {
+      int road[MAX] = {0};
+      int n = 0;
+      while (scanf("%d", &n) == 1) {
+          for (int i = 0; i < n; i++) {
+              scanf("%d", road + i);
+          }
+          int same = 1;
+          int *left = road;
+          int *right = road + n - 1;
+          while (left < right) {
+              if (*left != *right) {
+                  same = 0;
+              }
+              int stone = *left;
+              *left = *right;
+              *right = stone;
+              left++;
+              right--;
+          }
+          for (int i = 0; i < n; i++) {
+              if (i > 0) {
+                  printf(" ");
+              }
+              printf("%d", road[i]);
+          }
+          if (same) {
+              printf(" 거울 길");
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+hints:
+  - '`left`와 `right`는 칸의 주소입니다. 바꿔야 할 것은 주소가 아니라 `*left`와 `*right`, 곧 두 칸의 값입니다.'
+  - '한쪽을 덮어쓰기 전에 값을 변수 하나에 담아 두십시오. 10장의 `order`와 같은 방법입니다.'
+  - '거울 길인지는 바꾸면서 알 수 있습니다. 마주 보는 두 값이 한 번이라도 다르면 거울 길이 아닙니다. 이 표시는 길마다 새로 정해야 합니다.'
+rules:
+  - text: '양 끝에서 출발하는 포인터 `left`와 `right`를 씁니다.'
+    uses:
+      - ['int *left', ', *left']
+      - ['int *right', ', *right']
+tests:
+  - stdin: "4\n1 2 3 4\n3\n7 5 7\n"
+    expected: "4 3 2 1\n7 5 7 거울 길\n"
+    visible: true
+  - stdin: "1\n-9\n"
+    expected: "-9 거울 길\n"
+  - stdin: "2\n3 3\n2\n3 4\n"
+    expected: "3 3 거울 길\n4 3\n"
+  - stdin: "5\n1 2 3 2 9\n5\n1 2 3 4 1\n"
+    expected: "9 2 3 2 1\n1 4 3 2 1\n"
+  - stdin: "20\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20\n"
+    expected: "20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n"
