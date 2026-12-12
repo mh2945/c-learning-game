@@ -1,0 +1,89 @@
+id: c08-m-flags
+concepts: [c08.two-d, c08.index]
+title: 연무장의 깃발
+prompt: |
+  연무장은 칸이 행과 열로 늘어서 있고, 칸마다 깃발이 있거나 없습니다. 격자를 읽어 행마다 깃발의 수를 출력하고, 깃발이 가장 많은 열을 찾는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3 4
+  1 0 1 0
+  0 0 1 0
+  0 1 1 1
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  1행: 2
+  2행: 1
+  3행: 3
+  깃발이 가장 많은 열: 3열 (3개)
+  ```
+
+  - 첫 줄에는 행의 수와 열의 수가 들어옵니다. 둘 다 1 이상 10 이하입니다. 이어서 격자가 행 순서대로 들어오고, 깃발이 있으면 1, 없으면 0입니다.
+  - 행과 열의 번호는 1부터 셉니다. 깃발이 가장 많은 열이 여럿이면 번호가 가장 작은 열을 고릅니다.
+  - 시작 코드는 크기를 이미 읽습니다. 채점할 때는 한 칸짜리 격자, 행이 열보다 많은 격자, 10열짜리 격자도 넣어 봅니다.
+starter: |
+  #include <stdio.h>
+  #define MAX 10
+
+  int main(void) {
+      int yard[MAX][MAX] = {{0}};
+      int rows = 0;
+      int cols = 0;
+      scanf("%d %d", &rows, &cols);
+      // 여기에 코드를 작성하고 아래 printf는 지우십시오
+
+      printf("%d\n", yard[0][0]);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #define MAX 10
+
+  int main(void) {
+      int yard[MAX][MAX] = {{0}};
+      int rows = 0;
+      int cols = 0;
+      scanf("%d %d", &rows, &cols);
+      for (int r = 0; r < rows; r++) {
+          int flags = 0;
+          for (int c = 0; c < cols; c++) {
+              scanf("%d", &yard[r][c]);
+              flags += yard[r][c];
+          }
+          printf("%d행: %d\n", r + 1, flags);
+      }
+      int best = 0;
+      int most = -1;
+      for (int c = 0; c < cols; c++) {
+          int flags = 0;
+          for (int r = 0; r < rows; r++) {
+              flags += yard[r][c];
+          }
+          if (flags > most) {
+              most = flags;
+              best = c;
+          }
+      }
+      printf("깃발이 가장 많은 열: %d열 (%d개)\n", best + 1, most);
+      return 0;
+  }
+hints:
+  - '격자를 읽을 때는 바깥 반복이 행을, 안쪽 반복이 열을 맡습니다. `scanf("%d", &yard[r][c])`로 한 칸씩 읽으십시오. 칸의 값이 1이나 0이므로 그대로 더하면 깃발의 수가 됩니다.'
+  - '열마다 세려면 바깥 반복이 열을, 안쪽 반복이 행을 맡아야 합니다. 대괄호 안의 순서는 바꾸지 않습니다. 여전히 `yard[r][c]`입니다.'
+  - '깃발이 하나도 없는 격자에서도 1열을 골라야 합니다. 가장 많은 수를 -1에서 시작하거나, 첫 열의 수에서 시작하십시오. 시작 코드의 마지막 `printf`는 지우십시오.'
+tests:
+  - stdin: "3 4\n1 0 1 0\n0 0 1 0\n0 1 1 1\n"
+    expected: "1행: 2\n2행: 1\n3행: 3\n깃발이 가장 많은 열: 3열 (3개)\n"
+    visible: true
+  - stdin: "1 1\n0\n"
+    expected: "1행: 0\n깃발이 가장 많은 열: 1열 (0개)\n"
+  - stdin: "2 3\n1 1 1\n1 1 1\n"
+    expected: "1행: 3\n2행: 3\n깃발이 가장 많은 열: 1열 (2개)\n"
+  - stdin: "3 2\n0 1\n0 1\n1 0\n"
+    expected: "1행: 1\n2행: 1\n3행: 1\n깃발이 가장 많은 열: 2열 (2개)\n"
+  - stdin: "2 10\n0 0 0 0 0 0 0 0 0 1\n1 0 0 0 0 0 0 0 0 1\n"
+    expected: "1행: 1\n2행: 2\n깃발이 가장 많은 열: 10열 (2개)\n"
+  - stdin: "10 1\n1\n0\n1\n0\n1\n0\n1\n0\n1\n1\n"
+    expected: "1행: 1\n2행: 0\n3행: 1\n4행: 0\n5행: 1\n6행: 0\n7행: 1\n8행: 0\n9행: 1\n10행: 1\n깃발이 가장 많은 열: 1열 (6개)\n"

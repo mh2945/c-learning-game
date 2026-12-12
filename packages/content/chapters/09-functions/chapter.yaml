@@ -1,0 +1,73 @@
+id: c09
+order: 9
+title: 함수
+concepts:
+  - id: c09.define
+    name: 함수 정의와 호출
+  - id: c09.params
+    name: 매개변수와 값 복사
+  - id: c09.return
+    name: 반환값과 void
+  - id: c09.prototype
+    name: 함수 원형
+  - id: c09.scope
+    name: 지역 변수와 유효 범위
+nodes:
+  - id: c09-lesson-function
+    kind: lesson
+    title: 일을 나누기
+    requires: [c08-boss-node]
+    file: lessons/01-function.md
+  - id: c09-quiz-function
+    kind: quiz
+    title: 함수 연습
+    requires: [c09-lesson-function]
+    templateIds:
+      - c09-q-parts
+      - c09-q-call-flow
+      - c09-q-early-return
+      - c09-q-return-fill
+      - c09-q-star-lines
+      - c09-q-missing-return
+      - c09-q-lost-result-bug
+      - c09-q-arg-order-bug
+    setSize: 5
+  - id: c09-mission-prime
+    kind: mission
+    title: 소수의 문
+    requires: [c09-quiz-function]
+    missionId: c09-m-prime
+  - id: c09-lesson-params
+    kind: lesson
+    title: 값은 복사되어 건너갑니다
+    requires: [c09-quiz-function]
+    file: lessons/02-params.md
+  - id: c09-lesson-prototype
+    kind: lesson
+    title: 먼저 알려 주기
+    requires: [c09-lesson-params]
+    file: lessons/03-prototype.md
+  - id: c09-quiz-scope
+    kind: quiz
+    title: 복사와 원형 연습
+    requires: [c09-lesson-prototype]
+    templateIds:
+      - c09-q-copy
+      - c09-q-copy-trace
+      - c09-q-shadow-trace
+      - c09-q-scope-rule
+      - c09-q-prototype-rule
+      - c09-q-argument-cast
+      - c09-q-prototype-fill
+      - c09-q-shadow-bug
+    setSize: 5
+  - id: c09-mission-report
+    kind: mission
+    title: 장부를 나누어 쓰기
+    requires: [c09-quiz-scope]
+    missionId: c09-m-report
+  - id: c09-boss-node
+    kind: boss
+    title: 분영마
+    requires: [c09-mission-prime, c09-mission-report]
+    bossId: c09-boss

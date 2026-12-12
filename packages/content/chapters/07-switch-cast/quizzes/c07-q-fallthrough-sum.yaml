@@ -1,0 +1,39 @@
+id: c07-q-fallthrough-sum
+type: predict-output
+concepts: [c07.fallthrough]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `stage`의 값 {{s}}에 맞는 이름표로 들어간 뒤, `break`를 만날 때까지 아래로 이어 실행합니다. `case 4:`와 `case 3:`에는 `break`가 없고 `case 2:`에는 있으므로, 4나 3으로 들어가면 `case 2:`까지 더하고 멈춥니다. `case 1:`로 들어가면 `default`까지 이어집니다. 들어간 자리부터 만나는 덧셈을 차례로 하면 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int stage = {{s}};
+      int qi = 0;
+      switch (stage) {
+      case 4:
+          qi += {{a}};
+      case 3:
+          qi += {{b}};
+      case 2:
+          qi += {{c}};
+          break;
+      case 1:
+          qi += {{d}};
+      default:
+          qi += 1;
+      }
+      printf("%d\n", qi);
+      return 0;
+  }
+params:
+  s: { pick: [4, 3, 1] }
+  a: { int: [10, 19] }
+  b: { int: [20, 29] }
+  c: { int: [30, 39] }
+  d: { int: [40, 49] }
+variants: 8

@@ -1,0 +1,43 @@
+id: c07-q-after-case-fill
+type: fill-blank
+concepts: [c07.fallthrough]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  빈칸은 `i`가 홀수일 때 지나는 갈래의 끝입니다. `break;`이면 `switch`만 끝나 뒤의 `total++;`까지 실행합니다. `continue;`이면 바깥 `for`의 다음 바퀴로 가므로 `total++;`를 건너뜁니다. 주석뿐이면 아무것도 하지 않고 `default`까지 이어져 {{bonus}}도 더한 뒤 `total++;`를 실행합니다. 세 경우의 합이 모두 다르고, 목표 출력이 나오는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int total = 0;
+      for (int i = 1; i <= {{n}}; i++) {
+          switch (i % 2) {
+          case 1:
+              total += i;
+              ____
+          default:
+              total += {{bonus}};
+              break;
+          }
+          total++;
+      }
+      printf("%d\n", total);
+      return 0;
+  }
+params:
+  n: { int: [3, 6] }
+  bonus: { pick: [10, 20, 50, 100] }
+  good: { pick: ['break;', 'continue;', '// 아래로 이어집니다'] }
+  bad1: { pick: ['break;', 'continue;', '// 아래로 이어집니다'] }
+  bad2: { pick: ['break;', 'continue;', '// 아래로 이어집니다'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'continue;') + 2 * (bad1 == '// 아래로 이어집니다') < (bad2 == 'continue;') + 2 * (bad2 == '// 아래로 이어집니다')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

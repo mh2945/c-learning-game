@@ -1,0 +1,31 @@
+id: c09-q-early-return
+type: predict-output
+concepts: [c09.return]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `find`는 `from`부터 세면서 `step`으로 나누어떨어지는 첫 수를 찾습니다. 찾는 순간 `return n;`이 반복과 함수를 함께 끝내므로 그보다 큰 배수는 살피지 않습니다. 첫 호출은 {{a}}부터 {{s}}의 배수를, 둘째 호출은 {{b}}부터 {{s}}의 배수를 찾습니다. 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int find(int from, int step) {
+      for (int n = from; n < from + step; n++) {
+          if (n % step == 0) {
+              return n;
+          }
+      }
+      return -1;
+  }
+
+  int main(void) {
+      printf("%d %d\n", find({{a}}, {{s}}), find({{b}}, {{s}}));
+      return 0;
+  }
+params:
+  a: { int: [11, 39] }
+  b: { int: [51, 89] }
+  s: { pick: [6, 7, 8, 9] }
+variants: 8

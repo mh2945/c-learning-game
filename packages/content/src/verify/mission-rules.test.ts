@@ -8,10 +8,12 @@ import { loadContent } from '../source/load.ts';
 // the model solution, so none of them may break a rule. (verify:content checks the model solutions.)
 const { content } = loadContent(fileURLToPath(new URL('../../chapters', import.meta.url)));
 
-const broken = (id: string, body: string): string[] => {
+/** The rules the body of `main` breaks, with `functions` defined or declared around it. */
+const broken = (id: string, body: string, functions = { above: '', below: '' }): string[] => {
   const mission = content.missions[id as MissionId]?.value;
   if (mission === undefined) throw new Error(`no mission ${id}`);
-  return unmetRules(mission.rules, `#include <stdio.h>\n\nint main(void) {\n${body}\nreturn 0;\n}`).map((r) => r.text);
+  const code = `#include <stdio.h>\n${functions.above}\nint main(void) {\n${body}\nreturn 0;\n}\n${functions.below}`;
+  return unmetRules(mission.rules, code).map((r) => r.text);
 };
 
 describe('mission rules', () => {
@@ -71,5 +73,19 @@ describe('mission rules', () => {
     expect(broken('c01-m-radix', 'printf("%d\\n0x1f4\\n0764\\n", 500);')).toHaveLength(1);
     expect(broken('c03-m-time-split', 'printf("수련 시간: %d시간 %d분 %d초\\n회당 평균: %.1f초\\n", 2, 44, 35, 1234.4);')).toHaveLength(2);
     expect(broken('c03-m-stock', 'int stock = 120; stock = 156; printf("입고 후: %d개\\n", stock);')).toHaveLength(2);
+  });
+
+  const REPORT = {
+    above: 'void line(int width);\ndouble average(int a, int b, int c);\nchar grade(double score);',
+    below:
+      'char grade(double score)\n{\n  return score >= 90 ? 65 : 70;\n}\nvoid line( int width ) { while (width-- > 0) printf("-"); }\ndouble average(int a, int b, int c) { return (double)(a + b + c) / 3; }',
+  };
+  it('wants a function the prompt asks for to be defined, not only declared', () => {
+    expect(broken('c09-m-report', 'line(12);', REPORT)).toEqual([]);
+    expect(broken('c09-m-report', 'line(12);', { above: REPORT.above, below: '' })).toHaveLength(1);
+    expect(broken('c09-m-prime', '', { above: 'int isPrime(int number)\n{ return number > 1; }', below: '' })).toEqual([]);
+    expect(broken('c09-m-prime', 'int isPrime = 1;')).toHaveLength(1);
+    expect(broken('c09-m-boss-shadow', '', { above: 'void digitSum(int n) {}', below: '' })).toHaveLength(1);
+    expect(broken('c07-m-qi-orders', 'char c; if (c == 1) {}')).toHaveLength(1);
   });
 });

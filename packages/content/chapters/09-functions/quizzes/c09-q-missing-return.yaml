@@ -1,0 +1,46 @@
+id: c09-q-missing-return
+type: mcq
+concepts: [c09.return]
+source: https://en.cppreference.com/w/c/language/return
+variants:
+  - prompt: 다음 프로그램에 대한 설명으로 옳은 것은 무엇입니까?
+    expect: undefined
+    code: |
+      #include <stdio.h>
+
+      int bigger(int a, int b) {
+          if (a > b) {
+              return a;
+          }
+      }
+
+      int main(void) {
+          printf("%d\n", bigger(2, 5));
+          return 0;
+      }
+    explain: |
+      `a`가 2이고 `b`가 5이면 `if`의 조건식이 거짓이라 `return` 없이 함수의 끝에 닿습니다. 그때 돌아오는 값은 정해져 있지 않고, 그 값을 찍으려고 쓰는 것은 미정의 동작입니다. 이 게임에서 돌리면 `0`이 보일 수도 있지만, 정해진 결과가 아니므로 믿으면 안 됩니다. 컴파일러는 경고만 내고 프로그램을 만들어 줍니다. 마지막에 `return b;`를 더해야 합니다.
+    options:
+      - '`return` 없이 끝나는 길이 있어 무엇이 찍힐지 정해져 있지 않습니다'
+      - '언제나 `5`가 찍힙니다'
+      - '언제나 `0`이 찍힙니다'
+      - 컴파일 오류가 나서 실행할 수 없습니다
+    answer: 0
+  - prompt: '`void` 함수의 몸통 중간에서 함수를 끝내려면 어떻게 씁니까?'
+    explain: |
+      `void` 함수는 내놓을 값이 없으므로 값 없이 `return;`만 씁니다. `return 0;`처럼 값을 붙이면 컴파일러가 경고하거나 오류를 냅니다. `break`는 반복문이나 `switch`만 끝내고 함수는 끝내지 않습니다. 몸통의 끝에 닿아서 끝날 때는 `return;`을 쓰지 않아도 됩니다.
+    options:
+      - '`return;`'
+      - '`return 0;`'
+      - '`break;`'
+      - '`return void;`'
+    answer: 0
+  - prompt: 함수가 `return`으로 한 번에 내놓을 수 있는 값은 몇 개입니까?
+    explain: |
+      호출 하나가 돌려주는 값은 하나뿐입니다. `return`을 여러 군데에 쓸 수는 있지만, 그 가운데 먼저 만난 하나만 실행되고 함수가 끝납니다. 값이 둘 이상 필요하면 함수를 나누거나, 다음 장에서 배울 포인터로 호출한 쪽의 변수를 바꾸는 방법을 씁니다.
+    options:
+      - 하나
+      - '적은 `return`의 개수만큼'
+      - 매개변수의 개수만큼
+      - 쉼표로 이어 적은 개수만큼
+    answer: 0

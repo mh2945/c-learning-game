@@ -1,0 +1,44 @@
+id: c09-q-lost-result-bug
+type: find-bug
+concepts: [c09.return, c09.params]
+prompt: |
+  다음 프로그램은 내공을 함수로 두 배로 만든 뒤 아래와 같이 찍어야 합니다. 그런데 처음 값이 그대로 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `twice(qi)`는 `qi`의 값을 복사해 받아 두 배로 만든 값을 돌려줄 뿐, `main`의 `qi`를 바꾸지 않습니다. 돌아온 값을 아무 데도 담지 않아서 그대로 버려졌습니다. 그 줄을 `qi = twice(qi);`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int twice(int n) {
+      return n * 2;
+  }
+
+  int main(void) {
+      int qi = {{a}};
+      twice(qi);
+      printf("내공 %d\n", qi);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int twice(int n) {
+      return n * 2;
+  }
+
+  int main(void) {
+      int qi = {{a}};
+      qi = twice(qi);
+      printf("내공 %d\n", qi);
+      return 0;
+  }
+params:
+  a: { int: [15, 95] }
+variants: 8

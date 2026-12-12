@@ -1,0 +1,39 @@
+id: c09-q-return-fill
+type: fill-blank
+concepts: [c09.return]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `report({{n}})`을 호출하면 `n`은 {{n}}입니다. 반복이 끝나면 `total`에는 1부터 {{n}}까지의 합이 들어 있습니다. 함수가 내놓는 값은 `return` 뒤의 식이 정합니다. `total`은 합, `total / n`은 합을 개수로 나눈 몫, `n`은 받은 수 그대로입니다. 함수 안에서 합을 먼저 한 줄 찍고, 둘째 줄에는 돌아온 값이 찍힙니다. 둘째 줄이 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int report(int n) {
+      int total = 0;
+      for (int i = 1; i <= n; i++) {
+          total += i;
+      }
+      printf("%d\n", total);
+      return ____;
+  }
+
+  int main(void) {
+      printf("%d\n", report({{n}}));
+      return 0;
+  }
+params:
+  n: { pick: [6, 7, 8, 10, 13] }
+  good: { pick: ['total', 'total / n', 'n'] }
+  bad1: { pick: ['total', 'total / n', 'n'] }
+  bad2: { pick: ['total', 'total / n', 'n'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'total / n') + 2 * (bad1 == 'n') < (bad2 == 'total / n') + 2 * (bad2 == 'n')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

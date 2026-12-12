@@ -1,0 +1,25 @@
+id: c09-boss
+name: 분영마(分影魔)
+hp: 160
+attack: 30
+templateIds:
+  - c09-q-parts
+  - c09-q-call-flow
+  - c09-q-early-return
+  - c09-q-return-fill
+  - c09-q-star-lines
+  - c09-q-missing-return
+  - c09-q-lost-result-bug
+  - c09-q-arg-order-bug
+  - c09-q-copy
+  - c09-q-copy-trace
+  - c09-q-shadow-trace
+  - c09-q-scope-rule
+  - c09-q-prototype-rule
+  - c09-q-argument-cast
+  - c09-q-prototype-fill
+  - c09-q-shadow-bug
+finisherMissionId: c09-m-boss-shadow
+reward:
+  title: 그림자를 가른 자
+  cosmetic: null

@@ -1,0 +1,31 @@
+id: c08-q-grid-rows
+type: predict-output
+concepts: [c08.two-d]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  바깥 반복이 행 `r`을, 안쪽 반복이 열 `c`를 맡으므로 `total`은 행 하나의 합입니다. `total`을 바깥 몸통에서 선언했으므로 행이 바뀔 때마다 0에서 다시 시작합니다. 첫 행은 {{a}} + {{b}} + {{c}}, 둘째 행은 {{d}} + {{e}}에 빠진 칸의 0을 더한 값입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int g[2][3] = {{{{a}}, {{b}}, {{c}}}, {{{d}}, {{e}}}};
+      for (int r = 0; r < 2; r++) {
+          int total = 0;
+          for (int c = 0; c < 3; c++) {
+              total += g[r][c];
+          }
+          printf("%d\n", total);
+      }
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [1, 9] }
+  c: { int: [1, 9] }
+  d: { int: [10, 29] }
+  e: { int: [10, 29] }
+variants: 8

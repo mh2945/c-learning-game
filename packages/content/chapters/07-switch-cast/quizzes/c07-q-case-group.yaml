@@ -1,0 +1,41 @@
+id: c07-q-case-group
+type: predict-output
+concepts: [c07.switch, c07.fallthrough]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `day`는 {{a}}부터 {{b}}까지 1씩 커집니다. 7로 나눈 나머지가 0이거나 6이면 나란히 둔 두 이름표를 지나 `rest`를 1 늘리고, 나머지가 3이면 `spar`를 1 늘립니다. 그 밖의 날은 `default`에서 {{s}}부터 시작한 `drill`이 1 늘어납니다. 갈래마다 `break`가 있어 하루에 한 변수만 바뀝니다. 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int rest = 0;
+      int spar = 0;
+      int drill = {{s}};
+      for (int day = {{a}}; day <= {{b}}; day++) {
+          switch (day % 7) {
+          case 0:
+          case 6:
+              rest++;
+              break;
+          case 3:
+              spar++;
+              break;
+          default:
+              drill++;
+              break;
+          }
+      }
+      printf("%d %d %d\n", rest, spar, drill);
+      return 0;
+  }
+# 많아야 13바퀴다.
+params:
+  a: { int: [1, 7] }
+  b: { int: [8, 19] }
+  s: { int: [20, 99] }
+constraints: ['b - a >= 5', 'b - a <= 12', 's % 10 == 0']
+variants: 8

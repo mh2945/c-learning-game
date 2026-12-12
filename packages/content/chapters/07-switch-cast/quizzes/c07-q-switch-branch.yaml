@@ -1,0 +1,36 @@
+id: c07-q-switch-branch
+type: predict-output
+concepts: [c07.switch]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `switch`의 괄호 안 식 `move % 3`의 값은 {{m}} 나누기 3의 나머지입니다. 나머지가 0이면 `case 0:`에서 {{a}}만큼 더하고, 1이면 `case 1:`에서 두 배로 만들고, 2이면 맞는 이름표가 없어 `default`에서 {{b}}만큼 뺍니다. 갈래마다 `break`가 있으므로 셋 가운데 하나만 실행됩니다. `power`의 처음 값은 {{p}}이므로 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int move = {{m}};
+      int power = {{p}};
+      switch (move % 3) {
+      case 0:
+          power += {{a}};
+          break;
+      case 1:
+          power *= 2;
+          break;
+      default:
+          power -= {{b}};
+          break;
+      }
+      printf("%d\n", power);
+      return 0;
+  }
+params:
+  m: { int: [10, 30] }
+  p: { int: [20, 99] }
+  a: { int: [4, 9] }
+  b: { int: [3, 8] }
+variants: 8

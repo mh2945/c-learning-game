@@ -1,0 +1,64 @@
+id: c09-q-copy
+type: mcq
+concepts: [c09.params]
+source: https://en.cppreference.com/w/c/language/operator_other
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      void reset(int n) {
+          n = 0;
+          printf("%d\n", n);
+      }
+
+      int main(void) {
+          int qi = 70;
+          reset(qi);
+          printf("%d\n", qi);
+          return 0;
+      }
+    explain: |
+      `reset(qi)`를 부르면 70이라는 값이 매개변수 `n`에 복사됩니다. `n`은 `reset`만의 새 변수이므로 0으로 바꿔 `0`을 찍어도 `main`의 `qi`는 그대로 70입니다. 바뀐 값을 쓰려면 `return`으로 돌려주고 `qi = ...`로 대입해야 합니다.
+    options:
+      - '`0`, `70`이 차례로 찍힙니다'
+      - '`0`, `0`이 차례로 찍힙니다'
+      - '`70`, `70`이 차례로 찍힙니다'
+      - 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      void trade(int mine, int yours) {
+          int held = mine;
+          mine = yours;
+          yours = held;
+      }
+
+      int main(void) {
+          int left = 3;
+          int right = 8;
+          trade(left, right);
+          printf("%d %d\n", left, right);
+          return 0;
+      }
+    explain: |
+      `trade`는 복사본인 `mine`과 `yours`를 맞바꿉니다. 두 매개변수는 함수가 끝나면 사라지고, `main`의 `left`와 `right`는 한 번도 바뀌지 않습니다. 그래서 `3 8`이 그대로 찍힙니다. 호출한 쪽의 두 변수를 정말 맞바꾸는 함수는 다음 장에서 포인터로 만듭니다.
+    options:
+      - '`3 8`'
+      - '`8 3`'
+      - '`3 3`'
+      - '`8 8`'
+    answer: 0
+  - prompt: '`int` 변수 `n`을 인자로 넘겨 함수를 불렀습니다. 함수가 받는 것은 무엇입니까?'
+    explain: |
+      C에서 인자는 값으로 건너갑니다. 함수의 매개변수는 호출할 때 새로 생기는 변수이고, 거기에 `n`의 값이 복사됩니다. 그래서 함수 안에서 매개변수를 바꿔도 `n`에는 아무 일도 일어나지 않습니다. 매개변수의 이름이 `n`이어도 마찬가지입니다.
+    options:
+      - '`n`의 값을 복사한 새 변수'
+      - '`n`이라는 변수 자체'
+      - '이름이 같을 때만 `n` 자체이고, 다르면 복사본'
+      - '`n`의 이름'
+    answer: 0

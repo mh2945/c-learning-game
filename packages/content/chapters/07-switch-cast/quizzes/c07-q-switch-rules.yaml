@@ -1,0 +1,62 @@
+id: c07-q-switch-rules
+type: mcq
+concepts: [c07.switch]
+source: https://en.cppreference.com/w/c/language/switch
+variants:
+  - prompt: '`switch (식)`의 괄호 안에 쓸 수 **없는** 것은 무엇입니까?'
+    explain: |
+      `switch`의 괄호 안에는 정수형의 식만 올 수 있습니다. `int` 변수와 `int`끼리의 계산식은 정수이고, `char`도 작은 정수형이라 쓸 수 있습니다. `double`은 실수형이므로 컴파일 오류가 납니다. 실수는 `if`로 나누어야 합니다.
+    options:
+      - '`double` 변수'
+      - '`char` 변수'
+      - '`int` 변수'
+      - '`int` 변수끼리 더한 식'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int limit = 3;
+          int stage = 3;
+          switch (stage) {
+          case limit:
+              printf("한도입니다\n");
+              break;
+          }
+          return 0;
+      }
+    explain: |
+      `case` 뒤에는 컴파일할 때 값이 이미 정해진 정수만 쓸 수 있습니다. `limit`은 실행 중에 값이 정해지는 변수라서, 지금 3이 들어 있어도 이름표로 쓸 수 없고 컴파일 오류가 납니다. `case 3:`처럼 수를 직접 쓰거나, 변수끼리 견주려면 `if (stage == limit)`을 써야 합니다.
+    options:
+      - 이름표에 변수를 쓸 수 없어서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `한도입니다`가 찍힙니다'
+      - 컴파일되고, 실행하면 아무것도 찍히지 않습니다
+      - 컴파일되지만, `default`가 없어서 실행할 때 멈춥니다
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char rank = 'A';
+          switch (rank) {
+          case 'A':
+              printf("으뜸\n");
+              break;
+          case 65:
+              printf("예순다섯\n");
+              break;
+          }
+          return 0;
+      }
+    explain: |
+      문자 상수 `'A'`는 정수 값 65입니다. 그래서 `case 'A':`와 `case 65:`는 값이 같은 이름표이고, 한 `switch` 안에 값이 같은 이름표를 두 번 쓰면 컴파일 오류가 납니다. 어느 갈래로 갈지 정할 수 없기 때문입니다.
+    options:
+      - 두 이름표의 값이 같아서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `으뜸`만 찍힙니다'
+      - '컴파일되고, 실행하면 `으뜸`과 `예순다섯`이 차례로 찍힙니다'
+      - '컴파일되고, 실행하면 `예순다섯`만 찍힙니다'
+    answer: 0

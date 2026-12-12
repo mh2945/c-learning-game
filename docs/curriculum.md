@@ -1,10 +1,10 @@
 # 커리큘럼
 
-MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
+C 1~9장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
-## 1~6장 주제 순서
+## 주제 순서
 
 | 장 | 제목 | 개념 | 상태 |
 |---|---|---|---|
@@ -14,6 +14,9 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 | 4 | 입력 받기 | `scanf`, 서식, `&`, 입력 버퍼 | M5 완성 |
 | 5 | 조건문 | `if/else`, 비교·논리 연산자 | M5 완성 |
 | 6 | 반복문 | `for/while/do-while`, `break/continue`, 중첩 반복 | M5 완성 |
+| 7 | 갈래와 형 변환 | `switch`, 이어 실행, 암시적 변환, 캐스트, 부호 섞어 쓰기 | M12 완성 |
+| 8 | 배열 | 선언·초기화, 인덱스, 배열의 끝, `sizeof`, 2차원 배열 | M12 완성 |
+| 9 | 함수 | 정의·호출, 값 복사, 반환값, 원형, 유효 범위 | M12 완성 |
 
 장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
 
@@ -370,3 +373,195 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
 - 필살기 미션 `c06-m-boss-press`(보스 전용, 어느 미션 노드도 쓰지 않는다): 초식 번호를 `while (scanf("%d", &move) == 1)`로 읽어 0은 `continue`로 건너뛰고 음수에서 `break`로 멈춘다. 양수인 초식마다 안쪽 `for`로 초식 번호만큼 `*`를 출력하고, 마지막에 펼친 초식 수를 출력한다. 시작 코드의 낡은 반복문은 조건식 `move > 0` 때문에 빈 초식(0)에서 멈추므로 공개 테스트부터 틀린다
 - 보상: 칭호 "윤회를 끊은 자"(옛 칭호 "윤전기의 주인"은 `titleAliases`로 남긴다, 외형 없음)
+
+## 7장 갈래와 형 변환 (`c07`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c07.switch` | switch와 case |
+| `c07.fallthrough` | break와 이어 실행 |
+| `c07.implicit` | 암시적 변환 |
+| `c07.cast` | 캐스트 |
+| `c07.signed-mix` | 부호 있는 수와 없는 수 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c06-boss-node<br/>6장 보스"]
+  N1["c07-lesson-switch<br/>레슨: 갈래 고르기"]
+  N2["c07-quiz-switch<br/>퀴즈: 갈래 연습"]
+  N3["c07-mission-qi-orders<br/>미션: 내공 장치"]
+  N4["c07-lesson-conversion<br/>레슨: 저절로 바뀌는 형"]
+  N5["c07-lesson-signed<br/>레슨: 부호가 섞일 때"]
+  N6["c07-quiz-conversion<br/>퀴즈: 형 변환 연습"]
+  N7["c07-mission-caravan<br/>미션: 표국의 큰 장부"]
+  N8["c07-boss-node<br/>보스: 환면객"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c07-lesson-switch` | 레슨 | `c06-boss-node` | `lessons/01-switch.md`: `switch`가 이름표로 건너뛰는 방식과 이름표의 제한(정수 상수, 겹침 금지), `break`가 없을 때의 이어 실행, 이름표 묶기, 반복문 안의 `switch`에서 `break`와 `continue` |
+| `c07-quiz-switch` | 퀴즈 (5문항 세트) | `c07-lesson-switch` | 템플릿 9개: `c07-q-switch-rules`, `c07-q-no-match`, `c07-q-switch-branch`, `c07-q-fallthrough-sum`, `c07-q-case-group`, `c07-q-break-in-loop`, `c07-q-after-case-fill`, `c07-q-missing-break`, `c07-q-digit-case` |
+| `c07-mission-qi-orders` | 미션 | `c07-quiz-switch` | `c07-m-qi-orders`: 글자 명령을 `switch`로 가르기. 대소문자 묶기, `default`, 표시 변수로 반복 끝내기. 조건: `switch`를 쓴다 |
+| `c07-lesson-conversion` | 레슨 | `c07-quiz-switch` | `lessons/02-conversion.md`: 대입할 때의 변환(실수는 버림, 좁은 부호 없는 형은 나머지), 계산할 때 형 맞추기와 정수 승격, `long long`과 `%lld`, 캐스트가 붙는 자리. `long`은 이 게임에서 32비트라고 밝힌다 |
+| `c07-lesson-signed` | 레슨 | `c07-lesson-conversion` | `lessons/03-signed.md`: 부호 없는 뺄셈, 부호를 섞은 비교와 컴파일러 경고, 끝나지 않는 거꾸로 세기(뒤의 둘은 ` ```text `로만) |
+| `c07-quiz-conversion` | 퀴즈 (5문항 세트) | `c07-lesson-signed` | 템플릿 10개: `c07-q-assign-cut`, `c07-q-narrow`, `c07-q-promotion`, `c07-q-division-order`, `c07-q-round-fill`, `c07-q-mul-overflow`, `c07-q-round-bug`, `c07-q-unsigned-minus`, `c07-q-signed-compare`, `c07-q-mixed-sum` |
+| `c07-mission-caravan` | 미션 | `c07-quiz-conversion` | `c07-m-caravan`: `int` 범위를 넘는 곱과 합계를 `long long`으로, 평균을 `double`로 계산하기. 시작 코드는 작은 짐만 바르다 |
+| `c07-boss-node` | 보스 | `c07-mission-qi-orders`, `c07-mission-caravan` | `c07-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c07.switch` | `c07-q-break-in-loop` (객관식), `c07-q-case-group` (출력 예측), `c07-q-digit-case` (버그 찾기), `c07-q-no-match` (객관식), `c07-q-switch-branch` (출력 예측), `c07-q-switch-rules` (객관식) | 6 | `c07-m-boss-masks`, `c07-m-qi-orders` |
+| `c07.fallthrough` | `c07-q-after-case-fill` (빈칸 채우기), `c07-q-break-in-loop` (객관식), `c07-q-case-group` (출력 예측), `c07-q-fallthrough-sum` (출력 예측), `c07-q-missing-break` (버그 찾기), `c07-q-no-match` (객관식) | 6 | `c07-m-boss-masks`, `c07-m-qi-orders` |
+| `c07.implicit` | `c07-q-assign-cut` (출력 예측), `c07-q-division-order` (객관식), `c07-q-mul-overflow` (버그 찾기), `c07-q-narrow` (출력 예측), `c07-q-promotion` (객관식) | 5 | `c07-m-boss-masks`, `c07-m-caravan` |
+| `c07.cast` | `c07-q-division-order` (객관식), `c07-q-mixed-sum` (출력 예측), `c07-q-mul-overflow` (버그 찾기), `c07-q-round-bug` (버그 찾기), `c07-q-round-fill` (빈칸 채우기) | 5 | `c07-m-boss-masks`, `c07-m-caravan` |
+| `c07.signed-mix` | `c07-q-mixed-sum` (출력 예측), `c07-q-signed-compare` (객관식), `c07-q-unsigned-minus` (출력 예측) | 3 | 없음 |
+
+### 보스
+
+- `c07-boss` 환면객(換面客): hp 140, attack 25
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 19개 전부
+- 필살기 미션 `c07-m-boss-masks`(보스 전용): `q`, `r`, `m`, `p`로 나뉘는 셈을 바르게 고친다. 시작 코드에는 `break` 빠뜨림, 늦은 캐스트, `int` 곱셈, 정수 백분율이 있다
+- 보상: 칭호 "가면을 벗긴 자" (외형 없음)
+
+## 8장 배열 (`c08`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c08.declare` | 배열 선언과 초기화 |
+| `c08.index` | 인덱스와 순회 |
+| `c08.bounds` | 배열의 끝 |
+| `c08.sizeof` | sizeof와 칸 수 |
+| `c08.two-d` | 2차원 배열 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c07-boss-node<br/>7장 보스"]
+  N1["c08-lesson-array<br/>레슨: 한 줄로 늘어선 칸"]
+  N2["c08-quiz-array<br/>퀴즈: 배열 연습"]
+  N3["c08-mission-highest<br/>미션: 가장 높은 내공"]
+  N4["c08-lesson-bounds<br/>레슨: 배열의 끝"]
+  N5["c08-lesson-grid<br/>레슨: 격자"]
+  N6["c08-quiz-bounds<br/>퀴즈: 끝과 격자 연습"]
+  N7["c08-mission-flags<br/>미션: 연무장의 깃발"]
+  N8["c08-boss-node<br/>보스: 월장귀"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c08-lesson-array` | 레슨 | `c07-boss-node` | `lessons/01-array.md`: 선언과 인덱스, 초기화 네 가지, 통째로 대입할 수 없음, 첫 칸에서 시작해 가장 큰 값의 **번호** 찾기 |
+| `c08-quiz-array` | 퀴즈 (5문항 세트) | `c08-lesson-array` | 템플릿 8개: `c08-q-init-rules`, `c08-q-array-assign`, `c08-q-read-cell`, `c08-q-running-sum`, `c08-q-shift-left`, `c08-q-best-fill`, `c08-q-sum-start-bug`, `c08-q-largest-bug` |
+| `c08-mission-highest` | 미션 | `c08-quiz-array` | `c08-m-highest`: 최댓값의 번호(처음 것)와 실수 평균보다 큰 개수. 배열을 두 번 지난다. 테스트는 모두 음수, 같은 값, 30명을 덮는다 |
+| `c08-lesson-bounds` | 레슨 | `c08-quiz-array` | `lessons/02-bounds.md`: 없는 칸에 접근하는 미정의 동작(이 게임은 멈추고 알려 준다), 쓰기 전에 번호 검사, `#define`으로 칸 수에 이름 붙이기, `sizeof`로 칸 수 구하기 |
+| `c08-lesson-grid` | 레슨 | `c08-lesson-bounds` | `lessons/03-grid.md`: 행과 열의 순서, 한 행을 넘는 접근도 미정의 동작, 2차원 초기화, 행의 합과 열의 합 |
+| `c08-quiz-bounds` | 퀴즈 (5문항 세트) | `c08-lesson-grid` | 템플릿 10개: `c08-q-bounds-rule`, `c08-q-start-fill`, `c08-q-sizeof-count`, `c08-q-define`, `c08-q-sizeof-bug`, `c08-q-reverse-bug`, `c08-q-grid-rows`, `c08-q-grid-shape`, `c08-q-grid-swap-bug`, `c08-q-column-fill` |
+| `c08-mission-flags` | 미션 | `c08-quiz-bounds` | `c08-m-flags`: 격자를 읽어 행마다 세고 가장 많은 열 찾기. 한 칸, 행이 많은 격자, 10열, 깃발 없는 격자를 덮는다 |
+| `c08-boss-node` | 보스 | `c08-mission-highest`, `c08-mission-flags` | `c08-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c08.declare` | `c08-q-array-assign` (객관식), `c08-q-define` (객관식), `c08-q-init-rules` (객관식) | 3 | `c08-m-boss-wall`, `c08-m-highest` |
+| `c08.index` | `c08-q-array-assign` (객관식), `c08-q-best-fill` (빈칸 채우기), `c08-q-largest-bug` (버그 찾기), `c08-q-read-cell` (출력 예측), `c08-q-reverse-bug` (버그 찾기), `c08-q-running-sum` (출력 예측), `c08-q-shift-left` (출력 예측), `c08-q-start-fill` (빈칸 채우기), `c08-q-sum-start-bug` (버그 찾기) | 9 | `c08-m-boss-wall`, `c08-m-flags`, `c08-m-highest` |
+| `c08.bounds` | `c08-q-bounds-rule` (객관식), `c08-q-grid-swap-bug` (버그 찾기), `c08-q-reverse-bug` (버그 찾기), `c08-q-sizeof-bug` (버그 찾기), `c08-q-start-fill` (빈칸 채우기) | 5 | `c08-m-boss-wall` |
+| `c08.sizeof` | `c08-q-define` (객관식), `c08-q-sizeof-bug` (버그 찾기), `c08-q-sizeof-count` (출력 예측) | 3 | 없음 |
+| `c08.two-d` | `c08-q-column-fill` (빈칸 채우기), `c08-q-grid-rows` (출력 예측), `c08-q-grid-shape` (객관식), `c08-q-grid-swap-bug` (버그 찾기) | 4 | `c08-m-flags` |
+
+### 보스
+
+- `c08-boss` 월장귀(越牆鬼): hp 150, attack 30
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c08-m-boss-wall`(보스 전용): 칸을 채운 뒤 번호를 받아 담 안이면 값을, 밖이면 `담 밖`을 찍고, 마지막에 거꾸로 찍는다. 시작 코드는 범위를 검사하지 않고 끝 칸을 하나 넘는다
+- 보상: 칭호 "담을 지킨 자" (외형 없음)
+
+## 9장 함수 (`c09`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c09.define` | 함수 정의와 호출 |
+| `c09.params` | 매개변수와 값 복사 |
+| `c09.return` | 반환값과 void |
+| `c09.prototype` | 함수 원형 |
+| `c09.scope` | 지역 변수와 유효 범위 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c08-boss-node<br/>8장 보스"]
+  N1["c09-lesson-function<br/>레슨: 일을 나누기"]
+  N2["c09-quiz-function<br/>퀴즈: 함수 연습"]
+  N3["c09-mission-prime<br/>미션: 소수의 문"]
+  N4["c09-lesson-params<br/>레슨: 값은 복사되어 건너갑니다"]
+  N5["c09-lesson-prototype<br/>레슨: 먼저 알려 주기"]
+  N6["c09-quiz-scope<br/>퀴즈: 복사와 원형 연습"]
+  N7["c09-mission-report<br/>미션: 장부를 나누어 쓰기"]
+  N8["c09-boss-node<br/>보스: 분영마"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c09-lesson-function` | 레슨 | `c08-boss-node` | `lessons/01-function.md`: 정의와 호출, 매개변수와 인자, `return`이 함수를 끝낸다는 것, `return`이 빠진 길, `void` 함수 |
+| `c09-quiz-function` | 퀴즈 (5문항 세트) | `c09-lesson-function` | 템플릿 8개: `c09-q-parts`, `c09-q-call-flow`, `c09-q-early-return`, `c09-q-return-fill`, `c09-q-star-lines`, `c09-q-missing-return`, `c09-q-lost-result-bug`, `c09-q-arg-order-bug` |
+| `c09-mission-prime` | 미션 | `c09-quiz-function` | `c09-m-prime`: `int isPrime(int n)` 완성하기. 조건: 그 함수를 정의한다. 테스트는 0과 음수, 1000000 근처, 빈 입력을 덮는다 |
+| `c09-lesson-params` | 레슨 | `c09-quiz-function` | `lessons/02-params.md`: 인자는 복사본이라는 것, 돌아온 값 대입하기, 순서로 짝짓기, 유효 범위와 이름 가리기 |
+| `c09-lesson-prototype` | 레슨 | `c09-lesson-params` | `lessons/03-prototype.md`: 원형과 오류 세 가지(`call to undeclared function`, `conflicting types`, `undefined symbol`), `(void)`와 빈 괄호, 함수로 나누는 요령 |
+| `c09-quiz-scope` | 퀴즈 (5문항 세트) | `c09-lesson-prototype` | 템플릿 8개: `c09-q-copy`, `c09-q-copy-trace`, `c09-q-shadow-trace`, `c09-q-scope-rule`, `c09-q-prototype-rule`, `c09-q-argument-cast`, `c09-q-prototype-fill`, `c09-q-shadow-bug` |
+| `c09-mission-report` | 미션 | `c09-quiz-scope` | `c09-m-report`: 원형 세 개에 맞춰 함수를 정의하고 표 찍기. 조건: 세 정의가 원형과 매개변수 이름까지 같다 |
+| `c09-boss-node` | 보스 | `c09-mission-prime`, `c09-mission-report` | `c09-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c09.define` | `c09-q-call-flow` (출력 예측), `c09-q-parts` (객관식), `c09-q-star-lines` (출력 예측) | 3 | `c09-m-boss-shadow`, `c09-m-prime`, `c09-m-report` |
+| `c09.params` | `c09-q-arg-order-bug` (버그 찾기), `c09-q-argument-cast` (출력 예측), `c09-q-copy-trace` (출력 예측), `c09-q-copy` (객관식), `c09-q-lost-result-bug` (버그 찾기), `c09-q-star-lines` (출력 예측) | 6 | `c09-m-boss-shadow`, `c09-m-report` |
+| `c09.return` | `c09-q-call-flow` (출력 예측), `c09-q-early-return` (출력 예측), `c09-q-lost-result-bug` (버그 찾기), `c09-q-missing-return` (객관식), `c09-q-parts` (객관식), `c09-q-return-fill` (빈칸 채우기) | 6 | `c09-m-boss-shadow`, `c09-m-prime` |
+| `c09.prototype` | `c09-q-argument-cast` (출력 예측), `c09-q-prototype-fill` (빈칸 채우기), `c09-q-prototype-rule` (객관식) | 3 | `c09-m-report` |
+| `c09.scope` | `c09-q-copy-trace` (출력 예측), `c09-q-scope-rule` (객관식), `c09-q-shadow-bug` (버그 찾기), `c09-q-shadow-trace` (출력 예측) | 4 | `c09-m-boss-shadow` |
+
+### 보스
+
+- `c09-boss` 분영마(分影魔): hp 160, attack 30
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 16개 전부
+- 필살기 미션 `c09-m-boss-shadow`(보스 전용): 각 자리 숫자의 합을 되풀이해 한 자리가 될 때까지 찍는다. 시작 코드의 `void digitSum(int n)`은 복사본만 바꾼다. 조건: `int digitSum(int n)`을 정의한다
+- 보상: 칭호 "그림자를 가른 자" (외형 없음)

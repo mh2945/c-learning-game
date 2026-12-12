@@ -1,0 +1,45 @@
+id: c07-q-digit-case
+type: find-bug
+concepts: [c07.switch]
+prompt: |
+  다음 프로그램은 글자로 받은 명령이 `{{d}}`이면 `{{word}}`라고 찍어야 합니다. 그런데 늘 `모르는 명령`이라고 찍힙니다. 원인이 있는 줄을 찾으십시오.
+explain: |
+  `order`에 든 글자 `'{{d}}'`의 값은 수 {{d}}의 값과 다릅니다. 글자의 값은 문자 코드라서 `'0'`은 48, `'1'`은 49, 이런 식으로 이어집니다. 그래서 `case {{d}}:` 이름표와는 같지 않고 `default`로 갑니다. 이름표도 글자로 쓰도록 `case '{{d}}':` 줄로 바꾸면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char order = '{{d}}';
+      switch (order) {
+      case {{d}}:
+          printf("{{word}}\n");
+          break;
+      default:
+          printf("모르는 명령\n");
+          break;
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      char order = '{{d}}';
+      switch (order) {
+      case '{{d}}':
+          printf("{{word}}\n");
+          break;
+      default:
+          printf("모르는 명령\n");
+          break;
+      }
+      return 0;
+  }
+params:
+  d: { int: [1, 9] }
+  word: { pick: ['검을 듭니다', '활을 듭니다', '창을 듭니다'] }
+variants: 8

@@ -1,0 +1,36 @@
+id: c07-q-round-fill
+type: fill-blank
+concepts: [c07.cast]
+prompt: |
+  `height`는 {{a}}.25와 {{a}}.75, 두 값을 차례로 가집니다. 프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `(int)`는 바로 뒤의 피연산자를 정수로 바꾸며 소수점 아래를 버립니다. `(int)height`는 두 값 모두 {{a}}입니다. `(int)height + 1`은 버린 뒤에 1을 더하므로 두 값 모두 {{a}}보다 1 큽니다. `(int)(height + 0.5)`는 먼저 0.5를 더하므로 {{a}}.25에서는 {{a}}, {{a}}.75에서는 그보다 1 큰 수가 되어 반올림이 됩니다. 두 값의 합이 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int total = 0;
+      double height = {{a}}.25;
+      for (int i = 0; i < 2; i++) {
+          total += ____;
+          height += 0.5;
+      }
+      printf("%d\n", total);
+      return 0;
+  }
+params:
+  a: { int: [10, 60] }
+  good: { pick: ['(int)height', '(int)height + 1', '(int)(height + 0.5)'] }
+  bad1: { pick: ['(int)height', '(int)height + 1', '(int)(height + 0.5)'] }
+  bad2: { pick: ['(int)height', '(int)height + 1', '(int)(height + 0.5)'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == '(int)height + 1') + 2 * (bad1 == '(int)(height + 0.5)') < (bad2 == '(int)height + 1') + 2 * (bad2 == '(int)(height + 0.5)')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

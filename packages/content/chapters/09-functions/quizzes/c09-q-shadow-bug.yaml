@@ -1,0 +1,56 @@
+id: c09-q-shadow-bug
+type: find-bug
+concepts: [c09.scope]
+prompt: |
+  다음 프로그램의 `largest`는 세 수 가운데 가장 큰 수를 내놓아 아래와 같이 찍혀야 합니다. 그런데 첫 번째 수가 그대로 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  셋째 수를 견주는 `if`의 몸통에서 `int`를 붙여 `best`를 다시 선언했습니다. 이것은 바깥 `best`를 가리는 새 변수이고, 닫는 중괄호에서 사라집니다. 그래서 바깥 `best`는 바뀌지 않습니다. 새로 만들지 않고 값만 넣도록 `best = c;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int largest(int a, int b, int c) {
+      int best = a;
+      if (b > best) {
+          best = b;
+      }
+      if (c > best) {
+          int best = c;
+      }
+      return best;
+  }
+
+  int main(void) {
+      printf("%d\n", largest({{a}}, {{b}}, {{c}}));
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int largest(int a, int b, int c) {
+      int best = a;
+      if (b > best) {
+          best = b;
+      }
+      if (c > best) {
+          best = c;
+      }
+      return best;
+  }
+
+  int main(void) {
+      printf("%d\n", largest({{a}}, {{b}}, {{c}}));
+      return 0;
+  }
+params:
+  a: { int: [30, 49] }
+  b: { int: [10, 29] }
+  c: { int: [50, 99] }
+variants: 8

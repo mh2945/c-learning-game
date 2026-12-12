@@ -112,6 +112,43 @@ f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 �
 - f-c17-2018: 위키백과 C 문서에도 C17 표준이 새 언어 기능 없이 기술적 수정만 담았다는 설명이 있습니다.
 - f-c23-2024: cppreference 연표에서는 C23 표준이 2023년 항목에 있고, 번호는 ISO/IEC 9899:2024입니다. 발행 연월은 위키백과("published in October 2024 as ISO/IEC 9899:2024")를 따랐습니다.
 
+## 7장 — 갈래와 형 변환
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-switch-break | 1969 | B 언어와 C 언어에서 switch 문을 빠져나올 때도 반복문처럼 break 키워드를 쓰게 된 것은 일부러 바꾼 결과가 아니었습니다. 1960년대에 배운 BCPL에는 switchon 문을 빠져나오는 endcase 키워드가 아직 없었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-unsigned-why | 1977 | 부호 없는 자료형은 부호 없는 계산을 포인터 다루기와 섞지 않고 할 수 있게 하려고 더해졌습니다. 1977년 무렵의 언어 변화는 대부분 이식성과 자료형 안전을 위한 것이었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-cast-algol | 1977 | 1977년 무렵, 자료형 변환을 분명하게 적는 표기가 생겼습니다. 이 표기의 이름인 캐스트는 Algol 68 언어에서 따왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-promotion-1989 | 1989 | X3J11 위원회의 C 표준은 const, volatile 한정자를 들였고, 자료형 승격 규칙도 조금 바꿨습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+
+- f-switch-break: 리치의 논문 "Origins: the languages" 절입니다. 원문은 "the endcase that escapes from a BCPL switchon statement was not present in the language when we learned it in the 1960s, and so the overloading of the break keyword to escape from the B and C switch statement owes to divergent evolution rather than conscious change"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
+- f-unsigned-why, f-cast-algol: 같은 논문의 "Portability" 절입니다. 원문에 "The language changes during this period, especially around 1977, were largely focused on considerations of portability and type safety"가 있고, 이어지는 문단에서 부호 없는 형과 캐스트를 설명합니다. 캐스트가 생긴 해를 못박은 문장은 없으므로 글에 쓸 때는 "1977년 무렵"이라고 씁니다.
+- f-types-1973 줄(2장)도 unsigned, long 자료형을 다루므로 7장에서 쓸 수 있습니다. f-c99-more 줄(6장)은 long long 자료형을 다룹니다.
+
+## 8장 — 배열
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-b-array | 1969 | B 언어에서 auto V[10] 선언은 V라는 셀 하나와 이어진 셀 10개를 따로 마련하고, 그 첫 셀의 번호를 V 셀에 넣었습니다. V[i] 식은 V 셀의 값에 i를 더한 자리를 가리켰습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-cpp-1972 | 1972 | 1972년에서 1973년 사이에 전처리기가 생겼습니다. 앨런 스나이더의 권유가 있었고, BCPL과 PL/I 언어의 파일 끼워 넣기가 쓸모 있다는 점도 까닭이었습니다. 첫 판에는 #include와 매개변수 없는 #define뿐이었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-cpp-optional | 1973 | 처음 몇 해 동안 전처리기는 언어에 딸린 선택 사항이었습니다. 원본 프로그램의 맨 앞에 특별한 표시가 있을 때만 불렸습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+
+- f-b-array: 같은 논문의 "Origins: the languages" 절입니다. 원문은 "a cell named V is allocated, then another group of 10 contiguous cells is set aside, and the memory index of the first of these is placed into V"입니다. 연도는 B 언어가 나온 해를 따랐습니다. C의 배열은 이 방식과 다르므로(11장), 장면에서 "C도 그렇다"고 쓰지 않습니다.
+- f-cpp-1972: 원문은 "Many other changes occurred around 1972-3, but the most important was the introduction of the preprocessor, partly at the urging of Alan Snyder"입니다. cppreference 연표의 1972년 항목에도 전처리기가 있습니다(f-portable-io-1972 줄).
+- f-cpp-optional: 원문은 "for some years, it was not even invoked unless the source program contained a special signal at its beginning"입니다. 해는 전처리기가 생긴 무렵입니다.
+
+## 9장 — 함수
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-proto-1989 | 1989 | X3J11 위원회가 언어 자체에 넣은 정말 중요한 변화는 하나였습니다. 함수의 형에 매개변수의 자료형을 넣은 것이고, 그 문법은 C++ 언어에서 빌려 왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-old-decl | 1978 | 1989년 표준이 나오기 전에는 함수를 double sin(); 꼴로 선언했습니다. 이 선언은 돌려주는 값의 자료형만 알려 주고, 어떤 인자를 받는지는 알려 주지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-c99-implicit | 1999 | C99에서 선언하지 않은 함수를 부를 수 있게 해 주던 규칙과, 자료형을 적지 않으면 int로 보던 규칙이 사라졌습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
+
+- f-proto-1989: 원문은 "X3J11 introduced only one genuinely important change to the language itself: it incorporated the types of formal arguments in the type signature of a function, using syntax borrowed from C++"입니다. 연도는 표준이 완성된 해(f-c89-1989 줄)입니다.
+- f-old-decl: 같은 문단의 "In the old style, external functions were declared like this: double sin();"입니다. 연도는 그 꼴을 설명한 K&R 초판의 해를 따랐습니다.
+- f-c99-implicit: cppreference 연표의 1999년 항목 끝에 있는 "removed implicit functions and implicit int"입니다.
+
 ## 뺀 사실
 
 - **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
@@ -130,6 +167,9 @@ f-c23-2024 | 2024 | 2024년 10월, ISO/IEC 9899:2024 표준, 곧 C23 표준이 �
 | 4 | 5 | f-portable-io-1972, f-lesk-io, f-kr-1978, f-kr-stdio, f-kr-roles |
 | 5 | 6 | f-andor-snyder, f-std-need-1982, f-x3j11-1983, f-c89-1989, f-c90-1990, f-portable-io-1972 |
 | 6 | 5 | f-c99-for, f-c99-more, f-c11-2011, f-c17-2018, f-c23-2024 |
+| 7 | 6 | f-switch-break, f-unsigned-why, f-cast-algol, f-promotion-1989, f-types-1973, f-c99-more |
+| 8 | 3 | f-b-array, f-cpp-1972, f-cpp-optional |
+| 9 | 3 | f-proto-1989, f-old-decl, f-c99-implicit |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 

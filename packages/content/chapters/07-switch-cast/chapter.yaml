@@ -1,0 +1,77 @@
+id: c07
+order: 7
+title: 갈래와 형 변환
+concepts:
+  - id: c07.switch
+    name: switch와 case
+  - id: c07.fallthrough
+    name: break와 이어 실행
+  - id: c07.implicit
+    name: 암시적 변환
+  - id: c07.cast
+    name: 캐스트
+  - id: c07.signed-mix
+    name: 부호 있는 수와 없는 수
+syntax: [switch, case, default, long, '%lld', '%ld']
+nodes:
+  - id: c07-lesson-switch
+    kind: lesson
+    title: 갈래 고르기
+    requires: [c06-boss-node]
+    file: lessons/01-switch.md
+  - id: c07-quiz-switch
+    kind: quiz
+    title: 갈래 연습
+    requires: [c07-lesson-switch]
+    templateIds:
+      - c07-q-switch-rules
+      - c07-q-no-match
+      - c07-q-switch-branch
+      - c07-q-fallthrough-sum
+      - c07-q-case-group
+      - c07-q-break-in-loop
+      - c07-q-after-case-fill
+      - c07-q-missing-break
+      - c07-q-digit-case
+    setSize: 5
+  - id: c07-mission-qi-orders
+    kind: mission
+    title: 내공 장치
+    requires: [c07-quiz-switch]
+    missionId: c07-m-qi-orders
+  - id: c07-lesson-conversion
+    kind: lesson
+    title: 저절로 바뀌는 형
+    requires: [c07-quiz-switch]
+    file: lessons/02-conversion.md
+  - id: c07-lesson-signed
+    kind: lesson
+    title: 부호가 섞일 때
+    requires: [c07-lesson-conversion]
+    file: lessons/03-signed.md
+  - id: c07-quiz-conversion
+    kind: quiz
+    title: 형 변환 연습
+    requires: [c07-lesson-signed]
+    templateIds:
+      - c07-q-assign-cut
+      - c07-q-narrow
+      - c07-q-promotion
+      - c07-q-division-order
+      - c07-q-round-fill
+      - c07-q-mul-overflow
+      - c07-q-round-bug
+      - c07-q-unsigned-minus
+      - c07-q-signed-compare
+      - c07-q-mixed-sum
+    setSize: 5
+  - id: c07-mission-caravan
+    kind: mission
+    title: 표국의 큰 장부
+    requires: [c07-quiz-conversion]
+    missionId: c07-m-caravan
+  - id: c07-boss-node
+    kind: boss
+    title: 환면객
+    requires: [c07-mission-qi-orders, c07-mission-caravan]
+    bossId: c07-boss

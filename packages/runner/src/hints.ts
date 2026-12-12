@@ -1,7 +1,7 @@
 const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^expected ';'/, '문장 끝에 세미콜론(;)이 빠졌습니다. 해당 줄 끝을 확인하십시오.'],
   [/^use of undeclared identifier/, '이름의 철자가 맞는지, 쓰기 전에 선언했는지, 필요한 헤더를 포함했는지 확인하십시오.'],
-  [/^call to undeclared function/, '함수 이름의 철자(예: printf를 prinft로 쓰지 않았는지)와 필요한 헤더를 포함했는지 확인하십시오.'],
+  [/^call to undeclared function/, '함수 이름의 철자(예: printf를 prinft로 쓰지 않았는지)와 필요한 헤더를 포함했는지, 직접 만든 함수라면 부르는 곳보다 위에 원형이나 정의가 있는지 확인하십시오.'],
   [/^'main' must return 'int'/, 'main 함수는 int를 반환해야 하므로 int main(void)로 쓰고 마지막에 return 0;을 두십시오.'],
   [/^expected '\)'/, '여는 괄호에 대응하는 닫는 괄호 )가 빠졌습니다.'],
   [/^expected '\}'|^extraneous closing brace/, '중괄호 { }의 짝이 맞지 않습니다. 여는 괄호와 닫는 괄호의 개수를 확인하십시오.'],

@@ -1,0 +1,36 @@
+id: c08-q-start-fill
+type: fill-blank
+concepts: [c08.bounds, c08.index]
+prompt: |
+  배열의 칸을 뒤에서부터 찍는 프로그램입니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `SIZE`는 {{n}}이므로 마지막 칸의 인덱스는 `SIZE - 1`입니다. 여기서 시작하면 마지막 칸부터 첫 칸까지 모두 찍습니다. `SIZE - 2`에서 시작하면 마지막 칸을 빠뜨립니다. `SIZE`에서 시작하면 없는 칸부터 읽으므로 배열의 범위를 벗어나 멈춥니다. 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+  #define SIZE {{n}}
+
+  int main(void) {
+      int a[SIZE];
+      for (int i = 0; i < SIZE; i++) {
+          a[i] = {{k}} * (i + 1);
+      }
+      for (int i = ____; i >= 0; i--) {
+          printf("%d ", a[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  n: { pick: [4, 5] }
+  k: { int: [2, 9] }
+  good: { pick: ['SIZE - 1', 'SIZE - 2'] }
+  bad: { pick: ['SIZE - 1', 'SIZE - 2'] }
+constraints:
+  - good != bad
+options: ['{{good}}', '{{bad}}', 'SIZE']
+answer: 0
+variants: 8

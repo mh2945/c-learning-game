@@ -1,0 +1,50 @@
+id: c07-q-missing-break
+type: find-bug
+concepts: [c07.fallthrough]
+prompt: |
+  다음 프로그램은 등급에 맞는 상금을 찍어야 합니다. `A`는 {{a}}냥, `B`는 {{b}}냥, `C`는 {{c}}냥, 나머지는 0냥입니다. 그런데 아래 기대 출력과 다르게 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `grade`의 값이 `'B'`이므로 `case 'B':`로 들어갑니다. 그런데 `case 'B':` 줄에 `break`가 없어서 `prize`에 {{b}} 값을 넣은 뒤 바로 아래 `case 'C':`까지 이어 실행하고, `prize`를 {{c}} 값으로 덮어씁니다. 그 줄을 `case 'B': prize = {{b}}; break;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      char grade = 'B';
+      int prize = 0;
+      switch (grade) {
+      case 'A': prize = {{a}}; break;
+      case 'B': prize = {{b}};
+      case 'C': prize = {{c}}; break;
+      default: prize = 0; break;
+      }
+      printf("%c등급 상금: %d냥\n", grade, prize);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      char grade = 'B';
+      int prize = 0;
+      switch (grade) {
+      case 'A': prize = {{a}}; break;
+      case 'B': prize = {{b}}; break;
+      case 'C': prize = {{c}}; break;
+      default: prize = 0; break;
+      }
+      printf("%c등급 상금: %d냥\n", grade, prize);
+      return 0;
+  }
+params:
+  a: { pick: [70, 80, 90] }
+  b: { pick: [40, 50, 60] }
+  c: { pick: [10, 20, 30] }
+variants: 8

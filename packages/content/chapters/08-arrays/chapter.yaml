@@ -1,0 +1,76 @@
+id: c08
+order: 8
+title: 배열
+concepts:
+  - id: c08.declare
+    name: 배열 선언과 초기화
+  - id: c08.index
+    name: 인덱스와 순회
+  - id: c08.bounds
+    name: 배열의 끝
+  - id: c08.sizeof
+    name: sizeof와 칸 수
+  - id: c08.two-d
+    name: 2차원 배열
+syntax: ['[', sizeof, '%zu', '#define']
+nodes:
+  - id: c08-lesson-array
+    kind: lesson
+    title: 한 줄로 늘어선 칸
+    requires: [c07-boss-node]
+    file: lessons/01-array.md
+  - id: c08-quiz-array
+    kind: quiz
+    title: 배열 연습
+    requires: [c08-lesson-array]
+    templateIds:
+      - c08-q-init-rules
+      - c08-q-array-assign
+      - c08-q-read-cell
+      - c08-q-running-sum
+      - c08-q-shift-left
+      - c08-q-best-fill
+      - c08-q-sum-start-bug
+      - c08-q-largest-bug
+    setSize: 5
+  - id: c08-mission-highest
+    kind: mission
+    title: 가장 높은 내공
+    requires: [c08-quiz-array]
+    missionId: c08-m-highest
+  - id: c08-lesson-bounds
+    kind: lesson
+    title: 배열의 끝
+    requires: [c08-quiz-array]
+    file: lessons/02-bounds.md
+  - id: c08-lesson-grid
+    kind: lesson
+    title: 격자
+    requires: [c08-lesson-bounds]
+    file: lessons/03-grid.md
+  - id: c08-quiz-bounds
+    kind: quiz
+    title: 끝과 격자 연습
+    requires: [c08-lesson-grid]
+    templateIds:
+      - c08-q-bounds-rule
+      - c08-q-start-fill
+      - c08-q-sizeof-count
+      - c08-q-define
+      - c08-q-sizeof-bug
+      - c08-q-reverse-bug
+      - c08-q-grid-rows
+      - c08-q-grid-shape
+      - c08-q-grid-swap-bug
+      - c08-q-column-fill
+    setSize: 5
+  - id: c08-mission-flags
+    kind: mission
+    title: 연무장의 깃발
+    requires: [c08-quiz-bounds]
+    missionId: c08-m-flags
+  - id: c08-boss-node
+    kind: boss
+    title: 월장귀
+    requires: [c08-mission-highest, c08-mission-flags]
+    bossId: c08-boss

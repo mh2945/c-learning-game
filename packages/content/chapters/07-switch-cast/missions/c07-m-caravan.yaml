@@ -1,0 +1,82 @@
+id: c07-m-caravan
+concepts: [c07.implicit, c07.cast]
+title: 표국의 큰 장부
+prompt: |
+  표국에서 맡은 짐의 값을 정산하려고 합니다. 짐마다 상자 하나의 값과 상자 수를 읽어 짐의 값을 출력하고, 마지막에 합계와 짐 하나의 평균 값을 출력하는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  2
+  50000 50000
+  30 40
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  1: 2500000000
+  2: 1200
+  합계: 2500001200
+  평균: 1250000600.00
+  ```
+
+  - 첫 수는 짐의 개수이고 1 이상 100 이하입니다. 이어서 짐마다 상자 하나의 값과 상자 수가 정수로 들어옵니다. 둘 다 0 이상 1000000 이하입니다.
+  - 짐마다 번호와 `: ` 뒤에 값과 상자 수를 곱한 수를 출력합니다. 이 수는 `int`의 범위를 넘을 수 있습니다.
+  - 평균은 합계를 짐의 개수로 나눈 값이고, 소수점 아래 둘째 자리까지 출력합니다.
+  - 시작 코드는 작은 짐만 바르게 정산합니다. 형을 고치고 평균을 더하십시오.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      int n = 0;
+      int price = 0;
+      int count = 0;
+      int total = 0;
+      scanf("%d", &n);
+      for (int i = 1; i <= n; i++) {
+          scanf("%d %d", &price, &count);
+          int value = price * count;
+          printf("%d: %d\n", i, value);
+          total += value;
+      }
+      printf("합계: %d\n", total);
+      // 여기에서 평균을 출력하십시오
+
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      int n = 0;
+      int price = 0;
+      int count = 0;
+      long long total = 0;
+      scanf("%d", &n);
+      for (int i = 1; i <= n; i++) {
+          scanf("%d %d", &price, &count);
+          long long value = (long long)price * count;
+          printf("%d: %lld\n", i, value);
+          total += value;
+      }
+      printf("합계: %lld\n", total);
+      printf("평균: %.2f\n", (double)total / n);
+      return 0;
+  }
+hints:
+  - '짐 하나의 값은 많으면 1000000 × 1000000입니다. `int`는 약 21억까지만 담으므로 `value`와 `total`을 `long long`으로 바꾸고, 찍을 때는 `%lld`를 쓰십시오.'
+  - '받는 변수를 `long long`으로 바꿔도 `price * count`는 여전히 `int`끼리 곱합니다. 곱하기 전에 한쪽을 `(long long)price`로 바꾸십시오.'
+  - '평균은 `total`과 `n`이 모두 정수라 그냥 나누면 소수점 아래가 사라집니다. 나누기 전에 한쪽을 `double`로 바꾸고 `%.2f`로 찍으십시오.'
+tests:
+  - stdin: "2\n50000 50000\n30 40\n"
+    expected: "1: 2500000000\n2: 1200\n합계: 2500001200\n평균: 1250000600.00\n"
+    visible: true
+  - stdin: "1\n7 3\n"
+    expected: "1: 21\n합계: 21\n평균: 21.00\n"
+  - stdin: "3\n1 1\n1 1\n1 2\n"
+    expected: "1: 1\n2: 1\n3: 2\n합계: 4\n평균: 1.33\n"
+  - stdin: "2\n1000000 1000000\n1000000 999999\n"
+    expected: "1: 1000000000000\n2: 999999000000\n합계: 1999999000000\n평균: 999999500000.00\n"
+  - stdin: "4\n0 5\n9 0\n3 3\n2 2\n"
+    expected: "1: 0\n2: 0\n3: 9\n4: 4\n합계: 13\n평균: 3.25\n"
+  - stdin: "3\n40000 50000\n40000 50000\n1 1\n"
+    expected: "1: 2000000000\n2: 2000000000\n3: 1\n합계: 4000000001\n평균: 1333333333.67\n"

@@ -1,0 +1,56 @@
+id: c07-q-division-order
+type: mcq
+concepts: [c07.implicit, c07.cast]
+source: https://en.cppreference.com/w/c/language/cast
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int herbs = 9;
+          int bags = 2;
+          double a = herbs / bags;
+          double b = (double)herbs / bags;
+          printf("%.1f\n%.1f\n", a, b);
+          return 0;
+      }
+    explain: |
+      첫 나눗셈은 `int`끼리 하므로 4가 나오고, 그 4가 4.0으로 바뀌어 `a`에 담깁니다. `a`가 `double`이라는 사실은 나눗셈에 영향을 주지 않습니다. 둘째 식은 `herbs`를 먼저 9.0으로 바꾸므로 `bags`도 `double`로 맞춰져 4.5가 나옵니다.
+    options:
+      - '`4.0`, `4.5`'
+      - '`4.5`, `4.5`'
+      - '`4.0`, `4.0`'
+      - '`4.5`, `4.0`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int herbs = 9;
+          int bags = 2;
+          double a = (double)(herbs / bags);
+          double b = herbs / (double)bags;
+          printf("%.1f\n%.1f\n", a, b);
+          return 0;
+      }
+    explain: |
+      첫 식은 괄호 안의 `int` 나눗셈이 먼저 끝나 4가 된 뒤에 캐스트가 붙으므로 4.0입니다. 캐스트가 너무 늦었습니다. 둘째 식은 `bags`를 먼저 2.0으로 바꾸므로 `herbs`도 `double`로 맞춰져 4.5가 나옵니다. 둘 가운데 하나만 나눗셈 전에 바꾸면 충분합니다.
+    options:
+      - '`4.0`, `4.5`'
+      - '`4.5`, `4.5`'
+      - '`4.5`, `4.0`'
+      - '`4.0`, `4.0`'
+    answer: 0
+  - prompt: '`int` 변수 `total`의 값이 7일 때 `(double)total`이 든 문장을 실행했습니다. 그 뒤 변수 `total`은 어떻게 됩니까?'
+    explain: |
+      캐스트는 바꾼 값을 새로 내놓을 뿐, 변수 자체를 바꾸지 않습니다. `(double)total`이라는 식의 값은 7.0이지만, 변수 `total`은 여전히 `int`이고 값도 7입니다. 바꾼 값을 쓰려면 그 자리에서 계산하거나 `double` 변수에 담아야 합니다.
+    options:
+      - '여전히 `int`이고 값은 7입니다'
+      - '`double`이 되고 값은 7.0입니다'
+      - '`int`이지만 값이 0이 됩니다'
+      - '그 줄부터 `%f`로 찍어야 합니다'
+    answer: 0

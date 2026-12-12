@@ -1,0 +1,31 @@
+id: c09-q-star-lines
+type: predict-output
+concepts: [c09.define, c09.params]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `stars`는 받은 수만큼 `*`를 찍고 줄을 바꾸는 `void` 함수입니다. `main`의 반복문이 `i`를 1부터 3까지 키우며 세 번 호출하고, 그때마다 `i * {{k}}`의 값이 `n`으로 건너갑니다. 마지막에 한 번 더 호출해 {{e}}개를 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void stars(int n) {
+      for (int i = 0; i < n; i++) {
+          printf("*");
+      }
+      printf("\n");
+  }
+
+  int main(void) {
+      for (int i = 1; i <= 3; i++) {
+          stars(i * {{k}});
+      }
+      stars({{e}});
+      return 0;
+  }
+params:
+  k: { pick: [1, 2] }
+  e: { int: [1, 7] }
+variants: 8
