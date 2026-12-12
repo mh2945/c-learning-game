@@ -1,0 +1,99 @@
+import { FACTION_IDS, type BossId, type FactionId } from '@clg/core';
+import { describe, expect, it } from 'vitest';
+import { packColor } from '../fx/actor.ts';
+import type { Drawing } from '../fx/pose.ts';
+import { bossFigure, heroFigure, type FrameName } from './frames.ts';
+import { bossSprite, heroSprite } from './sprites.ts';
+
+const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
+const BOSSES = [1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId);
+const VERDIGRIS = packColor('#41E0A8');
+const NEON: Readonly<Record<FactionId, number>> = {
+  mudang: packColor('#6FC3FF'),
+  sorim: packColor('#FFB938'),
+  magyo: packColor('#FF4A5C'),
+};
+
+/** The filled cells, as [x, y] from the feet. */
+function cells(d: Drawing): [number, number][] {
+  return [...d.pixels].flatMap((c, i): [number, number][] => (c === 0 ? [] : [[d.x + (i % d.w), d.y + Math.floor(i / d.w)]]));
+}
+const reachOf = (d: Drawing): number => Math.max(...cells(d).map(([x]) => x));
+const feet = (d: Drawing): number => Math.max(...cells(d).map(([, y]) => y));
+
+describe('heroFigure', () => {
+  it('stands exactly as the hero is drawn everywhere else, cape and all', () => {
+    for (const who of FACTION_IDS) {
+      for (const worn of [[], ['cape-red']]) {
+        const { rows, pal } = heroSprite(who, worn);
+        const drawn = rows.flatMap((row, y) => [...row].flatMap((k, x) => (k === '.' ? [] : [`${x - 12},${y - 38},${packColor(pal[k] ?? '')}`])));
+        const { stand } = heroFigure(who, worn).frames;
+        const stood = cells(stand).map(([x, y]) => `${x},${y},${stand.pixels[(y - stand.y) * stand.w + x - stand.x]}`);
+        expect(stood, `${who} ${worn.join()}`).toEqual(drawn);
+      }
+    }
+  });
+
+  it('keeps the feet on the floor in every drawing', () => {
+    for (const who of FACTION_IDS) for (const f of FRAMES) expect(feet(heroFigure(who, []).frames[f]), `${who} ${f}`).toBe(-1);
+  });
+
+  it('strikes further than it stands or winds up, so the blow reads', () => {
+    for (const who of FACTION_IDS) {
+      const { frames } = heroFigure(who, []);
+      expect(reachOf(frames.strike), who).toBeGreaterThanOrEqual(18);
+      expect(reachOf(frames.strike), who).toBeGreaterThan(reachOf(frames.windup) + 4);
+    }
+  });
+
+  it("lights every drawing with the faction's own neon and no other's", () => {
+    for (const who of FACTION_IDS) {
+      const { frames, neon } = heroFigure(who, []);
+      expect(neon.map(packColor)).toEqual([NEON[who]]);
+      for (const f of FRAMES) {
+        const colours = new Set(frames[f].pixels);
+        expect(colours.has(NEON[who]), `${who} ${f}`).toBe(true);
+        for (const other of [VERDIGRIS, ...FACTION_IDS.filter((x) => x !== who).map((x) => NEON[x])]) {
+          expect(colours.has(other), `${who} ${f}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('marks the moved weapon rigid, so it never waves with the scarf it crosses', () => {
+    for (const who of FACTION_IDS) {
+      const { stand, windup } = heroFigure(who, []).frames;
+      expect(stand.rigid?.some((r) => r === 1) ?? false, who).toBe(false);
+      expect(windup.rigid?.some((r) => r === 1), who).toBe(true);
+    }
+  });
+
+  it('falls back to 무당 without a faction, and waves the cape in place of the scarf it hides', () => {
+    expect(heroFigure(null, []).frames.stand.pixels).toEqual(heroFigure('mudang', []).frames.stand.pixels);
+    expect(heroFigure('sorim', []).rig.cloth[0]?.bottom).toBe(23);
+    expect(heroFigure('sorim', ['cape-red']).rig.cloth[0]?.bottom).toBe(36);
+  });
+});
+
+describe('bossFigure', () => {
+  it('bends each boss inside its own drawing, the arm toward the hero and the cloth behind', () => {
+    for (const id of BOSSES) {
+      const { rig, frames } = bossFigure(id);
+      const { rows } = bossSprite(id);
+      expect([rig.w, rig.h, rig.facing], id).toEqual([rows[0]?.length, rows.length, -1]);
+      expect(frames.strike, id).toBe(frames.stand);
+      expect(rig.waist, id).toBeGreaterThan(24);
+      if (rig.arm !== undefined) expect(rig.arm.joint, id).toBeLessThan(20);
+      for (const c of rig.cloth) {
+        expect(c.dir, id).toBe(1);
+        const waving = rows.slice(c.top, c.bottom + 1).some((row) => /[^.]/.test(row.slice(c.root + 1)));
+        expect(waving, id).toBe(true);
+      }
+    }
+  });
+
+  it("moves a boss not drawn yet like the first chapter's (R11b)", () => {
+    expect(bossFigure('c07-boss' as BossId).rig).toEqual(bossFigure('c01-boss' as BossId).rig);
+    expect(bossFigure('constructor' as BossId).rig).toEqual(bossFigure('c01-boss' as BossId).rig);
+  });
+});
