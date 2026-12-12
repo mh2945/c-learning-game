@@ -426,6 +426,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c06-boss': { ...BOSS_RIG, waist: 28, cloth: [{ top: 20, bottom: 36, root: 33, dir: 1 }] },
   // The sleeve, the hand and the spare mask in it; behind, the long hair and the far sleeve.
   'c07-boss': { ...BOSS_RIG, waist: 28, arm: { top: 9, bottom: 29, joint: 8 }, cloth: [{ top: 8, bottom: 18, root: 24, dir: 1 }, { top: 19, bottom: 30, root: 28, dir: 1 }] },
+  // The bare arm, reaching; the mane behind. The legs fold at the springs, so a crouch presses them flat.
+  'c08-boss': { ...BOSS_RIG, waist: 27, arm: { top: 14, bottom: 19, joint: 8 }, cloth: [{ top: 1, bottom: 12, root: 25, dir: 1 }] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */

@@ -8,6 +8,7 @@ import * as C04 from './bosses/c04.ts';
 import * as C05 from './bosses/c05.ts';
 import * as C06 from './bosses/c06.ts';
 import * as C07 from './bosses/c07.ts';
+import * as C08 from './bosses/c08.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -17,7 +18,7 @@ const UNDRAWN = 'c99-boss' as BossId;
 /** The bosses of 혼돈문 (chapters 1 to 6), each drawn in its own module. */
 const CHAOS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
 /** The bosses of 망각곡 (from chapter 7), each drawn in its own module. */
-const VALLEY_MODULES = { 'c07-boss': C07 };
+const VALLEY_MODULES = { 'c07-boss': C07, 'c08-boss': C08 };
 const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES };
 
 type ChaosKey = keyof typeof CHAOS_MODULES;
