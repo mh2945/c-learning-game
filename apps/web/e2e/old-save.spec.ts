@@ -44,4 +44,19 @@ test('asks a save from before factions to choose one, and renames its old title'
   await expect(screenTitle(page)).toHaveText('캐릭터');
   await expect(page.locator('.character-card__title')).toHaveText(NEW_TITLE);
   await expect(page.getByText(OLD_TITLE)).toHaveCount(0);
+
+  // The hero's scarf and weapon reach past the body; on a phone they must not push the page sideways.
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `the character screen at ${width}px`).toBeLessThanOrEqual(0);
+    for (const part of ['.character-proof', '.faction-shelf__books']) {
+      const past = await page.locator(part).evaluate((el) => {
+        const leaf = el.closest('.page');
+        if (leaf === null) throw new Error('the part is on no page');
+        return el.getBoundingClientRect().right - leaf.getBoundingClientRect().right;
+      });
+      expect(past, `${part} at ${width}px`).toBeLessThan(0);
+    }
+  }
 });

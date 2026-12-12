@@ -97,4 +97,24 @@
     gap: var(--s-2);
     padding-inline: 0;
   }
+  .faction-book {
+    padding-inline: calc(var(--s-1) + 10px) var(--s-1);
+  }
+  /* Two screen pixels a cell instead of three, so the swords and scarves of all three books fit side by side. */
+  .faction-shelf[data-scale='3'] .faction-book__hero {
+    zoom: calc(2 / 3);
+  }
+}
+
+/* The narrowest phones: the books give up their stitched edges, so all three stay on the page. */
+@media (max-width: 400px) {
+  .faction-shelf__books {
+    gap: var(--s-1);
+  }
+  .faction-book {
+    padding-inline: var(--bw);
+  }
+  .faction-book::before {
+    display: none;
+  }
 }

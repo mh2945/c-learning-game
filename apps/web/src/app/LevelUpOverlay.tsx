@@ -17,8 +17,8 @@ const NO_COSMETICS: readonly string[] = [];
 
 // The stage is a dark plate (additive light needs a dark ground): --plate, with a low --plate-2 platform
 // under the hero, its top edge --plate-line. The platform stops short of both sides, so it reads as a
-// platform at any scale rather than a floor cut off by the canvas edge. The rim lifts the hero's ink
-// outline off the dark.
+// platform at any scale rather than a floor cut off by the canvas edge. The rim lifts the hero's
+// dark hair and boots off the dark plate.
 const RIM = packColor('#4A5366');
 const PLATFORM = { left: 48, right: 272, bottom: 164 } as const;
 

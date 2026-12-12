@@ -3,269 +3,251 @@ import type { FactionId } from '@clg/core';
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette.
 //
-// The three heroes follow the user's character concept sheet (docs/superpowers/컨셉아트.png), translated to
-// this grid by the direction doc §12.2. Every hero keeps the stock body's grid: 24 x 38, the head in the top
-// rows, the shoulder line on row 16 (from the near shoulder at x 4, under the cape's mantle) and the feet on
-// the last row. So the stage, the level-up effect and the one cape overlay (sprites.ts) fit them all. Each
-// stands three-quarters on, facing right at the boss, lit from the top left inside a 1px ink outline.
+// The three heroes follow the user's character concept sheet (docs/superpowers/컨셉아트.png) in the style of the
+// direction doc §13: big flat masses of two or three tones, no ink outline, muted colours with the faction's
+// colour on the scarf and the weapon, a plain face (a thick lash, tall eyes, a blush, no mouth or nose), feet
+// apart as if in mid-step. The body is 32 cells tall; the scarf, the ponytail and the weapon reach past it.
 //
-// What the sheet gives all three: a scarf in the faction's colour wound round the neck, its tail flying back
-// inside the cape's cells (so the cape hides it cleanly); a small steel device at the ear with one dot of the
-// faction's neon; and the same C언어 비급서 hung at the belt, a 3 x 4 block from (9, 24). Each hero has one
-// focal light in its faction's neon (direction §12.1); 혼돈문's verdigris neon is the bosses' and never
-// appears here.
+// All three share one body: the near shoulder, the belt and the boots are on the same cells, so one cape
+// (sprites.ts) and one set of legs (frames.ts) fit them all, and the same C언어 비급서 hangs at the far hip.
+// The cape's keys (E, q, Q, Y) are never used here.
 
-/** The outline, skin and mouth every hero shares; each hero sets its own hair. */
-const SKIN = {
-  k: '#1F2430', // outline (먹)
-  s: '#F2CBA0', // skin
-  S: '#D29E78', // skin, shaded
-  c: '#E8957E', // cheeks
-  m: '#B86A55', // mouth
-} as const;
+/** The grid every hero is drawn on, and the rows they share. The feet stand under the middle column, 22. */
+export const HERO_GRID = { w: 44, h: 35, shoulder: 21, waist: 25 } as const;
 
-/** The C언어 비급서 at every hero's belt: brass on the spine, a slate cover and its gold C. */
+/**
+ * The cells the scarf's tail flies in, behind the near shoulder: these rows, up to column `right`, and the
+ * scarf's palette keys. A cape hides it.
+ */
+export const SCARF_TAIL = { top: 16, bottom: 25, right: 15, keys: '1234' } as const;
+
+/** The C언어 비급서 at every hero's far hip: brass strap and spine, a slate cover and its gold C. */
 const BOOK = {
-  g: '#B08A43', // spine and straps (놋쇠)
-  p: '#5A5468', // cover, lit
-  B: '#3F3A4E', // cover
-  U: '#2A2634', // cover, shaded
-  a: '#E5C28C', // the C on the cover (금빛)
-} as const;
-
-/** Steel for the cyber parts, three steps. */
-const STEEL = {
-  t: '#9AA3B0', // steel, lit
-  T: '#5B6472', // steel
-  D: '#2B303B', // steel, shaded
+  g: '#87602F', // strap and spine (놋쇠)
+  G: '#D8A857', // the C on the cover (금빛)
+  P: '#4A4460', // cover
+  j: '#2B2740', // cover, shaded
 } as const;
 
 /**
- * 무당: blue-black hair tied high with a silver band and a neon gem, the ponytail flying back in spikes; a
- * monocle visor of sky-indigo neon over the near eye, wired to the receiver at the ear; an indigo-violet
- * scarf, its tail behind the near shoulder; a steel pauldron on that shoulder; a cool white 도포 with wide
- * sleeves over an indigo-violet under-skirt; the far hand, in a black gauntlet, holds a drawn light-sword low
- * toward the boss, its blade a 2px line of light past a brass guard with an ink edge under it, so it reads
- * on the paper of the shelf and the character screen as well as on the dark stage. What must read: the
- * light-sword.
+ * 무당: blue-black hair tied high in a silver band, the ponytail flying back in three points; a steel receiver
+ * at the ear; a violet scarf; a white 도포 with a wide sleeve and a steel pauldron over an indigo under-skirt; the
+ * far hand holds a drawn light-sword low toward the boss. What must read: the light-sword.
  */
 const MUDANG_ROWS: readonly string[] = [
-  '........kkkk............',
-  '...kk..kHHhhk...........',
-  '..khhk.kWoWWk...........',
-  '.khHhhhhkkkkkkk.........',
-  'khHhhhhhHHHhhhhhk.......',
-  '.kkhhhhHHhhhhhhhhk......',
-  'khhhhhHhhhhhhhhhhhk.....',
-  '.kkhkhhhhhhhhhhhhhk.....',
-  '....kkhhhhhhhhshhhk.....',
-  '.....khhhhhsshsshsk.....',
-  '.....khhtTTooossksk.....',
-  '.....khhTDDOObssksk.....',
-  '.....khhhSssscssSSk.....',
-  '......khhSsssssmsSk.....',
-  '......kjiiSsssssSk......',
-  '.....kjjiiiiiiiiIk......',
-  '....kttTkiiiiiiiIwvk....',
-  '..kjktoTDkWWWWwwwwvk....',
-  '.kjikTTDkWWWvwwwwwvk....',
-  '.kiikWWwkWWWWvwwtDDk....',
-  'kiiIkWwwkwwwwwvwDDDk....',
-  'kiIkkWwwkwwwwwvkSsk.....',
-  'kIk.kWwwkDDDDDDkkg......',
-  'kk..kWwvkTDDDDDk..o.....',
-  '....kWwvkgpBkiik..Oo....',
-  '...kWWwvkgaBkIik..kOo...',
-  '...kWwwvkgBBkIik...kOo..',
-  '...kIiiIkgBUkIik....kOo.',
-  '...kkkkkkkkkkIik.....kOx',
-  '....kWwwvIiiiiik......kO',
-  '....kWwwvIiiiiik.......k',
-  '....kWwwvIiiiIik........',
-  '....kWvvvIIIIIIk........',
-  '....kkkkkkkkkkkk........',
-  '.......knnnkknnnk.......',
-  '......kffffkkffffk......',
-  '......kFFFFkkFFFFk......',
-  '.......kkkk..kkkk.......',
+  '............................................',
+  '............................................',
+  '............................................',
+  '..........aaaa..............................',
+  '........aabbbbaa............................',
+  '.......abbcccbbbaMM.........................',
+  '......abbccccbbbMzmaaaaa....................',
+  '.....abbcccbbbbbbmmbbbbbaa..................',
+  '....abbbbbbbba.aabbcccccbbba................',
+  '....aba.abbba..abbbcccccccbba...............',
+  '....ab..abbba..abbbccccccccba...............',
+  '....a...abba...abbbcbccccbbba...............',
+  '........abba...abbbeeebseebba...............',
+  '........aba....aMMmwesssewsba...............',
+  '........aa.....amznwesssewsba...............',
+  '................annpBsssBpsa................',
+  '................abbppsssppst................',
+  '..........11111..ab12222222.................',
+  '.......11122222221122222223.................',
+  '.....11222222222112223322333................',
+  '....122222233333.mMm33333333d...............',
+  '....2233...11222nmznNrrrdd.rrrrd............',
+  '....23....122233RRRdKKKKKK..drrNNG..........',
+  '.........122333.RRRdNNGNNNg...NNG...........',
+  '.........1233..RRRRdrrrrdgPP...ssz..........',
+  '.........233...RRRrdDrrrrgGP..nG.xzz........',
+  '...............RRrrdDr2rrjjjd....Zxxz.......',
+  '................2223r22.rrrdd.....ZZxz......',
+  '................RNNrd223Nrrrdd......Zxz.....',
+  '...............RRRsdN223N.rrrd.......Zxzz...',
+  '...............RRrrNN33NNN.ddd........Zxxz..',
+  '.................KN.....KNN............ZZxz.',
+  '................Knn.....KnnN.............Zz.',
+  '...............KnzN.....KzNnK...............',
+  '...............KKKK.....KKKKKK..............',
 ];
 
-/** 무당's colours (direction §12.2): cool whites, indigo-violet, steel, and sky-indigo neon (청람) for the light. */
 const MUDANG_PAL: Readonly<Record<string, string>> = {
-  ...SKIN,
   ...BOOK,
-  ...STEEL,
-  h: '#24223A', // hair (푸른 검정)
-  H: '#414058', // hair, lit
-  W: '#F4EEF0', // robe, lit
-  w: '#D2C8D8', // robe
-  v: '#A79DB4', // robe, shaded
-  j: '#7074AD', // scarf, lit
-  i: '#625B95', // scarf and under-skirt (쪽빛 보라)
-  I: '#413C69', // scarf, shaded
-  n: '#312E43', // trousers
-  o: '#6FC3FF', // the visor, the gem, the pauldron's light and the blade (청람 네온)
-  O: '#2B8CE3', // the neon's deep step: the visor's lower row and the blade's lower edge
-  b: '#C3E7FC', // the eye seen through the visor
-  x: '#F4F2EF', // the blade's tip, its hottest cell
-  f: '#3B3F4D', // shoes
-  F: '#2A2D38', // shoes, shaded
+  1: '#7C79B4', // scarf, lit
+  2: '#57528F', // scarf and under-skirt (쪽빛 보라)
+  3: '#3C386B', // scarf, shaded
+  a: '#1B1C2B', // hair, in shadow (푸른 검정)
+  b: '#2A2C41', // hair
+  c: '#3D4160', // hair, lit
+  s: '#FAE8DE', // skin
+  t: '#DFB8A8', // skin, shaded
+  p: '#F0B3A9', // blush
+  e: '#1C1826', // lash and eye
+  w: '#FFFFFF', // white of the eye
+  B: '#3A78BD', // the eye's blue
+  R: '#E9E5EA', // robe, lit
+  r: '#C9C3D1', // robe
+  d: '#9790A9', // robe, shaded
+  D: '#625C79', // robe, deepest
+  K: '#171923', // soles and belt
+  N: '#2A2E3D', // trousers and gauntlet
+  n: '#464C5F', // boots
+  m: '#8992A4', // steel
+  M: '#C6CCD7', // steel, lit
+  x: '#F4F2EF', // the blade's white-hot core
+  z: '#6FC3FF', // neon (청람)
+  Z: '#2B8CE3', // the neon's deep step
 };
 
 /**
- * 소림: a shaved head under short grey stubble, two plain marks on the brow; an ochre-amber scarf, belt and
- * sash; a steel pauldron on the near shoulder; a cream robe with yellow-ochre sleeves (the sheet's pixel mini),
- * crossed by a mala of big dark beads that meets a glowing amber orb on the chest; the near arm hangs in a
- * black gauntlet; the far hand grips a dark iron staff longer than the body, a line of amber down it, a ring
- * of light near its foot and a ring head whose upper arc glows round a white-hot core. What must read: the
- * upright staff and the light in its head.
+ * 소림: a shaved head under short stubble, two plain marks on the brow; an ochre scarf and sleeves; a cream robe
+ * under a mala of dark beads that meets a glowing orb on the chest; the near arm in a black gauntlet; the far hand
+ * grips an iron staff taller than the body, a light in its ring. What must read: the staff and its light.
  */
 const SORIM_ROWS: readonly string[] = [
-  '...................kkk..',
-  '..........kkkk....kOOLk.',
-  '........kkhhhhkk.kOloLLk',
-  '.......kHHhhhhhzkkOoxoLk',
-  '......kHHhhhhhhhzkLLoZZk',
-  '.....kHhhhhhhhhhzzkLLZk.',
-  '.....khhhhhhsssssSklLZk.',
-  '.....khhhhsssSsSsSklLZk.',
-  '.....khhhssssssssSklLZk.',
-  '.....khhhssssssssSkyLZk.',
-  '.....khhtosssksskSkyLZk.',
-  '.....khhTDsssksskSkyLZk.',
-  '.....khhhSssscssSSklLZk.',
-  '......khSssssssmsSklLZk.',
-  '.......kjiSsssssSkklLZk.',
-  '......kjjiiiiiiiIkklLZk.',
-  '....kttTkiiiiiiIwvklLZk.',
-  '..kjktTTDrWWWWwvuVklLZk.',
-  '.kjikTTDkWrWZZWvuVklLZk.',
-  '.kiikuVXkWWZooZvDDklLZk.',
-  'kiiIkVVXkwwZoOZvDDklLZk.',
-  'kiIkkVVXkwwwZZwvksssSZk.',
-  'kIk.kXXXkvjiiiiIkSsSSZk.',
-  'kk..kDoDkviiiiiIkkklLZk.',
-  '....kDDDkgpBkjiwwvklLZk.',
-  '....kDTDkgaBkjiwwvklLZk.',
-  '....kDDDkgBBkiIwwvklLZk.',
-  '....kssSkgBUkiIwwvklLZk.',
-  '....kkkkwkkkwwwwwvklLZk.',
-  '....kWwwwwwwwwwwwvklLZk.',
-  '....kkkkkkkkkkkkkkklLZk.',
-  '.....kNnnnnkNnnnnkklLZk.',
-  '.....kNnnnMkNnnnMkkoOZk.',
-  '.......kWwvkkWwvk.klLZk.',
-  '.......kWwvkkWwvk.klLZk.',
-  '......kffffkkffffkklLZk.',
-  '......kFFFFkkFFFFkkkkkk.',
-  '.......kkkk..kkkk.......',
+  '................................iZZi........',
+  '...............................Z....Z.......',
+  '..............................Z..yy..Z......',
+  '..............................Z.yxxy.I......',
+  '..............................i.zxxz.I......',
+  '..............................i..zz..I......',
+  '...............................i....I.......',
+  '...................aaaaa........iiII........',
+  '.................abcccccbba......iI.........',
+  '................abbcccccccba.....zZ.........',
+  '................abbccccccbba.....iI.........',
+  '................abbssstsstss.....iI.........',
+  '................abbeeesseees.....zI.........',
+  '................MMmwesssewss.....zI.........',
+  '................mznwesssewss.....zI.........',
+  '.................nnpBsssBpss.....zI.........',
+  '.................tsppsssppst.....zI.........',
+  '...................12222222......iI.........',
+  '............111111122222223......iI.........',
+  '........11122222112223322333.....iI.........',
+  '......11222222333mMm333333oo.....iI.........',
+  '.....2233....122nmmnNrrrdoo22223.iI.........',
+  '.....23....112221123OoOOoO333NNNNNss........',
+  '..........12223311233oozoog...NNNsss........',
+  '.........12233.11223rrzyZgPP...sssst........',
+  '.........233...112233rrZrgGP.....iI.........',
+  '................NnzKr22rrjjj.....iI.........',
+  '................NNNKd22.rrrd.....iI.........',
+  '................RssdN22NNrrdd....iI.........',
+  '................RtsNN33NN.ddd....iI.........',
+  '................dddNN..NNN.......zZ.........',
+  '.................KN.....KNN......iI.........',
+  '................Knn.....KnnN.....iI.........',
+  '...............KnzN.....KzNnK....iI.........',
+  '...............KKKK.....KKKKKK...iI.........',
 ];
 
-/** 소림's colours (direction §12.2): cream, ochre-amber, dark beads and iron, and amber neon (호박) for the light. */
 const SORIM_PAL: Readonly<Record<string, string>> = {
-  ...SKIN,
   ...BOOK,
-  ...STEEL,
-  h: '#AA9088', // stubble
-  H: '#C2A99E', // stubble, lit
-  z: '#7D6660', // stubble, shaded
-  W: '#F6E1CC', // robe, lit
-  w: '#EBCBB5', // robe (크림 승복)
-  v: '#C7A08A', // robe, shaded
-  j: '#F4B85C', // scarf and sash, lit
-  i: '#D99960', // scarf and sash (황토 호박빛)
-  I: '#905D3D', // scarf and sash, shaded
-  u: '#E2A754', // sleeves, lit (the sheet's yellow ochre)
-  V: '#B8843E', // sleeves
-  X: '#957155', // sleeves, shaded
-  r: '#6D4E44', // prayer beads
-  l: '#866F6A', // iron, lit
-  L: '#523530', // iron (the staff and the orb's ring)
-  Z: '#2E2224', // iron, shaded
-  y: '#D07B41', // the line of light down the staff
-  o: '#FFB938', // the orb, the staff's ring of light, the gauntlet's and the ear's dots (호박 네온)
-  O: '#D26220', // the neon's deep step
-  x: '#FFF6D8', // the core in the staff's head, its hottest cell
-  N: '#70554D', // trousers, lit
-  n: '#392E31', // trousers (숯빛)
-  M: '#261D20', // trousers, shaded
-  f: '#3B3F4D', // shoes
-  F: '#2A2D38', // shoes, shaded
+  1: '#DFA14B', // scarf and sleeves, lit
+  2: '#B87B35', // scarf and sleeves (황토)
+  3: '#87582B', // scarf and sleeves, shaded
+  a: '#6F6059', // stubble, in shadow
+  b: '#8F7F75', // stubble
+  c: '#A99A8D', // stubble, lit
+  s: '#F6DDC8', // skin
+  t: '#D3A78E', // skin, shaded
+  p: '#EAA592', // blush
+  e: '#241A1C', // lash and eye
+  w: '#FFFFFF', // white of the eye
+  B: '#8A5526', // the eye's brown
+  R: '#EADBC6', // robe, lit
+  r: '#CFBBA3', // robe
+  d: '#A38E7A', // robe, shaded
+  K: '#1F191B', // soles
+  N: '#372D2D', // trousers and gauntlet
+  n: '#554744', // boots
+  m: '#8B8583', // steel
+  M: '#BDB6B0', // steel, lit
+  o: '#3A2521', // mala beads
+  O: '#6E4A3B', // mala beads, lit
+  i: '#6A5856', // iron staff, lit
+  I: '#3D3132', // iron staff
+  x: '#FFF6D8', // the light's white-hot core
+  y: '#FFE2A0', // neon, pale
+  z: '#FFB938', // neon (호박)
+  Z: '#D26220', // the neon's deep step
 };
 
 /**
- * 마교: messy black hair with a tuft tied high in a crimson clip; red eyes and no mask; a steel headset at the
- * ear; a crimson scarf; a black robe under an open crimson coat, a crimson belt with a steel buckle; the near
- * arm is a machine (direction §12.2, ruling R21): an angular steel shoulder plate, a 1px line of seal-red neon
- * down the forearm, red knuckles and three separate fingers, no hook and no chain; the far hand a human fist.
- * What must read: the steel arm with its red light.
+ * 마교: wild black hair tied up in crimson; red eyes; a torn crimson scarf; a long black coat with a crimson
+ * lining; the near arm is a machine, the one big pale mass, red light down it to the fingers (a hand, never a hook
+ * or a chain). What must read: the machine arm.
  */
 const MAGYO_ROWS: readonly string[] = [
-  '.........kk.............',
-  '...k....khHk............',
-  '..khk...kiik............',
-  '..khhkkkhhhhkk..........',
-  '.khHhhhhhHHhhhhkk.......',
-  'khhHhhhHhhhhhhhhhk......',
-  '.kkhhhHhhhhhhhhhhhk.....',
-  'khhhkhhhhhhhhhhhhhk.....',
-  '.kkhhhhhhhhhhshhhsk.....',
-  '...khhhhhhhssshsssk.....',
-  '....khhhtossskssksk.....',
-  '....khhhTDsssjssjsk.....',
-  '....khhhhSssscssSSk.....',
-  '.....khhhSsssssmsSk.....',
-  '......kjiiSsssssSk......',
-  '.....kjjiiiiiiiiIk......',
-  '....kttTkiiiiiiIlduk....',
-  '..kjktToDkzldddddzXk....',
-  '.kjikTTODkZldddddzXk....',
-  '.kiiktTDkZlddddddZXk....',
-  'kiiIkDDDkZlddddddZXk....',
-  'kIkIkTxTkZlddddddZXk....',
-  'kJkkkToTkZiiitiiiZXk....',
-  '.k..kToTkZIIITIIksSk....',
-  '....kToTkgpBkdddZSSk....',
-  '....kTOTkgaBkddddZXk....',
-  '....kDDDkgBBkddddZXk....',
-  '....kToOkgBUkddddZXk....',
-  '...ktkTkTkkkdddddZXk....',
-  '...kDkDkDkZddddddZXk....',
-  '....k.k.kkZddddddZXk....',
-  '.........kZddddddZXk....',
-  '.........kkkkkkkkkXk....',
-  '.......kddukkdduk.k.....',
-  '.......kddukkdduk.......',
-  '......kffffkkffffk......',
-  '......kFFFFkkFFFFk......',
-  '.......kkkk..kkkk.......',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '...................ab.a.....................',
+  '...............aaa.bbbb.....................',
+  '............aaabbba121aaa...................',
+  '...........abbbbbaabbabbbaa.................',
+  '...........abbbababcccccbbba................',
+  '.........abbbbbbabbcccccccbba...............',
+  '.........a.abbbabbbccccccccba...............',
+  '..........abbbbabbbbbccbcbbba...............',
+  '.........aa.abbabbbeeebbeebba...............',
+  '............aabbMMmwesssewsbb...............',
+  '.............a.amznwesssewsba...............',
+  '................annpBsssBpssa...............',
+  '.........111...aabbppsssppst................',
+  '.....12222222222a.a12222222.................',
+  '....12222222222221122222223.................',
+  '....222.23333333mMM223322333................',
+  '....22...33..12mMMMu33333333d...............',
+  '........112222mMzZMuUrrddd.22rrd............',
+  '.......1222233mmMmmuU22223332ddNN...........',
+  '......122.233..uuuuU3M3333g...dNs...........',
+  '......22..23....UUURrrrddgPP...ss...........',
+  '......2...2....mMmuRrrrrdgGP................',
+  '..............mMMzmUrr3rrjjj................',
+  '..............mMmzmUr333rrrdd...............',
+  '..............mmmxuU33N33rrrdd..............',
+  '...............uuuU33N.N33rrd2..............',
+  '..............mzmzu3N..NN32rd2..............',
+  '..............u.u2N.....KNN2.2..............',
+  '................Knn.....KnnN................',
+  '...............KnzN.....KzNnK...............',
+  '...............KKKK.....KKKKKK..............',
 ];
 
-/** 마교's colours (direction §12.2): warm black, crimson, cool steel, and seal-red neon (인주) for the light. */
 const MAGYO_PAL: Readonly<Record<string, string>> = {
-  ...SKIN,
   ...BOOK,
-  ...STEEL,
-  h: '#2A1F26', // hair (따뜻한 검정)
-  H: '#3C2C34', // hair, lit
-  j: '#C94650', // scarf, lit; the eyes
-  i: '#AE3E49', // scarf, belt and the hair clip (진홍)
-  I: '#6B3642', // scarf and belt, shaded
-  J: '#39232F', // the scarf's torn tips, its deepest fold
-  l: '#4C3E49', // robe, lit
-  d: '#352C38', // robe and trousers (검은 장포)
-  u: '#27222C', // robe and trousers, shaded
-  z: '#B8545E', // coat, lit
-  Z: '#7A3847', // coat (진홍 겉옷)
-  X: '#502D3D', // coat, shaded
-  o: '#FF4A5C', // the forearm's line, the knuckles and the headset's dot (인주 네온)
-  O: '#C42A36', // the neon's deep step
-  x: '#FFE4E0', // the top of the forearm's line, its hottest cell
-  f: '#3B3F4D', // shoes
-  F: '#2A2D38', // shoes, shaded
+  1: '#B0454E', // scarf, lit
+  2: '#82303B', // scarf and coat lining (진홍)
+  3: '#59212C', // scarf and coat lining, shaded
+  a: '#19151B', // hair, in shadow (따뜻한 검정)
+  b: '#2A2329', // hair
+  c: '#41363E', // hair, lit
+  s: '#F6E2D8', // skin
+  t: '#D6AEA0', // skin, shaded
+  p: '#E9A59F', // blush
+  e: '#1D141A', // lash and eye
+  w: '#FFFFFF', // white of the eye
+  B: '#B8343F', // the eye's red
+  R: '#47404C', // coat, lit
+  r: '#342E39', // coat
+  d: '#242028', // coat, shaded
+  K: '#131116', // soles
+  N: '#252128', // trousers and gauntlet
+  n: '#3F3942', // boots
+  M: '#B9BFC9', // steel, lit
+  m: '#828A98', // steel
+  u: '#575F6F', // steel, shaded
+  U: '#343A47', // steel, deepest
+  x: '#FFE4E0', // the arm's white-hot core
+  z: '#FF4A5C', // neon (인주)
+  Z: '#C42A36', // the neon's deep step
 };
 
-/** The three faction heroes by faction: what the player looks like. The faction changes looks, never stats. */
+/** Each faction's hero, facing right at the boss. */
 export const HEROES: Readonly<Record<FactionId, { rows: readonly string[]; pal: Readonly<Record<string, string>> }>> = {
   mudang: { rows: MUDANG_ROWS, pal: MUDANG_PAL },
   sorim: { rows: SORIM_ROWS, pal: SORIM_PAL },

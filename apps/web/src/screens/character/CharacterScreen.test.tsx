@@ -84,9 +84,9 @@ describe('CharacterScreen', () => {
     renderCharacter(saveWith());
     const hero = screen.getByRole('img', { name: '주인공, 무당 제자' });
     expect(hero.tagName).toBe('CANVAS');
-    expect(hero).toHaveAttribute('width', '24');
-    expect(hero).toHaveAttribute('height', '38');
-    expect(hero).toHaveStyle({ width: '144px', height: '228px' });
+    expect(hero).toHaveAttribute('width', '44');
+    expect(hero).toHaveAttribute('height', '35');
+    expect(hero).toHaveStyle({ width: '264px', height: '210px' });
   });
 
   it('shows the faction identity title when no title is worn, and the faction in the hero label', () => {

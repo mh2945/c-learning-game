@@ -1,6 +1,6 @@
-import { FACTION_IDS, type FactionId } from '@clg/core';
+import { FACTION_IDS } from '@clg/core';
 import { describe, expect, it } from 'vitest';
-import { HEROES } from '../art/heroes.ts';
+import { HERO_GRID, HEROES, SCARF_TAIL } from '../art/heroes.ts';
 import { CAPE_ROWS, heroSprite } from '../art/sprites.ts';
 import { actorFromSprite, drawActorPixels, packColor } from './actor.ts';
 import { createFrame } from './pixelfx.ts';
@@ -8,28 +8,8 @@ import { createFrame } from './pixelfx.ts';
 /** '#ff0000' as pixelfx packs it: R in the low byte, opaque alpha in the high one. */
 const RED = 0xff0000ff;
 
-/** The stock body's last row: the outline under both shoes, which every hero stands on. */
-const STOCK_FEET = '.......kkkk..kkkk.......';
-
-/** The stock body's shoulder line: row 16, the body's first row under the chin, where the cape's mantle sits. */
-const SHOULDER_ROW = 16;
-
-/**
- * The outer extent of each hero's shoulder line: its leftmost and rightmost filled cells. The left edge is the
- * stock body's near shoulder, x 4, which the cape's mantle rests on; the right edge is the stock body's far
- * shoulder, x 19, or for 소림 the staff held beside it. What lies between (the scarf, a pauldron) may change.
- */
-const SHOULDER_EXTENT: Readonly<Record<FactionId, readonly [number, number]>> = {
-  mudang: [4, 19],
-  sorim: [4, 22],
-  magyo: [4, 19],
-};
-
-/** A row's leftmost and rightmost filled cells. */
-function extent(row: string): [number, number] {
-  const cells = [...row];
-  return [cells.findIndex((cell) => cell !== '.'), cells.findLastIndex((cell) => cell !== '.')];
-}
+/** A row's filled columns. */
+const filled = (row: string): number[] => [...row].flatMap((cell, x) => (cell === '.' ? [] : [x]));
 
 describe('actorFromSprite', () => {
   it('stands a sprite on its feet at the origin, like the pixelfx stock actor', () => {
@@ -53,44 +33,46 @@ describe('actorFromSprite', () => {
 });
 
 describe('hero sprite', () => {
-  it('is 24 x 38 like the 2x stock actor, with its chest where pixelfx expects it', () => {
+  it('is 44 x 35, its feet under the middle column', () => {
     for (const faction of FACTION_IDS) {
       const { rows, pal } = heroSprite(faction, []);
       expect(rows).toEqual(HEROES[faction].rows);
       expect(pal).toEqual(HEROES[faction].pal);
-      const hero = actorFromSprite(rows, pal);
-      expect(hero).toMatchObject({ w: 24, h: 38, x: -12, y: -38, chest: [0, -26] });
+      expect(rows).toHaveLength(HERO_GRID.h);
+      for (const row of rows) expect(row).toHaveLength(HERO_GRID.w);
+      expect(actorFromSprite(rows, pal)).toMatchObject({ w: 44, h: 35, x: -22, y: -35, chest: [0, -24] });
     }
   });
 
-  it('draws three heroes on the stock body', () => {
-    const drawn = FACTION_IDS.map((faction) => {
-      const { rows, pal } = HEROES[faction];
-      expect(rows).toHaveLength(38);
-      for (const row of rows) expect(row).toHaveLength(24);
-      // The feet stand where the stock body's do, so the stage, the level-up and the cape still fit.
-      const feet = rows.findLastIndex((row) => /[^.]/.test(row));
-      expect(feet).toBe(37);
-      expect(rows[feet]).toBe(STOCK_FEET);
-      // Every key has a colour: the stage can use the drawing.
-      expect(() => actorFromSprite(rows, pal)).not.toThrow();
-      return rows;
+  it('stands every hero 32 cells tall on the same two boots', () => {
+    const boots = FACTION_IDS.map((faction) => {
+      const { rows } = HEROES[faction];
+      // The last row, without 소림's staff beside the boots.
+      const soles = filled(rows[HERO_GRID.h - 1] ?? '').filter((x) => x < 30);
+      const middle = ((soles[0] ?? 0) + (soles.at(-1) ?? 0) + 1) / 2;
+      expect(Math.abs(middle - HERO_GRID.w / 2), faction).toBeLessThanOrEqual(0.5);
+      // Over the body's 32 rows only 소림's staff rises.
+      const above = rows.slice(0, HERO_GRID.h - 32).flatMap(filled);
+      expect(above.every((x) => faction === 'sorim' && x >= 30), faction).toBe(true);
+      return soles;
     });
-    // No two factions share a drawing.
-    drawn.forEach((rows, i) => {
-      drawn.slice(i + 1).forEach((other) => expect(rows).not.toEqual(other));
-    });
+    expect(boots[1]).toEqual(boots[0]);
+    expect(boots[2]).toEqual(boots[0]);
   });
 
-  it('keeps the stock shoulder line', () => {
+  it('draws three different heroes', () => {
+    expect(new Set(FACTION_IDS.map((faction) => HEROES[faction].rows.join())).size).toBe(3);
+  });
+
+  it("keeps every near shoulder under the cape's mantle", () => {
     for (const faction of FACTION_IDS) {
-      const row = HEROES[faction].rows[SHOULDER_ROW] ?? '';
-      // The shoulder line keeps the stock body's outer extent, so the one cape overlay still fits, even with a
-      // scarf across it.
-      const [left, right] = extent(row);
-      expect([left, right], faction).toEqual(SHOULDER_EXTENT[faction]);
-      // The near shoulder lies under the cape's mantle: the cape rests on it rather than in the air beside it.
-      expect(CAPE_ROWS[SHOULDER_ROW]?.[left], faction).not.toBe('.');
+      const row = HEROES[faction].rows[HERO_GRID.shoulder] ?? '';
+      const mantle = filled(CAPE_ROWS[HERO_GRID.shoulder] ?? '');
+      // The shoulder's plate, not the scarf's tail beside it: the cape rests on it, not in the air.
+      for (const x of [16, 17, 18, 19]) {
+        expect(`.${SCARF_TAIL.keys}`, `${faction} shoulder at ${x}`).not.toContain(row[x]);
+        expect(mantle, `cape at ${x}`).toContain(x);
+      }
     }
   });
 });

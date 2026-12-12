@@ -7,8 +7,8 @@ import * as C03 from './bosses/c03.ts';
 import * as C04 from './bosses/c04.ts';
 import * as C05 from './bosses/c05.ts';
 import * as C06 from './bosses/c06.ts';
-import { HEROES } from './heroes.ts';
-import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite } from './sprites.ts';
+import { HERO_GRID, HEROES } from './heroes.ts';
+import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
 /** A boss that has no drawing of its own yet. */
 const UNDRAWN = 'c07-boss' as BossId;
@@ -68,6 +68,9 @@ function knotsAtWaist(
 /** How many cells of a drawing are filled. */
 const filled = (rows: readonly string[]): number => rows.join('').replaceAll('.', '').length;
 
+/** The ink the old drawings were outlined with: the redrawn ones have no outline (direction §13). */
+const INK = '#1F2430';
+
 /** Each faction's neon and its deep step (direction §12.2): the light of its hero's cyber parts. */
 const FACTION_NEON: Readonly<Record<FactionId, readonly string[]>> = {
   mudang: ['#6FC3FF', '#2B8CE3'],
@@ -75,28 +78,26 @@ const FACTION_NEON: Readonly<Record<FactionId, readonly string[]>> = {
   magyo: ['#FF4A5C', '#C42A36'],
 };
 
-/** Each faction's scarf (direction §12.2), lit, mid and shaded; 마교's has a deepest fold too. */
+/** Each faction's scarf (direction §13), from the lit fold to the deepest. */
 const FACTION_SCARF: Readonly<Record<FactionId, readonly string[]>> = {
-  mudang: ['#7074AD', '#625B95', '#413C69'],
-  sorim: ['#F4B85C', '#D99960', '#905D3D'],
-  magyo: ['#C94650', '#AE3E49', '#6B3642', '#39232F'],
+  mudang: ['#7C79B4', '#57528F', '#3C386B'],
+  sorim: ['#DFA14B', '#B87B35', '#87582B'],
+  magyo: ['#B0454E', '#82303B', '#59212C'],
 };
 
-/**
- * Each hero's neon family as direction §12.2 counts it: the deep step, the neon, the light between them that
- * §12.2 counts with it (무당's blade, 소림's staff line), and last the white-hot core.
- */
+/** Each hero's neon family as direction §13 counts it: the deep step, the neon, a paler step, and last the white-hot core. */
 const NEON_FAMILY: Readonly<Record<FactionId, readonly string[]>> = {
   mudang: ['#2B8CE3', '#6FC3FF', '#C3E7FC', '#F4F2EF'],
-  sorim: ['#D26220', '#D07B41', '#FFB938', '#FFF6D8'],
+  sorim: ['#D26220', '#FFB938', '#FFE2A0', '#FFF6D8'],
   magyo: ['#C42A36', '#FF4A5C', '#FFE4E0'],
 };
 
-/** The most cells of its neon family a hero may light (direction §12.2: "그림 하나에 20칸 이하"). */
-const NEON_BUDGET = 20;
+/** The most cells of its neon family a hero may light, and of its white-hot core (direction §13). */
+const NEON_BUDGET = 40;
+const CORE_BUDGET = 10;
 
-/** The C언어 비급서 every hero carries at the belt (direction §12.2): a 3 x 4 block from (9, 24), its C at (10, 25). */
-const BOOK = { x: 9, y: 24, w: 3, h: 4, c: [10, 25], colour: '#E5C28C' } as const;
+/** The C언어 비급서 every hero carries at the far hip (direction §13): 3 x 3 cells under its strap, the gold C in the middle. */
+const BOOK = { x: 25, y: 24, w: 3, h: 3, c: [26, 25], colour: '#D8A857' } as const;
 
 /** 혼돈문's verdigris neon, and the verdigris glint 마교's hand had before it: the bosses' colour, never a hero's. */
 const VERDIGRIS = ['#41E0A8', '#5FD3A8'];
@@ -126,16 +127,16 @@ describe('the heroes', () => {
     }
   });
 
-  it('keeps its neon within the budget, with one white-hot cell', () => {
+  it('keeps its neon and its white-hot cells within the budget', () => {
     for (const faction of FACTION_IDS) {
       const { rows, pal } = HEROES[faction];
       const family = NEON_FAMILY[faction];
       const colours = [...rows.join('')].map((key) => pal[key]?.toUpperCase());
       const lit = colours.filter((colour) => colour !== undefined && family.includes(colour));
       expect(lit.length, `${faction} neon cells`).toBeLessThanOrEqual(NEON_BUDGET);
-      // The white-hot core is used for the focal's hottest cell only (§12.2).
-      const core = family.at(-1);
-      expect(colours.filter((colour) => colour === core), `${faction} white-hot cells`).toHaveLength(1);
+      const core = colours.filter((colour) => colour === family.at(-1));
+      expect(core.length, `${faction} white-hot cells`).toBeGreaterThan(0);
+      expect(core.length, `${faction} white-hot cells`).toBeLessThanOrEqual(CORE_BUDGET);
     }
   });
 
@@ -145,18 +146,27 @@ describe('the heroes', () => {
       const [, mid] = FACTION_SCARF[faction];
       const scarf = keysOf(pal, mid ?? '');
       expect(scarf, faction).not.toHaveLength(0);
-      // It is wound round the neck: under the head, on the shoulders (rows 14 to 17).
-      const neck = rows.slice(14, 18).join('');
+      // It is wound round the neck, under the chin and over the collar.
+      const neck = rows.slice(17, 20).map((row) => row.slice(19, 27)).join('');
       expect(scarf.some((key) => neck.includes(key)), faction).toBe(true);
-      // Its tail flies back inside the cape's cells, so the cape hides it cleanly and nothing pokes out.
-      const scarfKeys = new Set(FACTION_SCARF[faction].flatMap((colour) => keysOf(pal, colour)));
-      for (let y = 16; y <= 23; y++) {
-        for (let x = 0; x <= 9; x++) {
-          const key = rows[y]?.[x] ?? '.';
-          if (scarfKeys.has(key)) expect(CAPE_ROWS[y]?.[x], `${faction} scarf at (${x}, ${y})`).not.toBe('.');
-        }
-      }
+      // Its tail flies back behind the shoulder.
+      const tail = rows.slice(16, 26).map((row) => row.slice(0, 12)).join('');
+      expect(scarf.some((key) => tail.includes(key)), faction).toBe(true);
     }
+  });
+
+  it("hides the scarf's tail under the cape, and keeps the faction's colour at the neck", () => {
+    for (const faction of FACTION_IDS) {
+      const { rows, pal } = heroSprite(faction, ['cape-red']);
+      const scarf = new Set(FACTION_SCARF[faction].flatMap((colour) => keysOf(pal, colour)));
+      const left = rows.flatMap((row, y) => [...row.slice(0, 15)].flatMap((key, x) => (scarf.has(key) ? [`${x},${y}`] : [])));
+      expect(left, faction).toEqual([]);
+      expect([...rows.slice(17, 20).map((row) => row.slice(19, 27)).join('')].some((key) => scarf.has(key)), faction).toBe(true);
+    }
+  });
+
+  it('is drawn without an ink outline', () => {
+    for (const faction of FACTION_IDS) expect(keysOf(HEROES[faction].pal, INK), faction).toHaveLength(0);
   });
 
   it('carries the same 비급서 at the belt', () => {
@@ -189,8 +199,8 @@ describe('heroSprite', () => {
   });
 
   it('fits the cape on every hero', () => {
-    expect(CAPE_ROWS).toHaveLength(38);
-    expect(CAPE_ROWS.every((row) => row.length === 24)).toBe(true);
+    expect(CAPE_ROWS).toHaveLength(HERO_GRID.h);
+    expect(CAPE_ROWS.every((row) => row.length === HERO_GRID.w)).toBe(true);
     for (const faction of FACTION_IDS) {
       const plain = heroSprite(faction, []);
       const caped = heroSprite(faction, ['cape-red']);
@@ -210,6 +220,18 @@ describe('heroSprite', () => {
     first.rows[0] = 'x';
     first.pal['k'] = '#000000';
     expect(heroSprite('sorim', [])).not.toEqual(first);
+  });
+});
+
+describe('trimColumns', () => {
+  it('cuts the empty columns at both sides, and only those', () => {
+    expect(trimColumns(['..a..', '.....', '.b.c.'])).toEqual(['.a.', '...', 'b.c']);
+    expect(trimColumns(['ab', 'c.'])).toEqual(['ab', 'c.']);
+  });
+
+  it('gives a drawing with nothing in it no columns', () => {
+    expect(trimColumns(['...', '...'])).toEqual(['', '']);
+    expect(trimColumns([])).toEqual([]);
   });
 });
 

@@ -5,35 +5,53 @@ import * as C03 from './bosses/c03.ts';
 import * as C04 from './bosses/c04.ts';
 import * as C05 from './bosses/c05.ts';
 import * as C06 from './bosses/c06.ts';
-import { HEROES } from './heroes.ts';
+import { HEROES, SCARF_TAIL } from './heroes.ts';
 
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette.
 
-const EMPTY_ROW = '........................';
-
 /**
  * The red cape (붉은 피풍의), the size of a hero, with only the cape's cells filled. It fits every hero in
- * `HEROES`, as they share the stock body's shoulder line (from the near shoulder at x 4): fastened with a gold
- * clasp at the neck, it lies over the near shoulder and falls behind the back (left, as the heroes face right)
- * to the shins. Laid over the hero, its cells win, so it covers whatever of the hero it overlaps: each hero's
- * scarf tail, which flies back inside the cape's cells, and the near shoulder's steel (무당's and 소림's
- * pauldrons, the plate of 마교's machine arm). The scarf wound at the neck stays in sight beside the clasp,
- * 마교's short spiky hair stays above the cape's rows, and 마교's forearm and hand stay clear of it.
+ * `HEROES`, as they share one near shoulder (x 16 to 19, rows 20 to 22): fastened with a gold clasp beside the
+ * scarf, it lies over the shoulder and flies back to the shins (left, as the heroes face right). Laid over the
+ * hero, its cells win. The scarf's tail goes under it (`heroSprite`); the scarf at the neck stays in sight.
  */
 export const CAPE_ROWS: readonly string[] = [
-  ...Array.from({ length: 16 }, () => EMPTY_ROW),
-  '...kqqqqqY..............',
-  '..kEqqqqQk..............',
-  '.kEqqqQQkk..............',
-  'kEqqQk..................',
-  ...Array.from({ length: 7 }, () => 'kEqQk...................'),
-  ...Array.from({ length: 4 }, () => 'kqqQk...................'),
-  'kqQQk...................',
-  'kqQQk...................',
-  'kQQQQk..................',
-  'kkkkkkk.................',
-  ...Array.from({ length: 3 }, () => EMPTY_ROW),
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '............................................',
+  '...............EqqY.........................',
+  '.............EqqqqqY........................',
+  '............EqqqqqqQ........................',
+  '...........EqqqqqqQQ........................',
+  '..........EqqqqqQQ..........................',
+  '.........EqqqqqQQ...........................',
+  '.........EqqqqqQ............................',
+  '........EqqqqqQQ............................',
+  '........EqqqqqQQ............................',
+  '.......EqqqqqqQQ............................',
+  '.......EqqqqqqQQ............................',
+  '......EqqqqqqqQQ............................',
+  '......EqqqqqqqQQ............................',
+  '......qqqQqqqQQQ............................',
+  '......QQQ.QQQ.QQ............................',
+  '............................................',
+  '............................................',
 ];
 
 /** The cape's colours, under keys no hero uses, so laying it over never recolours the hero. */
@@ -46,6 +64,12 @@ const CAPE_PAL: Readonly<Record<string, string>> = {
 
 /** What each cosmetic is called on screen. A cosmetic missing here is shown by its id. */
 export const COSMETIC_NAMES: Record<string, string> = { 'cape-red': '붉은 피풍의' };
+
+/** A hero's rows without the scarf's flying tail, which a cape holds down. */
+function withoutTail(rows: readonly string[]): string[] {
+  const { top, bottom, right, keys } = SCARF_TAIL;
+  return rows.map((row, y) => (y < top || y > bottom ? row : [...row].map((cell, x) => (x <= right && keys.includes(cell) ? '.' : cell)).join('')));
+}
 
 /** `top` laid over `base`, cell by cell: a filled cell of `top` wins. */
 function overlay(base: readonly string[], top: readonly string[]): string[] {
@@ -67,8 +91,16 @@ function overlay(base: readonly string[], top: readonly string[]): string[] {
  */
 export function heroSprite(faction: FactionId | null, cosmetics: readonly string[]): { rows: string[]; pal: Record<string, string> } {
   const hero = HEROES[faction ?? 'mudang'];
-  if (cosmetics.includes('cape-red')) return { rows: overlay(hero.rows, CAPE_ROWS), pal: { ...hero.pal, ...CAPE_PAL } };
+  if (cosmetics.includes('cape-red')) return { rows: overlay(withoutTail(hero.rows), CAPE_ROWS), pal: { ...hero.pal, ...CAPE_PAL } };
   return { rows: [...hero.rows], pal: { ...hero.pal } };
+}
+
+/** `rows` without the empty columns at their left and right, for a place with no room to spare. */
+export function trimColumns(rows: readonly string[]): string[] {
+  const used = rows.flatMap((row) => [...row].flatMap((cell, x) => (cell === '.' ? [] : [x])));
+  const left = used.reduce((a, b) => Math.min(a, b), Infinity);
+  const right = used.reduce((a, b) => Math.max(a, b), -Infinity);
+  return rows.map((row) => (used.length === 0 ? '' : row.slice(left, right + 1)));
 }
 
 /**

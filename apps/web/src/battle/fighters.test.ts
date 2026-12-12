@@ -74,8 +74,21 @@ describe('drawFighter', () => {
   it('shows the struck flash in two seal reds alone', () => {
     const body = drawn(hero('hurt', { flash: true }), 0.02);
     const opaque = new Set([...body.color].filter((c) => c >>> 24 === 255));
-    expect([...opaque].sort()).toEqual([packColor('#4A1410'), packColor('#FF7A6B'), packColor('#4A5366')].sort());
+    expect([...opaque].sort()).toEqual([packColor('#4A1410'), packColor('#FF7A6B')].sort());
     expect(body.light.some((c) => (c & 0xffffff) !== 0), 'no glow under the flash').toBe(false);
+  });
+
+  it('flashes the dark cells dark and the light ones light, so the struck body still reads', () => {
+    const two = actorFromSprite(['ab'], { a: '#2A2C41', b: '#E9E5EA' });
+    const figure = { ...heroFigure('mudang', []), frames: { stand: two, windup: two, dash: two, strike: two } };
+    const { color } = drawn(hero(null, { figure, flash: true }), 0, true);
+    expect([...color.filter((c) => c >>> 24 === 255)]).toEqual([packColor('#4A1410'), packColor('#FF7A6B')]);
+  });
+
+  it('rings only the drawings that ask for it', () => {
+    const ring = packColor('#4A5366');
+    expect(drawn(hero(), 0).color.includes(ring)).toBe(false);
+    expect(drawn(hero(null, { figure: bossFigure('c01-boss' as BossId), spot: bossX }), 0).color.includes(ring)).toBe(true);
   });
 
   it('lights the cells round a neon but never the neon itself, so each side keeps its own colour', () => {

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { HERO_GRID } from '../../art/heroes.ts';
 import { FactionShelf } from './FactionShelf.tsx';
 
 describe('FactionShelf', () => {
@@ -40,5 +41,15 @@ describe('FactionShelf', () => {
     rerender(<FactionShelf value="mudang" onChange={() => {}} scale={3} />);
     expect(screen.getByRole('radio', { name: '무당' })).toBeChecked();
     expect(screen.getByText(/검을 쓰는 도가 계열 문파입니다\. 의협과 예를 중히 여깁니다\./)).toBeInTheDocument();
+  });
+
+  it('shows each hero without the empty room beside it', () => {
+    render(<FactionShelf value={null} onChange={() => {}} scale={3} />);
+    const widths = screen.getAllByRole('radio').map((book) => Number(book.querySelector('canvas')?.getAttribute('width')));
+    expect(widths).toHaveLength(3);
+    for (const width of widths) {
+      expect(width).toBeGreaterThan(24);
+      expect(width).toBeLessThan(HERO_GRID.w);
+    }
   });
 });
