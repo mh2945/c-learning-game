@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 const CANDIDATES = 'a[href], button, input, select, textarea, [tabindex]';
@@ -84,6 +84,12 @@ export interface ModalProps {
 export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = false, describedBy, children }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Where focus goes on close, as the last render asked: the effect below runs once per open and reads it
+  // when the dialog closes.
+  const onLeave = useRef({ returnFocus, preferScreenAutofocus });
+  useLayoutEffect(() => {
+    onLeave.current = { returnFocus, preferScreenAutofocus };
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -103,10 +109,12 @@ export function Modal({ title, onClose, returnFocus, preferScreenAutofocus = fal
     document.addEventListener('focusin', onFocusIn);
     return () => {
       document.removeEventListener('focusin', onFocusIn);
-      const screenAutofocus = preferScreenAutofocus ? document.querySelector<HTMLElement>('main [data-autofocus]') : null;
-      focusTarget([screenAutofocus, returnFocus?.current ?? opener])?.focus();
+      const leave = onLeave.current;
+      const screenAutofocus = leave.preferScreenAutofocus
+        ? document.querySelector<HTMLElement>('main [data-autofocus]')
+        : null;
+      focusTarget([screenAutofocus, leave.returnFocus?.current ?? opener])?.focus();
     };
-    // Runs once per open on purpose; `returnFocus` is a ref object whose target is read on close.
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
