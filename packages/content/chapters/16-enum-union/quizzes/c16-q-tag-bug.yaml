@@ -1,0 +1,79 @@
+id: c16-q-tag-bug
+type: find-bug
+concepts: [c16.union]
+prompt: |
+  다음 프로그램은 첫 줄에 개수를, 둘째 줄에 무게를 아래와 같이 찍어야 합니다. 그런데 둘째 줄에 엉뚱한 정수가 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  무게를 넣었는데 꼬리표에는 여전히 `COUNT`라고 적었습니다. `show`는 꼬리표를 믿고 `double`의 바이트를 `int`로 읽습니다. 값과 꼬리표는 함께 바꿔야 하므로 그 줄을 `mark(&bag, WEIGHT);`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  enum Kind { COUNT, WEIGHT };
+
+  struct Item {
+      enum Kind kind;
+      union { int count; double weight; } value;
+  };
+
+  void mark(struct Item *item, enum Kind kind) {
+      item->kind = kind;
+  }
+
+  void show(const struct Item *item) {
+      if (item->kind == COUNT) {
+          printf("%d개\n", item->value.count);
+      } else {
+          printf("%.1f근\n", item->value.weight);
+      }
+  }
+
+  int main(void) {
+      struct Item bag = {.kind = COUNT, .value.count = {{n}}};
+      show(&bag);
+      bag.value.weight = {{w}};
+      mark(&bag, COUNT);
+      show(&bag);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  enum Kind { COUNT, WEIGHT };
+
+  struct Item {
+      enum Kind kind;
+      union { int count; double weight; } value;
+  };
+
+  void mark(struct Item *item, enum Kind kind) {
+      item->kind = kind;
+  }
+
+  void show(const struct Item *item) {
+      if (item->kind == COUNT) {
+          printf("%d개\n", item->value.count);
+      } else {
+          printf("%.1f근\n", item->value.weight);
+      }
+  }
+
+  int main(void) {
+      struct Item bag = {.kind = COUNT, .value.count = {{n}}};
+      show(&bag);
+      bag.value.weight = {{w}};
+      mark(&bag, WEIGHT);
+      show(&bag);
+      return 0;
+  }
+params:
+  n: { int: [2, 9] }
+  w: { pick: [1.1, 2.3, 3.7, 4.9] }
+variants: 8

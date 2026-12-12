@@ -1,0 +1,25 @@
+id: c16-q-enum-trace
+type: predict-output
+concepts: [c16.enum]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `SPRING`은 {{a}}이고, 값을 적지 않은 이름은 앞의 이름보다 1 큽니다. `WINTER`의 값은 따로 정해 {{w}}입니다. 이름은 정수 상수이므로 식에 쓸 수 있습니다. `AUTUMN`은 `SPRING`보다 2 크므로 `AUTUMN - SPRING`은 언제나 2이고, 여기에 `WINTER`를 더합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  enum Season { SPRING = {{a}}, SUMMER, AUTUMN, WINTER = {{w}} };
+
+  int main(void) {
+      enum Season now = SUMMER;
+      printf("%d\n", now);
+      printf("%d\n", AUTUMN - SPRING + WINTER);
+      return 0;
+  }
+params:
+  a: { pick: [1, 3, 10, 20] }
+  w: { pick: [40, 50, 100] }
+variants: 8

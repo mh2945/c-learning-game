@@ -1,0 +1,71 @@
+id: c16-q-enum-bug
+type: find-bug
+concepts: [c16.enum]
+prompt: |
+  다음 프로그램의 등불은 스위치를 누를 때마다 `OFF`, `DIM`, `BRIGHT`의 차례로 바뀌고, `BRIGHT` 다음에는 `OFF`로 돌아갑니다. 그래서 아래와 같이 찍혀야 하는데, 0이 한 번도 나오지 않습니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  다음 상태를 정하는 `switch`에서 `BRIGHT`일 때 `DIM`을 돌려줍니다. 그래서 1과 2 사이만 오갑니다. 가장 밝은 상태 다음은 꺼진 상태이므로 `return OFF;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  enum Light { OFF, DIM, BRIGHT };
+
+  enum Light press(enum Light now) {
+      switch (now) {
+      case OFF:
+          return DIM;
+      case DIM:
+          return BRIGHT;
+      case BRIGHT:
+          return DIM;
+      }
+      return OFF;
+  }
+
+  int main(void) {
+      enum Light lamp = {{s}};
+      for (int i = 0; i < {{n}}; i++) {
+          lamp = press(lamp);
+          printf("%d ", lamp);
+      }
+      printf("\n");
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  enum Light { OFF, DIM, BRIGHT };
+
+  enum Light press(enum Light now) {
+      switch (now) {
+      case OFF:
+          return DIM;
+      case DIM:
+          return BRIGHT;
+      case BRIGHT:
+          return OFF;
+      }
+      return OFF;
+  }
+
+  int main(void) {
+      enum Light lamp = {{s}};
+      for (int i = 0; i < {{n}}; i++) {
+          lamp = press(lamp);
+          printf("%d ", lamp);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  s: { pick: ['OFF', 'DIM', 'BRIGHT'] }
+  n: { pick: [4, 5, 6, 7] }
+variants: 8

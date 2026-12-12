@@ -1,0 +1,41 @@
+id: c16-q-enum-fill
+type: fill-blank
+concepts: [c16.enum]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  배열에는 문 여섯 개의 상태가 들어 있습니다. 세어 보면 `SHUT`이 1개, `OPEN`이 2개, `LOCKED`가 3개입니다. 빈칸의 이름과 같은 상태만 세어 {{k}}배 한 수를 찍으므로, 목표 출력과 맞는 것은 `{{good}}`입니다. 이름을 쓰면 0, 1, 2가 무엇인지 외우지 않아도 코드가 읽힙니다.
+template: |
+  #include <stdio.h>
+
+  enum Gate { SHUT, OPEN, LOCKED };
+
+  int main(void) {
+      enum Gate gates[6] = {
+          LOCKED, OPEN, LOCKED, SHUT, OPEN, LOCKED,
+      };
+      int found = 0;
+      for (int i = 0; i < 6; i++) {
+          if (gates[i] == ____) {
+              found++;
+          }
+      }
+      printf("%d\n", found * {{k}});
+      return 0;
+  }
+params:
+  k: { int: [2, 9] }
+  good: { pick: ['SHUT', 'OPEN', 'LOCKED'] }
+  bad1: { pick: ['SHUT', 'OPEN'] }
+  bad2: { pick: ['OPEN', 'LOCKED'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - bad1 != bad2
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

@@ -1,0 +1,27 @@
+id: c16-boss
+name: 쌍혼자(雙魂者)
+hp: 230
+attack: 40
+templateIds:
+  - c16-q-enum-rule
+  - c16-q-enum-trace
+  - c16-q-enum-turn
+  - c16-q-enum-fill
+  - c16-q-enum-bug
+  - c16-q-union-rule
+  - c16-q-union-trace
+  - c16-q-tag-trace
+  - c16-q-tag-fill
+  - c16-q-tag-bug
+  - c16-q-layout-rule
+  - c16-q-layout-size
+  - c16-q-layout-order
+  - c16-q-layout-bug
+  - c16-q-bits-trace
+  - c16-q-bits-rule
+  - c16-q-bits-fill
+  - c16-q-bits-bug
+finisherMissionId: c16-m-boss-souls
+reward:
+  title: 두 혼을 가른 자
+  cosmetic: null
