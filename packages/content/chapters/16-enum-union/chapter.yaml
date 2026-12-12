@@ -1,0 +1,74 @@
+id: c16
+order: 16
+title: 열거형과 공용체
+concepts:
+  - id: c16.enum
+    name: 열거형
+  - id: c16.union
+    name: 공용체
+  - id: c16.layout
+    name: 정렬과 빈칸
+  - id: c16.bit-field
+    name: 비트 필드
+syntax: [enum, union]
+nodes:
+  - id: c16-lesson-enum
+    kind: lesson
+    title: 이름 붙은 선택지
+    requires: [c15-boss-node]
+    file: lessons/01-enum.md
+  - id: c16-lesson-union
+    kind: lesson
+    title: 한 자리의 두 값
+    requires: [c16-lesson-enum]
+    file: lessons/02-union.md
+  - id: c16-quiz-union
+    kind: quiz
+    title: 선택지와 꼬리표
+    requires: [c16-lesson-union]
+    templateIds:
+      - c16-q-enum-rule
+      - c16-q-enum-trace
+      - c16-q-enum-turn
+      - c16-q-enum-fill
+      - c16-q-enum-bug
+      - c16-q-union-rule
+      - c16-q-union-trace
+      - c16-q-tag-trace
+      - c16-q-tag-fill
+      - c16-q-tag-bug
+    setSize: 5
+  - id: c16-mission-gate
+    kind: mission
+    title: 문지기 기계
+    requires: [c16-quiz-union]
+    missionId: c16-m-gate
+  - id: c16-lesson-layout
+    kind: lesson
+    title: 빈칸과 비트
+    requires: [c16-quiz-union]
+    file: lessons/03-layout.md
+  - id: c16-quiz-layout
+    kind: quiz
+    title: 빈칸과 비트 연습
+    requires: [c16-lesson-layout]
+    templateIds:
+      - c16-q-layout-rule
+      - c16-q-layout-size
+      - c16-q-layout-order
+      - c16-q-layout-bug
+      - c16-q-bits-trace
+      - c16-q-bits-rule
+      - c16-q-bits-fill
+      - c16-q-bits-bug
+    setSize: 5
+  - id: c16-mission-memo
+    kind: mission
+    title: 작은 기억패
+    requires: [c16-quiz-layout]
+    missionId: c16-m-memo
+  - id: c16-boss-node
+    kind: boss
+    title: 쌍혼자
+    requires: [c16-mission-gate, c16-mission-memo]
+    bossId: c16-boss

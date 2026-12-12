@@ -1,0 +1,33 @@
+id: c14-q-combine-fill
+type: fill-blank
+concepts: [c14.recursion]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `build(1)`은 1입니다. 그보다 큰 `n`에서는 작은 문제의 답 `build(n - 1)`에 무엇을 하는지가 결과를 정합니다. `n + build(n - 1)`은 1부터 `n`까지의 합, `n * build(n - 1)`은 1부터 `n`까지의 곱입니다. `build(n - 1)`만 돌려주면 `n`을 쓰지 않으므로 언제나 1입니다. `build({{n}})`의 값이 목표 출력과 같은 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  int build(int n) {
+      if (n == 1) {
+          return 1;
+      }
+      return ____;
+  }
+
+  int main(void) {
+      printf("%d\n", build({{n}}));
+      return 0;
+  }
+params:
+  n: { int: [4, 7] }
+  good: { pick: ['n + build(n - 1)', 'n * build(n - 1)'] }
+  bad: { pick: ['n + build(n - 1)', 'n * build(n - 1)'] }
+constraints: ['good != bad']
+options: ['{{good}}', '{{bad}}', 'build(n - 1)']
+answer: 0
+variants: 8

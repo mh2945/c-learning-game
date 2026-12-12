@@ -1,0 +1,61 @@
+id: c15-q-define-rule
+type: mcq
+concepts: [c15.define]
+source: https://en.cppreference.com/w/c/language/struct
+variants:
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      struct Herb {
+          int weight;
+          int price;
+      }
+
+      int main(void) {
+          struct Herb root = {3, 40};
+          printf("%d\n", root.price);
+          return 0;
+      }
+    explain: |
+      구조체 정의는 닫는 중괄호 뒤에 세미콜론이 있어야 끝납니다. 빠뜨리면 컴파일러는 닫는 중괄호가 있는 줄에서 `expected ';' after struct`라고 알려 줍니다. 함수의 닫는 중괄호 뒤에는 세미콜론이 필요 없어서 헷갈리기 쉽습니다. 정의를 함수 밖에 두는 것과 중괄호로 초기화하는 것은 모두 맞습니다.
+    options:
+      - 구조체 정의 뒤에 세미콜론이 없어서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `40`이 찍힙니다'
+      - '컴파일되고, 실행하면 `3`이 찍힙니다'
+      - 구조체를 `main` 밖에서 정의해서 컴파일 오류가 납니다
+    answer: 0
+  - prompt: '`struct Herb { int weight; int price; };`를 적었습니다. 이 줄이 하는 일은 무엇입니까?'
+    explain: |
+      이 줄은 묶음의 모양을 정할 뿐 변수를 만들지 않습니다. `struct Herb root;`처럼 선언해야 `weight`와 `price`를 가진 변수가 생깁니다. 정의만으로는 값이 들어갈 자리도, 0으로 채워진 변수도 없습니다. 함수를 만드는 것도 아닙니다.
+    options:
+      - '`struct Herb`라는 형의 모양을 정합니다'
+      - '`Herb`라는 변수를 하나 만듭니다'
+      - '`weight`와 `price`라는 변수 두 개를 만들고 0으로 채웁니다'
+      - '`Herb`라는 함수를 만듭니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      struct Herb {
+          int weight;
+          int price;
+          int count;
+      };
+
+      int main(void) {
+          struct Herb root = {.count = 5, .weight = 2};
+          printf("%d %d %d\n", root.weight, root.price, root.count);
+          return 0;
+      }
+    explain: |
+      점과 멤버 이름을 적은 초기화는 차례와 상관없이 그 멤버에 들어갑니다. `count`는 5, `weight`는 2입니다. 적지 않은 `price`는 0이 됩니다. 정해지지 않은 값이 남는 것은 초기화를 아예 하지 않은 지역 변수뿐입니다.
+    options:
+      - '`2 0 5`'
+      - '`5 2 0`'
+      - '`5 0 2`'
+      - '`2 5 0`'
+    answer: 0

@@ -1,0 +1,36 @@
+id: c14-q-global-trace
+type: predict-output
+concepts: [c14.global]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `rice`는 함수 밖에서 선언한 전역 변수라서 `eat`가 바꾸면 `main`에서도 바뀐 값이 보입니다. `borrow` 안에서는 같은 이름의 매개변수가 전역 변수를 가립니다. 그래서 `borrow`가 고친 것은 제 매개변수뿐이고, 찍은 값도 매개변수의 값입니다. 전역 변수 `rice`는 `eat`가 덜어 낸 만큼만 줄었습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int rice = {{a}};
+
+  void eat(int bowls) {
+      rice -= bowls;
+  }
+
+  void borrow(int rice) {
+      rice += {{k}};
+      printf("%d\n", rice);
+  }
+
+  int main(void) {
+      eat({{b}});
+      borrow({{c}});
+      printf("%d\n", rice);
+      return 0;
+  }
+params:
+  a: { int: [50, 90] }
+  b: { int: [2, 9] }
+  c: { int: [1, 9] }
+  k: { pick: [10, 20] }
+variants: 8

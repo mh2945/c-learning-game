@@ -1,0 +1,44 @@
+id: c14-q-stop-fill
+type: fill-blank
+concepts: [c14.recursion]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  빈칸의 조건이 참인 동안만 하나 작은 수로 자기를 부릅니다. 찍는 일은 호출 뒤에 있으므로 작은 수부터 나옵니다.
+
+  - `n > 1`이면 1에서 더 부르지 않으므로 1부터 찍힙니다.
+  - `n > 0`이면 0까지 부르므로 0부터 찍힙니다.
+  - `n >= 0`이면 0에서도 한 번 더 부르므로 -1부터 찍힙니다.
+
+  목표 출력의 첫 수와 맞는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  void count(int n) {
+      if (____) {
+          count(n - 1);
+      }
+      printf("%d ", n);
+  }
+
+  int main(void) {
+      count({{n}});
+      printf("\n");
+      return 0;
+  }
+params:
+  n: { int: [3, 7] }
+  good: { pick: ['n > 1', 'n > 0', 'n >= 0'] }
+  bad1: { pick: ['n > 1', 'n > 0', 'n >= 0'] }
+  bad2: { pick: ['n > 1', 'n > 0', 'n >= 0'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == 'n > 0') + 2 * (bad1 == 'n >= 0') < (bad2 == 'n > 0') + 2 * (bad2 == 'n >= 0')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

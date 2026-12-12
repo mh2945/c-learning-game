@@ -1,0 +1,54 @@
+id: c16-q-enum-rule
+type: mcq
+concepts: [c16.enum]
+source: https://en.cppreference.com/w/c/language/enum
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      enum Rank { GUEST, STUDENT = 10, MASTER, ELDER };
+
+      int main(void) {
+          printf("%d %d %d\n", GUEST, MASTER, ELDER);
+          return 0;
+      }
+    explain: |
+      값을 적지 않은 첫 이름은 0입니다. 값을 적지 않은 나머지 이름은 바로 앞 이름보다 1 큽니다. `STUDENT`가 10이므로 `MASTER`는 11, `ELDER`는 12입니다. 값을 정한 이름이 뒤에 있어도 `GUEST`는 0 그대로이고, 그 뒤의 이름이 다시 2나 3으로 돌아가지도 않습니다.
+    options:
+      - '`0 11 12`'
+      - '`0 2 3`'
+      - '`9 11 12`'
+      - '`0 10 11`'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      enum Light { OFF, DIM, BRIGHT };
+
+      int main(void) {
+          enum Light lamp = OFF;
+          DIM = lamp;
+          printf("%d\n", DIM);
+          return 0;
+      }
+    explain: |
+      열거형의 이름은 변수가 아니라 정수 **상수**입니다. `DIM`은 언제나 1이고 대입할 수 없으므로 컴파일 오류가 납니다. 바꿀 수 있는 것은 변수인 `lamp`입니다. `lamp = DIM;`이라고 쓰려던 것으로 보입니다. `OFF`로 초기화하는 것과 `%d`로 찍는 것은 모두 맞습니다.
+    options:
+      - '`DIM`은 상수라서 대입할 수 없어 컴파일 오류가 납니다'
+      - 컴파일되고, 실행하면 `0`이 찍힙니다
+      - 컴파일되고, 실행하면 `1`이 찍힙니다
+      - 열거형의 이름은 `%d`로 찍을 수 없어 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 열거형 값을 가르는 `switch`에서 `default`를 일부러 쓰지 않기도 합니다. 무엇이 좋습니까?
+    explain: |
+      모든 이름에 `case`를 쓰고 `default`를 두지 않으면, 나중에 이름을 더했을 때 빠뜨린 `switch`를 컴파일러가 경고로 찾아 줍니다. `default`가 있으면 모두 처리한 것으로 보고 조용합니다. `default`를 빼도 이름 없는 값이 변수에 들어가는 것은 막지 못합니다. `break`를 쓰는 규칙이나 실행 속도와도 상관이 없습니다.
+    options:
+      - 처리하지 않은 이름이 있으면 컴파일러가 경고해 줍니다
+      - 이름이 없는 값이 변수에 들어가는 것을 막아 줍니다
+      - '`case`마다 `break`를 쓰지 않아도 됩니다'
+      - 프로그램이 더 빨라집니다
+    answer: 0

@@ -1,0 +1,27 @@
+id: c15-boss
+name: 봉합사(縫合師)
+hp: 220
+attack: 40
+templateIds:
+  - c15-q-define-rule
+  - c15-q-member-trace
+  - c15-q-member-fill
+  - c15-q-copy-trace
+  - c15-q-copy-rule
+  - c15-q-lost-change-bug
+  - c15-q-arrow-rule
+  - c15-q-arrow-trace
+  - c15-q-arrow-fill
+  - c15-q-return-trace
+  - c15-q-array-trace
+  - c15-q-array-fill
+  - c15-q-walk-trace
+  - c15-q-best-bug
+  - c15-q-copy-target-bug
+  - c15-q-typedef-rule
+  - c15-q-typedef-fill
+  - c15-q-typedef-trace
+finisherMissionId: c15-m-boss-stitch
+reward:
+  title: 조각을 맞춘 자
+  cosmetic: null

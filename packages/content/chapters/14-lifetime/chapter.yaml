@@ -1,0 +1,77 @@
+id: c14
+order: 14
+title: 변수의 수명과 재귀
+concepts:
+  - id: c14.storage
+    name: 저장 기간
+  - id: c14.static
+    name: static 지역 변수
+  - id: c14.global
+    name: 전역 변수
+  - id: c14.recursion
+    name: 재귀
+  - id: c14.stack
+    name: 호출 스택과 끝나는 조건
+syntax: [static]
+nodes:
+  - id: c14-lesson-lifetime
+    kind: lesson
+    title: 사라지는 변수
+    requires: [c13-boss-node]
+    file: lessons/01-lifetime.md
+  - id: c14-quiz-lifetime
+    kind: quiz
+    title: 수명 연습
+    requires: [c14-lesson-lifetime]
+    templateIds:
+      - c14-q-storage-rule
+      - c14-q-ticket-trace
+      - c14-q-static-auto
+      - c14-q-static-rule
+      - c14-q-static-fill
+      - c14-q-global-trace
+      - c14-q-global-rule
+      - c14-q-reset-bug
+      - c14-q-hidden-global-bug
+    setSize: 5
+  - id: c14-mission-record
+    kind: mission
+    title: 기억하는 함수
+    requires: [c14-quiz-lifetime]
+    missionId: c14-m-record
+  - id: c14-lesson-recursion
+    kind: lesson
+    title: 자기를 부르는 함수
+    requires: [c14-quiz-lifetime]
+    file: lessons/02-recursion.md
+  - id: c14-lesson-stack
+    kind: lesson
+    title: 쌓이는 호출
+    requires: [c14-lesson-recursion]
+    file: lessons/03-stack.md
+  - id: c14-quiz-recursion
+    kind: quiz
+    title: 재귀 연습
+    requires: [c14-lesson-stack]
+    templateIds:
+      - c14-q-stairs-trace
+      - c14-q-value-trace
+      - c14-q-base-rule
+      - c14-q-stop-fill
+      - c14-q-combine-fill
+      - c14-q-skip-base-bug
+      - c14-q-digits-bug
+      - c14-q-frames-trace
+      - c14-q-calls-trace
+      - c14-q-stack-rule
+    setSize: 5
+  - id: c14-mission-hanoi
+    kind: mission
+    title: 기억판 옮기기
+    requires: [c14-quiz-recursion]
+    missionId: c14-m-hanoi
+  - id: c14-boss-node
+    kind: boss
+    title: 중경마
+    requires: [c14-mission-record, c14-mission-hanoi]
+    bossId: c14-boss

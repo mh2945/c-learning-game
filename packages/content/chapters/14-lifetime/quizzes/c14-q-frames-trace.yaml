@@ -1,0 +1,32 @@
+id: c14-q-frames-trace
+type: predict-output
+concepts: [c14.stack]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  지역 변수 `bag`은 호출마다 따로 생깁니다. 안쪽 호출이 제 `bag`을 바꿔도 바깥 호출의 `bag`은 그대로입니다. 전역 변수 `depth`는 하나뿐이라 모든 호출이 함께 씁니다. 안쪽 호출부터 끝나며 찍으므로 `bag`은 작은 수부터 나오고, `depth`는 호출이 모두 쌓인 뒤의 값이 줄마다 똑같이 나옵니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int depth = 0;
+
+  void dig(int n) {
+      int bag = n * {{k}};
+      depth++;
+      if (n > 1) {
+          dig(n - 1);
+      }
+      printf("%d %d\n", bag, depth);
+  }
+
+  int main(void) {
+      dig({{n}});
+      return 0;
+  }
+params:
+  n: { int: [2, 4] }
+  k: { int: [3, 9] }
+variants: 8

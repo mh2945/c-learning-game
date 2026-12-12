@@ -1,0 +1,146 @@
+id: c15-m-boss-stitch
+concepts: [c15.arrow, c15.copy, c15.array]
+title: 제자리에 꿰매기
+prompt: |
+  봉합사는 부품을 하나 떼어 내면서 사본에만 바늘을 댑니다. 그래서 장부의 개수가 언제나 그대로입니다. 부품을 들이고 쓰는 장부를 바르게 고치는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  get gear 3
+  get lens 1
+  use gear 2
+  use lens 5
+  use bolt 1
+  ```
+
+  다음 일곱 줄을 출력합니다.
+
+  ```text
+  gear 3개
+  lens 1개
+  gear 1개
+  lens 모자람
+  bolt 없는 부품
+  [장부] gear 1개
+  [장부] lens 1개
+  ```
+
+  - 한 줄에 명령, 부품 이름, 개수가 들어오고 입력이 끝날 때까지 이어집니다. 명령은 `get`과 `use`뿐입니다. 이름은 영문자 19글자 이하, 개수는 1 이상 1000 이하이고, 부품은 10가지를 넘지 않습니다.
+  - `get`: 있는 부품이면 개수를 더하고, 처음 보는 부품이면 장부의 맨 뒤에 새로 적습니다. 그리고 지금 개수를 출력합니다.
+  - `use`: 개수를 빼고 지금 개수를 출력합니다. 남은 것보다 많이 쓰려고 하면 그대로 두고 `모자람`을, 장부에 없는 부품이면 `없는 부품`을 출력합니다. 다 써서 0개가 된 부품도 장부에는 남습니다.
+  - 입력이 끝나면 장부에 적힌 차례대로 모두 출력합니다.
+  - 찾는 일은 `struct Part *find(struct Part *parts, int count, const char *name)` 함수로 합니다. 찾은 칸의 주소를, 없으면 `NULL`을 돌려줍니다.
+  - 시작 코드는 봉합사가 사본만 꿰매게 만들어 놓은 코드입니다. 고치거나 새로 쓰십시오.
+starter: |
+  #include <stdio.h>
+  #include <string.h>
+  #define MAX 10
+
+  struct Part {
+      char name[20];
+      int count;
+  };
+
+  // 봉합사: 찾은 부품의 사본을 건네준다.
+  struct Part find(struct Part *parts, int count,
+                   const char *name) {
+      for (int i = 0; i < count; i++) {
+          if (strcmp(parts[i].name, name) == 0) {
+              return parts[i];
+          }
+      }
+      return parts[0];
+  }
+
+  int main(void) {
+      struct Part parts[MAX] = {0};
+      int kinds = 0;
+      char order[8];
+      char name[20];
+      int n = 0;
+      while (scanf("%7s %19s %d", order, name, &n) == 3) {
+          struct Part part = find(parts, kinds, name);
+          if (strcmp(order, "get") == 0) {
+              part.count += n;
+          } else {
+              part.count -= n;
+          }
+          printf("%s %d개\n", name, part.count);
+      }
+      for (int i = 0; i < kinds; i++) {
+          printf("[장부] %s %d개\n",
+                 parts[i].name, parts[i].count);
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <string.h>
+  #define MAX 10
+
+  struct Part {
+      char name[20];
+      int count;
+  };
+
+  struct Part *find(struct Part *parts, int count,
+                    const char *name) {
+      for (int i = 0; i < count; i++) {
+          if (strcmp(parts[i].name, name) == 0) {
+              return &parts[i];
+          }
+      }
+      return NULL;
+  }
+
+  int main(void) {
+      struct Part parts[MAX] = {0};
+      int kinds = 0;
+      char order[8];
+      char name[20];
+      int n = 0;
+      while (scanf("%7s %19s %d", order, name, &n) == 3) {
+          struct Part *part = find(parts, kinds, name);
+          if (strcmp(order, "get") == 0) {
+              if (part == NULL) {
+                  part = &parts[kinds];
+                  kinds++;
+                  strcpy(part->name, name);
+                  part->count = 0;
+              }
+              part->count += n;
+          } else if (part == NULL) {
+              printf("%s 없는 부품\n", name);
+              continue;
+          } else if (n > part->count) {
+              printf("%s 모자람\n", name);
+              continue;
+          } else {
+              part->count -= n;
+          }
+          printf("%s %d개\n", name, part->count);
+      }
+      for (int i = 0; i < kinds; i++) {
+          printf("[장부] %s %d개\n",
+                 parts[i].name, parts[i].count);
+      }
+      return 0;
+  }
+hints:
+  - '구조체를 돌려받으면 사본이 생깁니다. `find`가 `parts[i]`가 아니라 `&parts[i]`를 돌려주게 하면 장부의 칸을 바로 고칠 수 있습니다.'
+  - '없는 부품일 때 `NULL`을 돌려주고, 부른 쪽에서는 화살표를 쓰기 전에 `NULL`인지 먼저 보십시오. `get`과 `use`가 하는 일이 다릅니다.'
+  - '처음 보는 부품은 `parts[kinds]` 칸에 이름을 옮겨 적고 `kinds`를 하나 늘립니다. 그 칸의 주소를 `part`에 담으면 그다음은 있는 부품과 똑같이 더하면 됩니다.'
+rules:
+  - text: '찾는 일은 찾은 칸의 주소를 돌려주는 `find` 함수로 합니다.'
+    uses: [['struct Part *find(', 'Part *find(']]
+tests:
+  - stdin: "get gear 3\nget lens 1\nuse gear 2\nuse lens 5\nuse bolt 1\n"
+    expected: "gear 3개\nlens 1개\ngear 1개\nlens 모자람\nbolt 없는 부품\n[장부] gear 1개\n[장부] lens 1개\n"
+    visible: true
+  - stdin: "use gear 1\nget lens 2\nuse lens 2\n"
+    expected: "gear 없는 부품\nlens 2개\nlens 0개\n[장부] lens 0개\n"
+  - stdin: ""
+    expected: ""
+  - stdin: "get a 5\nuse a 5\nuse a 1\nget a 2\nget b 1\nget a 1\n"
+    expected: "a 5개\na 0개\na 모자람\na 2개\nb 1개\na 3개\n[장부] a 3개\n[장부] b 1개\n"
+  - stdin: "get a 1\nget b 2\nget c 3\nget d 4\nget e 5\nget f 6\nget g 7\nget h 8\nget i 9\nget j 1000\nuse j 999\nget a 1000\n"
+    expected: "a 1개\nb 2개\nc 3개\nd 4개\ne 5개\nf 6개\ng 7개\nh 8개\ni 9개\nj 1000개\nj 1개\na 1001개\n[장부] a 1001개\n[장부] b 2개\n[장부] c 3개\n[장부] d 4개\n[장부] e 5개\n[장부] f 6개\n[장부] g 7개\n[장부] h 8개\n[장부] i 9개\n[장부] j 1개\n"

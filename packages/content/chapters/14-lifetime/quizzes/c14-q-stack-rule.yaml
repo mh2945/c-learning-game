@@ -1,0 +1,52 @@
+id: c14-q-stack-rule
+type: mcq
+concepts: [c14.stack]
+source: https://en.cppreference.com/w/c/language/storage_duration
+variants:
+  - prompt: '`a`가 `b`를 부르고 `b`가 `c`를 불렀습니다. 가장 먼저 끝나 치워지는 호출은 무엇입니까?'
+    explain: |
+      스택은 나중에 쌓은 것을 먼저 치웁니다. `c`가 끝나야 `b`가 다음 줄로 나아갈 수 있고, `b`가 끝나야 `a`가 나아갈 수 있습니다. 그래서 치워지는 차례는 `c`, `b`, `a`입니다. 셋이 한꺼번에 끝나는 일은 없습니다.
+    options:
+      - '`c`'
+      - '`a`'
+      - '`b`'
+      - 셋이 한꺼번에 치워집니다
+    answer: 0
+  - prompt: 끝나는 조건이 올바른 재귀 함수인데도 스택 오버플로가 났습니다. 그럴 수 있는 까닭은 무엇입니까?
+    explain: |
+      스택의 크기는 정해져 있어서, 언젠가 끝나는 재귀라도 동시에 쌓인 호출이 너무 많으면 넘칩니다. 호출마다 지역 변수가 따로 쌓이므로 큰 지역 배열이 있으면 더 얕은 깊이에서 넘칩니다. 전역 변수와 `static` 변수는 스택에 있지 않고, `return`은 오히려 칸을 치우는 일입니다.
+    options:
+      - 호출이 너무 깊거나, 호출마다 쌓이는 지역 배열이 너무 커서
+      - 전역 변수를 너무 많이 선언해서
+      - '`return`을 여러 번 써서'
+      - '`static` 변수가 호출할 때마다 하나씩 늘어나서'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      void peel(int n) {
+          static int once = 0;
+          int mine = n;
+          once++;
+          if (n > 0) {
+              peel(n - 1);
+          }
+          if (n == 2) {
+              printf("%d %d\n", mine, once);
+          }
+      }
+
+      int main(void) {
+          peel(2);
+          return 0;
+      }
+    explain: |
+      `peel`은 `n`이 2, 1, 0일 때 한 번씩 세 번 불립니다. `once`는 하나뿐인 `static` 변수라 3이 됩니다. `mine`은 호출마다 따로 있으므로, 안쪽 호출이 끝나고 돌아온 뒤에도 첫 호출의 `mine`은 2 그대로입니다.
+    options:
+      - '`2 3`'
+      - '`0 3`'
+      - '`2 1`'
+      - '`0 1`'
+    answer: 0

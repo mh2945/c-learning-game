@@ -1,0 +1,62 @@
+id: c15-q-lost-change-bug
+type: find-bug
+concepts: [c15.copy]
+prompt: |
+  다음 프로그램은 두 번 수련한 뒤의 내공을 아래와 같이 찍어야 합니다. 그런데 한 번만 수련한 값이 찍힙니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `train`은 구조체의 사본을 받아 고친 뒤 그 사본을 돌려줍니다. 첫 호출은 돌아온 값을 `hero`에 담았지만, 둘째 호출은 `train(hero, {{b}});`라고만 적어 돌아온 구조체를 버렸습니다. 그 줄도 `hero = train(hero, {{b}});`처럼 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Hero {
+      int qi;
+      int days;
+  };
+
+  struct Hero train(struct Hero who, int gain) {
+      who.qi += gain;
+      who.days++;
+      return who;
+  }
+
+  int main(void) {
+      struct Hero hero = {{{q}}, 0};
+      hero = train(hero, {{a}});
+      train(hero, {{b}});
+      printf("%d일째 %d\n", hero.days, hero.qi);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Hero {
+      int qi;
+      int days;
+  };
+
+  struct Hero train(struct Hero who, int gain) {
+      who.qi += gain;
+      who.days++;
+      return who;
+  }
+
+  int main(void) {
+      struct Hero hero = {{{q}}, 0};
+      hero = train(hero, {{a}});
+      hero = train(hero, {{b}});
+      printf("%d일째 %d\n", hero.days, hero.qi);
+      return 0;
+  }
+params:
+  q: { int: [20, 60] }
+  a: { int: [5, 19] }
+  b: { int: [5, 19] }
+variants: 8

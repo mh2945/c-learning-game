@@ -1,0 +1,40 @@
+id: c15-q-typedef-trace
+type: predict-output
+concepts: [c15.typedef, c15.copy]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `Path` 안에는 `Spot` 두 개가 들어 있고, 점을 이어 써서 안쪽 멤버까지 갑니다. `back.from = road.to;`는 `Spot` 하나를 통째로 복사하므로 `x`와 `y`가 함께 옮겨 갑니다. 그 뒤에 `road.to.x`를 바꿔도 이미 복사된 `back`은 그대로입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  typedef struct {
+      int x;
+      int y;
+  } Spot;
+
+  typedef struct {
+      Spot from;
+      Spot to;
+  } Path;
+
+  int main(void) {
+      Path road = {{{{a}}, {{b}}}, {{{c}}, {{d}}}};
+      Path back = {{0, 0}, {0, 0}};
+      back.from = road.to;
+      back.to = road.from;
+      road.to.x += {{k}};
+      printf("%d %d\n", road.to.x, back.from.x);
+      printf("%d %d\n", back.from.y, back.to.y);
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [1, 9] }
+  c: { int: [10, 19] }
+  d: { int: [20, 29] }
+  k: { pick: [10, 50, 100] }
+variants: 8

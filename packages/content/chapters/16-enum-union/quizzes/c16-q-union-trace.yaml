@@ -1,0 +1,36 @@
+id: c16-q-union-trace
+type: predict-output
+concepts: [c16.union]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `Pair`는 구조체라 멤버마다 제 자리가 있습니다. 그래서 `two.left`와 `two.right`는 따로 남습니다. `Seat`는 공용체라 두 멤버가 같은 자리를 씁니다. 나중에 `one.right`에 넣은 값이 `one.left`에 있던 값을 덮습니다. 두 멤버의 형이 모두 `int`이므로 어느 이름으로 읽어도 {{b}}입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Pair {
+      int left;
+      int right;
+  };
+
+  union Seat {
+      int left;
+      int right;
+  };
+
+  int main(void) {
+      struct Pair two = {0};
+      union Seat one = {0};
+      two.left = one.left = {{a}};
+      two.right = one.right = {{b}};
+      printf("%d %d\n", two.left, two.right);
+      printf("%d %d\n", one.left, one.right);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [50, 99] }
+variants: 8

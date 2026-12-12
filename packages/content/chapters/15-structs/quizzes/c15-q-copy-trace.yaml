@@ -1,0 +1,33 @@
+id: c15-q-copy-trace
+type: predict-output
+concepts: [c15.copy]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `struct Bag mine = yours;`는 모든 멤버를 복사해 따로 있는 묶음을 만듭니다. 그 뒤로 `mine`을 고쳐도 `yours`는 바뀌지 않고, `yours`를 고쳐도 `mine`은 바뀌지 않습니다. 복사한 **때**의 값이 중요합니다. `mine`은 복사할 때의 {{r}}에서 {{k}}만큼 늘었고, `yours`는 그 뒤에 {{v}}의 값으로 바뀌었습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Bag {
+      int rice;
+      int salt;
+  };
+
+  int main(void) {
+      struct Bag yours = {{{r}}, {{s}}};
+      struct Bag mine = yours;
+      mine.rice += {{k}};
+      yours.rice = {{v}};
+      printf("%d %d\n", yours.rice, yours.salt);
+      printf("%d %d\n", mine.rice, mine.salt);
+      return 0;
+  }
+params:
+  r: { int: [10, 29] }
+  s: { int: [1, 9] }
+  k: { int: [2, 9] }
+  v: { int: [50, 90] }
+variants: 8

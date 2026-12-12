@@ -1,0 +1,104 @@
+id: c15-m-duel
+concepts: [c15.define, c15.arrow]
+title: 비무 기록
+prompt: |
+  누각의 기계가 두 무인의 비무를 처음부터 끝까지 적습니다. 한 사람씩 번갈아 공격하고, 체력이 0이 되는 사람이 나오면 끝납니다. 이 기록을 만드는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  mubaek 50 20
+  dohwa 45 15
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  mubaek -> dohwa 25
+  dohwa -> mubaek 35
+  mubaek -> dohwa 5
+  dohwa -> mubaek 20
+  mubaek -> dohwa 0
+  mubaek 승, 남은 체력 20
+  ```
+
+  - 한 줄에 한 사람씩 이름, 체력, 공격력이 들어옵니다. 이름은 영문자 19글자 이하이고, 두 수는 1 이상 1000 이하입니다.
+  - 첫 줄의 사람이 먼저 공격합니다. 공격할 때마다 `때린 사람 -> 맞은 사람 남은 체력`을 출력합니다. 체력은 0보다 작아지지 않습니다.
+  - 마지막 줄에 이긴 사람과 그 사람의 남은 체력을 출력합니다.
+  - 공격은 `void strike(const struct Fighter *from, struct Fighter *to)` 함수로 합니다. 맞은 사람의 체력을 줄이고 한 줄을 출력합니다.
+  - 시작 코드의 `strike`는 사본을 때려 아무도 다치지 않습니다. `main`은 공격을 한 번만 합니다.
+starter: |
+  #include <stdio.h>
+
+  struct Fighter {
+      char name[20];
+      int hp;
+      int power;
+  };
+
+  void strike(struct Fighter from, struct Fighter to) {
+      to.hp -= from.power;
+      printf("%s -> %s %d\n", from.name, to.name, to.hp);
+  }
+
+  int main(void) {
+      struct Fighter a = {0};
+      struct Fighter b = {0};
+      scanf("%19s %d %d", a.name, &a.hp, &a.power);
+      scanf("%19s %d %d", b.name, &b.hp, &b.power);
+      strike(a, b);
+      // 여기에 나머지 비무를 쓰십시오
+
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  struct Fighter {
+      char name[20];
+      int hp;
+      int power;
+  };
+
+  void strike(const struct Fighter *from, struct Fighter *to) {
+      to->hp -= from->power;
+      if (to->hp < 0) {
+          to->hp = 0;
+      }
+      printf("%s -> %s %d\n", from->name, to->name, to->hp);
+  }
+
+  int main(void) {
+      struct Fighter a = {0};
+      struct Fighter b = {0};
+      scanf("%19s %d %d", a.name, &a.hp, &a.power);
+      scanf("%19s %d %d", b.name, &b.hp, &b.power);
+      while (a.hp > 0 && b.hp > 0) {
+          strike(&a, &b);
+          if (b.hp > 0) {
+              strike(&b, &a);
+          }
+      }
+      if (a.hp > 0) {
+          printf("%s 승, 남은 체력 %d\n", a.name, a.hp);
+      } else {
+          printf("%s 승, 남은 체력 %d\n", b.name, b.hp);
+      }
+      return 0;
+  }
+hints:
+  - '구조체를 값으로 넘기면 함수가 고치는 것은 사본입니다. 두 사람의 주소를 넘기고, 함수 안에서는 점 대신 화살표를 쓰십시오.'
+  - '두 사람의 체력이 모두 0보다 큰 동안 되풀이합니다. 첫 사람의 공격으로 상대가 쓰러졌다면 반격하지 않아야 합니다.'
+  - '체력을 줄인 뒤 0보다 작으면 0으로 맞추고 나서 찍으십시오. 끝난 뒤에는 체력이 남은 쪽이 이긴 사람입니다.'
+rules:
+  - text: '공격은 `void strike(const struct Fighter *from, struct Fighter *to)` 함수로 합니다. 때리는 사람은 고치지 않으므로 `const`를 붙입니다.'
+    uses:
+      - ['void strike(const struct Fighter *', 'void strike(struct Fighter const *', 'void strike(const Fighter *']
+tests:
+  - stdin: "mubaek 50 20\ndohwa 45 15\n"
+    expected: "mubaek -> dohwa 25\ndohwa -> mubaek 35\nmubaek -> dohwa 5\ndohwa -> mubaek 20\nmubaek -> dohwa 0\nmubaek 승, 남은 체력 20\n"
+    visible: true
+  - stdin: "a 10 5\nb 100 10\n"
+    expected: "a -> b 95\nb -> a 0\nb 승, 남은 체력 95\n"
+  - stdin: "seol 1 1000\nnabi 1000 1000\n"
+    expected: "seol -> nabi 0\nseol 승, 남은 체력 1\n"
+  - stdin: "gang 30 10\nsup 30 10\n"
+    expected: "gang -> sup 20\nsup -> gang 20\ngang -> sup 10\nsup -> gang 10\ngang -> sup 0\ngang 승, 남은 체력 10\n"

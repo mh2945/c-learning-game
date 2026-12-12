@@ -1,0 +1,112 @@
+id: c14-m-record
+concepts: [c14.static, c14.storage]
+title: 기억하는 함수
+prompt: |
+  수련장의 기계는 점수를 받을 때마다 번호를 매기고, 지금까지의 최고 점수를 넘었는지 알려 줍니다. 함수가 앞의 값을 스스로 기억하게 하여 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  40 35 72 72
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  1번 40 새 기록
+  2번 35
+  3번 72 새 기록
+  4번 72
+  새 기록 2번
+  ```
+
+  - 점수는 정수이고 입력이 끝날 때까지 들어옵니다. 음수일 수도 있습니다.
+  - `int ticket(void)`: 부를 때마다 1, 2, 3으로 커지는 번호를 내놓습니다.
+  - `int record(int score)`: 새 기록이면 1을, 아니면 0을 내놓습니다. 첫 점수는 언제나 새 기록이고, 최고 점수와 같은 점수는 새 기록이 아닙니다.
+  - 두 함수가 기억할 값은 전역 변수가 아니라 `static` 지역 변수에 담습니다.
+  - 시작 코드의 두 함수는 부를 때마다 모든 것을 잊어버립니다.
+starter: |
+  #include <stdio.h>
+
+  int ticket(void) {
+      int no = 0;
+      no++;
+      return no;
+  }
+
+  int record(int score) {
+      int best = 0;
+      if (score > best) {
+          best = score;
+          return 1;
+      }
+      return 0;
+  }
+
+  int main(void) {
+      int score = 0;
+      int records = 0;
+      while (scanf("%d", &score) == 1) {
+          printf("%d번 %d", ticket(), score);
+          if (record(score)) {
+              printf(" 새 기록");
+              records++;
+          }
+          printf("\n");
+      }
+      printf("새 기록 %d번\n", records);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int ticket(void) {
+      static int no = 0;
+      no++;
+      return no;
+  }
+
+  int record(int score) {
+      static int seen = 0;
+      static int best = 0;
+      if (!seen || score > best) {
+          seen = 1;
+          best = score;
+          return 1;
+      }
+      return 0;
+  }
+
+  int main(void) {
+      int score = 0;
+      int records = 0;
+      while (scanf("%d", &score) == 1) {
+          printf("%d번 %d", ticket(), score);
+          if (record(score)) {
+              printf(" 새 기록");
+              records++;
+          }
+          printf("\n");
+      }
+      printf("새 기록 %d번\n", records);
+      return 0;
+  }
+hints:
+  - '보통 지역 변수는 함수가 끝날 때 사라집니다. 다음 호출까지 남아야 하는 값이 무엇인지 함수마다 찾아보십시오.'
+  - '`static int no = 0;`은 프로그램이 시작할 때 한 번만 0이 됩니다. 그 뒤로는 앞 호출에서 바꾼 값이 그대로 있습니다.'
+  - '점수가 모두 음수이면 0에서 시작한 최고 점수를 넘지 못합니다. 점수를 받은 적이 있는지 기억하는 `static` 변수를 하나 더 두고, 처음이면 무조건 새 기록으로 하십시오.'
+rules:
+  - text: '기억할 값은 `static` 지역 변수에 담고, 두 함수의 이름과 매개변수는 그대로 둡니다.'
+    uses: ['int ticket(void)', 'int record(int', 'static']
+tests:
+  - stdin: "40 35 72 72\n"
+    expected: "1번 40 새 기록\n2번 35\n3번 72 새 기록\n4번 72\n새 기록 2번\n"
+    visible: true
+  - stdin: "-5 -7 -5 -1\n"
+    expected: "1번 -5 새 기록\n2번 -7\n3번 -5\n4번 -1 새 기록\n새 기록 2번\n"
+  - stdin: "0\n0\n"
+    expected: "1번 0 새 기록\n2번 0\n새 기록 1번\n"
+  - stdin: ""
+    expected: "새 기록 0번\n"
+  - stdin: "1 2 3\n2 4\n"
+    expected: "1번 1 새 기록\n2번 2 새 기록\n3번 3 새 기록\n4번 2\n5번 4 새 기록\n새 기록 4번\n"
+  - stdin: "-2000000000 -1999999999\n"
+    expected: "1번 -2000000000 새 기록\n2번 -1999999999 새 기록\n새 기록 2번\n"

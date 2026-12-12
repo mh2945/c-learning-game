@@ -1,0 +1,60 @@
+id: c15-q-copy-target-bug
+type: find-bug
+concepts: [c15.copy, c15.array]
+prompt: |
+  다음 프로그램은 선반의 첫 약재를 덜어 내고 값을 10냥 올리되, 고치기 전의 개수와 값은 `before`에 남겨 두어 아래와 같이 찍어야 합니다. 그런데 선반은 그대로이고 `before`가 바뀝니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `before`는 첫 칸을 복사해 둔 다른 구조체입니다. `target`이 그 사본을 가리키고 있으니 사본의 개수와 값이 바뀌었고, 선반은 그대로입니다. 고칠 칸의 주소를 잡도록 `struct Herb *target = &shelf[0];`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Herb {
+      int count;
+      int price;
+  };
+
+  int main(void) {
+      struct Herb shelf[2] = {{{{a}}, {{p}}}, {{{b}}, {{q}}}};
+      struct Herb before = shelf[0];
+      struct Herb *target = &before;
+      target->count -= {{k}};
+      target->price += 10;
+      struct Herb now = shelf[0];
+      printf("선반 %d %d\n", now.count, now.price);
+      printf("전에 %d %d\n", before.count, before.price);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Herb {
+      int count;
+      int price;
+  };
+
+  int main(void) {
+      struct Herb shelf[2] = {{{{a}}, {{p}}}, {{{b}}, {{q}}}};
+      struct Herb before = shelf[0];
+      struct Herb *target = &shelf[0];
+      target->count -= {{k}};
+      target->price += 10;
+      struct Herb now = shelf[0];
+      printf("선반 %d %d\n", now.count, now.price);
+      printf("전에 %d %d\n", before.count, before.price);
+      return 0;
+  }
+params:
+  a: { int: [20, 40] }
+  b: { int: [50, 90] }
+  p: { pick: [100, 200, 300] }
+  q: { pick: [100, 200, 300] }
+  k: { int: [2, 9] }
+variants: 8
