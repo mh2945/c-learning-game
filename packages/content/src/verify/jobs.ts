@@ -15,7 +15,7 @@ export interface RunJob {
 export const HEADROOM_MS = LIMITS.execTimeoutMs / 2;
 
 /**
- * 퀴즈 변형의 실행 하나가 어느 프로그램인지: 출력 예측 코드(`code`), 빈칸 채우기 정답(`answer`)과
+ * 퀴즈 변형의 실행 하나가 어느 프로그램인지: 출력 예측 코드와 객관식에 보이는 코드(`code`), 빈칸 채우기 정답(`answer`)과
  * 오답 보기(`{ option }`)를 채운 코드, 버그 찾기 수정본(`fixed`)과 버그 코드(`buggy`).
  */
 export type JobProgram = 'code' | 'answer' | 'fixed' | 'buggy' | { option: number };
@@ -80,7 +80,10 @@ export function planJobs(
 
   for (const [tid, { value: t }] of Object.entries(expanded)) {
     t.variants.forEach((v, i) => {
-      if (v.type === 'mcq') return;
+      if (v.type === 'mcq') {
+        if (v.code !== undefined) everyLevel((level) => jobId.variant(tid, i, 'code', level), v.code, v.stdin);
+        return;
+      }
       // 변형의 실행은 모두(코드, 정답, 오답 보기, 수정본, 버그 코드) 같은 입력을 받는다.
       const { stdin } = v;
       const at = (program: JobProgram) => (level: OptLevel): string => jobId.variant(tid, i, program, level);

@@ -46,8 +46,11 @@ function trapProblem(rt: RunResponse, same: boolean): string | undefined {
   return same ? undefined : UNSET;
 }
 
-/** 프로그램 하나를 모든 수준으로 실행한 결과의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지. */
-function baseline(run: (level: OptLevel) => RunResponse): { stdout: string } | { error: string } {
+/**
+ * 프로그램 하나를 모든 수준으로 실행한 결과의 기준 판정. 통과하면 O0 stdout, 아니면 오류 메시지.
+ * `warns`는 일부러 경고가 나는 코드다. -Werror로는 컴파일되지 않으므로 -O2 결과는 트랩 실행으로만 비교한다.
+ */
+function baseline(run: (level: OptLevel) => RunResponse, warns = false): { stdout: string } | { error: string } {
   const r0 = run('O0');
   const r2 = run('O2');
   if (!r0.compile.ok) return { error: `컴파일되지 않습니다: ${firstError(r0)}` };
@@ -56,16 +59,55 @@ function baseline(run: (level: OptLevel) => RunResponse): { stdout: string } | {
     const reason = a?.crashReason === undefined ? '' : ` (${a.crashReason})`;
     return { error: `실행이 정상 종료되지 않았습니다: ${a?.outcome ?? 'none'}${reason}` };
   }
-  if (!r2.compile.ok) return { error: '-O2 -Werror로 컴파일되지 않습니다(경고를 없애야 합니다)' };
-  const b = r2.results[0];
-  if (b === undefined || b.outcome !== a.outcome || b.stdout !== a.stdout || b.exitCode !== a.exitCode) {
-    return { error: '미정의 동작 의심: -O0과 -O2 결과가 다릅니다' };
+  if (warns) {
+    if (r2.compile.ok) return { error: '경고가 나야 하는 코드(warns)에서 경고가 나지 않습니다' };
+  } else {
+    if (!r2.compile.ok) return { error: '-O2 -Werror로 컴파일되지 않습니다(경고를 없애야 합니다)' };
+    const b = r2.results[0];
+    if (b === undefined || b.outcome !== a.outcome || b.stdout !== a.stdout || b.exitCode !== a.exitCode) {
+      return { error: '미정의 동작 의심: -O0과 -O2 결과가 다릅니다' };
+    }
   }
   const rt = run('trap');
   const t = rt.results[0];
   const same = t?.outcome === a.outcome && t.stdout === a.stdout && t.exitCode === a.exitCode;
   const problem = trapProblem(rt, same);
   return problem === undefined ? { stdout: a.stdout } : { error: problem };
+}
+
+/** The output an mcq option states: each inline code span is one line; an option with no span is all output. */
+function statedOutput(option: string): string {
+  const spans = [...option.matchAll(/`([^`\n]+)`/g)].map((m) => m[1] as string);
+  return spans.length === 0 ? option : spans.join('\n');
+}
+
+/** Text on one line for a message, with line ends made visible. */
+function oneLine(text: string): string {
+  return normalizeOutput(text, 'lenient').trimEnd().replaceAll('\n', '⏎');
+}
+
+/** Whether the code shown in an mcq variant does what its `expect` says; the problems found otherwise. */
+function mcqCodeProblems(v: Extract<DraftVariant, { type: 'mcq' }>, run: (level: OptLevel) => RunResponse): string[] {
+  const problem = codeProblem(v.code ?? '');
+  if (problem !== undefined) return [problem];
+  if (v.expect === 'compile-error') return run('O0').compile.ok ? ['컴파일되지 않아야 하는 코드가 컴파일됩니다'] : [];
+  const b = baseline(run, v.warns);
+  if (v.expect === 'undefined') {
+    if (!run('O0').compile.ok) return 'error' in b ? [b.error] : [];
+    return 'error' in b ? [] : ['미정의 동작이 있어야 하는 코드에서 아무 문제도 찾지 못했습니다'];
+  }
+  if ('error' in b) return [b.error];
+  if (v.expect !== 'output') return [];
+  const problems: string[] = [];
+  v.options.forEach((option, j) => {
+    const same = compareOutput(statedOutput(option), b.stdout, 'lenient');
+    if (j === v.answer && !same) {
+      problems.push(`정답 보기가 실제 출력과 다릅니다. 보기: ${oneLine(statedOutput(option))}, 실제 출력: ${oneLine(b.stdout)}`);
+    } else if (j !== v.answer && same) {
+      problems.push(`오답 보기 "${option}"도 실제 출력과 같습니다`);
+    }
+  });
+  return problems;
 }
 
 function sameOutput(r: RunResponse, expected: string): boolean {
@@ -95,13 +137,18 @@ function evaluateTemplate(
   const base = { id: t.id, type: t.type, concepts: t.concepts, ...(t.source === undefined ? {} : { source: t.source }) };
 
   if (t.type === 'mcq') {
-    // mcq 코드는 실행하지 않지만 학습자가 옮겨 쓰므로 같은 금지 검사를 받는다(D14).
-    t.variants.forEach((v, i) => {
-      const problem = v.type === 'mcq' && v.code !== undefined ? forbiddenReason(v.code) : undefined;
-      if (problem !== undefined) error(`${file} 변형 ${i}`, problem);
+    const variants = t.variants.flatMap((v, i) => {
+      if (v.type !== 'mcq') return [];
+      if (v.code !== undefined) {
+        const run = (level: OptLevel): RunResponse => need(results, jobId.variant(t.id, i, 'code', level));
+        for (const problem of mcqCodeProblems(v, run)) error(`${file} 변형 ${i}`, problem);
+      }
+      // expect, stdin, warns are for this check only.
+      const { expect: _expect, stdin: _stdin, warns: _warns, ...shown } = v;
+      return [shown];
     });
     if (issues.slice(before).some((x) => x.level === 'error')) return undefined;
-    return { ...base, variants: t.variants.map(({ type: _t, ...rest }) => ({ type: 'mcq', ...rest })) } as QuizTemplate;
+    return { ...base, variants } as QuizTemplate;
   }
 
   const out: QuizVariant[] = [];

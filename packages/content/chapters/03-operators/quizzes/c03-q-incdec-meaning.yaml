@@ -4,6 +4,7 @@ concepts: [c03.incdec]
 source: https://en.cppreference.com/w/c/language/operator_incdec
 variants:
   - prompt: 다음 프로그램은 무엇을 출력합니까?
+    expect: output
     code: |
       #include <stdio.h>
 
@@ -22,6 +23,7 @@ variants:
       - 5 4
     answer: 0
   - prompt: 다음 프로그램은 무엇을 출력합니까?
+    expect: output
     code: |
       #include <stdio.h>
 

@@ -4,6 +4,8 @@ concepts: [c05.else, c05.if]
 source: https://en.cppreference.com/w/c/language/if
 variants:
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    warns: true
     code: |
       #include <stdio.h>
 
@@ -36,6 +38,8 @@ variants:
       - 짝을 정할 수 없으므로 컴파일 오류가 납니다
     answer: 0
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    warns: true
     code: |
       #include <stdio.h>
 

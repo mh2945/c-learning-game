@@ -259,14 +259,75 @@ describe('mcq', () => {
     expect(e.templates[T('t-m')]?.variants).toEqual([v]);
   });
 
-  it('checks variant code it never runs and drops the template', () => {
+  const shows = (extra: Partial<Extract<DraftVariant, { type: 'mcq' }>>): DraftVariant => ({
+    type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0, code: 'c', ...extra,
+  });
+  const check = (v: DraftVariant, fn: (id: string) => RunResponse) => run(emptyContent(), tpl('t-m', 'mcq', [v]), fn);
+
+  it('drops a variant whose code holds forbidden syntax', () => {
     const plain: DraftVariant = { type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0 };
-    const trigraph: DraftVariant = { ...plain, code: 'printf("??!");' };
-    const e = run(emptyContent(), tpl('t-m', 'mcq', [plain, trigraph]), () => { throw new Error('unused'); });
+    const e = run(emptyContent(), tpl('t-m', 'mcq', [plain, shows({ code: 'printf("??!");', expect: 'runs' })]), () => ok('1\n'));
     expect(msgs(e)).toHaveLength(1);
     expect(msgs(e)[0]).toContain('??');
     expect(e.issues[0]?.where).toBe('t-m.yaml 변형 1');
     expect(e.templates[T('t-m')]).toBeUndefined();
+  });
+
+  it('keeps what only the check needs out of the bundle', () => {
+    const e = check(shows({ expect: 'output', options: ['7', '8'], stdin: '3\n' }), () => ok('7\n'));
+    expect(e.issues).toEqual([]);
+    expect(e.templates[T('t-m')]?.variants).toEqual([{ type: 'mcq', prompt: 'p', explain: 'e', options: ['7', '8'], answer: 0, code: 'c' }]);
+  });
+
+  it.each([
+    ['a bare output', '4 5', '4 5\n'],
+    ['one line in a sentence', '`보통`만 찍힙니다', '보통\n'],
+    ['every line in order', '`시도 7`과 `끝 8`이 차례로 찍힙니다', '시도 7\n끝 8\n'],
+  ])('accepts an answer that states %s', (_name, answer, stdout) => {
+    expect(check(shows({ expect: 'output', options: [answer, '아무것도 찍히지 않습니다'] }), () => ok(stdout)).issues).toEqual([]);
+  });
+
+  it('flags an answer that is not what the code prints', () => {
+    const e = check(shows({ expect: 'output', options: ['`1`과 `2`가 차례로 찍힙니다', '3'] }), () => ok('1\n'));
+    expect(msgs(e)).toEqual(['정답 보기가 실제 출력과 다릅니다. 보기: 1⏎2, 실제 출력: 1']);
+    expect(e.issues[0]?.where).toBe('t-m.yaml 변형 0');
+    expect(e.templates[T('t-m')]).toBeUndefined();
+  });
+
+  it('flags a wrong option that is what the code prints', () => {
+    const e = check(shows({ expect: 'output', options: ['5', '`5`만 찍힙니다'] }), () => ok('5\n'));
+    expect(msgs(e)).toEqual(['오답 보기 "`5`만 찍힙니다"도 실제 출력과 같습니다']);
+  });
+
+  it('holds code that must run to the same bar as other code', () => {
+    for (const expected of ['output', 'runs'] as const) {
+      const v = shows({ expect: expected, options: ['1', '2'] });
+      expect(msgs(check(v, () => cfail('expected ;')))).toEqual(['컴파일되지 않습니다: expected ;']);
+      expect(msgs(check(v, (id) => (id.endsWith('/trap') ? crash('x') : ok('1\n'))))).toEqual([TRAPPED]);
+      expect(msgs(check(v, (id) => (id.endsWith('/O2') ? cfail('w') : ok('1\n'))))[0]).toContain('-Werror');
+      expect(check(v, () => ok('1\n')).issues).toEqual([]);
+    }
+  });
+
+  it('lets code that warns on purpose through, and says when it does not warn', () => {
+    const v = shows({ expect: 'output', options: ['1', '2'], warns: true });
+    expect(check(v, (id) => (id.endsWith('/O2') ? cfail('w') : ok('1\n'))).issues).toEqual([]);
+    expect(msgs(check(v, () => ok('1\n')))).toEqual(['경고가 나야 하는 코드(warns)에서 경고가 나지 않습니다']);
+    expect(msgs(check(v, (id) => (id.endsWith('/O2') ? cfail('w') : id.endsWith('/trap') ? crash('x') : ok('1\n'))))).toEqual([TRAPPED]);
+  });
+
+  it('checks that code said not to compile does not', () => {
+    const v = shows({ expect: 'compile-error' });
+    expect(check(v, () => cfail('x')).issues).toEqual([]);
+    expect(msgs(check(v, () => ok('1\n')))).toEqual(['컴파일되지 않아야 하는 코드가 컴파일됩니다']);
+  });
+
+  it('checks that code said to be undefined compiles and is caught', () => {
+    const v = shows({ expect: 'undefined' });
+    expect(check(v, (id) => (id.endsWith('/trap') ? crash('x') : ok('1\n'))).issues).toEqual([]);
+    expect(check(v, (id) => (id.endsWith('/O2') ? cfail('w') : ok('1\n'))).issues).toEqual([]);
+    expect(msgs(check(v, () => cfail('x')))).toEqual(['컴파일되지 않습니다: x']);
+    expect(msgs(check(v, () => ok('1\n')))).toEqual(['미정의 동작이 있어야 하는 코드에서 아무 문제도 찾지 못했습니다']);
   });
 });
 

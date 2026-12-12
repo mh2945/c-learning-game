@@ -2,7 +2,7 @@ import { RUN_LIMITS, createRng } from '@clg/core';
 import type { ConceptId, QuizTemplate, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
-import type { ParamSpec, TemplateSource } from '../source/schema.ts';
+import type { McqExpectation, ParamSpec, TemplateSource } from '../source/schema.ts';
 import { TemplateError, evalCondition } from './expr.ts';
 import type { ParamValues } from './expr.ts';
 
@@ -109,7 +109,17 @@ export function fillInput(text: string, stdin: string): string {
 
 /** 코드형 변형의 `stdin`은 치환한 입력이다. 템플릿에 `stdin`이 없으면 키 자체가 없다. */
 export type DraftVariant =
-  | { type: 'mcq'; prompt: string; explain: string; code?: string; options: string[]; answer: number }
+  | {
+      type: 'mcq';
+      prompt: string;
+      explain: string;
+      code?: string;
+      expect?: McqExpectation;
+      stdin?: string;
+      warns?: true;
+      options: string[];
+      answer: number;
+    }
   | { type: 'predict-output'; params: ParamValues; prompt: string; explain: string; code: string; stdin?: string }
   | {
       type: 'fill-blank';

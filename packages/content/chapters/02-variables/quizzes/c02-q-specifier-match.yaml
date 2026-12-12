@@ -13,6 +13,7 @@ variants:
       - '%x'
     answer: 0
   - prompt: 다음 프로그램에서 값의 자료형과 서식 지정자가 맞지 않아 미정의 동작이 되는 문장은 무엇입니까?
+    expect: undefined
     code: |
       #include <stdio.h>
 
