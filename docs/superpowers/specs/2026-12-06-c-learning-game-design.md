@@ -195,7 +195,10 @@ hints: [ ... ]          # 단계별
 tests:
   - { stdin: "", expected: "...", visible: true, mode: lenient }
   - { stdin: "...", expected: "...", visible: false }
+rules: [ ... ]          # 코드가 지킬 조건 (M10)
 ```
+
+(M10 변경) 미션은 테스트와 함께 코드가 지킬 조건(`rules`)을 채점한다. 입력이 없는 미션은 기대 출력을 그대로 찍어도 테스트를 통과하므로 `rules`를 꼭 적는다. 형식과 검증은 [미션 조건 검사 설계](2026-12-12-mission-rules-design.md)에 있다.
 
 **문항 템플릿과 변형**
 

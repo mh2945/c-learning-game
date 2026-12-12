@@ -20,6 +20,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
     starter: '',
     hints: [],
     tests: [{ stdin: '', expected: '', visible: true, mode: 'lenient' }],
+    rules: [],
   };
   const content: LoadedContent = {
     chapters: [

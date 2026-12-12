@@ -21,3 +21,4 @@ hints:
 tests:
   - expected: hi
     visible: true
+rules: []

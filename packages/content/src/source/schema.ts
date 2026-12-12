@@ -8,6 +8,7 @@ import {
   factionIdSchema,
   missionIdSchema,
   nodeIdSchema,
+  sourceRuleSchema,
   templateIdSchema,
 } from '@clg/core';
 
@@ -116,6 +117,11 @@ const testSourceSchema = z.strictObject({
   mode: compareModeSchema.default('lenient'),
 });
 
+/** Whether any test gives input. Without it the program prints the same text every time. */
+export function readsInput(tests: readonly { stdin: string }[]): boolean {
+  return tests.some((t) => t.stdin !== '');
+}
+
 export const missionSourceSchema = z
   .strictObject({
     id: missionIdSchema,
@@ -130,12 +136,22 @@ export const missionSourceSchema = z
       .min(1, { error: '힌트가 최소 1개 필요합니다' })
       .max(MAX_HINTS, { error: `힌트는 최대 ${MAX_HINTS}개입니다` }),
     tests: z.array(testSourceSchema).min(1).max(RUN_LIMITS.maxTests),
+    rules: z.array(sourceRuleSchema).optional(),
   })
   .superRefine((m, ctx) => {
     if (!m.tests.some((t) => t.visible)) {
       ctx.addIssue({ code: 'custom', path: ['tests'], message: '공개 테스트가 최소 1개 필요합니다' });
     }
-  });
+    if (m.rules === undefined && !readsInput(m.tests)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rules'],
+        message:
+          '입력이 없는 미션은 기대 출력을 그대로 찍어도 통과합니다. rules에 지킬 조건을 적으십시오(정해진 글을 찍는 것이 공부라면 rules: [])',
+      });
+    }
+  })
+  .transform((m) => ({ ...m, rules: m.rules ?? [] }));
 export type MissionSource = z.infer<typeof missionSourceSchema>;
 
 export const bossSourceSchema = z.strictObject({

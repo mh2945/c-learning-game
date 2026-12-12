@@ -37,3 +37,7 @@ hints:
 tests:
   - expected: "500\n0x1f4\n0764\n"
     visible: true
+rules:
+  - text: '16진수와 8진수는 직접 적지 않고 `%x`와 `%o`로 바꿔 찍습니다.'
+    format: ['%x', '%o']
+    notInText: ['0x1f4', '0764']

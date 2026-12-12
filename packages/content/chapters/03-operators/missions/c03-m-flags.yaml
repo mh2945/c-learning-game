@@ -54,3 +54,12 @@ hints:
 tests:
   - expected: "처음: 29\n4번 켜기: 39\n3번 끄기: 31\n7번 뒤집기: b1\n5번 확인: 20\n1번 확인: 0\n-1의 비트: ffffffff\n"
     visible: true
+rules:
+  - text: '마스크는 `<<`로 만들고, 규칙은 `|=`, `&=`와 `~`, `^=`로 바꿉니다.'
+    uses: ['<<', '|=', '&=', '~', '^=']
+  - text: '확인하는 값은 `&`로 구합니다.'
+    uses: ['&']
+  - text: '결과 값은 직접 적지 않고 계산한 값을 `%x`로 찍습니다.'
+    format: ['%x']
+    notInText: ['39', '31', 'b1', '20', '0', 'ffffffff']
+    notAsNumber: ['0x39', '0x31', '0xb1', '0xffffffff']

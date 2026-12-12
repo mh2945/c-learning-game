@@ -1,0 +1,58 @@
+import { fileURLToPath } from 'node:url';
+import { unmetRules } from '@clg/core';
+import type { MissionId } from '@clg/core';
+import { describe, expect, it } from 'vitest';
+import { loadContent } from '../source/load.ts';
+
+// The rules of the real missions against code a learner may well write: each body follows the prompt but not
+// the model solution, so none of them may break a rule. (verify:content checks the model solutions.)
+const { content } = loadContent(fileURLToPath(new URL('../../chapters', import.meta.url)));
+
+const broken = (id: string, body: string): string[] => {
+  const mission = content.missions[id as MissionId]?.value;
+  if (mission === undefined) throw new Error(`no mission ${id}`);
+  return unmetRules(mission.rules, `#include <stdio.h>\n\nint main(void) {\n${body}\nreturn 0;\n}`).map((r) => r.text);
+};
+
+describe('mission rules', () => {
+  it.each([
+    ['c01-m-radix', 'int n = 500;\nprintf("%d\\n%#x\\n%#o\\n", n, n, n);'],
+    ['c01-m-radix', 'printf("500\\n"); // 500\nprintf("0x%x\\n", 0x1f4);\nprintf("0%o\\n", 0764);'],
+    [
+      'c02-m-profile',
+      'printf("[제자 명부]\\n");\nint no=7, age=16, reps;\nreps=120;\nprintf("번호: %d\\n나이: %d\\n검법 연습: %d회\\n", no, age, reps);\nreps=185;\nprintf("검법 연습: %d회\\n", reps);',
+    ],
+    [
+      'c02-m-receipt',
+      "char g; int q; double p;\ng = 'B'; q = 240; p = 3.41720;\nprintf(\"[약재 주문서]\\n등급: %c\\n수량: %d첩\\n단가: %.2f냥\\n\", g, q, p);",
+    ],
+    [
+      'c02-m-boss-ledger',
+      'int ledgerNo = 17;\nprintf("장부 번호: %d\\n", ledgerNo);\nchar g = \'S\'; float q = 62.5; double w = 2.375, s = 1.284e6;\nprintf("보관 등급: %c\\n내공 잔량: %.1f%%\\n", g, q);\nprintf("철 무게: %.6f근\\n누적 매출: %e냥\\n", w, s);',
+    ],
+    [
+      'c03-m-stock',
+      'int stock = 120;\nprintf("처음: %d개\\n", stock);\nstock += 36; printf("입고 후: %d개\\n", stock);\nstock -= 1; printf("판매 후: %d개\\n", stock);\nstock *= 3; printf("조제 후: %d개\\n", stock);\nstock /= 4; printf("나눈 뒤: %d개\\n", stock);\nstock += 1; printf("반품 후: %d개\\n", stock);\nstock %= 10; printf("낱개: %d개\\n", stock);',
+    ],
+    [
+      'c03-m-time-split',
+      'int totalSeconds = 9875;\nint sessionCount = 8;\nprintf("총 수련: %d초, %d회\\n", totalSeconds, sessionCount);\nint left = totalSeconds;\nint h = left / (60 * 60);\nleft -= h * 3600;\nprintf("수련 시간: %d시간 %d분 %d초\\n", h, left / 60, left % 60);\nprintf("회당 평균: %.1f초\\n", totalSeconds / (double)sessionCount);',
+    ],
+    [
+      'c03-m-flags',
+      'unsigned int settings = 0x29u;\nprintf("처음: %x\\n", settings);\nunsigned int mask = 1 << 4;\nsettings |= mask; printf("4번 켜기: %x\\n", settings);\nsettings &= ~(1u << 3); printf("3번 끄기: %x\\n", settings);\nsettings ^= 1u << 7; printf("7번 뒤집기: %x\\n", settings);\nprintf("5번 확인: %x\\n1번 확인: %x\\n", settings & 1u << 5, settings & 1u << 1);\nint n = -1; unsigned int bits = n;\nprintf("-1의 비트: %x\\n", bits);',
+    ],
+    [
+      'c03-m-boss-checksum',
+      'unsigned int boxA = 58u, boxB = 127u, boxC = 21u, boxD = 196u, boxE = 46u;\nprintf("함 번호: %u %u %u %u %u\\n", boxA, boxB, boxC, boxD, boxE);\nunsigned int sum = 0;\nsum += boxA; sum += boxB; sum += boxC; sum += boxD; sum += boxE;\nunsigned int x = boxA ^ boxB ^ boxC ^ boxD ^ boxE;\nunsigned int low = sum & 255;\nunsigned int seal = x; seal <<= 8; seal |= low;\nprintf("합: %u (%#x)\\n평균: %u, 나머지: %u\\n", sum, sum, sum / 5, sum % 5);\nprintf("XOR 검사합: %u (0x%x)\\n봉인 값: %u (0x%x)\\n", x, x, seal, seal);',
+    ],
+  ])('lets a fair answer to %s through', (id, body) => {
+    expect(broken(id, body)).toEqual([]);
+  });
+
+  it('stops results that were worked out by hand', () => {
+    expect(broken('c01-m-radix', 'printf("%d\\n0x1f4\\n0764\\n", 500);')).toHaveLength(1);
+    expect(broken('c03-m-time-split', 'printf("수련 시간: %d시간 %d분 %d초\\n회당 평균: %.1f초\\n", 2, 44, 35, 1234.4);')).toHaveLength(2);
+    expect(broken('c03-m-stock', 'int stock = 120; stock = 156; printf("입고 후: %d개\\n", stock);')).toHaveLength(2);
+  });
+});

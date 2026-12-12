@@ -44,3 +44,9 @@ hints:
 tests:
   - expected: "[약재 주문서]\n등급: B\n수량: 240첩\n단가: 3.42냥\n"
     visible: true
+rules:
+  - text: '등급, 수량, 단가를 `char`, `int`, `double` 변수에 담습니다.'
+    uses: ['char', "'B'", '240', 'double', '3.4172']
+  - text: '값은 글자로 적지 않고 `%c`, `%d`, `%.2f`로 찍습니다.'
+    format: ['%c', '%d', '%.2f']
+    notInText: ['B', '240', '3.42']

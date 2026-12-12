@@ -37,6 +37,7 @@ function contentFixture(): LoadedContent {
     solution: 'solution',
     hints: ['h'],
     tests: [{ stdin: '1', expected: '1', visible: true, mode: 'lenient' }],
+    rules: [],
   };
   const chapter = {
     id: 'c01',

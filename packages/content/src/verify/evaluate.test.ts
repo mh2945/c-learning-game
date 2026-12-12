@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RUN_LIMITS } from '@clg/core';
-import type { Chapter, MissionId, RunResponse, TemplateId } from '@clg/core';
+import type { Chapter, MissionId, RunResponse, SourceRule, TemplateId } from '@clg/core';
 import type { DraftVariant, ExpandedTemplate } from '../expand/expand.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { MissionSource } from '../source/schema.ts';
@@ -259,8 +259,12 @@ describe('mcq', () => {
 });
 
 describe('missions', () => {
-  const mission = (solution = 'sol', tests = [{ stdin: '1', expected: '1', visible: true, mode: 'lenient' as const }]): LoadedContent => {
-    const m: MissionSource = { id: 'c01-m-a' as MissionId, concepts: [], title: 't', prompt: 'p', starter: 'start', solution, hints: ['h'], tests };
+  const mission = (
+    solution = 'sol',
+    tests = [{ stdin: '1', expected: '1', visible: true, mode: 'lenient' as const }],
+    rules: SourceRule[] = [],
+  ): LoadedContent => {
+    const m: MissionSource = { id: 'c01-m-a' as MissionId, concepts: [], title: 't', prompt: 'p', starter: 'start', solution, hints: ['h'], tests, rules };
     return { ...emptyContent(), missions: { [m.id]: { file: 'm.yaml', value: m } } };
   };
   const good = (id: string, n = 1, dur = 5): RunResponse => (id.includes('/starter') ? mres(Array(n).fill(false)) : mres(Array(n).fill(true), dur));
@@ -308,6 +312,29 @@ describe('missions', () => {
     const t = { stdin: 's', expected: '1', visible: true, mode: 'lenient' as const };
     const e = run(mission('sol', [t, t]), {}, (id) => good(id, 2));
     expect(msgs(e, 'warning')).toEqual(['테스트 0, 1의 입력이 같습니다']);
+  });
+
+  const SILENT = [{ stdin: '', expected: '7\n', visible: true, mode: 'lenient' as const }];
+
+  it("carries a mission's rules into the bundle", () => {
+    const rules: SourceRule[] = [{ text: '`%d`로 찍습니다.', format: ['%d'] }];
+    const e = run(mission('printf("%d\\n", 7);', SILENT, rules), {}, good);
+    expect(e.issues).toEqual([]);
+    expect(e.missions['c01-m-a' as MissionId]?.rules).toEqual(rules);
+  });
+
+  it('flags a solution that breaks a rule, naming it', () => {
+    const e = run(mission('puts("8");', SILENT, [{ text: '`%d`로 찍습니다.', format: ['%d'] }]), {}, good);
+    expect(msgs(e)).toEqual(['모범답안이 조건을 지키지 않습니다: `%d`로 찍습니다.']);
+    expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+
+  it('flags rules that a program printing the expected text as it is would keep', () => {
+    const rules: SourceRule[] = [{ text: '40은 적지 않습니다.', notInText: ['40'] }];
+    const e = run(mission('printf("%d\\n", 7);', SILENT, rules), {}, good);
+    expect(msgs(e)).toEqual(['기대 출력을 그대로 찍는 프로그램도 조건을 모두 지킵니다']);
+    // With input the output changes, so there is nothing to copy.
+    expect(run(mission('sol', undefined, rules), {}, good).issues).toEqual([]);
   });
 
   it('rejects _Pragma in the solution', () => {
