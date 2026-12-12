@@ -1,8 +1,9 @@
 import { FACTION_IDS, type BossId, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { packColor } from '../fx/actor.ts';
-import type { Drawing } from '../fx/pose.ts';
+import { STILL, poseActor, type Drawing } from '../fx/pose.ts';
 import { bossFigure, heroFigure, type FrameName } from './frames.ts';
+import { HERO_GRID } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
@@ -26,10 +27,11 @@ describe('heroFigure', () => {
     for (const who of FACTION_IDS) {
       for (const worn of [[], ['cape-red']]) {
         const { rows, pal } = heroSprite(who, worn);
-        const drawn = rows.flatMap((row, y) => [...row].flatMap((k, x) => (k === '.' ? [] : [`${x - 12},${y - 38},${packColor(pal[k] ?? '')}`])));
+        const drawn = rows.flatMap((row, y) => [...row].flatMap((k, x) => (k === '.' ? [] : [`${x - HERO_GRID.w / 2},${y - HERO_GRID.h},${packColor(pal[k] ?? '')}`])));
         const { stand } = heroFigure(who, worn).frames;
         const stood = cells(stand).map(([x, y]) => `${x},${y},${stand.pixels[(y - stand.y) * stand.w + x - stand.x]}`);
         expect(stood, `${who} ${worn.join()}`).toEqual(drawn);
+        expect(stood.length).toBeGreaterThan(400);
       }
     }
   });
@@ -43,6 +45,26 @@ describe('heroFigure', () => {
       const { frames } = heroFigure(who, []);
       expect(reachOf(frames.strike), who).toBeGreaterThanOrEqual(18);
       expect(reachOf(frames.strike), who).toBeGreaterThan(reachOf(frames.windup) + 4);
+    }
+  });
+
+  it('strikes as far as the rush and the effects were timed for', () => {
+    // How far the M8 drawings struck, from the middle of the feet: motion.ts and choreography.ts place the
+    // blow by it.
+    const TIMED_FOR: Readonly<Record<FactionId, number>> = { mudang: 31, sorim: 32, magyo: 19 };
+    for (const who of FACTION_IDS) {
+      expect(Math.abs(reachOf(heroFigure(who, []).frames.strike) - TIMED_FOR[who]), who).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('closes both eyes to skin in a blink, and moves nothing else', () => {
+    for (const who of FACTION_IDS) {
+      const { frames, rig } = heroFigure(who, []);
+      const open = poseActor(frames.stand, rig, STILL);
+      const shut = poseActor(frames.stand, rig, { ...STILL, blink: true });
+      const changed = [...open.pixels.keys()].filter((i) => open.pixels[i] !== shut.pixels[i]);
+      expect(changed, who).toHaveLength(10);
+      expect(new Set(changed.map((i) => shut.pixels[i])), who).toEqual(new Set([packColor(rig.eyes?.lid ?? '')]));
     }
   });
 
@@ -70,8 +92,8 @@ describe('heroFigure', () => {
 
   it('falls back to 무당 without a faction, and waves the cape in place of the scarf it hides', () => {
     expect(heroFigure(null, []).frames.stand.pixels).toEqual(heroFigure('mudang', []).frames.stand.pixels);
-    expect(heroFigure('sorim', []).rig.cloth[0]?.bottom).toBe(23);
-    expect(heroFigure('sorim', ['cape-red']).rig.cloth[0]?.bottom).toBe(36);
+    expect(heroFigure('sorim', []).rig.cloth[0]?.bottom).toBe(25);
+    expect(heroFigure('sorim', ['cape-red']).rig.cloth[0]?.bottom).toBe(32);
   });
 });
 

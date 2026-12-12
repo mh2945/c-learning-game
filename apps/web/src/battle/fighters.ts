@@ -4,7 +4,7 @@ import { painterFor, type Frame } from '../fx/pixelfx.ts';
 import { poseActor } from '../fx/pose.ts';
 import { postureOf, type Doing } from './motion.ts';
 
-/** A 1px rim that lifts the sprites' ink outlines off the dark stage (as in the level-up). */
+/** A 1px rim that lifts a drawing with an ink outline off the dark stage (as in the level-up). */
 const RIM = packColor('#4A5366');
 /** The shadow at the feet: ink, see-through, over the two floor rows the fighter stands on. */
 const SHADOW_ALPHA = 0.6;
@@ -14,10 +14,12 @@ const TRAIL = [
   { ago: 0.05, alpha: 0.28 },
   { ago: 0.025, alpha: 0.5 },
 ] as const;
-/** The struck flash: the outline dark seal, the rest light seal. */
+/** The struck flash: the body's dark cells dark seal, the rest light seal. */
 const FLASH_DARK = packColor('#4A1410');
 const FLASH_LIGHT = packColor('#FF7A6B');
-const INK = packColor('#1F2430');
+/** A cell darker than this (0 to 1) counts as dark. */
+const DARK = 0.3;
+const isDark = (c: number): boolean => 0.2126 * (c & 255) + 0.7152 * ((c >>> 8) & 255) + 0.0722 * ((c >>> 16) & 255) < DARK * 255;
 
 /** The reflection in the wet floor: how tall it is beside the body, how solid, and how fast it ripples. */
 const MIRROR_HEIGHT = 0.55;
@@ -44,7 +46,7 @@ export interface Fighter {
 }
 
 function flashOf(actor: PixelActor): PixelActor {
-  return { ...actor, pixels: actor.pixels.map((c) => (c === 0 ? 0 : c === INK ? FLASH_DARK : FLASH_LIGHT)) };
+  return { ...actor, pixels: actor.pixels.map((c) => (c === 0 ? 0 : isDark(c) ? FLASH_DARK : FLASH_LIGHT)) };
 }
 
 /** A flat ellipse of ink under the feet, smaller the higher they are. */
@@ -141,7 +143,7 @@ export function drawFighter(frame: Frame, fighter: Fighter, now: number, opts: {
       if (was.x !== is.x) drawTrail(frame, was.body, was.x, was.y, fighter.trail, alpha);
     }
   }
-  drawActorPixels(frame, shown, is.x, is.y, { outline: RIM });
+  drawActorPixels(frame, shown, is.x, is.y, figure.rim ? { outline: RIM } : {});
   const swell = reducedMotion ? 0 : GLOW_SWELL * Math.sin(((now + beat) / GLOW_S) * Math.PI * 2);
   if (!fighter.flash) drawGlow(frame, is.body, is.x, is.y, figure.neon, 1 + swell);
 }

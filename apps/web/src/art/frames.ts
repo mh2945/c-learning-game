@@ -1,6 +1,7 @@
 import type { BossId, FactionId } from '@clg/core';
 import { actorFromSprite } from '../fx/actor.ts';
 import type { Drawing, Rig } from '../fx/pose.ts';
+import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
@@ -15,6 +16,8 @@ export interface Figure {
   rig: Rig;
   /** The neons it is drawn with: their cells glow. */
   neon: readonly string[];
+  /** Whether a pale rim goes round it: the drawings with an ink outline need one on the dark stage. */
+  rim: boolean;
 }
 
 /** A block of cells laid over the hero, its top-left at (x, y) in the hero's own columns and rows. */
@@ -24,204 +27,287 @@ interface Block {
   rows: readonly string[];
 }
 
-/** What a fighting drawing changes: the cells it clears ([x0, y0, x1, y1], inclusive) and what it lays over. */
+/**
+ * What a fighting drawing changes: the cells it clears ([x0, y0, x1, y1], inclusive), the clothes that show where
+ * an arm hung (`under`: drawn in empty cells only, beneath a cape), and what it lays over everything.
+ */
 interface Patch {
   cut: readonly (readonly [number, number, number, number])[];
+  under?: readonly Block[];
   draw: readonly Block[];
 }
 
-/** Room round the hero's 24 x 38 for a raised or outstretched weapon (the same left and right, so the feet stay). */
-const SIDE = 22;
-const ABOVE = 10;
-
-/** The legs thrown apart in a lunge, under the robe's hem on row 30; `n` and `N` are the trousers' keys. */
-const lunge = (lit: string, plain: string): Patch => ({
-  cut: [[0, 31, 18, 37]],
-  draw: [
-    {
-      x: 0,
-      y: 30,
-      rows: [
-        '.....kkkkkkkkkkkkk.......',
-        '....kLnnnnkkknnnnnkk.....',
-        '...kLnnnkk...kkLnnnnk....',
-        '..kLnnnk.......kkLnnnk...',
-        '..kLnnk..........kLnnk...',
-        '.kffffk..........kffffkk.',
-        '.kFFFFk..........kFFFFFFk',
-        '..kkkk............kkkkkk.',
-      ].map((row) => row.replaceAll('L', lit).replaceAll('n', plain)),
-    },
-  ],
-});
+/** Room round the hero's grid for a raised or outstretched weapon (the same left and right, so the feet stay). */
+const SIDE = 14;
+const ABOVE = 9;
 
 interface HeroMoves {
-  legs: Patch;
   windup: Patch;
   strike: Patch;
 }
 
-/** 소림's staff held level in both hands, the head of light toward the enemy; `x` is its butt. */
-const levelStaff = (x: number): Patch => ({
-  cut: [
-    [17, 0, 23, 2],
-    [17, 3, 23, 3],
-    [18, 4, 23, 5],
-    [19, 6, 23, 37],
-    [17, 21, 18, 22],
-    [4, 23, 7, 27],
-  ],
-  draw: [
-    {
-      x,
-      y: 17,
-      rows: [
-        '....................................kkk..',
-        '...................................kOOLk.',
-        '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkOLoLLk',
-        'kollllllllllllllllllllllllyyyyyyyykOoxoLk',
-        'kOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLkLLoZZk',
-        '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.kLLZk.',
-        '....................................kkk..',
-      ],
-    },
-  ],
-});
+/** The legs thrown apart in a lunge, under the hem: the three heroes wear the same boots. */
+const LUNGE: Patch = {
+  cut: [[13, 31, 31, 34]],
+  draw: [{
+    x: 9,
+    y: 31,
+    rows: [
+      '.....KNNN........NNNN.....',
+      '...KnnN............KnnN...',
+      '.KnzN...............KzNnK.',
+      'KKKKK...............KKKKKK',
+    ],
+  }],
+};
 
 const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
-  // The light-sword: raised over the shoulder, then cut level through the enemy.
+  // The light-sword: raised high behind the head, then cut level through the enemy.
   mudang: {
-    legs: lunge('n', 'n'),
     windup: {
-      cut: [[16, 19, 23, 30]],
-      draw: [
-        {
-          x: 13,
-          y: -8,
-          rows: [
-            '.xk.......',
-            '.oOk......',
-            '.ooOk.....',
-            '..ooOk....',
-            '..ooOk....',
-            '...ooOk...',
-            '...ooOk...',
-            '....ooOk..',
-            '....ooOk..',
-            '.....ooOk.',
-            '.....ooOk.',
-            '......oOk.',
-            '.....kgggk',
-            '......kssk',
-            '......kSSk',
-            '.....kDTDk',
-            '.....kwtwk',
-            '....kWwwvk',
-            '....kWwwvk',
-            '...kWWwwvk',
-            '...kWWwvvk',
-            '...kWWwvk.',
-            '...kWwwvk.',
-            '..kWWwvk..',
-            '..WWwwvk..',
-            '..Wwwvk...',
-            '..wwvk....',
-            '..wvk.....',
-            '..kk......',
-          ],
-        },
-      ],
+      cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
+      draw: [{
+        x: 21,
+        y: -8,
+        rows: [
+          'z...........',
+          '.zx.........',
+          '.zxZ........',
+          '..zxZ.......',
+          '..zxZ.......',
+          '...zxZ......',
+          '....zxZ.....',
+          '....zxZ.....',
+          '.....zxZ....',
+          '......zxZ...',
+          '......zxZ...',
+          '.......zxZ..',
+          '.......zxZ..',
+          '........zxZ.',
+          '.........zxZ',
+        ],
+      }, {
+        x: 26,
+        y: 7,
+        rows: [
+          '...GGGG..',
+          '.....nn..',
+          '.....ss..',
+          '....NNs..',
+          '....NNn..',
+          '....Rrd..',
+          '...RRrd..',
+          '...RRrrd.',
+          '..RRRrrd.',
+          '..RRRrrd.',
+          '..RRrrrd.',
+          '.RRRrrd..',
+          '.RRRrrd..',
+          'RRRrrd...',
+          'RRrrdd...',
+          '.rrdd....',
+        ],
+      }],
     },
     strike: {
-      cut: [[16, 19, 23, 30]],
-      draw: [
-        {
-          x: 14,
-          y: 16,
-          rows: [
-            '.kkkkkkkkk....................',
-            'wwWWWWWWWtk.k.................',
-            'wwwWWWWwwTDkgkkkkkkkkkkkkkkk..',
-            'wwwwwwwvvTDssgooooooooooooooxk',
-            'vvwwwvvvvkDSSgOOOOOOOOOOOOOk..',
-            'kkvvvvkkk.kkkgkkkkkkkkkkkkk...',
-            '..kkkk......k.................',
-          ],
-        },
-      ],
+      cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
+      draw: [{
+        x: 24,
+        y: 19,
+        rows: [
+          '.RRRRrrrr.....G................',
+          'RRRRRrrrrNNssnGzzzzzzzzzzzzzz..',
+          'RRRrrrrddNNssnGxxxxxxxxxxxxxxz.',
+          '.rrrrddd......GZZZZZZZZZZZZZ...',
+          '..dddd........G................',
+        ],
+      }],
     },
   },
-  // The iron staff: levelled and drawn back, then thrust with both hands.
+  // The iron staff: levelled in both hands and drawn back, then thrust.
   sorim: {
-    legs: lunge('N', 'n'),
     windup: {
-      ...levelStaff(-14),
-      draw: [...levelStaff(-14).draw, { x: 5, y: 19, rows: ['kTDk', 'kDDk', 'kDDk', '.kk.'] }, { x: 14, y: 17, rows: ['uuVk', 'uuVk', 'kssk', 'ksSk', 'kSSk', '.kk.'] }],
+      cut: [[30, 0, 37, 34], [27, 21, 29, 23], [14, 22, 19, 30]],
+      under: [{
+        x: 15,
+        y: 23,
+        rows: [
+          '..RRR',
+          '.RRRr',
+          '.RRRr',
+          'RRRRr',
+          'RRRrr',
+          'RRRrd',
+          'RRrd.',
+          'ddd..',
+        ],
+      }],
+      draw: [{
+        x: -3,
+        y: 18,
+        rows: [
+          '..................................iiZZ..',
+          '.................................i....Z.',
+          '................................i..zy..i',
+          'iiizziiiiiiiiiiiiiiiiizzzzziiizii.zxxy.Z',
+          'IIIZZIIIIIIIIIIIIIIIIIIIIIIIIIZII.zxxy.Z',
+          '................................I..zy..i',
+          '.................................I....Z.',
+          '..................................IIIZ..',
+        ],
+      }, {
+        x: 9,
+        y: 19,
+        rows: [
+          '....1122',
+          '..112223',
+          '.NNN223.',
+          'Nsss33..',
+          'Ntss....',
+          '.tt.....',
+        ],
+      }, {
+        x: 25,
+        y: 20,
+        rows: [
+          '222...',
+          '122NN.',
+          '.23Nss',
+          '..3Nst',
+          '....tt',
+        ],
+      }],
     },
     strike: {
-      ...levelStaff(4),
-      draw: [...levelStaff(4).draw, { x: 7, y: 19, rows: ['kTDk', 'kDDk', 'kDDk', '.kk.'] }, { x: 14, y: 16, rows: ['.kkkkk...', 'uuuuuukk.', 'uuuuuVVk.', 'kkVVkssk.', '..kkksSk.', '....kSSk.', '.....kk..'] }],
+      cut: [[30, 0, 37, 34], [27, 21, 29, 23], [14, 22, 19, 30]],
+      under: [{
+        x: 15,
+        y: 23,
+        rows: [
+          '..RRR',
+          '.RRRr',
+          '.RRRr',
+          'RRRRr',
+          'RRRrr',
+          'RRRrd',
+          'RRrd.',
+          'ddd..',
+        ],
+      }],
+      draw: [{
+        x: 15,
+        y: 18,
+        rows: [
+          '..................................iiZZ..',
+          '.................................i....Z.',
+          '................................i..zy..i',
+          'iiizziiiiiiiiiiiiiiiiizzzzziiizii.zxxy.Z',
+          'IIIZZIIIIIIIIIIIIIIIIIIIIIIIIIZII.zxxy.Z',
+          '................................I..zy..i',
+          '.................................I....Z.',
+          '..................................IIIZ..',
+        ],
+      }, {
+        x: 15,
+        y: 19,
+        rows: [
+          '.11122...',
+          '1112222..',
+          '.12222NN.',
+          '..2233sss',
+          '......sst',
+          '.......tt',
+        ],
+      }, {
+        x: 26,
+        y: 19,
+        rows: [
+          '2222......',
+          '12222222..',
+          '.122222NN.',
+          '...3333sss',
+          '.......sst',
+          '........tt',
+        ],
+      }],
     },
   },
-  // The machine arm: hauled back over the shoulder, claw open, then raked through the enemy.
+  // The machine arm: hauled back over the shoulder, the hand open, then driven through the enemy.
   magyo: {
-    legs: lunge('l', 'd'),
     windup: {
-      cut: [
-        [4, 20, 7, 27],
-        [3, 28, 8, 29],
-        [4, 30, 7, 30],
-      ],
-      draw: [
-        {
-          x: -8,
-          y: 3,
-          rows: [
-            '..kk..kk.....',
-            '.kotkkotk.kk.',
-            '.kTk.kTk.kotk',
-            'kTDk.kTDkkTk.',
-            'kTTDkTTkkTDk.',
-            '.kTTTTTTTTk..',
-            '.kTtTTOTDDk..',
-            '..kTTToTDk...',
-            '...kttxoTk...',
-            '....kttoTDk..',
-            '.....ktToTDk.',
-            '......kttoTDk',
-            '.......kttTDk',
-            '........kttDk',
-          ],
-        },
-      ],
+      cut: [[13, 23, 18, 31]],
+      under: [{
+        x: 15,
+        y: 23,
+        rows: [
+          '..RRR',
+          '..RRr',
+          '.RRRr',
+          '.RRRr',
+          'RRRrr',
+          'RRRrd',
+          'RRrrd',
+          '2RRd.',
+          '2.2..',
+        ],
+      }],
+      draw: [{
+        x: 0,
+        y: 4,
+        rows: [
+          '.zm...mz......',
+          '.mMm..mMm..mz.',
+          '..mMm.mMm.mMm.',
+          '..mMMmmMMmmMm.',
+          '...mMMMMMMMmu.',
+          '...mMMzzMMmuU.',
+          '....mMzzMMmuU.',
+          '....mmMMMmuuU.',
+          '.....UuuuuUU..',
+          '......mMMzmuU.',
+          '......mMMzmuU.',
+          '.......mMMzmuU',
+          '.......mMMxmuU',
+          '........mmmuuU',
+          '.........uuuUU',
+        ],
+      }],
     },
     strike: {
-      cut: [
-        [4, 20, 7, 27],
-        [3, 28, 8, 29],
-        [4, 30, 7, 30],
-      ],
-      draw: [
-        {
-          x: 5,
-          y: 13,
-          rows: [
-            '.....................kkk...',
-            '....................kttTk..',
-            '...................kotkkTk.',
-            '..kkkkkkkkkkkkkkkkkkTTk.kk.',
-            '.kttttttktttttttkTtTTkkkkk.',
-            'ktTTTTTTkTTTTTTTkTTTTottTTk',
-            'kToooxooooooooooookTTTkkkkk',
-            'kTTTTTTTkTTTTTTTkTTTTkk....',
-            '.kDDDDDDkDDDDDDDkDTTottTk..',
-            '..kkkkkkkkkkkkkkkkkkDkkkTk.',
-            '....................kTTk.kk',
-            '.....................kkTk..',
-            '.......................kk..',
-          ],
-        },
-      ],
+      cut: [[13, 23, 18, 31]],
+      under: [{
+        x: 15,
+        y: 23,
+        rows: [
+          '..RRR',
+          '..RRr',
+          '.RRRr',
+          '.RRRr',
+          'RRRrr',
+          'RRRrd',
+          'RRrrd',
+          '2RRd.',
+          '2.2..',
+        ],
+      }],
+      draw: [{
+        x: 14,
+        y: 15,
+        rows: [
+          '........................mmz.',
+          '......................mMMmu.',
+          '.....................mMMmu..',
+          '....................mMMmu...',
+          '.mMMMm.............mMMMmu...',
+          'mMMMMmuummmmuMMMMMMMMMMMmmmm',
+          'MMzzMmuummmmuMzzzzxMMzzMMMMz',
+          'mmmMmmuuuuuuUmmmmmmmMMMMuuuu',
+          '.uuuuUUUUUUUUuuuuuuumMMmu...',
+          '..UUU................mMMmu..',
+          '......................mMMmu.',
+          '........................mmz.',
+        ],
+      }],
     },
   },
 };
@@ -242,9 +328,16 @@ function lay(grid: string[][], { x, y, rows }: Block): void {
   });
 }
 
+/** `rows` with only the cells that are empty in `grid`. */
+function behind(grid: readonly (readonly string[])[], { x, y, rows }: Block): Block {
+  const empty = (i: number, j: number): boolean => ' .'.includes(grid[y + j + ABOVE]?.[x + i + SIDE] ?? 'x');
+  return { x, y, rows: rows.map((row, j) => [...row].map((cell, i) => (empty(i, j) ? cell : '.')).join('')) };
+}
+
 /**
- * The hero's rows with `patches` on: every cut first, then what the hero wears, then the new cells. `rigid`
- * marks the new cells, so a staff that crosses the scarf does not wave with it.
+ * The hero's rows with `patches` on: every cut first, then the clothes under an arm, then what the hero wears
+ * (a space in `worn` is a cell it hides), then the new cells. `rigid` marks the new cells, so a staff that
+ * crosses the scarf does not wave with it.
  */
 function patched(rows: readonly string[], worn: readonly string[], patches: readonly Patch[]): { rows: string[]; rigid: Uint8Array } {
   const grid = widened(rows);
@@ -253,6 +346,7 @@ function patched(rows: readonly string[], worn: readonly string[], patches: read
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lay(grid, { x, y, rows: [' '] });
     }
   }
+  for (const { under = [] } of patches) for (const block of under) lay(grid, behind(grid, block));
   lay(grid, { x: 0, y: 0, rows: worn });
   const fresh = grid.map((row) => row.map(() => '.'));
   for (const { draw } of patches) {
@@ -271,45 +365,23 @@ function patched(rows: readonly string[], worn: readonly string[], patches: read
 const HERO_NEON: Readonly<Record<FactionId, readonly string[]>> = { mudang: ['#6FC3FF'], sorim: ['#FFB938'], magyo: ['#FF4A5C'] };
 const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C'];
 
-const HERO_RIG = { w: 24, h: 38, facing: 1, waist: 25 } as const;
+const HERO_RIG = { w: HERO_GRID.w, h: HERO_GRID.h, facing: 1, waist: HERO_GRID.waist } as const;
 /** What flies back at the near shoulder: the scarf's tail, or with the cape on (it hides the tail) the whole cape. */
-const SCARF = { top: 16, bottom: 23, root: 4, dir: -1 } as const;
-const CAPE = { top: 16, bottom: 36, root: 4, dir: -1 } as const;
+const SCARF = { top: SCARF_TAIL.top, bottom: SCARF_TAIL.bottom, root: 14, dir: -1 } as const;
+const CAPE = { top: 18, bottom: 32, root: 14, dir: -1 } as const;
+/** The eyes every hero shares: a blink closes them to skin under the lash. */
+const EYES = {
+  cells: [
+    [19, 13], [20, 13], [24, 13], [25, 13],
+    [19, 14], [20, 14], [24, 14], [25, 14],
+    [20, 15], [24, 15],
+  ],
+} as const;
 
 const HERO_RIGS: Readonly<Record<FactionId, Rig>> = {
-  mudang: {
-    ...HERO_RIG,
-    cloth: [
-      { top: 1, bottom: 7, root: 5, dir: -1 },
-      SCARF,
-    ],
-    eyes: { cells: [[16, 10]], lid: '#F2CBA0' },
-  },
-  sorim: {
-    ...HERO_RIG,
-    cloth: [SCARF],
-    eyes: {
-      cells: [
-        [13, 10],
-        [16, 10],
-      ],
-      lid: '#F2CBA0',
-    },
-  },
-  magyo: {
-    ...HERO_RIG,
-    cloth: [
-      { top: 1, bottom: 8, root: 5, dir: -1 },
-      SCARF,
-    ],
-    eyes: {
-      cells: [
-        [13, 11],
-        [16, 11],
-      ],
-      lid: '#1F2430',
-    },
-  },
+  mudang: { ...HERO_RIG, cloth: [{ top: 3, bottom: 14, root: 15, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#FAE8DE' } },
+  sorim: { ...HERO_RIG, cloth: [SCARF], eyes: { ...EYES, lid: '#F6DDC8' } },
+  magyo: { ...HERO_RIG, cloth: [{ top: 5, bottom: 15, root: 16, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#F6E2D8' } },
 };
 
 /** The hero as a fighter, dressed as the save dresses them (`heroSprite`). */
@@ -317,7 +389,7 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
   const who = faction ?? 'mudang';
   const plain = heroSprite(who, []).rows;
   const { rows, pal } = heroSprite(who, cosmetics);
-  const worn = rows.map((row, y) => [...row].map((cell, x) => (cell === plain[y]?.[x] ? '.' : cell)).join(''));
+  const worn = rows.map((row, y) => [...row].map((cell, x) => (cell === plain[y]?.[x] ? '.' : cell === '.' ? ' ' : cell)).join(''));
   const moves = MOVES[who];
   const rig = HERO_RIGS[who];
   const frame = (...patches: Patch[]): Drawing => {
@@ -325,9 +397,10 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
     return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
   };
   return {
-    frames: { stand: frame(), windup: frame(moves.windup), dash: frame(moves.legs, moves.windup), strike: frame(moves.legs, moves.strike) },
+    frames: { stand: frame(), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), strike: frame(LUNGE, moves.strike) },
     rig: cosmetics.includes('cape-red') ? { ...rig, cloth: rig.cloth.map((c) => (c === SCARF ? CAPE : c)) } : rig,
     neon: HERO_NEON[who],
+    rim: false,
   };
 }
 
@@ -353,5 +426,5 @@ export function bossFigure(id: BossId): Figure {
   const { rows, pal } = bossSprite(id);
   const actor = actorFromSprite(rows, pal);
   const rig = (Object.hasOwn(BOSS_RIGS, id) ? BOSS_RIGS[id] : undefined) ?? C01_RIG;
-  return { frames: { stand: actor, windup: actor, dash: actor, strike: actor }, rig, neon: BOSS_NEON };
+  return { frames: { stand: actor, windup: actor, dash: actor, strike: actor }, rig, neon: BOSS_NEON, rim: true };
 }
