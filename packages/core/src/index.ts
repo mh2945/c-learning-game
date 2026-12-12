@@ -5,6 +5,7 @@ export * from './schema/content.ts';
 export * from './schema/run.ts';
 export * from './ports.ts';
 export * from './mission.ts';
+export * from './source-rules.ts';
 export * from './progression.ts';
 export * from './unlock.ts';
 export * from './review/dates.ts';

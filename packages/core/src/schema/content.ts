@@ -19,6 +19,31 @@ export const testCaseSchema = z.object({
 });
 export type TestCase = z.infer<typeof testCaseSchema>;
 
+/** Tokens the code must use; a list inside the list needs one of its entries. */
+const usesSchema = z.array(z.union([z.string().min(1), z.array(z.string().min(1)).min(2)])).min(1);
+const valuesSchema = z.array(z.string().min(1)).min(1);
+
+/**
+ * Something the prompt asks of the code itself, for what its output cannot show (a mission without input
+ * prints the same text every time). The code keeps the rule when every check in it holds (`unmetRules`).
+ */
+export const sourceRuleSchema = z
+  .strictObject({
+    /** Shown to the learner; `code` between backticks is drawn as code. */
+    text: z.string().min(1),
+    uses: usesSchema.optional(),
+    /** Conversions a string must hold, such as `%x` or `%.2f`. */
+    format: z.array(z.string().regex(/^%(?:\.\d+)?[a-zA-Z]$/, { error: "format은 '%x'나 '%.2f' 꼴이어야 합니다" })).min(1).optional(),
+    /** Values no string may hold as text. */
+    notInText: valuesSchema.optional(),
+    /** Numbers the code may not write, in any notation. */
+    notAsNumber: valuesSchema.optional(),
+  })
+  .refine((r) => r.uses !== undefined || r.format !== undefined || r.notInText !== undefined || r.notAsNumber !== undefined, {
+    error: '조건에는 uses, format, notInText, notAsNumber 가운데 하나 이상이 필요합니다',
+  });
+export type SourceRule = z.infer<typeof sourceRuleSchema>;
+
 export const missionSchema = z
   .object({
     id: missionIdSchema,
@@ -28,6 +53,7 @@ export const missionSchema = z
     starter: z.string().max(RUN_LIMITS.codeMaxChars),
     hints: z.array(z.string()),
     tests: z.array(testCaseSchema).min(1).max(RUN_LIMITS.maxTests),
+    rules: z.array(sourceRuleSchema).default([]),
   })
   .superRefine((m, ctx) => {
     if (!m.tests.some((t) => t.visible)) {

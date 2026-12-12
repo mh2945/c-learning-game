@@ -1,14 +1,30 @@
+import { physicalToLogical, unifyLineEnds } from './c-text.ts';
 import { isDirectiveLine } from './directive-line.ts';
+import type { Mission, SourceRule } from './schema/content.ts';
 import type { RunResponse } from './schema/run.ts';
+import { unmetRules } from './source-rules.ts';
 
-export function judgeMission(resp: RunResponse, testCount: number): { passed: boolean; clean: boolean } {
+export interface MissionJudgement {
+  /** Every test passed and the code keeps every rule of the mission. */
+  passed: boolean;
+  /** Passed without a compiler warning. */
+  clean: boolean;
+  /** The mission's rules the code breaks, whatever the tests say. */
+  unmet: SourceRule[];
+}
+
+/** Judges a submission: the runner's response for `code`, against the mission's tests and its rules. */
+export function judgeMission(resp: RunResponse, mission: Pick<Mission, 'tests' | 'rules'>, code: string): MissionJudgement {
+  const testCount = mission.tests.length;
+  const unmet = unmetRules(mission.rules, code);
   const passed =
     testCount > 0 &&
     resp.compile.ok &&
     resp.results.length === testCount &&
-    resp.results.every((r) => r.passed === true);
+    resp.results.every((r) => r.passed === true) &&
+    unmet.length === 0;
   const clean = passed && !resp.compile.diagnostics.some((d) => d.severity === 'warning');
-  return { passed, clean };
+  return { passed, clean, unmet };
 }
 
 // The clean-code bonus means "no warnings", so code that switches warnings off cannot earn it. This is
@@ -37,35 +53,6 @@ const HAS_INCLUDE = /\b__has_(?:include_next|include|embed)\b/;
  * ordinary code with an ordinary comment, which must keep the clean bonus.
  */
 const HEADER_NAME_COMMENT = /<[^<>\n]*\/[*/][^<>\n]*>/;
-/** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
-const TRIGRAPHS: Readonly<Record<string, string>> = {
-  '??=': '#',
-  '??/': '\\',
-  "??'": '^',
-  '??(': '[',
-  '??)': ']',
-  '??!': '|',
-  '??<': '{',
-  '??>': '}',
-  '??-': '~',
-};
-
-/**
- * Every line end as `\n`. Clang ends a line at `\n`, `\r\n`, a lone `\r` and `\n\r` alike (and splices
- * a backslash before any of them), so the checks below, which know only `\n`, start from this.
- */
-function unifyLineEnds(code: string): string {
-  return code.replace(/\r\n?|\n\r/g, '\n');
-}
-
-/**
- * Translation phases 1 and 2 on `\n`-only text: trigraphs replaced, then line splices (backslash +
- * newline) removed.
- */
-function physicalToLogical(code: string): string {
-  return code.replace(/\?\?[=/'()!<>-]/g, (trigraph) => TRIGRAPHS[trigraph] as string).replace(/\\\n/g, '');
-}
-
 /**
  * A copy of `code` laid out the way the preprocessor sees directives: trigraphs replaced, line splices
  * removed, comments replaced by a space (a newline if the comment spans lines), the contents of string
