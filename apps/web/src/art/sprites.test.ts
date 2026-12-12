@@ -10,6 +10,10 @@ import * as C06 from './bosses/c06.ts';
 import * as C07 from './bosses/c07.ts';
 import * as C08 from './bosses/c08.ts';
 import * as C09 from './bosses/c09.ts';
+import * as C10 from './bosses/c10.ts';
+import * as C11 from './bosses/c11.ts';
+import * as C12 from './bosses/c12.ts';
+import * as C13 from './bosses/c13.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -19,7 +23,15 @@ const UNDRAWN = 'c99-boss' as BossId;
 /** The bosses of 혼돈문 (chapters 1 to 6), each drawn in its own module. */
 const CHAOS_MODULES = { 'c01-boss': C01, 'c02-boss': C02, 'c03-boss': C03, 'c04-boss': C04, 'c05-boss': C05, 'c06-boss': C06 };
 /** The bosses of 망각곡 (from chapter 7), each drawn in its own module. */
-const VALLEY_MODULES = { 'c07-boss': C07, 'c08-boss': C08, 'c09-boss': C09 };
+const VALLEY_MODULES = {
+  'c07-boss': C07,
+  'c08-boss': C08,
+  'c09-boss': C09,
+  'c10-boss': C10,
+  'c11-boss': C11,
+  'c12-boss': C12,
+  'c13-boss': C13,
+};
 const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES };
 
 type ChaosKey = keyof typeof CHAOS_MODULES;
@@ -356,6 +368,9 @@ describe('bossSprite', () => {
       const steel = keysOf(pal, '#6C7586')[0] ?? '.';
       const short = rows.map((row, r) => (r === y ? `${row.slice(0, x + STRIP_BITS - 1)}${steel}${row.slice(x + STRIP_BITS)}` : row));
       expect(lightStrips(short, pal), `${id} with seven lights`).toHaveLength(0);
+      // The lights are the ASCII bits of the chapter's last digit.
+      const bits = [...(rows[y] ?? '').slice(x, x + STRIP_BITS)].map((key) => (pal[key]?.toUpperCase() === KNOT_NEON ? '1' : '0')).join('');
+      expect(String.fromCharCode(Number.parseInt(bits, 2)), `${id} ${bits}`).toBe(id[2]);
     }
     for (const id of CHAOS_IDS) expect(lightStrips(bossSprite(id).rows, bossSprite(id).pal), id).toHaveLength(0);
   });
