@@ -1,0 +1,23 @@
+id: c07-q-narrow
+type: predict-output
+concepts: [c07.implicit]
+prompt: 이 게임에서 `unsigned char`는 0부터 255까지 담습니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `total`의 값은 `unsigned char`가 담을 수 있는 255보다 큽니다. 부호 없는 형에 담을 때는 담을 수 있는 값의 개수, 곧 256으로 나눈 나머지만 남습니다. 그래서 `level`에는 {{t}} 나누기 256의 나머지가 들어가고, `total`은 바뀌지 않습니다. 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int total = {{t}};
+      unsigned char level = total;
+      printf("%d %d\n", total, level);
+      return 0;
+  }
+params:
+  t: { int: [260, 900] }
+constraints: ['t % 256 >= 1', 't % 256 <= 60']
+variants: 8

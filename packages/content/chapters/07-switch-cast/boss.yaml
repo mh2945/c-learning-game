@@ -1,0 +1,28 @@
+id: c07-boss
+name: 환면객(換面客)
+hp: 140
+attack: 25
+templateIds:
+  - c07-q-switch-rules
+  - c07-q-no-match
+  - c07-q-switch-branch
+  - c07-q-fallthrough-sum
+  - c07-q-case-group
+  - c07-q-break-in-loop
+  - c07-q-after-case-fill
+  - c07-q-missing-break
+  - c07-q-digit-case
+  - c07-q-assign-cut
+  - c07-q-narrow
+  - c07-q-promotion
+  - c07-q-division-order
+  - c07-q-round-fill
+  - c07-q-mul-overflow
+  - c07-q-round-bug
+  - c07-q-unsigned-minus
+  - c07-q-signed-compare
+  - c07-q-mixed-sum
+finisherMissionId: c07-m-boss-masks
+reward:
+  title: 가면을 벗긴 자
+  cosmetic: null

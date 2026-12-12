@@ -1,0 +1,64 @@
+id: c07-q-break-in-loop
+type: mcq
+concepts: [c07.switch, c07.fallthrough]
+source: https://en.cppreference.com/w/c/language/break
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int step = 1; step <= 4; step++) {
+              switch (step) {
+              case 2:
+                  break;
+              default:
+                  printf("%d\n", step);
+                  break;
+              }
+          }
+          return 0;
+      }
+    explain: |
+      `step`이 2일 때 만나는 `break`는 자신을 둘러싼 가장 안쪽인 `switch`만 끝냅니다. 바깥 `for`는 계속 돌아 `step`이 3과 4일 때도 값을 찍습니다. 2일 때만 아무것도 찍지 않으므로 `1`, `3`, `4`가 나옵니다. 반복문까지 끝났다면 `1`만 찍혔을 것입니다.
+    options:
+      - '`1`, `3`, `4`가 차례로 찍힙니다'
+      - '`1`만 찍힙니다'
+      - '`1`, `2`, `3`, `4`가 차례로 찍힙니다'
+      - '`3`, `4`가 차례로 찍힙니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          for (int step = 1; step <= 3; step++) {
+              switch (step) {
+              case 2:
+                  continue;
+              default:
+                  break;
+              }
+              printf("%d\n", step);
+          }
+          return 0;
+      }
+    explain: |
+      `continue`는 `switch`와 상관없이 바깥 `for`의 다음 바퀴로 갑니다. 그래서 `step`이 2일 때는 `switch` 뒤의 `printf`도 건너뜁니다. 1과 3일 때는 `default`의 `break`가 `switch`만 끝내므로 바로 뒤의 `printf`가 값을 찍습니다.
+    options:
+      - '`1`, `3`이 차례로 찍힙니다'
+      - '`1`만 찍힙니다'
+      - '`1`, `2`, `3`이 차례로 찍힙니다'
+      - 아무것도 찍히지 않습니다
+    answer: 0
+  - prompt: '`for`의 몸통에 있는 `switch` 안에서 `break`를 실행하면 어떻게 됩니까?'
+    explain: |
+      `break`는 자신을 둘러싼 가장 안쪽의 `switch`나 반복문 하나만 끝냅니다. 여기서는 `switch`가 더 안쪽이므로 `switch`만 끝나고, `for`의 몸통에서 `switch` 다음 문장으로 이어집니다. 이번 바퀴의 나머지를 건너뛰고 싶다면 `continue`를 쓰고, `for`까지 끝내고 싶다면 변수에 표시를 남겨 `for`의 조건식에서 살핍니다.
+    options:
+      - '`switch`만 끝나고 `for`의 몸통에서 다음 문장으로 이어집니다'
+      - '`switch`와 `for`가 함께 끝납니다'
+      - '`for`의 이번 바퀴가 끝나고 바로 다음 바퀴로 갑니다'
+      - 다음 `case`의 문장을 실행합니다
+    answer: 0

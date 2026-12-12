@@ -1,0 +1,26 @@
+id: c07-q-unsigned-minus
+type: predict-output
+concepts: [c07.signed-mix]
+prompt: |
+  이 게임에서 `unsigned int`는 32비트이고, 2³²은 4294967296입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `stock`이 `unsigned int`이므로 `used`도 부호 없는 형으로 맞춰 계산하고 결과도 `unsigned int`입니다. 덧셈은 그대로 맞습니다. 하지만 {{a}} - {{b}}의 참값은 0보다 작은데, 부호 없는 형에는 음수가 없으므로 2³²를 더한 값, 곧 4294967296 + {{a}} - {{b}}의 값이 됩니다. `%u`로 찍으므로 그 큰 수가 그대로 보입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      unsigned int stock = {{a}};
+      int used = {{b}};
+      printf("%u\n", stock + used);
+      printf("%u\n", stock - used);
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [2, 19] }
+constraints: ['b > a', 'b - a <= 12']
+variants: 8

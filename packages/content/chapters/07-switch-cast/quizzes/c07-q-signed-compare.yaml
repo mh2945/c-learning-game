@@ -1,0 +1,53 @@
+id: c07-q-signed-compare
+type: mcq
+concepts: [c07.signed-mix]
+source: https://en.cppreference.com/w/c/language/conversion
+variants:
+  - prompt: 다음 프로그램은 경고가 나오지만 컴파일됩니다. 실행하면 무엇이 출력됩니까?
+    expect: output
+    warns: true
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int debt = -1;
+          unsigned int limit = 1;
+          if (debt < limit) {
+              printf("한도 안\n");
+          } else {
+              printf("한도 밖\n");
+          }
+          return 0;
+      }
+    explain: |
+      비교하기 전에 두 피연산자의 형을 부호 없는 쪽으로 맞춥니다. `debt`의 값 -1은 `unsigned int`로 바뀌면서 4294967295가 됩니다. 4294967295 < 1은 거짓이므로 `한도 밖`이 찍힙니다. 컴파일러가 부호가 다른 정수를 비교한다고 경고하는 까닭이 이것입니다.
+    options:
+      - '`한도 밖`'
+      - '`한도 안`'
+      - 아무것도 찍히지 않습니다
+    answer: 0
+  - prompt: |
+      다음 반복문은 몇 바퀴를 돕니까?
+
+      ```text
+      for (unsigned int i = 2; i >= 0; i--) {
+          printf("%u\n", i);
+      }
+      ```
+    explain: |
+      `unsigned int`의 값은 언제나 0 이상이므로 조건식 `i >= 0`은 거짓이 될 수 없습니다. `i`가 0일 때 1을 빼면 -1이 아니라 4294967295가 되고, 거기서부터 다시 내려갑니다. 그래서 반복은 끝나지 않습니다. `int i`로 바꾸면 2, 1, 0을 찍고 세 바퀴 만에 끝납니다.
+    options:
+      - 끝나지 않습니다
+      - 세 바퀴를 돕니다
+      - 두 바퀴를 돕니다
+      - 한 바퀴도 돌지 않습니다
+    answer: 0
+  - prompt: '`int`와 `unsigned int`를 함께 계산하면 어느 형으로 맞춥니까?'
+    explain: |
+      크기가 같은 부호 있는 정수와 부호 없는 정수가 만나면 부호 없는 쪽으로 맞춥니다. 그래서 `int` 쪽의 값이 음수이면 아주 큰 수로 바뀝니다. 값을 보고 정하는 것이 아니라 형만 보고 정하므로, 음수가 들어 있어도 달라지지 않습니다.
+    options:
+      - '언제나 `unsigned int`로 맞춥니다'
+      - '언제나 `int`로 맞춥니다'
+      - '음수가 있으면 `int`로, 없으면 `unsigned int`로 맞춥니다'
+      - '둘 다 `long long`으로 맞춥니다'
+    answer: 0

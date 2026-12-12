@@ -1,0 +1,40 @@
+id: c07-q-mul-overflow
+type: find-bug
+concepts: [c07.cast, c07.implicit]
+prompt: |
+  다음 프로그램은 상자 하나의 값과 상자 수를 곱해 아래와 같이 찍어야 합니다. 그런데 실행하면 정수 오버플로로 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `total`은 `long long`이라 결과를 담기에 넉넉합니다. 하지만 `price * count`는 `int`끼리의 곱셈이라 `int`로 계산하고, 결과가 약 21억을 넘어 오버플로가 일어납니다. 받는 변수의 형은 계산에 영향을 주지 않습니다. 곱하기 전에 한쪽을 바꿔 `long long total = (long long)price * count;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int price = {{p}};
+      int count = {{c}};
+      long long total = price * count;
+      printf("모두 %lld냥\n", total);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int price = {{p}};
+      int count = {{c}};
+      long long total = (long long)price * count;
+      printf("모두 %lld냥\n", total);
+      return 0;
+  }
+# 곱은 가장 작아도 48000 * 46000 = 22억 8백만이라 int의 범위를 넘는다.
+params:
+  p: { pick: [48000, 52000, 65000, 70000] }
+  c: { pick: [46000, 50000, 81000, 90000] }
+variants: 8

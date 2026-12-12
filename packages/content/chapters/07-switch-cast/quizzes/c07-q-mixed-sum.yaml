@@ -1,0 +1,29 @@
+id: c07-q-mixed-sum
+type: predict-output
+concepts: [c07.signed-mix, c07.cast]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `debt + coins`에서 `debt`는 `unsigned int`로 바뀝니다. {{b}} - {{a}}의 참값이 0 이상이면 그 값이 그대로 나오지만, 0보다 작으면 2³²를 더한 아주 큰 수가 되어 조건식이 참이 됩니다. 빚이 더 많은데도 넉넉하다고 나오는 셈입니다. 둘째 `printf`는 `coins`를 `int`로 바꿔 더하므로 참값을 그대로 찍습니다. 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int debt = -{{a}};
+      unsigned int coins = {{b}};
+      if (debt + coins > {{b}}) {
+          printf("넉넉합니다\n");
+      } else {
+          printf("빠듯합니다\n");
+      }
+      printf("%d\n", debt + (int)coins);
+      return 0;
+  }
+params:
+  a: { int: [2, 20] }
+  b: { int: [5, 15] }
+constraints: ['a != b']
+variants: 8

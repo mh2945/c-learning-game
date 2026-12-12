@@ -1,0 +1,65 @@
+id: c07-q-no-match
+type: mcq
+concepts: [c07.switch, c07.fallthrough]
+source: https://en.cppreference.com/w/c/language/switch
+variants:
+  - prompt: '`switch`에 값이 같은 `case`도 없고 `default`도 없으면 어떻게 됩니까?'
+    explain: |
+      값이 같은 이름표를 찾지 못하고 `default`도 없으면 `switch`의 몸통을 통째로 건너뛰고 그다음 문장으로 갑니다. 오류가 아니므로 컴파일도 되고 멈추지도 않습니다. 빠뜨린 값이 있는지 알고 싶다면 `default`를 두어 알림을 찍는 것이 좋습니다.
+    options:
+      - '`switch`의 몸통을 건너뛰고 다음 문장으로 갑니다'
+      - 첫 번째 `case`의 문장을 실행합니다
+      - 마지막 `case`의 문장을 실행합니다
+      - 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int mark = 7;
+          switch (mark) {
+          case 1:
+              printf("하나\n");
+              break;
+          default:
+              printf("기본\n");
+          case 2:
+              printf("둘\n");
+              break;
+          }
+          return 0;
+      }
+    explain: |
+      `mark`의 값 7과 같은 이름표가 없으므로, 어디에 있든 `default`로 갑니다. 그 갈래에는 `break`가 없습니다. 그래서 `기본`을 찍은 뒤 아래에 있는 `case 2:`의 문장까지 이어 실행해 `둘`을 찍고, 거기서 `break`를 만나 끝납니다. `default`를 중간에 두면 이렇게 헷갈리기 쉬우므로 보통 맨 끝에 둡니다.
+    options:
+      - '`기본`, `둘`이 차례로 찍힙니다'
+      - '`기본`만 찍힙니다'
+      - '`하나`, `기본`, `둘`이 차례로 찍힙니다'
+      - '`둘`만 찍힙니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int gate = 4;
+          switch (gate) {
+          case 1:
+              printf("동문\n");
+          case 2:
+              printf("서문\n");
+          }
+          printf("도착\n");
+          return 0;
+      }
+    explain: |
+      `gate`의 값 4와 같은 이름표가 없고 `default`도 없으므로 `switch`의 몸통을 통째로 건너뜁니다. 그래서 `도착`만 찍힙니다. 이어 실행은 어느 이름표로든 일단 들어간 뒤의 일이라, 들어가지 않았다면 일어나지 않습니다.
+    options:
+      - '`도착`만 찍힙니다'
+      - '`동문`, `서문`, `도착`이 차례로 찍힙니다'
+      - '`서문`, `도착`이 차례로 찍힙니다'
+      - '`동문`, `도착`이 차례로 찍힙니다'
+    answer: 0

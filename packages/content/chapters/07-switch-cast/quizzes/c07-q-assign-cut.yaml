@@ -1,0 +1,27 @@
+id: c07-q-assign-cut
+type: predict-output
+concepts: [c07.implicit]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `price * count`는 `double`과 `int`의 곱셈이므로 `count`를 `double`로 맞춰 계산합니다. 그 값을 `int` 변수 `paid`에 담을 때 소수점 아래가 사라집니다. 반올림이 아니라 버림입니다. `back`은 `double`이지만, 이미 버린 `paid`의 값을 받으므로 소수점 아래는 0입니다. 출력은 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      double price = {{a}}.{{f}};
+      int count = {{c}};
+      int paid = price * count;
+      double back = paid;
+      printf("%d %.1f\n", paid, back);
+      return 0;
+  }
+# 소수 부분이 .5, .25, .75이고 count가 홀수라 곱은 double로 정확하며 정수가 아니다.
+params:
+  a: { int: [2, 12] }
+  f: { pick: ['5', '25', '75'] }
+  c: { pick: [3, 5, 7] }
+variants: 8

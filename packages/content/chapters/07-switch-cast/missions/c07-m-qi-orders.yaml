@@ -1,0 +1,115 @@
+id: c07-m-qi-orders
+concepts: [c07.switch, c07.fallthrough]
+title: 내공 장부
+prompt: |
+  문파의 내공 장부에는 글자 하나로 된 명령이 차례로 적혀 있습니다. 명령을 읽어 그대로 따르고, 마지막에 남은 내공을 출력하는 프로그램을 완성하십시오. 내공은 0에서 시작합니다. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  g 30
+  u 50
+  d
+  s
+  q
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  모자랍니다
+  내공 60
+  끝: 60
+  ```
+
+  - `g n`: 내공을 n만큼 모읍니다. `u n`: 내공을 n만큼 씁니다. 쓸 만큼 없으면 `모자랍니다`를 출력하고 내공은 그대로 둡니다. n은 0 이상의 정수입니다.
+  - `d`: 내공을 두 배로 만듭니다. `s`: 지금 내공을 `내공 ` 뒤에 출력합니다.
+  - `q`: 읽기를 끝냅니다. 그 뒤의 입력은 읽지 않습니다. `q` 없이 입력이 끝나도 멈춥니다.
+  - 대문자로 적힌 명령도 소문자와 똑같이 따릅니다. 그 밖의 글자를 만나면 `모르는 명령`을 출력합니다.
+  - 마지막 줄에는 `끝: ` 뒤에 남은 내공을 출력합니다.
+  - 갈래는 `switch`로 나눕니다. 시작 코드는 명령을 읽는 반복문과 `g`의 갈래를 이미 갖추고 있습니다.
+starter: |
+  #include <stdio.h>
+
+  int main(void) {
+      char order = ' ';
+      int amount = 0;
+      int qi = 0;
+      int done = 0;
+      while (!done && scanf(" %c", &order) == 1) {
+          switch (order) {
+          case 'g':
+              scanf("%d", &amount);
+              qi += amount;
+              break;
+          // 여기에 갈래를 더하십시오
+          }
+      }
+      printf("끝: %d\n", qi);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  int main(void) {
+      char order = ' ';
+      int amount = 0;
+      int qi = 0;
+      int done = 0;
+      while (!done && scanf(" %c", &order) == 1) {
+          switch (order) {
+          case 'g':
+          case 'G':
+              scanf("%d", &amount);
+              qi += amount;
+              break;
+          case 'u':
+          case 'U':
+              scanf("%d", &amount);
+              if (amount > qi) {
+                  printf("모자랍니다\n");
+              } else {
+                  qi -= amount;
+              }
+              break;
+          case 'd':
+          case 'D':
+              qi *= 2;
+              break;
+          case 's':
+          case 'S':
+              printf("내공 %d\n", qi);
+              break;
+          case 'q':
+          case 'Q':
+              done = 1;
+              break;
+          default:
+              printf("모르는 명령\n");
+              break;
+          }
+      }
+      printf("끝: %d\n", qi);
+      return 0;
+  }
+hints:
+  - '대문자와 소문자는 이름표를 나란히 두어 한 갈래로 모읍니다. `case ''g'':` 바로 아래에 `case ''G'':`를 두면 두 글자가 같은 문장에 닿습니다.'
+  - '`u`의 갈래에서는 먼저 쓸 양을 읽고, 그 양이 지금 내공보다 큰지 `if`로 견주십시오. 읽지 않고 넘어가면 남은 수가 다음 명령으로 읽힙니다.'
+  - '`switch` 안의 `break`는 `switch`만 끝냅니다. `q`를 만나면 `done`에 1을 넣어 두십시오. 반복문의 조건식이 `!done`을 살피므로 다음 바퀴가 시작되지 않습니다.'
+rules:
+  - text: '갈래는 `switch`로 나눕니다.'
+    uses: ['switch']
+tests:
+  - stdin: "g 30\nu 50\nd\ns\nq\n"
+    expected: "모자랍니다\n내공 60\n끝: 60\n"
+    visible: true
+  - stdin: "G 10\nD\nU 5\nS\nQ\n"
+    expected: "내공 15\n끝: 15\n"
+  - stdin: "x\ng 7\n?\ns\nq\n"
+    expected: "모르는 명령\n모르는 명령\n내공 7\n끝: 7\n"
+  - stdin: "q\n"
+    expected: "끝: 0\n"
+  - stdin: "g 20 u 20 s q\n"
+    expected: "내공 0\n끝: 0\n"
+  - stdin: "g 5\nq\ng 100\ns\n"
+    expected: "끝: 5\n"
+  - stdin: "g 3\nd\nd\n"
+    expected: "끝: 12\n"
