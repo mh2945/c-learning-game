@@ -118,7 +118,7 @@ id | 연도 | 사실 | 출처 URL | 확인일
 ---|---|---|---|---
 f-switch-break | 1969 | B 언어와 C 언어에서 switch 문을 빠져나올 때도 반복문처럼 break 키워드를 쓰게 된 것은 일부러 바꾼 결과가 아니었습니다. 1960년대에 배운 BCPL에는 switchon 문을 빠져나오는 endcase 키워드가 아직 없었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-unsigned-why | 1977 | 부호 없는 자료형은 부호 없는 계산을 포인터 다루기와 섞지 않고 할 수 있게 하려고 더해졌습니다. 1977년 무렵의 언어 변화는 대부분 이식성과 자료형 안전을 위한 것이었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
-f-cast-algol | 1977 | 자료형 변환을 분명하게 적는 표기가 생겼습니다. 이 표기의 이름인 캐스트는 Algol 68 언어에서 따왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-cast-algol | 1977 | 1977년 무렵, 자료형 변환을 분명하게 적는 표기가 생겼습니다. 이 표기의 이름인 캐스트는 Algol 68 언어에서 따왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-promotion-1989 | 1989 | X3J11 위원회의 C 표준은 const, volatile 한정자를 들였고, 자료형 승격 규칙도 조금 바꿨습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 
 - f-switch-break: 리치의 논문 "Origins: the languages" 절입니다. 원문은 "the endcase that escapes from a BCPL switchon statement was not present in the language when we learned it in the 1960s, and so the overloading of the break keyword to escape from the B and C switch statement owes to divergent evolution rather than conscious change"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
@@ -142,7 +142,7 @@ f-cpp-optional | 1973 | 처음 몇 해 동안 전처리기는 언어에 딸린 �
 id | 연도 | 사실 | 출처 URL | 확인일
 ---|---|---|---|---
 f-proto-1989 | 1989 | X3J11 위원회가 언어 자체에 넣은 정말 중요한 변화는 하나였습니다. 함수의 형에 매개변수의 자료형을 넣은 것이고, 그 문법은 C++ 언어에서 빌려 왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
-f-old-decl | 1978 | 그전에는 함수를 double sin(); 꼴로 선언했습니다. 이 선언은 돌려주는 값의 자료형만 알려 주고, 어떤 인자를 받는지는 알려 주지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
+f-old-decl | 1978 | 1989년 표준이 나오기 전에는 함수를 double sin(); 꼴로 선언했습니다. 이 선언은 돌려주는 값의 자료형만 알려 주고, 어떤 인자를 받는지는 알려 주지 않았습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-c99-implicit | 1999 | C99에서 선언하지 않은 함수를 부를 수 있게 해 주던 규칙과, 자료형을 적지 않으면 int로 보던 규칙이 사라졌습니다. | https://en.cppreference.com/w/c/language/history | 2026-12-12
 
 - f-proto-1989: 원문은 "X3J11 introduced only one genuinely important change to the language itself: it incorporated the types of formal arguments in the type signature of a function, using syntax borrowed from C++"입니다. 연도는 표준이 완성된 해(f-c89-1989 줄)입니다.

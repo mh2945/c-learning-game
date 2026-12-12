@@ -1,7 +1,6 @@
 id: c09
 order: 9
 title: 함수
-draft: true
 concepts:
   - id: c09.define
     name: 함수 정의와 호출

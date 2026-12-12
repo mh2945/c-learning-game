@@ -1,7 +1,6 @@
 id: c08
 order: 8
 title: 배열
-draft: true
 concepts:
   - id: c08.declare
     name: 배열 선언과 초기화

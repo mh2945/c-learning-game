@@ -1,7 +1,6 @@
 id: c07
 order: 7
 title: 갈래와 형 변환
-draft: true
 concepts:
   - id: c07.switch
     name: switch와 case
@@ -37,7 +36,7 @@ nodes:
     setSize: 5
   - id: c07-mission-qi-orders
     kind: mission
-    title: 내공 장부
+    title: 내공 장치
     requires: [c07-quiz-switch]
     missionId: c07-m-qi-orders
   - id: c07-lesson-conversion
