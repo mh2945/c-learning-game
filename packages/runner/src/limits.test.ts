@@ -25,4 +25,14 @@ describe('clangArgs', () => {
     expect(args).toContain('-Werror');
     expect(args).not.toContain('-O0');
   });
+
+  it('traps undefined behaviour at the trap level and leaves warnings alone', () => {
+    const args = clangArgs('trap');
+    expect(args).toContain('-O2');
+    expect(args).toContain('-fsanitize=undefined,local-bounds');
+    expect(args).toContain('-fsanitize-trap=all');
+    expect(args).toContain('-ftrivial-auto-var-init=pattern');
+    expect(args).not.toContain('-Werror');
+    expect(args).not.toContain('-O0');
+  });
 });

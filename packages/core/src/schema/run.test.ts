@@ -32,8 +32,9 @@ describe('run wire schema', () => {
 });
 
 describe('run wire schema extensions', () => {
-  it('accepts optLevel O2, rejects O3, leaves it undefined when omitted', () => {
+  it('accepts optLevel O2 and trap, rejects O3, leaves it undefined when omitted', () => {
     expect(runRequestSchema.parse({ code: CODE, optLevel: 'O2' }).optLevel).toBe('O2');
+    expect(runRequestSchema.parse({ code: CODE, optLevel: 'trap' }).optLevel).toBe('trap');
     expect(runRequestSchema.safeParse({ code: CODE, optLevel: 'O3' }).success).toBe(false);
     expect(runRequestSchema.parse({ code: CODE }).optLevel).toBeUndefined();
   });

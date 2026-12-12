@@ -50,6 +50,9 @@ function run(content: LoadedContent, expanded: Record<TemplateId, Located<Expand
   const results = new Map(planJobs(content, expanded).map((j) => [j.id, fn(j.id)]));
   return evaluate(content, expanded, results);
 }
+const TRAPPED =
+  '미정의 동작: 배열 범위 밖 접근, NULL 접근, 정수 오버플로, 잘못된 시프트처럼 해서는 안 되는 일을 해서 검사 실행이 멈췄습니다';
+const UNSET = '미정의 동작 의심: 지역 변수를 다른 값으로 채우고 실행하면 결과가 달라집니다(초기화하지 않은 변수를 읽는지 확인하십시오)';
 const msgs = (e: { issues: { level: string; message: string }[] }, level = 'error') =>
   e.issues.filter((i) => i.level === level).map((i) => i.message);
 
@@ -74,6 +77,15 @@ describe('predict-output', () => {
     expect(msgs(e)[0]).toContain('미정의 동작');
     expect(e.templates[T('t-p')]).toBeUndefined();
     expect(e.issues[0]?.where).toContain('변형 0 (a=5)');
+  });
+
+  it('flags undefined behaviour that only the trap run catches', () => {
+    const stopped = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), (id) => (id.endsWith('/trap') ? crash('x') : ok('1\n')));
+    expect(msgs(stopped)).toEqual([TRAPPED]);
+    expect(stopped.templates[T('t-p')]).toBeUndefined();
+    // Local variables start with a fixed pattern in that run, so reading one that was never set changes the output.
+    const unset = run(emptyContent(), tpl('t-p', 'predict-output', [predict('c')]), (id) => ok(id.endsWith('/trap') ? '-1\n' : '0\n'));
+    expect(msgs(unset)).toEqual([UNSET]);
   });
 
   it('flags an -O2-only compile failure', () => {
@@ -302,6 +314,17 @@ describe('missions', () => {
     expect(msgs(e)[0]).toContain('-O2 -Werror에서');
   });
 
+  it('flags a solution that the trap run stops', () => {
+    const e = run(mission(), {}, (id) => (id.endsWith('solution/trap') ? crash('x') : good(id)));
+    expect(msgs(e)).toEqual([`모범답안: ${TRAPPED}`]);
+    expect(e.missions['c01-m-a' as MissionId]).toBeUndefined();
+  });
+
+  it('flags a solution that prints something else in the trap run', () => {
+    const e = run(mission(), {}, (id) => (id.endsWith('solution/trap') ? mres([false]) : good(id)));
+    expect(msgs(e)).toEqual([`모범답안: ${UNSET}`]);
+  });
+
   it('warns about slow tests', () => {
     const e = run(mission(), {}, (id) => good(id, 1, 1500));
     expect(msgs(e, 'warning')[0]).toContain('절반');
@@ -379,6 +402,11 @@ describe('lesson blocks', () => {
     const e = run(lesson('x\n\n```c\nint a;\n```\n'), {}, (id) => (id.endsWith('O2') ? ok('1') : ok('0')));
     expect(e.issues[0]?.where).toBe('01-x/lessons/a.md 코드 블록 1 (3행)');
     expect(e.issues[0]?.message).toContain('미정의 동작');
+  });
+
+  it('flags a block that the trap run stops', () => {
+    const e = run(lesson('```c\nint a;\n```\n'), {}, (id) => (id.endsWith('/trap') ? crash('x') : ok('1')));
+    expect(msgs(e)).toEqual([TRAPPED]);
   });
 
   it('rejects "#  pragma once" in a block', () => {

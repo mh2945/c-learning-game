@@ -10,7 +10,7 @@ nodes:
     kind: quiz
     title: 오류 퀴즈
     requires: []
-    templateIds: [c01-q-ub, c01-q-same, c01-q-two-lines, c01-q-mcq]
+    templateIds: [c01-q-ub, c01-q-bounds, c01-q-same, c01-q-two-lines, c01-q-mcq]
     setSize: 4
   - id: c01-mission
     kind: mission

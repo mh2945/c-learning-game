@@ -61,11 +61,12 @@ describe('planJobs', () => {
 
   it('lists job ids in a deterministic order', () => {
     expect(jobs.map((j) => j.id)).toEqual([
-      'c01-q-p#0/O0', 'c01-q-p#0/O2',
-      'c01-q-f#0/answer/O0', 'c01-q-f#0/answer/O2', 'c01-q-f#0/option1/O0', 'c01-q-f#0/option2/O0',
-      'c01-q-b#0/fixed/O0', 'c01-q-b#0/fixed/O2', 'c01-q-b#0/buggy/O0',
-      'c01-m-a/solution/O0', 'c01-m-a/solution/O2', 'c01-m-a/starter/O0',
-      'c01-lesson-a/block0/O0', 'c01-lesson-a/block0/O2',
+      'c01-q-p#0/O0', 'c01-q-p#0/O2', 'c01-q-p#0/trap',
+      'c01-q-f#0/answer/O0', 'c01-q-f#0/answer/O2', 'c01-q-f#0/answer/trap',
+      'c01-q-f#0/option1/O0', 'c01-q-f#0/option2/O0',
+      'c01-q-b#0/fixed/O0', 'c01-q-b#0/fixed/O2', 'c01-q-b#0/fixed/trap', 'c01-q-b#0/buggy/O0',
+      'c01-m-a/solution/O0', 'c01-m-a/solution/O2', 'c01-m-a/solution/trap', 'c01-m-a/starter/O0',
+      'c01-lesson-a/block0/O0', 'c01-lesson-a/block0/O2', 'c01-lesson-a/block0/trap',
     ]);
   });
 
@@ -100,9 +101,10 @@ describe('planJobs', () => {
     const empty: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
     const planned = planJobs(empty, expanded);
     expect(planned.map((j) => j.id)).toEqual([
-      'c01-q-p#0/O0', 'c01-q-p#0/O2',
-      'c01-q-f#0/answer/O0', 'c01-q-f#0/answer/O2', 'c01-q-f#0/option1/O0', 'c01-q-f#0/option2/O0',
-      'c01-q-b#0/fixed/O0', 'c01-q-b#0/fixed/O2', 'c01-q-b#0/buggy/O0',
+      'c01-q-p#0/O0', 'c01-q-p#0/O2', 'c01-q-p#0/trap',
+      'c01-q-f#0/answer/O0', 'c01-q-f#0/answer/O2', 'c01-q-f#0/answer/trap',
+      'c01-q-f#0/option1/O0', 'c01-q-f#0/option2/O0',
+      'c01-q-b#0/fixed/O0', 'c01-q-b#0/fixed/O2', 'c01-q-b#0/fixed/trap', 'c01-q-b#0/buggy/O0',
     ]);
     for (const j of planned) expect(j.req.stdin, j.id).toBe('5\n');
     expect(planned[0]?.req).toEqual({ code: 'int main(void){return 0;}', stdin: '5\n', optLevel: 'O0' });

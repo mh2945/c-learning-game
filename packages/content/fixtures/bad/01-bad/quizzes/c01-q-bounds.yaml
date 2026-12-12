@@ -1,0 +1,19 @@
+id: c01-q-bounds
+type: predict-output
+concepts: [c01.basics]
+prompt: 다음 프로그램의 출력은 무엇입니까?
+explain: 마지막 반복에서 배열 밖에 쓰지만 -O0과 -O2의 출력은 같습니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+    int cells[4];
+    for (int i = 0; i <= 4; i++) {
+      cells[i] = i * {{a}};
+    }
+    printf("%d\n", cells[2]);
+    return 0;
+  }
+params:
+  a: { int: [1, 9] }
+variants: 6

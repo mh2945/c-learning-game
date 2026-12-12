@@ -1,4 +1,4 @@
-import { RUN_LIMITS } from '@clg/core';
+import { OPT_LEVELS, RUN_LIMITS } from '@clg/core';
 import type { MissionId, NodeId, OptLevel, RunRequest, TemplateId } from '@clg/core';
 import { LIMITS } from '@clg/runner';
 import type { ExpandedTemplate } from '../expand/expand.ts';
@@ -70,10 +70,9 @@ export function planJobs(
    */
   const free = (code: string, optLevel: OptLevel, stdin: string | undefined): RunRequest =>
     stdin === undefined ? { code, optLevel } : { code, stdin, optLevel };
-  /** 같은 코드를 -O0과 -O2로 한 번씩 실행한다. `id`는 수준을 받아 job id를 만든다. */
-  const pair = (id: (level: OptLevel) => string, code: string, stdin?: string): void => {
-    add(id('O0'), free(code, 'O0', stdin));
-    add(id('O2'), free(code, 'O2', stdin));
+  /** 옳아야 하는 코드를 모든 수준(-O0, -O2, 트랩)으로 한 번씩 실행한다. `id`는 수준을 받아 job id를 만든다. */
+  const everyLevel = (id: (level: OptLevel) => string, code: string, stdin?: string): void => {
+    for (const level of OPT_LEVELS) add(id(level), free(code, level, stdin));
   };
   const single = (id: string, code: string, stdin?: string): void => {
     add(id, free(code, 'O0', stdin));
@@ -86,21 +85,21 @@ export function planJobs(
       const { stdin } = v;
       const at = (program: JobProgram) => (level: OptLevel): string => jobId.variant(tid, i, program, level);
       if (v.type === 'predict-output') {
-        pair(at('code'), v.code, stdin);
+        everyLevel(at('code'), v.code, stdin);
       } else if (v.type === 'fill-blank') {
-        pair(at('answer'), fillBlank(v.code, v.options[v.answer] as string), stdin);
+        everyLevel(at('answer'), fillBlank(v.code, v.options[v.answer] as string), stdin);
         v.options.forEach((option, j) => {
           if (j !== v.answer) single(jobId.variant(tid, i, { option: j }, 'O0'), fillBlank(v.code, option), stdin);
         });
       } else {
-        pair(at('fixed'), v.fixed, stdin);
+        everyLevel(at('fixed'), v.fixed, stdin);
         single(jobId.variant(tid, i, 'buggy', 'O0'), v.code, stdin);
       }
     });
   }
 
   for (const [mid, { value: m }] of Object.entries(content.missions) as [MissionId, Located<MissionSource>][]) {
-    for (const level of ['O0', 'O2'] as const) {
+    for (const level of OPT_LEVELS) {
       add(jobId.mission(mid, 'solution', level), { ...missionRequest(m, m.solution), optLevel: level });
     }
     add(jobId.mission(mid, 'starter', 'O0'), { ...missionRequest(m, m.starter), optLevel: 'O0' });
@@ -109,7 +108,7 @@ export function planJobs(
   for (const ch of content.chapters) {
     for (const node of ch.chapter.nodes) {
       if (node.kind !== 'lesson') continue;
-      cCodeBlocks(node.body).forEach((block, k) => pair((level) => jobId.lessonBlock(node.id, k, level), block.code));
+      cCodeBlocks(node.body).forEach((block, k) => everyLevel((level) => jobId.lessonBlock(node.id, k, level), block.code));
     }
   }
   return jobs;

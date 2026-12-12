@@ -70,7 +70,11 @@ describe('buildContent (bad fixture)', () => {
     const r = await buildContent({ ...base, chaptersDir: fixture('bad') });
     expect(r.bundle).toBeNull();
     const text = (needle: string) => r.issues.find((i) => i.message.includes(needle));
-    expect(text('미정의 동작')?.where).toContain('c01-q-ub');
+    expect(text('-O0과 -O2 결과가 다릅니다')?.where).toContain('c01-q-ub');
+    // Every variant writes past its array, and only the trap run notices.
+    const trapped = r.issues.filter((i) => i.where.includes('c01-q-bounds'));
+    expect(trapped).toHaveLength(6);
+    for (const i of trapped) expect(i.message).toContain('배열 범위 밖 접근');
     expect(text('오답 보기 "%i"')).toBeDefined();
     expect(text('한 줄만')).toBeDefined();
     expect(text('시작 코드가 이미')).toBeDefined();
