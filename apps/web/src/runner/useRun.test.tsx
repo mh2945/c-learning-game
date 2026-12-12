@@ -26,12 +26,13 @@ describe('useRun', () => {
     const runner = new FakeRunner();
     const held = runner.deferNext();
     const onResponse = vi.fn();
+    const onSettled = vi.fn();
     const consoleError = vi.spyOn(console, 'error');
     const { result, unmount } = renderHook(() => useRun(runner, onResponse));
 
     let first: Promise<RunResponse | null> = Promise.resolve(null);
     act(() => {
-      first = result.current.start('submit', { code: 'a' });
+      first = result.current.start('submit', { code: 'a' }, onSettled);
     });
     expect(result.current.state).toStrictEqual({ status: 'running', kind: 'submit', response: null, error: null });
 
@@ -49,6 +50,8 @@ describe('useRun', () => {
     const late = okResponse(['late\n']);
     held.resolve(late);
     await expect(first).resolves.toBeNull();
+    // The one who started the run still hears how it ended, to record it.
+    expect(onSettled).toHaveBeenCalledExactlyOnceWith(late);
     // The compiler still hears about every response, even one nobody shows.
     expect(onResponse).toHaveBeenCalledWith(late);
     expect(consoleError).not.toHaveBeenCalled();

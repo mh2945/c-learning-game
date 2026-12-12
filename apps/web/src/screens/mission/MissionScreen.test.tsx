@@ -473,12 +473,32 @@ describe('MissionScreen', () => {
     expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled');
   });
 
-  it('drops a submission that comes back after the mission was left', async () => {
+  it('records a pass that comes back after the mission was left', async () => {
     const runner = new FakeRunner();
     const held = runner.deferNext();
     const { user, store } = await renderReady({ runner });
     await user.click(button(SUBMIT));
     act(() => store.go({ name: 'map' }));
+    await act(async () => held.resolve(pass()));
+    expect(totalXp(store)).toBe(35);
+    expect(store.getState().save?.progress.completedNodes).toContain('c01-mission-a');
+    expect(store.getState().save?.progress.cleanMissions).toContain('c01-m-a');
+    expect(store.getState().screen).toEqual({ name: 'map' });
+  });
+
+  it("never records a late pass in another game's save", async () => {
+    const runner = new FakeRunner();
+    const held = runner.deferNext();
+    let now = new Date(TEST_NOW);
+    const { user, store } = renderApp(<App />, { screen: MISSION, save: READY_SAVE, runner, clock: { now: () => now } });
+    await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+    await user.click(button(SUBMIT));
+    act(() => store.go({ name: 'title' }));
+    now = new Date(now.getTime() + 60_000);
+    act(() => {
+      store.newGame('새 견습생', 'sorim');
+      store.update((s) => ({ ...s, progress: { ...s.progress, completedNodes: ['c01-lesson-a', 'c01-quiz-a'] } }));
+    });
     await act(async () => held.resolve(pass()));
     expect(totalXp(store)).toBe(0);
     expect(store.getState().save?.progress.completedNodes).not.toContain('c01-mission-a');
