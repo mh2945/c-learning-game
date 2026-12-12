@@ -1,0 +1,30 @@
+id: c14-q-ticket-trace
+type: predict-output
+concepts: [c14.static]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `last`는 `static`이므로 {{a}}에서 한 번만 시작하고, 함수가 끝나도 값이 남습니다. 부를 때마다 `step`만큼 커진 값이 쌓입니다. 첫 호출은 {{x}}, 둘째 호출은 {{y}}만큼 늘리고, 마지막 호출은 0을 더해 지금까지 쌓인 값을 그대로 내놓습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int ticket(int step) {
+      static int last = {{a}};
+      last += step;
+      return last;
+  }
+
+  int main(void) {
+      printf("%d\n", ticket({{x}}));
+      printf("%d\n", ticket({{y}}));
+      printf("%d\n", ticket(0));
+      return 0;
+  }
+params:
+  a: { pick: [10, 50, 100] }
+  x: { int: [1, 9] }
+  y: { int: [1, 9] }
+variants: 8

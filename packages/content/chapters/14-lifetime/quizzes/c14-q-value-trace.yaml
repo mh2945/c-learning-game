@@ -1,0 +1,29 @@
+id: c14-q-value-trace
+type: predict-output
+concepts: [c14.recursion]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `stack(n)`은 `n`이 0이면 {{z}}의 값을, 아니면 `n * {{k}}`에 `stack(n - 1)`의 답을 더한 값을 돌려줍니다. 안쪽부터 답이 나옵니다. `stack(0)`의 답에서 시작해 `n`이 1, 2로 커질 때마다 `n * {{k}}`의 값이 하나씩 더해집니다. 끝나는 조건의 답 {{z}}도 합에 들어가는 것을 잊지 마십시오.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int stack(int n) {
+      if (n == 0) {
+          return {{z}};
+      }
+      return n * {{k}} + stack(n - 1);
+  }
+
+  int main(void) {
+      printf("%d %d\n", stack(1), stack({{n}}));
+      return 0;
+  }
+params:
+  z: { pick: [1, 2, 5, 10] }
+  k: { pick: [2, 3, 10] }
+  n: { int: [3, 4] }
+variants: 8

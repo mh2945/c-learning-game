@@ -1,0 +1,32 @@
+id: c14-q-static-auto
+type: predict-output
+concepts: [c14.static, c14.storage]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  두 변수는 초기값이 같지만 수명이 다릅니다. `day`는 부를 때마다 새로 생겨 {{a}}에서 시작하므로 언제나 같은 값이 됩니다. `life`는 프로그램이 시작할 때 한 번만 {{a}}에서 시작하고, 앞 호출의 값을 이어받습니다. 그래서 왼쪽 수는 그대로이고 오른쪽 수만 {{k}}씩 커집니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void train(void) {
+      int day = {{a}};
+      static int life = {{a}};
+      day += {{k}};
+      life += {{k}};
+      printf("%d %d\n", day, life);
+  }
+
+  int main(void) {
+      for (int i = 0; i < {{n}}; i++) {
+          train();
+      }
+      return 0;
+  }
+params:
+  a: { pick: [0, 5, 10, 20] }
+  k: { int: [2, 9] }
+  n: { pick: [2, 3] }
+variants: 8

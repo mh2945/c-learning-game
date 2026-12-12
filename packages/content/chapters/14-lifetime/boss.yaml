@@ -1,0 +1,28 @@
+id: c14-boss
+name: 중경마(重鏡魔)
+hp: 210
+attack: 35
+templateIds:
+  - c14-q-storage-rule
+  - c14-q-ticket-trace
+  - c14-q-static-auto
+  - c14-q-static-rule
+  - c14-q-static-fill
+  - c14-q-global-trace
+  - c14-q-global-rule
+  - c14-q-reset-bug
+  - c14-q-hidden-global-bug
+  - c14-q-stairs-trace
+  - c14-q-value-trace
+  - c14-q-base-rule
+  - c14-q-stop-fill
+  - c14-q-combine-fill
+  - c14-q-skip-base-bug
+  - c14-q-digits-bug
+  - c14-q-frames-trace
+  - c14-q-calls-trace
+  - c14-q-stack-rule
+finisherMissionId: c14-m-boss-mirror
+reward:
+  title: 거울을 닫은 자
+  cosmetic: null
