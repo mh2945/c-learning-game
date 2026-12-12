@@ -65,6 +65,8 @@ export interface HitTiming {
 export interface Painter {
   place(x: number, y: number, flip?: boolean, angle?: number): Painter;
   sprite(rows: readonly string[], pal: Readonly<Record<string, string>>, x: number, y: number, opts?: { a?: number }): void;
+  /** Adds light of a packed colour to one pixel, `k` strong (0 to 1). */
+  light(x: number, y: number, color: number, k: number): void;
 }
 
 interface VendorCore {

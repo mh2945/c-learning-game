@@ -4,7 +4,8 @@ import { bossSprite } from '../art/sprites.ts';
 import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { PAL } from '../fx/pixelfx.ts';
 import { FX_REGISTRY } from '../fx/registry.ts';
-import { FACTION_RAMPS, SEAL_RAMP, STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from './choreography.ts';
+import { FACTION_RAMPS, SEAL_RAMP, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from './choreography.ts';
+import { STRIKE_MS, actLength } from './motion.ts';
 import { paintStage } from './stage-bg.ts';
 
 const { groundY, heroX, bossX } = STAGE_LAYOUT;
@@ -17,6 +18,9 @@ const reduced = (events: readonly BattleEvent[]) => cuesFor(events, { reducedMot
 /** The cues as `[atMs, fx, x, y]`, enough to read the table row. */
 const where = (cues: readonly Cue[]) => cues.map((c) => [c.atMs, c.fx, c.opts.x, c.opts.y]);
 
+/** The moves as `[atMs, who, act]`. */
+const does = (moves: readonly Move[]) => moves.map((m) => [m.atMs, m.who, m.act]);
+
 describe('STAGE_LAYOUT', () => {
   it('puts the hero and the boss on one floor of the 320 x 180 stage', () => {
     expect(STAGE_LAYOUT).toEqual({ width: 320, height: 180, groundY: 150, heroX: 96, bossX: 214 });
@@ -25,56 +29,73 @@ describe('STAGE_LAYOUT', () => {
 
 describe('cuesFor', () => {
   it('plays nothing for a question and does not lock', () => {
-    expect(motion([{ type: 'questionRequested' }])).toEqual({ cues: [], overlays: [], lockMs: 0 });
+    expect(motion([{ type: 'questionRequested' }])).toEqual({ moves: [], cues: [], overlays: [], lockMs: 0 });
   });
 
-  it('hit: the 무당 blade (no faction yet) on the boss, the number 50 ms later, locked 500 ms', () => {
-    const { cues, overlays, lockMs } = motion([{ type: 'hit', damage: 10 }]);
+  it('hit: the hero rushes in, and the 무당 blade (no faction yet) starts with the strike, the number 50 ms later, locked 900 ms', () => {
+    const { moves, cues, overlays, lockMs } = motion([{ type: 'hit', damage: 10 }]);
     expect(where(cues)).toEqual([
-      [0, 'sword-slash', bossX - 58, groundY],
-      [50, 'damage-number', bossX, groundY - 40],
+      [STRIKE_MS, 'sword-slash', bossX - 58, groundY],
+      [STRIKE_MS + 50, 'damage-number', bossX, groundY - 40],
+    ]);
+    expect(does(moves)).toEqual([
+      [0, 'hero', 'attack'],
+      [STRIKE_MS + 40, 'boss', 'hurt'],
     ]);
     expect(cues[1]?.opts.text).toBe('-10');
     expect(cues[0]?.opts.palette).toEqual(FACTION_RAMPS.mudang);
     expect(overlays).toEqual([]);
-    expect(lockMs).toBe(500);
-  });
-
-  it('crit: the crit burst and a crit number without its English label, "치명타!" over it, locked 900 ms', () => {
-    const { cues, overlays, lockMs } = motion([{ type: 'crit', damage: 20 }]);
-    expect(where(cues)).toEqual([
-      [0, 'crit-hit', bossX, groundY - 20],
-      [0, 'crit-number', bossX, groundY - 40],
-    ]);
-    expect(cues[1]?.opts).toMatchObject({ text: '-20', label: '' });
-    expect(overlays).toEqual([{ atMs: 0, text: '치명타!' }]);
     expect(lockMs).toBe(900);
   });
 
-  it('miss: the boss blocks, facing the hero, "막혔습니다", locked 600 ms', () => {
-    const { cues, overlays, lockMs } = motion([{ type: 'miss' }]);
-    expect(where(cues)).toEqual([[0, 'shield-block', bossX, groundY]]);
-    expect(cues[0]?.opts.flip).toBe(true);
-    expect(overlays).toEqual([{ atMs: 0, text: '막혔습니다' }]);
-    expect(lockMs).toBe(600);
+  it('crit: the crit burst and a crit number without its English label, "치명타!" over it, locked 1100 ms', () => {
+    const { moves, cues, overlays, lockMs } = motion([{ type: 'crit', damage: 20 }]);
+    expect(where(cues)).toEqual([
+      [STRIKE_MS, 'crit-hit', bossX, groundY - 20],
+      [STRIKE_MS, 'crit-number', bossX, groundY - 40],
+    ]);
+    expect(does(moves).map(([, who, act]) => [who, act])).toEqual([
+      ['hero', 'attack'],
+      ['boss', 'hurt'],
+    ]);
+    expect(cues[1]?.opts).toMatchObject({ text: '-20', label: '' });
+    expect(overlays).toEqual([{ atMs: STRIKE_MS, text: '치명타!' }]);
+    expect(lockMs).toBe(1100);
   });
 
-  it('bossAttack: the claw rakes the hero from 58 px ahead and the damage shows over the hero (F8), locked 900 ms', () => {
-    const { cues, lockMs } = motion([{ type: 'bossAttack', damage: 50 }]);
+  it('miss: the hero strikes and is thrown off, the boss blocks, facing the hero, "막혔습니다", locked 900 ms', () => {
+    const { moves, cues, overlays, lockMs } = motion([{ type: 'miss' }]);
+    expect(where(cues)).toEqual([[STRIKE_MS, 'shield-block', bossX, groundY]]);
+    expect(does(moves)).toEqual([
+      [0, 'hero', 'attackBlocked'],
+      [0, 'boss', 'guard'],
+    ]);
+    expect(cues[0]?.opts.flip).toBe(true);
+    expect(overlays).toEqual([{ atMs: STRIKE_MS, text: '막혔습니다' }]);
+    expect(lockMs).toBe(900);
+  });
+
+  it('bossAttack: the boss pounces, the claw rakes the hero from 58 px ahead and the damage shows over the hero (F8), locked 1150 ms', () => {
+    const { moves, cues, lockMs } = motion([{ type: 'bossAttack', damage: 50 }]);
     expect(where(cues)).toEqual([
-      [0, 'claw-swipe', heroX + 58, groundY],
-      [0, 'damage-number', heroX, groundY - 40],
+      [STRIKE_MS, 'claw-swipe', heroX + 58, groundY],
+      [STRIKE_MS + 50, 'damage-number', heroX, groundY - 40],
+    ]);
+    expect(does(moves)).toEqual([
+      [0, 'boss', 'claw'],
+      [STRIKE_MS + 40, 'hero', 'hurt'],
     ]);
     expect(cues[0]?.opts.flip).toBe(true);
     expect(cues[1]?.opts.text).toBe('-50');
-    expect(lockMs).toBe(900);
+    expect(lockMs).toBe(1150);
   });
 
   it('runs a miss and the counter-attack one after the other', () => {
-    const { cues, overlays, lockMs } = motion([{ type: 'miss' }, { type: 'bossAttack', damage: 20 }]);
-    expect(cues.find((c) => c.fx === 'claw-swipe')?.atMs).toBe(600);
-    expect(overlays).toEqual([{ atMs: 0, text: '막혔습니다' }]);
-    expect(lockMs).toBe(1500);
+    const { moves, cues, overlays, lockMs } = motion([{ type: 'miss' }, { type: 'bossAttack', damage: 20 }]);
+    expect(moves.find((m) => m.act === 'claw')?.atMs).toBe(900);
+    expect(cues.find((c) => c.fx === 'claw-swipe')?.atMs).toBe(900 + STRIKE_MS);
+    expect(overlays).toEqual([{ atMs: STRIKE_MS, text: '막혔습니다' }]);
+    expect(lockMs).toBe(2050);
   });
 
   it('castStart: a gold charge (glow 0.4) and a rune circle at the hero, both marked as the cast, no lock', () => {
@@ -97,6 +118,10 @@ describe('cuesFor', () => {
       [500, 'poof', bossX, groundY],
       [500, 'damage-number', bossX, groundY - 40],
     ]);
+    expect(does(motion([{ type: 'finisherHit', damage: 40 }]).moves)).toEqual([
+      [0, 'hero', 'smite'],
+      [470, 'boss', 'smitten'],
+    ]);
     expect(cues[0]?.opts.palette).toEqual(['#4A1410', '#A82A20', '#FF7A6B', '#FFD2C8', '#FFFFFF']);
     expect(SEAL_RAMP).toEqual(['#4A1410', '#A82A20', '#FF7A6B', '#FFD2C8', '#FFFFFF']);
     expect(cues[2]?.opts.palette).toEqual(PAL.dust);
@@ -105,29 +130,36 @@ describe('cuesFor', () => {
     expect(lockMs).toBe(1400);
   });
 
-  it('finisherFail: a puff of dust from the hand, "불발", locked 800 ms', () => {
+  it('finisherFail: the hero recoils from a puff of dust in the hand, "불발", locked 800 ms', () => {
     const { cues, overlays, lockMs } = motion([{ type: 'finisherFail' }]);
     expect(where(cues)).toEqual([[0, 'poof', heroX + 8, groundY - 24]]);
+    expect(does(motion([{ type: 'finisherFail' }]).moves)).toEqual([[0, 'hero', 'fizzle']]);
     expect(overlays).toEqual([{ atMs: 0, text: '불발' }]);
     expect(lockMs).toBe(800);
   });
 
   it('castCancelled: nothing new, no lock', () => {
-    expect(motion([{ type: 'castCancelled' }])).toEqual({ cues: [], overlays: [], lockMs: 0 });
+    expect(motion([{ type: 'castCancelled' }])).toEqual({ moves: [], cues: [], overlays: [], lockMs: 0 });
   });
 
   it('victory: the boss disintegrates (the effect wraps its sprite), the banner after 1700 ms', () => {
     const { cues, lockMs } = motion([{ type: 'victory' }]);
     expect(where(cues)).toEqual([[0, 'disintegrate', bossX, groundY]]);
     expect(cues[0]?.opts.actor).toBe(bossActor);
+    // The effect draws the boss's plain drawing, so the boss must hold it.
+    expect(does(motion([{ type: 'victory' }]).moves)).toEqual([
+      [0, 'boss', 'still'],
+      [0, 'hero', 'cheer'],
+    ]);
     expect(lockMs).toBe(1700);
   });
 
-  it('defeat: the iris closes over the whole screen, the notice after 2200 ms', () => {
-    const { cues, lockMs } = motion([{ type: 'defeat' }]);
+  it('defeat: the hero goes down, then the iris closes over the whole screen, the notice after 2550 ms', () => {
+    const { moves, cues, lockMs } = motion([{ type: 'defeat' }]);
     // transitions/iris is screen-sized with its origin at the top-left, and closes on the screen's middle.
-    expect(where(cues)).toEqual([[0, 'iris', 0, 0]]);
-    expect(lockMs).toBe(2200);
+    expect(where(cues)).toEqual([[350, 'iris', 0, 0]]);
+    expect(does(moves)).toEqual([[0, 'hero', 'kneel']]);
+    expect(lockMs).toBe(2550);
   });
 
   it('starts the victory after the finisher it follows', () => {
@@ -138,11 +170,16 @@ describe('cuesFor', () => {
 
   it('with reduced motion keeps every effect but plays them all at once and never locks', () => {
     const events: BattleEvent[] = [{ type: 'finisherFail' }, { type: 'bossAttack', damage: 20 }, { type: 'defeat' }];
-    const { cues, overlays, lockMs } = reduced(events);
+    const { moves, cues, overlays, lockMs } = reduced(events);
+    expect(moves.every((m) => m.atMs === 0)).toBe(true);
     expect(cues.map((c) => c.fx)).toEqual(['poof', 'claw-swipe', 'damage-number', 'iris']);
     expect(cues.every((c) => c.atMs === 0)).toBe(true);
     expect(overlays).toEqual([{ atMs: 0, text: '불발' }]);
     expect(lockMs).toBe(0);
+    // At once, a win's raised weapon would hide the blow that won it: the blow stays.
+    const won = (blow: BattleEvent) => does(reduced([blow, { type: 'victory' }]).moves).map(([, who, act]) => `${who} ${act}`);
+    expect(won({ type: 'hit', damage: 10 })).toEqual(['hero attack', 'boss hurt', 'boss still']);
+    expect(won({ type: 'finisherHit', damage: 40 })).toEqual(['hero smite', 'boss smitten', 'boss still']);
     const finisher = reduced([{ type: 'finisherHit', damage: 40 }]);
     expect(finisher.cues.map((c) => c.atMs)).toEqual([0, 0, 0, 0]);
   });
@@ -158,13 +195,34 @@ describe('endsCast', () => {
   });
 });
 
-describe('hitsBoss', () => {
-  it('marks the damage on the boss, not the damage on the hero', () => {
-    const onBoss = motion([{ type: 'hit', damage: 10 }]).cues;
-    const onHero = motion([{ type: 'bossAttack', damage: 20 }]).cues;
-    expect(onBoss.filter(hitsBoss).map((c) => c.fx)).toEqual(['damage-number']);
-    expect(onHero.filter(hitsBoss)).toEqual([]);
-    expect(motion([{ type: 'crit', damage: 20 }]).cues.filter(hitsBoss).map((c) => c.fx)).toEqual(['crit-number']);
+describe('landsAt', () => {
+  it('is when the damage number rises over each fighter, 0 for one that takes none', () => {
+    expect(landsAt(motion([{ type: 'hit', damage: 10 }]).cues)).toEqual({ hero: 0, boss: STRIKE_MS + 50 });
+    expect(landsAt(motion([{ type: 'miss' }, { type: 'bossAttack', damage: 20 }]).cues)).toEqual({ hero: 900 + STRIKE_MS + 50, boss: 0 });
+    expect(landsAt(reduced([{ type: 'finisherHit', damage: 40 }]).cues)).toEqual({ hero: 0, boss: 0 });
+    expect(landsAt([])).toEqual({ hero: 0, boss: 0 });
+  });
+});
+
+describe('the moves and the lock', () => {
+  const each: BattleEvent[] = [
+    { type: 'hit', damage: 10 },
+    { type: 'crit', damage: 20 },
+    { type: 'miss' },
+    { type: 'bossAttack', damage: 20 },
+    { type: 'finisherHit', damage: 40 },
+    { type: 'finisherFail' },
+  ];
+
+  it('gives every blow a body that strikes or a body that is struck', () => {
+    for (const event of each) expect(motion([event]).moves, event.type).not.toHaveLength(0);
+  });
+
+  it('lets a body be back on its feet about when the actions come free', () => {
+    for (const event of each) {
+      const { moves, lockMs } = motion([event]);
+      for (const m of moves) expect(m.atMs + actLength(m.act), `${event.type} ${m.who}`).toBeLessThanOrEqual(lockMs + 100);
+    }
   });
 });
 
@@ -211,8 +269,14 @@ describe('faction attack effects', () => {
       expect(FX_REGISTRY[fx].hits.map(({ freeze, shake, amp }) => ({ freeze, shake, amp }))).toEqual([
         { freeze: 0.07, shake: 0.14, amp: 2 },
       ]);
-      expect(lockMs).toBe(500);
+      expect(lockMs).toBe(900);
     }
+  });
+
+  it("knocks the boss back with the first frame of a spark's hit-stop, and 40 ms into a cut, before its own", () => {
+    const struckAt = (f: FactionId, type: 'hit' | 'crit') => as(f, [{ type, damage: 5 }]).moves.find((m) => m.who === 'boss')?.atMs;
+    expect(FACTION_IDS.map((f) => struckAt(f, 'hit'))).toEqual([STRIKE_MS + 40, STRIKE_MS, STRIKE_MS + 40]);
+    expect(FACTION_IDS.map((f) => struckAt(f, 'crit'))).toEqual([STRIKE_MS, STRIKE_MS, STRIKE_MS]);
   });
 
   it('gives the crit the faction ramp too', () => {

@@ -13,11 +13,14 @@ import { LockedNotice } from '../../app/LockedNotice.tsx';
 import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
 import { useReducedMotion } from '../../app/useReducedMotion.ts';
-import { bossSprite, heroSprite } from '../../art/sprites.ts';
-import { STAGE_LAYOUT, cuesFor, endsCast, hitsBoss, type Cue } from '../../battle/choreography.ts';
+import { bossFigure, heroFigure } from '../../art/frames.ts';
+import { FACTION_RAMPS, STAGE_LAYOUT, cuesFor, endsCast, landsAt, type Cue, type Move } from '../../battle/choreography.ts';
+import { drawFighter, type Fighter } from '../../battle/fighters.ts';
+import { atBlow, contactOf, type Doing, type Stance } from '../../battle/motion.ts';
+import { useLanded } from '../../battle/useLanded.ts';
 import { useBattle } from '../../battle/useBattle.ts';
 import { paintStage } from '../../battle/stage-bg.ts';
-import { actorFromSprite, drawActorPixels, packColor, type PixelActor } from '../../fx/actor.ts';
+import { packColor } from '../../fx/actor.ts';
 import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import type { Frame } from '../../fx/pixelfx.ts';
 import type { FxHandle } from '../../fx/stage.ts';
@@ -42,16 +45,14 @@ type BossNode = Extract<MapNode, { kind: 'boss' }>;
 const { width: WIDTH, height: HEIGHT, groundY, heroX, bossX } = STAGE_LAYOUT;
 /** Painted once for every battle. */
 const STAGE_BG = paintStage(WIDTH, HEIGHT);
-/** A 1px rim that lifts the sprites' ink outlines off the dark stage (as in the level-up). */
-const RIM = packColor('#4A5366');
-/** How long the boss shows the seal-red flash when a blow lands (two frames or so). */
+/** How long a struck fighter shows the seal-red flash (six frames or so). */
 const FLASH_MS = 100;
 /** How long a word stays over the canvas. */
 const WORD_MS = 1200;
-/** How far the boss lunges at the hero with its claw: to the claw's own spot, 58 px from the hero. */
-const LUNGE_PX = 60;
-/** With reduced motion the lunge is a short step (design §8). */
-const LUNGE_PX_REDUCED = 16;
+/** The afterimages of a boss's pounce: 혼돈문's verdigris cloth (the neon stays in the drawing). */
+const BOSS_TRAIL = '#256A52';
+/** The two fighters breathe apart, by this many seconds. */
+const BOSS_BEAT_S = 1.1;
 /** The compiling notice over the canvas while a cast runs (design §7). */
 const COMPILING = '운기 중: 코드를 컴파일하고 있습니다';
 const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니다.';
@@ -65,27 +66,18 @@ interface Scene {
   casting: FxHandle[];
   /** Effects that wrap the boss (its disintegration): the boss is hidden while one wants it gone. */
   bossGone: FxHandle[];
-  /** The boss's claw attacks: it lunges while one plays. */
-  lunges: FxHandle[];
-  /** The boss shows the seal-red flash. */
+  hero: Action;
+  boss: Action;
+}
+
+/** What a fighter is doing, and whether it shows the struck flash. */
+interface Action {
+  doing: Doing;
   flash: boolean;
 }
 
-const emptyScene = (): Scene => ({ casting: [], bossGone: [], lunges: [], flash: false });
-
-/** The lunge's offset for a claw at effect time `t`: out fast, hold through the rake, back. */
-function lungeAt(t: number, reach: number): number {
-  const k = t < 0.08 ? 1 - (1 - t / 0.08) ** 3 : t < 0.45 ? 1 : t < 0.75 ? 1 - (t - 0.45) / 0.3 : 0;
-  return -Math.round(reach * k);
-}
-
-/** The boss in one colour: its outline dark seal, the rest light seal. */
-function flashActorOf(actor: PixelActor): PixelActor {
-  const dark = packColor('#4A1410');
-  const light = packColor('#FF7A6B');
-  const outline = packColor('#1F2430');
-  return { ...actor, pixels: actor.pixels.map((c) => (c === 0 ? 0 : c === outline ? dark : light)) };
-}
+const standing = (): Action => ({ doing: { stance: 'idle', act: null, since: 0 }, flash: false });
+const emptyScene = (): Scene => ({ casting: [], bossGone: [], hero: standing(), boss: standing() });
 
 /** The chapter's concepts with the lowest mastery, lowest first (ties in chapter order). */
 function weakestConcepts(chapter: Chapter | undefined, mastery: Readonly<Record<string, number>>, count: number): WeakConcept[] {
@@ -94,17 +86,6 @@ function weakestConcepts(chapter: Chapter | undefined, mastery: Readonly<Record<
     .map((c) => ({ id: c.id, name: c.name, mastery: mastery[c.id] ?? 0 }))
     .sort((a, b) => a.mastery - b.mastery)
     .slice(0, count);
-}
-
-/** Damage to the hero and to the boss in these events (for the gauge cells that go out). */
-function damageIn(events: readonly BattleEvent[]): { hero: number; boss: number } {
-  let hero = 0;
-  let boss = 0;
-  for (const e of events) {
-    if (e.type === 'bossAttack') hero += e.damage;
-    if (e.type === 'hit' || e.type === 'crit' || e.type === 'finisherHit') boss += e.damage;
-  }
-  return { hero, boss };
 }
 
 interface Word {
@@ -153,33 +134,39 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
     };
   }, []);
 
+  const questionOpen = battle.question !== null && battle.question !== putAway;
+
   // --- The stage -------------------------------------------------------------------------------
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const heroActor = useMemo(() => {
-    const { rows, pal } = heroSprite(faction, cosmetics);
-    return actorFromSprite(rows, pal);
-  }, [faction, cosmetics]);
-  const bossActor = useMemo(() => {
-    const { rows, pal } = bossSprite(boss.id);
-    return actorFromSprite(rows, pal);
-  }, [boss.id]);
-  const bossFlash = useMemo(() => flashActorOf(bossActor), [bossActor]);
+  const heroBody = useMemo(() => heroFigure(faction, cosmetics), [faction, cosmetics]);
+  const bossBody = useMemo(() => bossFigure(boss.id), [boss.id]);
+  const bossActor = bossBody.frames.stand;
   const scene = useRef<Scene>(emptyScene());
   const motion = useRef(reducedMotion);
   useEffect(() => {
     motion.current = reducedMotion;
   }, [reducedMotion]);
 
-  const drawActors = (frame: Frame): void => {
+  const heroTrail = packColor(FACTION_RAMPS[faction ?? 'mudang'][1] ?? BOSS_TRAIL);
+  const drawActors = (frame: Frame, now: number): void => {
     const s = scene.current;
-    drawActorPixels(frame, heroActor, heroX, groundY, { outline: RIM });
-    if (s.bossGone.some((h) => h.actorAlpha() === 0)) return;
-    s.lunges = s.lunges.filter((h) => !h.done());
-    const claw = s.lunges[s.lunges.length - 1];
-    const dx = claw === undefined ? 0 : lungeAt(claw.t, motion.current ? LUNGE_PX_REDUCED : LUNGE_PX);
-    drawActorPixels(frame, s.flash ? bossFlash : bossActor, bossX + dx, groundY, { outline: RIM });
+    const opts = { floorY: groundY, reducedMotion: motion.current };
+    const hero: Fighter = { ...s.hero, figure: heroBody, spot: heroX, trail: heroTrail, beat: 0 };
+    const foe: Fighter = { ...s.boss, figure: bossBody, spot: bossX, trail: packColor(BOSS_TRAIL), beat: BOSS_BEAT_S };
+    // Whoever is out of its own spot is in front, so the blow is never behind the body it lands on.
+    const order = s.boss.doing.act === 'claw' ? [hero, foe] : [foe, hero];
+    for (const f of order) {
+      if (f === foe && s.bossGone.some((h) => h.actorAlpha() === 0)) continue;
+      drawFighter(frame, f, now, opts);
+    }
   };
   const stage = usePixelStage(canvasRef, { background: STAGE_BG, reducedMotion, drawActors });
+  // On guard while a question is open, the weapon up while the code is written (design §8).
+  const stance: Stance = state.phase === 'casting' ? 'cast' : questionOpen ? 'ready' : 'idle';
+  useEffect(() => {
+    const { hero } = scene.current;
+    hero.doing = { ...hero.doing, stance };
+  }, [stance]);
 
   // Timers for later cues, the flash and the words; all cancelled when the screen goes.
   const timers = useRef(new Set<number>());
@@ -208,18 +195,31 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       s.casting = [];
     }
     const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor, faction });
+    const act = (m: Move): void => {
+      const body = s[m.who];
+      body.doing = { ...body.doing, act: m.act, since: stage.now };
+      // The flash is a white-out of the sprite: off with reduced motion (design §6.6).
+      if ((m.act === 'hurt' || m.act === 'smitten') && !motion.current) {
+        body.flash = true;
+        later(FLASH_MS, () => {
+          body.flash = false;
+        });
+      }
+    };
+    for (const m of plan.moves) {
+      if (m.atMs === 0) act(m);
+      else later(m.atMs, () => act(m));
+      // Just before the blow's effects: a body that slow frames left behind catches up.
+      if (contactOf(m.act) === 0 || motion.current) continue;
+      later(m.atMs + contactOf(m.act), () => {
+        const body = s[m.who];
+        if (body.doing.act === m.act) body.doing = atBlow(body.doing, stage.now);
+      });
+    }
     const play = (c: Cue): void => {
       const handle = stage.play(c.fx, c.opts);
       if (c.role === 'casting') s.casting.push(handle);
       if (c.opts.actor === bossActor) s.bossGone.push(handle);
-      if (c.fx === 'claw-swipe') s.lunges.push(handle);
-      // The flash is a white-out of the sprite: off with reduced motion (design §6.6).
-      if (hitsBoss(c) && !motion.current) {
-        s.flash = true;
-        later(FLASH_MS, () => {
-          s.flash = false;
-        });
-      }
     };
     for (const c of plan.cues) {
       if (c.atMs === 0) play(c);
@@ -237,8 +237,16 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   }, [lastEvents, stage, bossActor, later]);
 
   // The actions wait while the effects play; the result comes after them.
-  const lockMs = useMemo(() => cuesFor(lastEvents, { reducedMotion, bossActor, faction }).lockMs, [lastEvents, reducedMotion, bossActor, faction]);
+  const { lockMs, lands } = useMemo(() => {
+    const plan = cuesFor(lastEvents, { reducedMotion, bossActor, faction });
+    return { lockMs: plan.lockMs, lands: landsAt(plan.cues) };
+  }, [lastEvents, reducedMotion, bossActor, faction]);
+  // The gauges drop as the damage number rises, not when the answer is given.
+  const heroLife = useLanded(state.playerHp, lastEvents, lands.hero);
+  const bossLife = useLanded(state.bossHp, lastEvents, lands.boss);
   const [lockOver, setLockOver] = useState<readonly BattleEvent[]>(NO_EVENTS);
+  // Events that came without a lock are over: turning reduced motion off later must not lock for them.
+  if (lockMs === 0 && lockOver !== lastEvents) setLockOver(lastEvents);
   const locked = lockMs > 0 && lockOver !== lastEvents;
   useEffect(() => {
     if (lockMs === 0) return;
@@ -288,8 +296,6 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const toMap = (): void => store.go({ name: 'map' });
   const { bundle } = store.context();
   const chapter = bundle.chapters.find((c) => c.nodes.some((n) => n.id === node.id));
-  const damage = damageIn(lastEvents);
-  const questionOpen = battle.question !== null && battle.question !== putAway;
 
   let panel;
   if (questionOpen && battle.question !== null) {
@@ -362,8 +368,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
               <BattleHud
                 playerName={playerName}
                 bossName={boss.name}
-                hero={{ hp: state.playerHp, max: state.config.playerHp, lost: damage.hero }}
-                boss={{ hp: state.bossHp, max: state.config.bossHp, lost: damage.boss }}
+                hero={{ ...heroLife, max: state.config.playerHp }}
+                boss={{ ...bossLife, max: state.config.bossHp }}
                 focus={{ value: state.focus, max: state.config.focusMax }}
               />
               <div className="battle-fx" data-motion={reducedMotion ? 'reduce' : 'full'} aria-hidden="true">
