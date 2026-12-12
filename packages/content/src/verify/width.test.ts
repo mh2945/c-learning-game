@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { CODE_COLUMNS, checkWidth } from './width.ts';
 
 const line = (n: number): string => 'x'.repeat(n);
-const { page, question } = CODE_COLUMNS;
+const { page, prompt, question } = CODE_COLUMNS;
 
 /** A bundle with one lesson, one mission and one template, holding only what checkWidth reads. */
-const bundle = (over: { body?: string; starter?: string; template?: object }): ContentBundle =>
+const bundle = (over: { body?: string; starter?: string; prompt?: string; template?: object }): ContentBundle =>
   ({
     chapters: [{ id: 'c01', nodes: [{ id: 'c01-lesson-a', kind: 'lesson', body: over.body ?? '' }, { id: 'c01-quiz', kind: 'quiz' }] }],
-    missions: { 'c01-m-a': { id: 'c01-m-a', starter: over.starter ?? '' } },
+    missions: { 'c01-m-a': { id: 'c01-m-a', starter: over.starter ?? '', prompt: over.prompt ?? '' } },
     templates: over.template === undefined ? {} : { 'c01-q-a': { id: 'c01-q-a', ...over.template } },
     bosses: {},
   }) as unknown as ContentBundle;
@@ -20,6 +20,7 @@ describe('checkWidth', () => {
     const fits = bundle({
       body: `본문은 ${line(200)} 길어도 됩니다.\n\n\`\`\`c\n${line(page)}\n\`\`\`\n\n\`\`\`text\n${line(page)}\n\`\`\`\n`,
       starter: `int a;\n${line(page)}`,
+      prompt: `${line(200)}\n\n\`\`\`text\n${line(prompt)}\n\`\`\`\n`,
       template: { type: 'predict-output', variants: [{ type: 'predict-output', code: line(question) }] },
     });
     expect(checkWidth(fits)).toEqual([]);
@@ -37,6 +38,13 @@ describe('checkWidth', () => {
   it('warns about starter code', () => {
     expect(checkWidth(bundle({ starter: '가'.repeat(page / 2 + 1) }))).toEqual([
       { level: 'warning', where: 'c01-m-a starter', message: `코드의 폭이 ${page + 2}칸입니다(최대 ${page}칸, 한글은 2칸)` },
+    ]);
+  });
+
+  it('warns about a sample in a mission prompt', () => {
+    const wide = `글\n\n\`\`\`text\n1\n\`\`\`\n\n\`\`\`text\n짧음\n${line(prompt + 1)}\n\`\`\`\n`;
+    expect(checkWidth(bundle({ prompt: wide }))).toEqual([
+      { level: 'warning', where: 'c01-m-a prompt', message: `7행 코드 블록의 폭이 ${prompt + 1}칸입니다(최대 ${prompt}칸, 한글은 2칸)` },
     ]);
   });
 

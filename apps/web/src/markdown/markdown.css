@@ -75,6 +75,12 @@
   scrollbar-color: var(--ink-soft) var(--paper-deep);
 }
 
+/* A mission's problem column is narrow: its samples are set at the body size, like inline code, so an
+   output line of 32 columns shows whole (the content check's `prompt` width). */
+:is(.mission-brief, .battle-finisher__prompt) .md-pre {
+  font: var(--fs-body)/var(--lh-body) var(--font-code);
+}
+
 /* Code inside a block takes the block's face. The browser's own face for `code` is a generic
    monospace, which on Korean Windows can be one that draws \ as ₩ (design §6.2). */
 .md-pre code,
