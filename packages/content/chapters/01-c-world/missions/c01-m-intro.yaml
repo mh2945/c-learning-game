@@ -37,3 +37,5 @@ hints:
 tests:
   - expected: "이름\t한도윤\n직업\t표사\n좌우명\t\"한 초식씩 곧게\"\n"
     visible: true
+# 정해진 글을 그대로 찍는 것이 이 미션의 공부입니다.
+rules: []

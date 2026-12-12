@@ -48,6 +48,7 @@ const mission = {
   solution: 'int main(void){return 0;}',
   hints: ['힌트'],
   tests: [{ expected: 'x', visible: true }],
+  rules: [],
 };
 const boss = {
   id: 'ch01-boss',
@@ -137,6 +138,15 @@ describe('missionSourceSchema', () => {
   it('rejects bad hint counts', () => {
     expect(ok(missionSourceSchema, { ...mission, hints: [] })).toBe(false);
     expect(ok(missionSourceSchema, { ...mission, hints: ['a', 'b', 'c', 'd'] })).toBe(false);
+  });
+  it('makes a mission without input say its rules, even that it has none', () => {
+    const { rules: _rules, ...silent } = mission;
+    const r = missionSourceSchema.safeParse(silent);
+    expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
+      ['rules', '입력이 없는 미션은 기대 출력을 그대로 찍어도 통과합니다. rules에 지킬 조건을 적으십시오(정해진 글을 찍는 것이 공부라면 rules: [])'],
+    ]);
+    const withInput = { ...silent, tests: [{ stdin: '1\n', expected: 'x', visible: true }, { expected: 'y' }] };
+    expect(missionSourceSchema.parse(withInput).rules).toEqual([]);
   });
   it('requires a visible test', () => {
     expect(ok(missionSourceSchema, { ...mission, tests: [{ expected: 'x' }] })).toBe(false);

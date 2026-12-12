@@ -31,6 +31,7 @@ const CAST = '시전하기';
 const CANCEL = '시전 취소';
 const TO_BATTLE = '전투로';
 const NO_COMPILER = '컴파일러가 없어 기본 공격만 할 수 있습니다.';
+const HELD = '출력은 맞지만 지키지 않은 조건이 있어 시전하지 않았습니다. 채점 결과를 보고 고친 뒤 다시 시전하십시오.';
 
 /** A save that has finished everything before the chapter boss, with reduced motion on. */
 function readySave(opts: { totalXp?: number; completed?: string[]; motion?: boolean } = {}): SaveData {
@@ -469,6 +470,42 @@ describe('BattleScreen', () => {
     const grading = screen.getByRole('region', { name: '채점 결과' });
     expect(within(grading).getByText('테스트 1개 중 0개를 통과했습니다.')).toBeInTheDocument();
     expect(within(grading).getByText('실패')).toBeInTheDocument();
+  });
+
+  it('holds a cast that prints the right output but breaks a rule: nothing lost, and the reason shown', async () => {
+    const bundle = makeTestBundle();
+    const mission = bundle.missions['c01-m-boss'];
+    if (mission === undefined) throw new Error('fixture mission');
+    mission.rules = [{ text: '마스크는 `<<`로 만듭니다.', uses: ['<<'] }];
+    const runner = new FakeRunner();
+    const { user } = renderBattle({ runner, bundle });
+    await compilerReady();
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
+    await user.click(button(CAST));
+    const grading = await screen.findByRole('region', { name: '채점 결과' });
+    expect(within(grading).getByText('테스트 1개 중 1개를 통과했습니다. 지키지 않은 조건이 1개 있습니다.')).toBeInTheDocument();
+    expect(screen.getByText(HELD)).toBeInTheDocument();
+    // Still casting: no miss, no blow on either side, and the code can be mended.
+    expect(within(log()).queryByText(/불발|적중/)).not.toBeInTheDocument();
+    expect(meter(`${TEST_PLAYER} 체력`)).toHaveAttribute('aria-valuenow', '100');
+    expect(meter('무성객 체력')).toHaveAttribute('aria-valuenow', '40');
+    expect(button(CAST)).not.toHaveAttribute('aria-disabled');
+
+    // Cancelled and opened again, the last cast is forgotten.
+    await user.click(button(CANCEL));
+    expect(screen.queryByRole('region', { name: '채점 결과' })).not.toBeInTheDocument();
+    await user.click(button(FINISHER));
+    expect(screen.queryByText(HELD)).not.toBeInTheDocument();
+
+    const dom = document.querySelector<HTMLElement>('.cm-editor');
+    const view = dom === null ? null : EditorView.findFromDOM(dom);
+    if (view === null) throw new Error('no editor');
+    act(() => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'int main(void) { 1 << 4; }' } }));
+    await user.click(button(CAST));
+    expect(await within(log()).findByText('필살기가 적중했습니다. 40의 피해를 주었습니다.')).toBeInTheDocument();
   });
 
   it('shows the compiling status while the cast runs', async () => {

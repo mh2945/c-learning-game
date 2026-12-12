@@ -53,6 +53,7 @@ function validBundle(): ContentBundle {
     starter: '',
     hints: ['힌트'],
     tests: [{ stdin: '', expected: '', visible: true, mode: 'lenient' }],
+    rules: [],
   });
   const nodes: MapNode[] = [
     { id: 'c01-lesson-a', kind: 'lesson', title: '레슨', requires: [], body: '본문입니다' },

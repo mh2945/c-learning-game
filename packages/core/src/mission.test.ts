@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { judgeMission, suppressesDiagnostics } from './mission.ts';
+import type { SourceRule } from './schema/content.ts';
 import type { Diagnostic, RunResponse, TestRunResult } from './schema/run.ts';
 
 function result(passed: boolean | null): TestRunResult {
@@ -13,29 +14,54 @@ function resp(results: (boolean | null)[], diagnostics: Diagnostic[] = [], compi
 const diag = (severity: Diagnostic['severity']): Diagnostic => ({ line: 1, column: 1, severity, message: 'm' });
 
 describe('judgeMission', () => {
+  const mission = (tests: number, rules: SourceRule[] = []) => ({
+    tests: Array.from({ length: tests }, () => ({ stdin: '', expected: '', visible: true, mode: 'lenient' as const })),
+    rules,
+  });
+  const SHIFT: SourceRule = { text: '마스크는 `<<`로 만듭니다.', uses: ['<<'] };
+
   it('passes cleanly when all tests pass without warnings', () => {
-    expect(judgeMission(resp([true, true, true]), 3)).toEqual({ passed: true, clean: true });
+    expect(judgeMission(resp([true, true, true]), mission(3), '')).toEqual({ passed: true, clean: true, unmet: [], testsPassed: true });
   });
   it('is not clean with a warning', () => {
-    expect(judgeMission(resp([true, true, true], [diag('warning')]), 3)).toEqual({ passed: true, clean: false });
+    expect(judgeMission(resp([true, true, true], [diag('warning')]), mission(3), '')).toEqual({
+      passed: true,
+      clean: false,
+      unmet: [],
+      testsPassed: true,
+    });
   });
   it('stays clean with only notes', () => {
-    expect(judgeMission(resp([true], [diag('note')]), 1)).toEqual({ passed: true, clean: true });
+    expect(judgeMission(resp([true], [diag('note')]), mission(1), '').clean).toBe(true);
   });
   it('fails when a test fails', () => {
-    expect(judgeMission(resp([true, false, true]), 3)).toEqual({ passed: false, clean: false });
+    expect(judgeMission(resp([true, false, true]), mission(3), '')).toEqual({
+      passed: false,
+      clean: false,
+      unmet: [],
+      testsPassed: false,
+    });
   });
   it('fails when a test result is null', () => {
-    expect(judgeMission(resp([true, null, true]), 3).passed).toBe(false);
+    expect(judgeMission(resp([true, null, true]), mission(3), '').passed).toBe(false);
   });
   it('fails when compile failed', () => {
-    expect(judgeMission(resp([true], [], false), 1).passed).toBe(false);
+    expect(judgeMission(resp([true], [], false), mission(1), '').passed).toBe(false);
   });
   it('does not pass a mission without tests', () => {
-    expect(judgeMission(resp([]), 0).passed).toBe(false);
+    expect(judgeMission(resp([]), mission(0), '').passed).toBe(false);
   });
   it('fails when fewer results than tests', () => {
-    expect(judgeMission(resp([true, true]), 3).passed).toBe(false);
+    expect(judgeMission(resp([true, true]), mission(3), '').passed).toBe(false);
+  });
+  it('fails code that prints the right output but breaks a rule, and says which', () => {
+    expect(judgeMission(resp([true]), mission(1, [SHIFT]), 'puts("16");')).toEqual({
+      passed: false,
+      clean: false,
+      unmet: [SHIFT],
+      testsPassed: true,
+    });
+    expect(judgeMission(resp([true]), mission(1, [SHIFT]), 'printf("%d\\n", 1 << 4);').passed).toBe(true);
   });
 });
 

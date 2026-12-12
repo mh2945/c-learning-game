@@ -91,6 +91,7 @@ export function makeBundle(): ContentBundle {
         starter: '#include <stdio.h>\nint main(void) {\n  return 0;\n}',
         hints: ['printf를 사용하세요.', '문자열은 큰따옴표로 감쌉니다.'],
         tests: [{ stdin: '', expected: 'Hello', visible: true, mode: 'lenient' }],
+        rules: [],
       },
     },
     bosses: {

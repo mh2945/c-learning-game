@@ -72,6 +72,22 @@ describe('content schema', () => {
     const parsed = missionSchema.parse({ ...m, tests: [{ expected: 'x', visible: true }] });
     expect(parsed.tests[0]).toEqual({ stdin: '', expected: 'x', visible: true, mode: 'lenient' });
   });
+  it('a mission has no rules unless given, and a rule needs a check it can make', () => {
+    const { rules: _rules, ...m } = makeBundle().missions['c01-m-hello']!;
+    expect(missionSchema.parse(m).rules).toEqual([]);
+    const withRule = (rule: object) => missionSchema.safeParse({ ...m, rules: [rule] }).success;
+    expect(withRule({ text: 't', uses: ['+=', ['++', '+= 1']], format: ['%x', '%.2f'], notInText: ['7'], notAsNumber: ['0x1f4'] })).toBe(true);
+    expect(withRule({ text: 't' })).toBe(false);
+    expect(withRule({ text: 't', uses: [] })).toBe(false);
+    expect(withRule({ text: '', uses: ['+='] })).toBe(false);
+    expect(withRule({ text: 't', format: ['%5d'] })).toBe(false);
+    expect(withRule({ text: 't', use: ['+='] })).toBe(false);
+    // A check that could never fail, or never match, is a slip of the author's.
+    for (const uses of [' ', '// x', '#include <a.h>']) expect(withRule({ text: 't', uses: [uses] }), uses).toBe(false);
+    expect(withRule({ text: 't', uses: [['+=', '/* x */']] })).toBe(false);
+    for (const value of ['0x1cO', '-1', 'ten', '1 2', '']) expect(withRule({ text: 't', notAsNumber: [value] }), value).toBe(false);
+    expect(withRule({ text: 't', notAsNumber: ['0x1c0', '1234.4', '1.5e3'] })).toBe(true);
+  });
   it('boss hp/attack must be positive integers and chapter order a non-negative integer', () => {
     const boss = makeBundle().bosses['c01-boss']!;
     expect(bossSchema.safeParse(boss).success).toBe(true);

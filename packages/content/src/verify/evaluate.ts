@@ -1,10 +1,11 @@
-import { compareOutput, judgeMission, normalizeOutput } from '@clg/core';
+import { compareOutput, judgeMission, normalizeOutput, unmetRules } from '@clg/core';
 import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
 import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
 import { cCodeBlocks } from '../source/markdown.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
+import { readsInput } from '../source/schema.ts';
 import { forbiddenReason } from './forbidden.ts';
 import { HEADROOM_MS, fillBlank, jobId, unrunnableReason } from './jobs.ts';
 import type { JobProgram } from './jobs.ts';
@@ -176,12 +177,20 @@ function evaluateTemplate(
   return { ...base, variants: out } as QuizTemplate;
 }
 
+/** A program that prints the expected output as it is, with nothing worked out. */
+function programCopying(tests: readonly { expected: string }[]): string {
+  const text = JSON.stringify(tests[0]?.expected ?? '').replaceAll('%', '%%');
+  return `#include <stdio.h>\nint main(void) { printf(${text}); return 0; }`;
+}
+
 function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['value'], results: Results, issues: ContentIssue[]): Mission | undefined {
   const before = issues.length;
   const push = (level: ContentIssue['level'], message: string): void => {
     issues.push({ level, where: file, message });
   };
   const n = m.tests.length;
+  // The tests alone: the rules have messages of their own below.
+  const testsPass = (resp: RunResponse, code: string): boolean => judgeMission(resp, m, code).testsPassed;
 
   const solutionProblem = codeProblem(m.solution);
   if (solutionProblem !== undefined) {
@@ -189,14 +198,14 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   } else {
     const s0 = need(results, jobId.mission(m.id, 'solution', 'O0'));
     const s2 = need(results, jobId.mission(m.id, 'solution', 'O2'));
-    if (!judgeMission(s0, n).passed) {
+    if (!testsPass(s0, m.solution)) {
       if (!s0.compile.ok) {
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
       } else {
         const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
         push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'})`);
       }
-    } else if (!judgeMission(s2, n).passed) {
+    } else if (!testsPass(s2, m.solution)) {
       push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
     } else {
       s0.results.forEach((r, k) => {
@@ -213,7 +222,12 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
   } else {
     const st = need(results, jobId.mission(m.id, 'starter', 'O0'));
     if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
-    else if (judgeMission(st, n).passed) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
+    else if (testsPass(st, m.starter)) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
+  }
+
+  for (const rule of unmetRules(m.rules, m.solution)) push('error', `모범답안이 조건을 지키지 않습니다: ${rule.text}`);
+  if (m.rules.length > 0 && !readsInput(m.tests) && unmetRules(m.rules, programCopying(m.tests)).length === 0) {
+    push('error', '기대 출력을 그대로 찍는 프로그램도 조건을 모두 지킵니다');
   }
 
   for (let i = 0; i < n; i++) {
@@ -231,6 +245,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     starter: m.starter,
     hints: m.hints,
     tests: m.tests.map(({ stdin, expected, visible, mode }) => ({ stdin, expected, visible, mode })),
+    rules: m.rules,
   };
 }
 

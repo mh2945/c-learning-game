@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { loadContent } from '@clg/content';
 import {
   allNodes,
   contentBundleSchema,
@@ -86,23 +88,22 @@ export async function writeProgram(page: Page, code: string): Promise<void> {
   await page.keyboard.insertText(code);
 }
 
+/** The mission's model solution, from its source: the bundle the game ships leaves it out. */
+export function solutionOf(missionId: MissionId): string {
+  const chapters = fileURLToPath(new URL('../../../packages/content/chapters', import.meta.url));
+  const solution = loadContent(chapters).content.missions[missionId]?.value.solution;
+  if (solution === undefined) throw new Error(`the content has no mission ${missionId}`);
+  return solution;
+}
+
 /**
- * Waits for `button` ("제출하기" or "시전하기") to become enabled (the compiler is ready), writes a program
- * that prints the mission's first public expected output, and presses the button. Chapter 1 missions
- * read no input, so every test of a mission expects that same output.
+ * Waits for `button` ("제출하기" or "시전하기") to become enabled (the compiler is ready), writes the mission's
+ * model solution and presses the button.
  */
-export async function solveMission(
-  page: Page,
-  bundle: ContentBundle,
-  missionId: MissionId,
-  button: '제출하기' | '시전하기',
-): Promise<void> {
-  const mission = Object.hasOwn(bundle.missions, missionId) ? bundle.missions[missionId] : undefined;
-  const expected = mission?.tests.find((test) => test.visible)?.expected;
-  if (expected === undefined) throw new Error(`the bundle has no public test for mission ${missionId}`);
+export async function solveMission(page: Page, missionId: MissionId, button: '제출하기' | '시전하기'): Promise<void> {
   const action = page.getByRole('button', { name: button, exact: true });
   await expect(action).toBeEnabled({ timeout: COMPILER_TIMEOUT_MS });
-  await writeProgram(page, programPrinting(expected));
+  await writeProgram(page, solutionOf(missionId));
   await action.click();
 }
 

@@ -44,3 +44,11 @@ hints:
 tests:
   - expected: "[약재 주문서]\n등급: B\n수량: 240첩\n단가: 3.42냥\n"
     visible: true
+rules:
+  - text: '등급은 `char`, 수량은 `int`, 단가는 `double` 변수에 담습니다.'
+    uses: ['char', ["'B'", '66'], '240', 'double']
+  - text: '단가 변수에는 3.4172를 그대로 담습니다.'
+    uses: ['3.4172']
+  - text: '큰따옴표 안에 값을 직접 적지 않고 `%c`, `%d`, `%.2f`로 찍습니다.'
+    format: ['%c', '%d', '%.2f']
+    notInText: ['B', '240', '3.42']

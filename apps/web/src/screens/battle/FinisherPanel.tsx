@@ -18,8 +18,8 @@ export interface FinisherPanelProps {
   running: boolean;
   /** Why the runner would refuse this code (too long), or null. */
   codeProblem: string | null;
-  /** The last cast could not run at all (the runner failed), or null. */
-  runError: string | null;
+  /** Why the last cast came to nothing (the runner failed, or the cast was held), or null. */
+  notice: string | null;
   onCast(): void;
   onCancel(): void;
 }
@@ -28,10 +28,10 @@ export interface FinisherPanelProps {
  * The casting step (design §7 Battle): the boss's finisher mission on the side page, a small editor
  * plate with 시전하기 (seal) and 시전 취소, and the note that a cancel gives the focus back. No hints:
  * this is not the map's mission. While a cast runs, 시전하기 stays focusable but inert (R7h). A cast that
- * could not run says so in a polite live line, always there so the words are announced.
+ * could not run, or was held, says so in a polite live line, always there so the words are announced.
  */
 export function FinisherPanel(props: FinisherPanelProps) {
-  const { mission, compilerReason, running, codeProblem, runError } = props;
+  const { mission, compilerReason, running, codeProblem, notice } = props;
   const titleId = useId();
   const compilerId = useId();
   const busyId = useId();
@@ -74,7 +74,7 @@ export function FinisherPanel(props: FinisherPanelProps) {
         </button>
       </div>
       <p className="battle-finisher__error" aria-live="polite">
-        {runError}
+        {notice}
       </p>
       {reasons.length > 0 && (
         <div className="battle-actions__reasons">

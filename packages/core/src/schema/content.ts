@@ -8,6 +8,7 @@ import {
   nodeIdSchema,
   templateIdSchema,
 } from './ids.ts';
+import { numberValue, tokenize } from '../c-text.ts';
 import { RUN_LIMITS, compareModeSchema } from './run.ts';
 
 // Mission tests are sent to the runner as-is, so they share its wire limits.
@@ -19,6 +20,35 @@ export const testCaseSchema = z.object({
 });
 export type TestCase = z.infer<typeof testCaseSchema>;
 
+const tokensSchema = z.string().refine((s) => tokenize(s).length > 0, { error: '코드로 읽을 토큰이 없습니다' });
+/** Tokens the code must use; a list inside the list needs one of its entries. */
+const usesSchema = z.array(z.union([tokensSchema, z.array(tokensSchema).min(2)])).min(1);
+const isNumber = (s: string): boolean => {
+  const [token, ...rest] = tokenize(s);
+  return token?.kind === 'number' && rest.length === 0 && Number.isFinite(numberValue(token.text));
+};
+
+/**
+ * Something the prompt asks of the code itself, for what its output cannot show (a mission without input
+ * prints the same text every time). The code keeps the rule when every check in it holds (`unmetRules`).
+ */
+export const sourceRuleSchema = z
+  .strictObject({
+    /** Shown to the learner; `code` between backticks is drawn as code. */
+    text: z.string().min(1),
+    uses: usesSchema.optional(),
+    /** Conversions a string must hold, such as `%x` or `%.2f`. */
+    format: z.array(z.string().regex(/^%(?:\.\d+)?[a-zA-Z]$/, { error: "format은 '%x'나 '%.2f' 꼴이어야 합니다" })).min(1).optional(),
+    /** Values no string may hold as text. */
+    notInText: z.array(z.string().min(1)).min(1).optional(),
+    /** Numbers the code may not write, in any notation. */
+    notAsNumber: z.array(z.string().refine(isNumber, { error: 'notAsNumber에는 부호 없는 C 정수나 실수를 적습니다' })).min(1).optional(),
+  })
+  .refine((r) => r.uses !== undefined || r.format !== undefined || r.notInText !== undefined || r.notAsNumber !== undefined, {
+    error: '조건에는 uses, format, notInText, notAsNumber 가운데 하나 이상이 필요합니다',
+  });
+export type SourceRule = z.infer<typeof sourceRuleSchema>;
+
 export const missionSchema = z
   .object({
     id: missionIdSchema,
@@ -28,6 +58,7 @@ export const missionSchema = z
     starter: z.string().max(RUN_LIMITS.codeMaxChars),
     hints: z.array(z.string()),
     tests: z.array(testCaseSchema).min(1).max(RUN_LIMITS.maxTests),
+    rules: z.array(sourceRuleSchema).default([]),
   })
   .superRefine((m, ctx) => {
     if (!m.tests.some((t) => t.visible)) {

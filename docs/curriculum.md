@@ -19,6 +19,8 @@ MVP 커리큘럼(C 1~6장)의 주제 순서와 장별 콘텐츠 구성을 적는
 
 장마다 서막(`prologue.yaml`)도 있어야 한다. 없으면 `verify:content`가 "서막(prologue.yaml)이 없습니다"라고 알린다(draft 장은 건너뛴다). 한도는 `packages/content/src/verify/structure.ts`의 `PROLOGUE_LIMITS`가 정한다. 장면 글은 한 장면에 160자 이하이고, 공통 장면은 3~4개, 문파마다 도입 장면은 1~2개와 마무리 장면은 1개이며, 실제 역사 항목은 2~5개이다. 장면은 문파별 도입, 공통 장면, 문파별 마무리 순서로 놓고 공통 장면 사이에는 공통 장면만 둔다.
 
+미션에는 코드가 지킬 조건(`rules`)을 적을 수 있고, 입력이 없는 미션은 꼭 적어야 한다. 문제에 적은 요구만 조건으로 삼고, 문제대로 쓴 다른 답이 떨어지지 않는지 `packages/content/src/verify/mission-rules.test.ts`에 예를 더한다. 형식은 [미션 조건 검사 설계](superpowers/specs/2026-12-12-mission-rules-design.md)에 있다.
+
 ## 1장 C의 세계로 (`c01`)
 
 ### 개념
