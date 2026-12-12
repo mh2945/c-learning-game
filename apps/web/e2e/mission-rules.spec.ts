@@ -66,6 +66,17 @@ test('a program that leaves its array stops, and the result says where', async (
   const plate = page.getByRole('region', { name: '실행 결과' });
   await expect(plate).toContainText(reason, { timeout: RUN_TIMEOUT_MS });
   await expect(plate).toContainText('1 2 3');
+
+  // Inside a library function only the memory checker sees it, and finds the line in this engine's stack trace.
+  await writeProgram(
+    page,
+    '#include <stdio.h>\n#include <string.h>\nint main(void) {\n  char name[5];\n  strcpy(name, "hello");\n  puts(name);\n  return 0;\n}',
+  );
+  await page.getByRole('button', { name: '실행하기', exact: true }).click();
+  await expect(plate).toContainText(
+    '배열 범위 초과: 5번째 줄에서 strcpy 함수가 6바이트를 쓰려 했는데, 쓸 수 있는 자리는 5바이트입니다.',
+    { timeout: RUN_TIMEOUT_MS },
+  );
 });
 
 test('a finisher with the right output but a broken rule is held: nothing lost, the reason under the editor', async ({ page }) => {
