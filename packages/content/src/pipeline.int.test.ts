@@ -72,7 +72,7 @@ describe('buildContent (bad fixture)', () => {
     const text = (needle: string) => r.issues.find((i) => i.message.includes(needle));
     expect(text('-O0과 -O2 결과가 다릅니다')?.where).toContain('c01-q-ub');
     // Every variant writes past its array through a pointer, and only the trap run notices.
-    const trapped = r.issues.filter((i) => i.where.includes('c01-q-bounds'));
+    const trapped = r.issues.filter((i) => i.where.startsWith('01-bad/quizzes/c01-q-bounds.yaml 변형'));
     expect(trapped).toHaveLength(6);
     for (const i of trapped) {
       expect(i.message).toBe(
@@ -82,6 +82,7 @@ describe('buildContent (bad fixture)', () => {
     expect(text('오답 보기 "%i"')).toBeDefined();
     expect(text('한 줄만')).toBeDefined();
     expect(text('시작 코드가 이미')).toBeDefined();
+    expect(text('아직 가르치지 않은 문법을 씁니다: for ')?.where).toBe('01-bad/quizzes/c01-q-bounds.yaml');
     // 값 {{a}}에서 is fine; {{a}}를 renders as "1를" for some values.
     const particles = r.issues.filter((i) => i.message.startsWith(PARTICLE_MESSAGE));
     expect(particles).toEqual([

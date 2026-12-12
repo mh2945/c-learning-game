@@ -35,6 +35,11 @@ export function cCodeBlocks(md: string): { line: number; code: string }[] {
   return codeBlocks(md).flatMap(({ line, lang, code }) => (lang === 'c' ? [{ line, code }] : []));
 }
 
+/** 인라인 코드 전부. */
+export function inlineCodes(md: string): string[] {
+  return collect(md).flatMap((n) => (n.type === 'inlineCode' ? [n.value] : []));
+}
+
 /** 본문 글자 수(코드 블록·인라인 코드 제외). */
 export function proseLength(md: string): number {
   let total = 0;

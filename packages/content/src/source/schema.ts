@@ -223,6 +223,8 @@ export const chapterSourceSchema = z.strictObject({
   order: z.number().int().nonnegative(),
   title: z.string(),
   draft: z.boolean().default(false),
+  /** Source-only: the C this chapter teaches first (verify/syntax.ts), such as `while`, `%lf` or `->`. */
+  syntax: z.array(z.string()).default([]),
   concepts: z.array(z.strictObject({ id: conceptIdSchema, name: z.string() })).min(1),
   nodes: z.array(nodeSourceSchema).min(1),
 });

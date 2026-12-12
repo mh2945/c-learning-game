@@ -10,6 +10,7 @@ concepts:
     name: 주소 연산자 &
   - id: c04.buffer
     name: 입력 버퍼
+syntax: [scanf, '%lf', EOF]
 nodes:
   - id: c04-lesson-scanf
     kind: lesson

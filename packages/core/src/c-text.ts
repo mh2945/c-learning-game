@@ -1,5 +1,4 @@
-// C source text as clang's first translation phases leave it, and its tokens. Internal to the package: `index.ts` does not
-// re-export this module.
+// C source text as clang's first translation phases leave it, and its tokens.
 
 /** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
 const TRIGRAPHS: Readonly<Record<string, string>> = {

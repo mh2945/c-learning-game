@@ -12,6 +12,7 @@ concepts:
     name: 실수형 float·double
   - id: c02.format
     name: 서식 지정자
+syntax: [float, double, '%c', '%f', '%e']
 nodes:
   - id: c02-lesson-variables
     kind: lesson
