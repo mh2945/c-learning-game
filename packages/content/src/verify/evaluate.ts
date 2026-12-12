@@ -34,15 +34,14 @@ function firstError(r: RunResponse): string {
   return r.compile.diagnostics.find((d) => d.severity === 'error')?.message ?? '';
 }
 
-const TRAPPED =
-  '미정의 동작: 배열 범위 밖 접근, NULL 접근, 정수 오버플로, 잘못된 시프트처럼 해서는 안 되는 일을 해서 검사 실행이 멈췄습니다';
 const UNSET =
   '미정의 동작 의심: 지역 변수를 다른 값으로 채우고 실행하면 결과가 달라집니다(초기화하지 않은 변수를 읽는지 확인하십시오)';
 
 /** 트랩 실행(clangArgs의 trap) 판정. `same`은 멈추지 않았을 때 출력이 기준과 같은지를 본다. */
 function trapProblem(rt: RunResponse, same: boolean): string | undefined {
   if (!rt.compile.ok) return `검사용으로 컴파일되지 않습니다: ${firstError(rt)}`;
-  if (rt.results.some((r) => r.outcome === 'crash')) return TRAPPED;
+  const crash = rt.results.find((r) => r.outcome === 'crash');
+  if (crash !== undefined) return `검사 실행이 멈췄습니다. ${crash.crashReason ?? '이유를 알 수 없습니다.'}`;
   return same ? undefined : UNSET;
 }
 

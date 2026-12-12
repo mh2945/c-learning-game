@@ -1,6 +1,7 @@
 import { RUN_LIMITS, type Diagnostic, type OptLevel } from '@clg/core';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
 import { LIMITS, clangArgs } from './limits.ts';
+import { UB_SYMBOLS_FILE } from './undefined.ts';
 import { functionNames } from './wasm-names.ts';
 
 export interface CompileOutput {
@@ -68,7 +69,7 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
   const stderr = textCollector(LIMITS.compileStderrMaxChars);
   let wasm: Uint8Array | null = null;
   try {
-    const tree = await clang.commands.clang(clangArgs(opt), { 'main.c': code }, {
+    const tree = await clang.commands.clang(clangArgs(opt), { 'main.c': code, [UB_SYMBOLS_FILE.name]: UB_SYMBOLS_FILE.text }, {
       stdout: null,
       stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
     });
