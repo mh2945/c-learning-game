@@ -32,21 +32,21 @@ variants:
     code: |
       #include <stdio.h>
 
-      void swap(int a, int b) {
-          int temp = a;
-          a = b;
-          b = temp;
+      void trade(int mine, int yours) {
+          int held = mine;
+          mine = yours;
+          yours = held;
       }
 
       int main(void) {
           int left = 3;
           int right = 8;
-          swap(left, right);
+          trade(left, right);
           printf("%d %d\n", left, right);
           return 0;
       }
     explain: |
-      `swap`은 복사본인 `a`와 `b`를 맞바꿉니다. 두 변수는 함수가 끝나면 사라지고, `main`의 `left`와 `right`는 한 번도 바뀌지 않습니다. 그래서 `3 8`이 그대로 찍힙니다. 호출한 쪽의 두 변수를 정말 맞바꾸는 함수는 다음 장에서 포인터로 만듭니다.
+      `trade`는 복사본인 `mine`과 `yours`를 맞바꿉니다. 두 매개변수는 함수가 끝나면 사라지고, `main`의 `left`와 `right`는 한 번도 바뀌지 않습니다. 그래서 `3 8`이 그대로 찍힙니다. 호출한 쪽의 두 변수를 정말 맞바꾸는 함수는 다음 장에서 포인터로 만듭니다.
     options:
       - '`3 8`'
       - '`8 3`'
