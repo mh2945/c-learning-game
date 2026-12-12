@@ -121,7 +121,7 @@ f-unsigned-why | 1977 | 부호 없는 자료형은 부호 없는 계산을 포�
 f-cast-algol | 1977 | 자료형 변환을 분명하게 적는 표기가 생겼습니다. 이 표기의 이름인 캐스트는 Algol 68 언어에서 따왔습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-promotion-1989 | 1989 | X3J11 위원회의 C 표준은 const, volatile 한정자를 들였고, 자료형 승격 규칙도 조금 바꿨습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 
-- f-switch-break: 리치의 논문 "Language Problems"보다 앞의 B 설명 부분입니다. 원문은 "the endcase that escapes from a BCPL switchon statement was not present in the language when we learned it in the 1960s, and so the overloading of the break keyword to escape from the B and C switch statement owes to divergent evolution rather than conscious change"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
+- f-switch-break: 리치의 논문 "Origins: the languages" 절입니다. 원문은 "the endcase that escapes from a BCPL switchon statement was not present in the language when we learned it in the 1960s, and so the overloading of the break keyword to escape from the B and C switch statement owes to divergent evolution rather than conscious change"입니다. 연도는 B 언어가 나온 해를 따랐습니다.
 - f-unsigned-why, f-cast-algol: 같은 논문의 "Portability" 절입니다. 원문에 "The language changes during this period, especially around 1977, were largely focused on considerations of portability and type safety"가 있고, 이어지는 문단에서 부호 없는 형과 캐스트를 설명합니다. 캐스트가 생긴 해를 못박은 문장은 없으므로 글에 쓸 때는 "1977년 무렵"이라고 씁니다.
 - f-types-1973 줄(2장)도 unsigned, long 자료형을 다루므로 7장에서 쓸 수 있습니다. f-c99-more 줄(6장)은 long long 자료형을 다룹니다.
 
@@ -133,7 +133,7 @@ f-b-array | 1969 | B 언어에서 auto V[10] 선언은 V라는 셀 하나와 이
 f-cpp-1972 | 1972 | 1972년에서 1973년 사이에 전처리기가 생겼습니다. 앨런 스나이더의 권유가 있었고, BCPL과 PL/I 언어의 파일 끼워 넣기가 쓸모 있다는 점도 까닭이었습니다. 첫 판에는 #include와 매개변수 없는 #define뿐이었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 f-cpp-optional | 1973 | 처음 몇 해 동안 전처리기는 언어에 딸린 선택 사항이었습니다. 원본 프로그램의 맨 앞에 특별한 표시가 있을 때만 불렸습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-12
 
-- f-b-array: 같은 논문의 B 설명 부분입니다. 원문은 "a cell named V is allocated, then another group of 10 contiguous cells is set aside, and the memory index of the first of these is placed into V"입니다. 연도는 B 언어가 나온 해를 따랐습니다. C의 배열은 이 방식과 다르므로(11장), 장면에서 "C도 그렇다"고 쓰지 않습니다.
+- f-b-array: 같은 논문의 "Origins: the languages" 절입니다. 원문은 "a cell named V is allocated, then another group of 10 contiguous cells is set aside, and the memory index of the first of these is placed into V"입니다. 연도는 B 언어가 나온 해를 따랐습니다. C의 배열은 이 방식과 다르므로(11장), 장면에서 "C도 그렇다"고 쓰지 않습니다.
 - f-cpp-1972: 원문은 "Many other changes occurred around 1972-3, but the most important was the introduction of the preprocessor, partly at the urging of Alan Snyder"입니다. cppreference 연표의 1972년 항목에도 전처리기가 있습니다(f-portable-io-1972 줄).
 - f-cpp-optional: 원문은 "for some years, it was not even invoked unless the source program contained a special signal at its beginning"입니다. 해는 전처리기가 생긴 무렵입니다.
 
