@@ -1,0 +1,44 @@
+id: c10-q-body-fill
+type: fill-blank
+concepts: [c10.out-param, c10.deref]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `main`의 `qi`는 처음에 {{a}}이고, `train`이 받는 것은 `qi`의 주소와 수 {{g}}입니다.
+
+  - `*qi += gain;`은 `main`의 변수에 더합니다.
+  - `*qi = gain;`은 있던 값을 지우고 새 값을 넣습니다.
+  - `gain += *qi;`는 복사본인 `gain`만 바꿉니다. `main`의 변수는 읽기만 하므로 처음 값이 그대로 찍힙니다.
+
+  목표 출력과 맞는 것은 `{{good}}`입니다.
+template: |
+  #include <stdio.h>
+
+  void train(int *qi, int gain) {
+      ____
+      printf("수련 %d\n", gain);
+  }
+
+  int main(void) {
+      int qi = {{a}};
+      train(&qi, {{g}});
+      printf("내공 %d\n", qi);
+      return 0;
+  }
+params:
+  a: { int: [50, 89] }
+  g: { int: [11, 39] }
+  good: { pick: ['*qi += gain;', '*qi = gain;', 'gain += *qi;'] }
+  bad1: { pick: ['*qi += gain;', '*qi = gain;', 'gain += *qi;'] }
+  bad2: { pick: ['*qi += gain;', '*qi = gain;', 'gain += *qi;'] }
+constraints:
+  - good != bad1
+  - good != bad2
+  - (bad1 == '*qi = gain;') + 2 * (bad1 == 'gain += *qi;') < (bad2 == '*qi = gain;') + 2 * (bad2 == 'gain += *qi;')
+options: ['{{good}}', '{{bad1}}', '{{bad2}}']
+answer: 0
+variants: 8

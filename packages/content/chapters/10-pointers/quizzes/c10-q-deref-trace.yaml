@@ -1,0 +1,26 @@
+id: c10-q-deref-trace
+type: predict-output
+concepts: [c10.deref]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `spot`이 `qi`를 가리키는 동안 `*spot`과 `qi`는 같은 칸의 두 이름입니다. `*spot += {{k}};` 문장은 `qi`를 {{k}}만큼 늘리고, 그다음 문장이 그 결과를 {{m}}배로 만듭니다. 마지막에 어느 이름으로 읽어도 같은 값이 나오므로, `*spot - 1`은 그 값보다 1 작습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int qi = {{a}};
+      int *spot = &qi;
+      *spot += {{k}};
+      qi = qi * {{m}};
+      printf("%d %d\n", qi, *spot - 1);
+      return 0;
+  }
+params:
+  a: { int: [10, 40] }
+  k: { int: [2, 9] }
+  m: { int: [2, 4] }
+variants: 8

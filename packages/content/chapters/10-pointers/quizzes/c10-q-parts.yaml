@@ -1,0 +1,42 @@
+id: c10-q-parts
+type: mcq
+concepts: [c10.address, c10.deref]
+source: https://en.cppreference.com/w/c/language/pointer
+variants:
+  - prompt: '`int *spot = &gold;`를 실행하면 `spot`에는 무엇이 들어갑니까?'
+    explain: |
+      이 줄에서 별표는 `spot`이 `int`를 가리키는 포인터라는 선언의 일부입니다. 처음 값을 받는 것은 `spot`이고, `&gold`는 `gold`의 주소입니다. 그래서 `spot`에는 `gold`의 주소가 들어갑니다. `gold`의 값은 복사되지 않으므로, `gold`가 나중에 바뀌면 `*spot`으로 읽은 값도 바뀝니다.
+    options:
+      - '`gold`의 주소'
+      - '`gold`의 값'
+      - '`gold`라는 이름'
+      - '`gold`의 값과 주소 둘 다'
+    answer: 0
+  - prompt: '`int *spot = &gold;` 다음에 나오는 `*spot = 7;`은 무엇을 합니까?'
+    explain: |
+      선언이 끝난 뒤의 `*spot`은 `spot`에 적힌 주소를 따라간 곳, 곧 `gold`입니다. 거기에 7을 넣으므로 `gold`의 값이 7이 됩니다. `spot`에 든 주소는 바뀌지 않아서 여전히 `gold`를 가리킵니다.
+    options:
+      - '`gold`의 값을 7로 바꿉니다'
+      - '`spot`이 7번 주소를 가리키게 합니다'
+      - '`int *` 변수를 하나 더 선언합니다'
+      - '`spot`에 7을 곱합니다'
+    answer: 0
+  - prompt: 다음 프로그램을 컴파일하면 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int gold = 12;
+          int *spot = gold;
+          printf("%d\n", *spot);
+          return 0;
+      }
+    explain: |
+      `spot`은 주소를 담는 변수인데 `gold`의 값 12를 넣으려고 했습니다. 정수는 주소가 아니므로 컴파일러가 오류로 막습니다. `&`를 붙여 `int *spot = &gold;`라고 써야 `gold`의 주소가 들어갑니다.
+    options:
+      - 정수를 포인터에 넣으려고 해서 컴파일 오류가 납니다
+      - '컴파일되고, 실행하면 `12`가 찍힙니다'
+      - '컴파일되고, 실행하면 `gold`의 주소가 찍힙니다'
+      - '컴파일되고, 실행하면 `0`이 찍힙니다'
+    answer: 0

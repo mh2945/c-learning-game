@@ -1,0 +1,48 @@
+id: c10-q-out-param
+type: mcq
+concepts: [c10.out-param]
+source: https://en.cppreference.com/w/c/language/pointer
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      void rest(int *qi, int days) {
+          *qi += days * 10;
+          days = 0;
+      }
+
+      int main(void) {
+          int qi = 30;
+          int days = 4;
+          rest(&qi, days);
+          printf("%d %d\n", qi, days);
+          return 0;
+      }
+    explain: |
+      `rest`는 `qi`의 주소와 `days`의 값을 받습니다. 주소를 따라가 고친 `qi`는 30 + 40인 70이 됩니다. 매개변수 `days`는 값의 복사본이라서 함수 안에서 0으로 바꿔도 `main`의 `days`는 4 그대로입니다. 바꿀 수 있는 것은 주소를 넘긴 변수뿐입니다.
+    options:
+      - '`70 4`'
+      - '`70 0`'
+      - '`30 4`'
+      - '`30 0`'
+    answer: 0
+  - prompt: '`void mend(int *hp)`를 `mend(&mine);`으로 불렀습니다. `hp`에 들어가는 것은 무엇입니까?'
+    explain: |
+      인자는 언제나 값으로 복사되어 건너갑니다. 여기서 복사되는 값은 `mine`의 주소입니다. 주소의 복사본도 같은 변수를 가리키므로 `*hp`를 고치면 `mine`이 바뀝니다. `hp` 자체를 다른 주소로 바꾸는 것은 `main`에 아무 영향도 주지 않습니다.
+    options:
+      - '`mine`의 주소를 복사한 값'
+      - '`mine`의 값을 복사한 값'
+      - '`mine`이라는 변수 자체'
+      - '`mine`의 값과 주소를 함께 담은 것'
+    answer: 0
+  - prompt: '`scanf("%d", &n)`에서 `n` 앞에 `&`를 붙이는 까닭은 무엇입니까?'
+    explain: |
+      `scanf`는 읽은 수를 우리가 만든 변수 `n`에 적어 넣어야 합니다. `n`의 값을 넘기면 복사본만 건너가므로 `n`을 바꿀 수 없습니다. 그래서 `n`이 있는 곳의 주소를 넘깁니다. `printf`는 값을 읽기만 하면 되므로 `&`가 필요 없습니다. 정수라는 것은 `%d`가 알려 주고, 몇 개를 읽을지는 서식 지정자의 수로 정해집니다. 값을 0으로 만들지도 않습니다.
+    options:
+      - '`scanf`가 `n`에 값을 적어 넣게 하려고'
+      - '`n`의 값을 먼저 0으로 만들려고'
+      - '`n`이 정수라는 것을 알려 주려고'
+      - 입력을 여러 개 받겠다고 알려 주려고
+    answer: 0

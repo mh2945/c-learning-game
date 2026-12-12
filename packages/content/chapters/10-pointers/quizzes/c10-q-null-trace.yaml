@@ -1,0 +1,36 @@
+id: c10-q-null-trace
+type: predict-output
+concepts: [c10.null, c10.out-param]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `give`는 주소가 `NULL`이면 한 줄을 찍고 `return;`으로 끝납니다. 그래서 빈 주소를 따라가지 않습니다. `&purse`를 넘긴 호출만 `purse`에 값을 더하고, `NULL`을 넘긴 호출의 돈은 아무 데도 가지 않습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void give(int *to, int coins) {
+      if (to == NULL) {
+          printf("받을 사람 없음 %d\n", coins);
+          return;
+      }
+      *to += coins;
+  }
+
+  int main(void) {
+      int purse = {{a}};
+      give({{p1}}, {{x}});
+      give({{p2}}, {{y}});
+      printf("%d\n", purse);
+      return 0;
+  }
+params:
+  a: { int: [10, 40] }
+  x: { int: [2, 9] }
+  y: { int: [11, 19] }
+  p1: { pick: ['&purse', 'NULL'] }
+  p2: { pick: ['&purse', 'NULL'] }
+constraints: ['p1 != p2']
+variants: 8

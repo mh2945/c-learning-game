@@ -1,0 +1,47 @@
+id: c10-q-overwrite-bug
+type: find-bug
+concepts: [c10.address, c10.deref]
+prompt: |
+  다음 프로그램은 두 봉지 가운데 무거운 쪽을 포인터로 골라, 두 봉지의 무게는 그대로 둔 채 아래와 같이 찍어야 합니다. 그런데 첫째 봉지의 무게가 바뀌어 버립니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `heavy`는 첫째 봉지를 가리키고 있습니다. `*heavy = second;`는 포인터를 옮기는 것이 아니라, 가리키던 `first`에 둘째 봉지의 무게를 덮어씁니다. 둘째 봉지를 **가리키게** 하려면 별표 없이 `heavy = &second;`라고 써야 합니다. 그러면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int first = {{a}};
+      int second = {{b}};
+      int *heavy = &first;
+      if (second > *heavy) {
+          *heavy = second;
+      }
+      printf("%d %d\n", first, second);
+      printf("무거운 쪽 %d\n", *heavy);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int main(void) {
+      int first = {{a}};
+      int second = {{b}};
+      int *heavy = &first;
+      if (second > *heavy) {
+          heavy = &second;
+      }
+      printf("%d %d\n", first, second);
+      printf("무거운 쪽 %d\n", *heavy);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [50, 89] }
+variants: 8

@@ -1,0 +1,32 @@
+id: c10-q-address-fill
+type: fill-blank
+concepts: [c10.address]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `*where += {{k}};` 문장은 `where`가 가리키는 변수를 바꿉니다. 처음 값은 `left`가 {{a}}, `right`가 {{b}}입니다. 목표 출력에서 {{k}}만큼 커진 쪽이 포인터가 가리켜야 할 변수이므로 정답은 `{{good}}`입니다. `left`처럼 `&` 없이 쓰면 주소가 아니라 값을 넣는 것이라 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int left = {{a}};
+      int right = {{b}};
+      int *where = ____;
+      *where += {{k}};
+      printf("%d %d\n", left, right);
+      return 0;
+  }
+params:
+  a: { int: [10, 49] }
+  b: { int: [50, 89] }
+  k: { int: [2, 9] }
+  good: { pick: ['&left', '&right'] }
+  bad: { pick: ['&left', '&right'] }
+constraints: ['good != bad']
+options: ['{{good}}', '{{bad}}', 'left']
+answer: 0
+variants: 8

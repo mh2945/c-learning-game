@@ -1,0 +1,29 @@
+id: c10-q-star-copy
+type: predict-output
+concepts: [c10.address, c10.deref]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  별표가 있느냐에 따라 옮겨지는 것이 다릅니다. `*p = *q;`는 `q`가 가리키는 **값**을 `p`가 가리키는 변수에 복사합니다. 그 뒤에도 `p`는 `a`를 가리킵니다. `p = q;`는 **주소**를 복사합니다. 그러면 `p`도 `b`를 가리키고 `a`는 바뀌지 않습니다. 이 프로그램은 `{{op}}`라고 썼으므로, 마지막 `*p += {{k}};` 문장이 어느 변수를 바꾸는지 따라가면 다음과 같습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int a = {{x}};
+      int b = {{y}};
+      int *p = &a;
+      int *q = &b;
+      {{op}}
+      *p += {{k}};
+      printf("%d %d\n", a, b);
+      return 0;
+  }
+params:
+  x: { int: [10, 49] }
+  y: { int: [50, 89] }
+  k: { int: [1, 9] }
+  op: { pick: ['*p = *q;', 'p = q;'] }
+variants: 8
