@@ -4,6 +4,7 @@ concepts: [c03.incdec, c03.assign]
 source: https://en.cppreference.com/w/c/language/eval_order
 variants:
   - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
     code: |
       #include <stdio.h>
 
@@ -21,6 +22,7 @@ variants:
       - 후위 증가가 먼저 끝나고 대입이 마지막에 일어나므로 언제나 4가 찍힙니다
     answer: 0
   - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
     code: |
       #include <stdio.h>
 

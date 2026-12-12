@@ -111,8 +111,17 @@ describe('planJobs', () => {
     expect(planned.find((j) => j.id === 'c01-q-f#0/option1/O0')?.req).toEqual({ code: 'x = B$&;', stdin: '5\n', optLevel: 'O0' });
   });
 
-  it('plans nothing for mcq templates', () => {
+  it('plans an mcq variant only when it shows code', () => {
     expect(jobs.some((j) => j.id.startsWith('c01-q-m'))).toBe(false);
+    const empty: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
+    const expanded = expandedFixture();
+    const t = expanded[tid('c01-q-m')]!;
+    t.value.variants.push({ type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0, code: 'shown', expect: 'output', stdin: '7\n' });
+    expect(planJobs(empty, { [tid('c01-q-m')]: t })).toEqual([
+      { id: 'c01-q-m#1/O0', req: { code: 'shown', stdin: '7\n', optLevel: 'O0' } },
+      { id: 'c01-q-m#1/O2', req: { code: 'shown', stdin: '7\n', optLevel: 'O2' } },
+      { id: 'c01-q-m#1/trap', req: { code: 'shown', stdin: '7\n', optLevel: 'trap' } },
+    ]);
   });
 
   it('uses half the exec limit as headroom', () => {

@@ -13,6 +13,7 @@ variants:
       - 초기식 → 조건식 → 몸통 → 증감식 → 초기식 → 조건식 → 몸통
     answer: 0
   - prompt: 다음 프로그램이 마지막 줄에 찍는 것은 무엇입니까?
+    expect: runs
     code: |
       #include <stdio.h>
 
@@ -33,6 +34,7 @@ variants:
       - '`마지막 값 9`'
     answer: 0
   - prompt: 다음 프로그램이 끝날 때까지 조건식 `k < 6`은 모두 몇 번 검사됩니까?
+    expect: runs
     code: |
       #include <stdio.h>
 

@@ -4,6 +4,7 @@ concepts: [c02.declare]
 source: https://en.cppreference.com/w/c/language/initialization
 variants:
   - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
     code: |
       #include <stdio.h>
 

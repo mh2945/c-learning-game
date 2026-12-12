@@ -36,7 +36,7 @@ const mcq = {
   source: 'https://example.com/doc',
   variants: [
     { prompt: 'p1', explain: 'e1', options: ['a', 'b'], answer: 0 },
-    { prompt: 'p2', explain: 'e2', options: ['a', 'b', 'c'], answer: 2, code: 'int x;' },
+    { prompt: 'p2', explain: 'e2', options: ['a', 'b', 'c'], answer: 2, code: 'int x;', expect: 'runs' },
   ],
 };
 const mission = {
@@ -101,6 +101,20 @@ describe('templateSourceSchema', () => {
     expect(ok(templateSourceSchema, { ...mcq, variants: [mcq.variants[0], { ...mcq.variants[1], answer: 3 }] })).toBe(
       false,
     );
+  });
+  it('asks an mcq variant with code what the code does, and only then', () => {
+    const withCode = (extra: object) => ({ ...mcq, variants: [mcq.variants[0], { prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0, ...extra }] });
+    for (const expected of ['output', 'runs', 'compile-error', 'undefined']) {
+      expect(ok(templateSourceSchema, withCode({ code: 'int x;', expect: expected })), expected).toBe(true);
+    }
+    expect(ok(templateSourceSchema, withCode({ code: 'int x;', expect: 'output', stdin: '1\n', warns: true }))).toBe(true);
+    expect(ok(templateSourceSchema, withCode({ code: 'int x;' }))).toBe(false);
+    expect(ok(templateSourceSchema, withCode({ code: 'int x;', expect: 'prints' }))).toBe(false);
+    expect(ok(templateSourceSchema, withCode({ expect: 'runs' }))).toBe(false);
+    expect(ok(templateSourceSchema, withCode({ stdin: '1\n' }))).toBe(false);
+    expect(ok(templateSourceSchema, withCode({ warns: true }))).toBe(false);
+    // Code that must not compile, or whose behaviour is undefined, has no clean run to warn about.
+    expect(ok(templateSourceSchema, withCode({ code: 'int x;', expect: 'undefined', warns: true }))).toBe(false);
   });
   it('rejects reserved param name', () => {
     expect(ok(templateSourceSchema, { ...predict, params: { output: { int: [1, 2] } } })).toBe(false);

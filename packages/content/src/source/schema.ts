@@ -69,15 +69,45 @@ const codeTemplateFields = {
     .max(MAX_CODE_VARIANTS, { error: `변형은 최대 ${MAX_CODE_VARIANTS}개여야 합니다` }),
 };
 
+/**
+ * What the code shown in an mcq variant does when it is run. The check runs it and compares:
+ * - `output`: it runs cleanly and the answer option states exactly what it prints, one inline code span per line
+ *   (an option with no span is the output as it is);
+ * - `runs`: it runs cleanly; the question is about something else;
+ * - `compile-error`: it does not compile;
+ * - `undefined`: it compiles, and its behaviour is undefined.
+ */
+export const MCQ_EXPECTATIONS = ['output', 'runs', 'compile-error', 'undefined'] as const;
+export type McqExpectation = (typeof MCQ_EXPECTATIONS)[number];
+
 const mcqVariantSchema = z
   .strictObject({
     prompt: z.string(),
     explain: z.string(),
     code: code.optional(),
+    expect: z.enum(MCQ_EXPECTATIONS).optional(),
+    /** Input for the check's run. The learner sees it only if the prompt states it. */
+    stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
+    /** The code is right but draws a compiler warning, which is what the question is about. */
+    warns: z.literal(true).optional(),
     options: optionsSchema,
     answer: z.number().int().min(0),
   })
-  .refine((v) => v.answer < v.options.length, { path: ['answer'], error: '정답 인덱스가 보기 범위를 벗어났습니다' });
+  .superRefine((v, ctx) => {
+    const issue = (path: string, message: string): void => {
+      ctx.addIssue({ code: 'custom', path: [path], message });
+    };
+    if (v.answer >= v.options.length) issue('answer', '정답 인덱스가 보기 범위를 벗어났습니다');
+    if (v.code !== undefined && v.expect === undefined) {
+      issue('expect', `코드가 있는 변형에는 그 코드가 어떻게 되는지 expect에 적어야 합니다(${MCQ_EXPECTATIONS.join(', ')})`);
+    }
+    for (const field of ['expect', 'stdin', 'warns'] as const) {
+      if (v.code === undefined && v[field] !== undefined) issue(field, `코드가 없는 변형에는 ${field} 항목을 쓸 수 없습니다`);
+    }
+    if (v.warns === true && v.expect !== 'output' && v.expect !== 'runs') {
+      issue('warns', 'warns는 expect가 output이나 runs일 때만 쓸 수 있습니다');
+    }
+  });
 
 export const templateSourceSchema = z
   .discriminatedUnion('type', [

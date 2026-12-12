@@ -4,6 +4,7 @@ concepts: [c05.compare]
 source: https://en.cppreference.com/w/c/language/operator_comparison
 variants:
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
     code: |
       #include <stdio.h>
 
@@ -31,6 +32,7 @@ variants:
       - '`int`가 아닌 참·거짓 전용 자료형의 값입니다'
     answer: 0
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
     code: |
       #include <stdio.h>
 

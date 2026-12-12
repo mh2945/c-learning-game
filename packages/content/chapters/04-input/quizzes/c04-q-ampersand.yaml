@@ -4,6 +4,8 @@ concepts: [c04.address, c04.scanf]
 source: https://en.cppreference.com/w/c/io/fscanf
 variants:
   - prompt: 다음 프로그램에서 `scanf`에 넘기는 `scrollCount` 앞에 `&`를 붙이는 까닭은 무엇입니까?
+    expect: runs
+    stdin: "12\n"
     code: |
       #include <stdio.h>
 
@@ -22,6 +24,8 @@ variants:
       - 읽은 값을 화면에 다시 찍으라는 뜻입니다
     answer: 0
   - prompt: 입력으로 `12`를 주고 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
+    stdin: "12\n"
     code: |
       #include <stdio.h>
 

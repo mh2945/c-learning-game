@@ -4,6 +4,7 @@ concepts: [c06.break-continue, c06.nested]
 source: https://en.cppreference.com/w/c/language/break
 variants:
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
     code: |
       #include <stdio.h>
 
@@ -38,6 +39,7 @@ variants:
       - 안쪽 반복문의 이번 바퀴만 건너뛰고 다음 바퀴로 갑니다
     answer: 0
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
     code: |
       #include <stdio.h>
 

@@ -13,6 +13,7 @@ variants:
       - <math.h>
     answer: 0
   - prompt: 다음 프로그램에서 `printf`를 쓰려면 맨 위에 어떤 줄을 추가해야 합니까?
+    expect: compile-error
     code: |
       int main(void) {
           printf("hello\n");

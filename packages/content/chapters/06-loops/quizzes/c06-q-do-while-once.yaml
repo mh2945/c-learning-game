@@ -4,6 +4,7 @@ concepts: [c06.do-while]
 source: https://en.cppreference.com/w/c/language/do
 variants:
   - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
     code: |
       #include <stdio.h>
 

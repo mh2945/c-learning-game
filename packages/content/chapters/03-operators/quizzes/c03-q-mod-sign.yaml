@@ -4,6 +4,7 @@ concepts: [c03.arith, c03.int-div]
 source: https://en.cppreference.com/w/c/language/operator_arithmetic
 variants:
   - prompt: 다음 프로그램은 무엇을 출력합니까?
+    expect: output
     code: |
       #include <stdio.h>
 
