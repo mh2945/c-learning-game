@@ -55,6 +55,14 @@ function BlankCode({ code, filled }: { code: string; filled: string | null }) {
   );
 }
 
+/**
+ * A multiple-choice option with its `code` between backticks drawn as code. Nothing else in it is Markdown:
+ * options hold text such as `<stdio.h>` and `*` that Markdown would take for its own.
+ */
+function OptionText({ text }: { text: string }) {
+  return text.split(/(`[^`]+`)/).map((part, i) => (i % 2 === 1 ? <code key={i}>{part.slice(1, -1)}</code> : part));
+}
+
 interface ChoiceProps {
   options: DisplayOption[];
   /** The variant's answer, as an original index. */
@@ -105,7 +113,7 @@ function ChoiceOptions({ options, answer, chosen, asCode, onChoose }: ChoiceProp
             <span className="question__key" aria-hidden="true">
               {position + 1}
             </span>
-            <span className="question__label">{option.label}</span>
+            <span className="question__label">{asCode ? option.label : <OptionText text={option.label} />}</span>
             {right && <span className="question__tag">정답</span>}
             {wrongChoice && <span className="question__tag">고른 답</span>}
           </button>
@@ -277,6 +285,12 @@ function RightAnswer({ variant }: { variant: QuizVariant }) {
   const captionId = useId();
   switch (variant.type) {
     case 'mcq':
+      return (
+        <p className="question__answer">
+          {'정답: '}
+          <OptionText text={variant.options[variant.answer] ?? ''} />
+        </p>
+      );
     case 'fill-blank':
       return <p className="question__answer">{`정답: ${variant.options[variant.answer] ?? ''}`}</p>;
     case 'find-bug':
