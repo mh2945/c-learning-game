@@ -11,6 +11,7 @@ import * as C07 from './bosses/c07.ts';
 import * as C08 from './bosses/c08.ts';
 import * as C09 from './bosses/c09.ts';
 import * as C10 from './bosses/c10.ts';
+import * as C11 from './bosses/c11.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -25,6 +26,7 @@ const VALLEY_MODULES = {
   'c08-boss': C08,
   'c09-boss': C09,
   'c10-boss': C10,
+  'c11-boss': C11,
 };
 const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES };
 
