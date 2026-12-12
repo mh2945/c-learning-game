@@ -1,0 +1,38 @@
+id: c15-q-return-trace
+type: predict-output
+concepts: [c15.copy, c15.define]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `move`는 `from`의 사본을 고쳐 돌려줍니다. 돌아온 값은 `next`에 담기고 `here`는 처음 그대로입니다. 둘째 호출은 `next`에서 다시 출발해 `next`에 담으므로 움직임이 쌓입니다. `x`에는 {{a}}의 값이 두 번, `y`에는 {{b}}의 값이 두 번 더해집니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Spot {
+      int x;
+      int y;
+  };
+
+  struct Spot move(struct Spot from, int dx, int dy) {
+      from.x += dx;
+      from.y += dy;
+      return from;
+  }
+
+  int main(void) {
+      struct Spot here = {{{x}}, {{y}}};
+      struct Spot next = move(here, {{a}}, {{b}});
+      next = move(next, {{a}}, {{b}});
+      printf("%d %d\n", here.x, here.y);
+      printf("%d %d\n", next.x, next.y);
+      return 0;
+  }
+params:
+  x: { int: [1, 9] }
+  y: { int: [1, 9] }
+  a: { int: [2, 6] }
+  b: { int: [-5, -1] }
+variants: 8

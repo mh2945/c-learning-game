@@ -1,0 +1,40 @@
+id: c15-q-arrow-trace
+type: predict-output
+concepts: [c15.arrow]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `give`는 두 자루의 주소를 받으므로 `main`의 자루를 직접 고칩니다. `from->coins`에서 덜어 낸 만큼 `to->coins`에 더합니다. 가진 것보다 많이 달라고 하면 가진 만큼만 옮깁니다. 첫 호출은 {{a}}냥, 둘째 호출은 {{b}}냥을 옮기려고 합니다. 호출마다 그때 남아 있는 돈과 견주어 보십시오.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Purse {
+      int coins;
+  };
+
+  void give(struct Purse *from, struct Purse *to, int n) {
+      if (n > from->coins) {
+          n = from->coins;
+      }
+      from->coins -= n;
+      to->coins += n;
+  }
+
+  int main(void) {
+      struct Purse east = {{{x}}};
+      struct Purse west = {{{y}}};
+      give(&east, &west, {{a}});
+      give(&west, &east, {{b}});
+      printf("%d %d\n", east.coins, west.coins);
+      return 0;
+  }
+params:
+  x: { int: [20, 40] }
+  y: { int: [1, 9] }
+  a: { pick: [5, 10, 50] }
+  b: { pick: [3, 8, 60] }
+constraints: ['a != 50 || b != 60']
+variants: 8

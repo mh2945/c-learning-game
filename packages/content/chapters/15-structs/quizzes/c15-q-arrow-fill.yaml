@@ -1,0 +1,39 @@
+id: c15-q-arrow-fill
+type: fill-blank
+concepts: [c15.arrow]
+prompt: |
+  프로그램이 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `rest`가 받는 것은 구조체의 주소이므로 화살표로 멤버를 고릅니다. 처음 값은 `hp`가 {{h}}, `qi`가 {{q}}입니다. 목표 출력에서 {{n}}만큼 커진 쪽이 빈칸의 멤버이므로 `{{good}}`입니다. `who.hp`처럼 점을 쓰면 주소에서 멤버를 고르려는 것이라 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  struct Hero {
+      int hp;
+      int qi;
+  };
+
+  void rest(struct Hero *who, int gain) {
+      ____ += gain;
+  }
+
+  int main(void) {
+      struct Hero hero = {{{h}}, {{q}}};
+      rest(&hero, {{n}});
+      printf("%d %d\n", hero.hp, hero.qi);
+      return 0;
+  }
+params:
+  h: { int: [50, 90] }
+  q: { int: [10, 40] }
+  n: { int: [2, 9] }
+  good: { pick: ['who->hp', 'who->qi'] }
+  bad: { pick: ['who->hp', 'who->qi'] }
+constraints: ['good != bad']
+options: ['{{good}}', '{{bad}}', 'who.hp']
+answer: 0
+variants: 8

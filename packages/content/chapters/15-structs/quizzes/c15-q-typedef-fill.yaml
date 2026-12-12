@@ -1,0 +1,33 @@
+id: c15-q-typedef-fill
+type: fill-blank
+concepts: [c15.typedef]
+prompt: |
+  프로그램이 컴파일되고 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `main`에서 `{{name}} one`이라고 선언하므로 이름이 `{{name}}`인 형이 있어야 합니다. 닫는 중괄호 뒤에 적은 이름이 별명이 되니 정답은 `typedef struct`입니다. `struct`만 쓰면 `{{name}}` 자리의 이름은 형이 아니라 변수의 이름이 되고, `typedef`만 쓰면 무엇에 별명을 붙이는지 알 수 없습니다. 둘 다 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  ____ {
+      int no;
+      int weight;
+  } {{name}};
+
+  int main(void) {
+      {{name}} one = {{{n}}, {{w}}};
+      one.weight *= {{k}};
+      printf("%d번 %d근\n", one.no, one.weight);
+      return 0;
+  }
+params:
+  name: { pick: ['Box', 'Crate', 'Barrel'] }
+  n: { int: [1, 9] }
+  w: { int: [2, 9] }
+  k: { pick: [2, 3, 10] }
+options: ['typedef struct', 'struct', 'typedef']
+answer: 0
+variants: 8
