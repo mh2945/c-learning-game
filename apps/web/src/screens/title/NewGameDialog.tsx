@@ -8,10 +8,9 @@ import { FactionShelf } from './FactionShelf.tsx';
 const NEW_GAME_WARNING = '지금 진행도를 지우고 새로 시작합니다. 먼저 내보내기로 백업하십시오.';
 
 /**
- * Names the player and starts a new game with the first chapter's prologue, which leads to the map.
- * The name is checked with `playerNameSchema`
- * first, so a bad name shows its reason under the field and creates nothing. With a save already
- * there, one more step asks before it is replaced.
+ * Names the player and starts a new game: at the shelf where there are books to choose from, else with the first
+ * chapter's prologue, which leads to the map. The name is checked with `playerNameSchema` first, so a bad name shows
+ * its reason under the field and creates nothing. With a save already there, one more step asks before it is replaced.
  */
 export function NewGameDialog({
   hasSave,

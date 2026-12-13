@@ -184,7 +184,7 @@ export function checkSyntax(content: LoadedContent, expanded: Readonly<Record<st
   const programs = programsOf(content, expanded);
   // What each book has taught so far: syntax name to chapter. A book also counts what the books it assumes teach.
   const taughtBy = new Map<string, Map<string, string>>();
-  const assumed = new Map(content.books.map(({ book, assumes }) => [book.id, assumes]));
+  const assumed = new Map(content.books.map(({ book }) => [book.id, book.assumes]));
   for (const { file, chapter, syntax, lessonFiles } of content.chapters) {
     const bookId = bookIdOf(chapter.id);
     const own = taughtBy.get(bookId) ?? new Map<string, string>();

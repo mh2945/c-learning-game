@@ -107,7 +107,7 @@ describe('checkSyntax', () => {
     c.chapters.push({ ...other, file: 'cpp/chapters/01-x/chapter.yaml' });
     const cpp = (assumes: string[]): LoadedContent => ({
       ...c,
-      books: [{ file: 'cpp/book.yaml', assumes, book: { id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null } }],
+      books: [{ file: 'cpp/book.yaml', draft: false, book: { id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null, assumes } }],
     });
     expect(check(cpp(['c']))).toEqual([]);
     expect(check(cpp([]))).toEqual([`error 01-x/lessons/a.md:3: ${UNTAUGHT('while')}`]);

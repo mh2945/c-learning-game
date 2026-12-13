@@ -22,7 +22,7 @@ function writeTree(files: Record<string, string>): string {
   return dir;
 }
 
-const bookYaml = (over: { id?: string; order?: number; small?: string; great?: string; assumes?: string } = {}): string => `
+const bookYaml = (over: { id?: string; order?: number; small?: string; great?: string; assumes?: string; draft?: boolean } = {}): string => `
 id: ${over.id ?? 'c'}
 order: ${over.order ?? 1}
 title: 미니 비급서
@@ -30,6 +30,7 @@ mark: M
 small: ${over.small ?? 'null'}
 great: ${over.great ?? 'null'}
 assumes: [${over.assumes ?? ''}]
+draft: ${over.draft ?? false}
 `;
 
 /** A books folder with the one book `c`, whose chapters folder holds `files`. */
@@ -367,19 +368,22 @@ describe('loadBooks with several books', () => {
       twoBooks({ 'b/book.yaml': bookYaml({ id: 'b', order: 3 }), 'b/chapters/01-a/chapter.yaml': small('b01'), 'b/chapters/01-a/lessons/a.md': lesson }),
     );
     expect(issues).toEqual([]);
-    expect(content.books.map((b) => [b.file, b.book.id, b.assumes])).toEqual([
+    expect(content.books.map((b) => [b.file, b.book.id, b.book.assumes])).toEqual([
       ['c/book.yaml', 'c', []],
       ['cpp/book.yaml', 'cpp', ['c']],
       ['b/book.yaml', 'b', []],
     ]);
-    expect(content.books[0]?.book).toEqual({ id: 'c', order: 1, title: '미니 비급서', mark: 'M', small: 'c01', great: 'c02' });
+    expect(content.books[0]?.book).toEqual({ id: 'c', order: 1, title: '미니 비급서', mark: 'M', small: 'c01', great: 'c02', assumes: [] });
     expect(content.chapters.map((c) => c.chapter.id)).toEqual(['c01', 'c02', 'cpp01', 'b01']);
   });
 
-  it('takes a book whose first chapter is still to be written', () => {
-    const { content, issues } = loadBooks(writeTree({ 'c/book.yaml': bookYaml() }));
-    expect(issues).toEqual([]);
-    expect(content.books).toHaveLength(1);
+  it('takes a book without a chapter only as a draft', () => {
+    const draft = loadBooks(writeTree({ 'c/book.yaml': bookYaml({ draft: true }) }));
+    expect(draft.issues).toEqual([]);
+    expect(draft.content.books.map((b) => b.draft)).toEqual([true]);
+    expect(errors(loadBooks(writeTree({ 'c/book.yaml': bookYaml() })).issues)).toEqual([
+      { level: 'error', where: 'c/book.yaml', message: '장이 하나도 없는 책은 draft: true로 두어야 합니다' },
+    ]);
   });
 
   it.each([

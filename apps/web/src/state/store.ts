@@ -41,7 +41,7 @@ export type SaveStatus = 'saved' | 'pending' | 'error' | 'unavailable';
 export interface GameState {
   save: SaveData | null;
   screen: Screen;
-  /** The book whose map is shown: that of the node or chapter opened last, or at first the save's latest. */
+  /** The book whose map is shown: that of the node or chapter opened last, kept for the next visit (SaveBackend.keepBook). */
   bookId: BookId;
   /** Why the save found at start could not be read (a parseSave message). Cleared by a new or imported save. */
   storedSaveError: string | null;
@@ -130,7 +130,8 @@ export function createGameStore(deps: {
     if (parsed === null || parsed.ok) {
       unreadable = null;
       const save = parsed === null ? null : normalizeTitles(parsed.save, bundle);
-      const bookId = latestBook(bundle, save).id;
+      const kept = save === null ? null : saves.loadBook();
+      const bookId = bundle.books.find((b) => b.id === kept)?.id ?? latestBook(bundle, save).id;
       return { stored: { save, bookId, storedSaveError: null, unreadableBackupKey: null }, renamed: save !== (parsed?.save ?? null) };
     }
     unreadable = raw;
@@ -159,7 +160,9 @@ export function createGameStore(deps: {
     const { screen } = patch;
     const at = screen === undefined ? undefined : 'nodeId' in screen ? screen.nodeId : 'chapterId' in screen ? screen.chapterId : undefined;
     const book = at === undefined ? undefined : bookOf(bundle, at);
+    const before = state.bookId;
     state = { ...state, ...(book === undefined ? {} : { bookId: book.id }), ...patch };
+    if (state.bookId !== before && canWrite()) saves.keepBook(state.bookId);
     for (const listener of [...listeners]) listener();
   };
 

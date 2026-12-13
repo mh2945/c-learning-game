@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { z } from 'zod';
 import { bookIdOf } from '@clg/core';
-import type { Book, BookId, BossId, Chapter, MapNode, MissionId, NodeId, TemplateId } from '@clg/core';
+import type { Book, BossId, Chapter, MapNode, MissionId, NodeId, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import {
   bookSourceSchema,
@@ -38,8 +38,8 @@ export interface LoadedChapter {
 export interface LoadedBook {
   file: string;
   book: Book;
-  /** The books a learner is taken to know (book.yaml's `assumes`). */
-  assumes: BookId[];
+  /** Still being written: checked, but left out of the bundle. */
+  draft: boolean;
 }
 
 export interface LoadedContent {
@@ -136,8 +136,8 @@ export function loadBooks(booksDir: string): { content: LoadedContent; issues: C
     const owner = placeOwner.get(source.order);
     if (owner !== undefined) error(file, `같은 order를 ${owner}에서도 씁니다: ${source.order}`);
     else placeOwner.set(source.order, file);
-    const { assumes, ...book } = source;
-    content.books.push({ file, book, assumes });
+    const { draft, ...book } = source;
+    content.books.push({ file, book, draft });
   }
   content.books.sort((a, b) => a.book.order - b.book.order);
 
@@ -343,13 +343,14 @@ export function loadBooks(booksDir: string): { content: LoadedContent; issues: C
     });
   }
 
-  content.books.forEach(({ file, book, assumes }, i) => {
+  content.books.forEach(({ file, book, draft }, i) => {
+    if (!draft && !chapterDirs.some((dir) => dir.book === book)) error(file, '장이 하나도 없는 책은 draft: true로 두어야 합니다');
     for (const key of ['small', 'great'] as const) {
       const id = book[key];
       if (id !== null && (bookIdOf(id) !== book.id || !seenIds.has(id))) error(file, `${key}의 장이 이 권에 없습니다: ${id}`);
     }
     const before = content.books.slice(0, i).map((b) => b.book.id);
-    for (const id of assumes) if (!before.includes(id)) error(file, `assumes에는 앞에 오는 권만 적을 수 있습니다: ${id}`);
+    for (const id of book.assumes) if (!before.includes(id)) error(file, `assumes에는 앞에 오는 권만 적을 수 있습니다: ${id}`);
   });
   return { content, issues };
 }

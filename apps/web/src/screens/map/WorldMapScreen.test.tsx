@@ -325,6 +325,12 @@ describe('WorldMapScreen with several books', () => {
     expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
   });
 
+  it('does not call a book finished that is still being written', () => {
+    renderApp(<App />, { save: saveWith(['cpp01-lesson-a', 'cpp01-mission-a', 'cpp01-boss-node']), screen: { name: 'map' }, bundle });
+    expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
+    expect(screen.getByText('지금까지 나온 장을 모두 마쳤습니다. 다음 장은 아직 쓰고 있습니다.')).toBeInTheDocument();
+  });
+
   it('copes with a save from a book that is not here', () => {
     renderApp(<App />, { save: saveWith(['c01-lesson-a', 'py01-lesson-a'], { seenPrologues: ['py01'] }), screen: { name: 'map' }, bundle });
     expect(screen.getByRole('heading', { level: 1, name: 'C언어 비급서 지도' })).toBeInTheDocument();

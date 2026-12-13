@@ -8,6 +8,8 @@ const HOW_REALMS_RISE = '책마다 언어 하나를 가르칩니다. 책의 마�
 const NONE_MASTERED = '아직 대성한 책이 없습니다.';
 const NO_HIGHER_REALM = '더 높은 경지는 아직 전해지지 않았습니다.';
 
+const STILL_WRITTEN = '아직 쓰고 있는 책입니다.';
+
 const STAGE_NAMES = { entered: '입문', small: '소성', great: '대성' } as const satisfies Partial<Record<BookStage, string>>;
 
 /** What one more book leads to. The realms' names all take the same particle. */
@@ -46,6 +48,8 @@ function BookOnShelf({ bundle, book, completed, onOpen }: { bundle: ContentBundl
   const stage = bookStage(bundle, book, completed);
   const begun = chapters.some((chapter) => chapter.nodes.some((node) => completed.has(node.id)));
   const done = chapters.filter((chapter) => chapter.nodes.every((node) => completed.has(node.id))).length;
+  // Every title ends in 비급서, so the particle fits them all.
+  const first = booksInOrder(bundle).filter((b) => book.assumes.includes(b.id) && bookStage(bundle, b, completed) !== 'great');
   return (
     <li className="shelf-book" aria-label={book.title} data-book={book.id}>
       <div className="shelf-book__stand" aria-hidden="true">
@@ -62,6 +66,10 @@ function BookOnShelf({ bundle, book, completed, onOpen }: { bundle: ContentBundl
           {stage === 'none' ? (begun ? '수련 중' : '아직 펴지 않음') : STAGE_NAMES[stage]}
         </p>
         <p className="shelf-book__progress">{`${chapters.length}장 중 ${done}장 완료`}</p>
+        {book.great === null && <p className="shelf-book__note">{STILL_WRITTEN}</p>}
+        {first.length > 0 && (
+          <p className="shelf-book__note">{`${first.map((b) => b.title).join(', ')}를 먼저 배우면 좋습니다. 이미 안다면 바로 펴도 됩니다.`}</p>
+        )}
         <button type="button" className="btn" onClick={onOpen}>
           {`${book.title} 펴기`}
         </button>

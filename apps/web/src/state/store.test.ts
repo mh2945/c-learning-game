@@ -665,3 +665,46 @@ describe('createGameStore: the open book', () => {
     expect(store.getState()).toMatchObject({ bookId: 'cpp', staleTab: false });
   });
 });
+
+describe('createGameStore: the open book after a reload', () => {
+  const bundle = makeTwoBookBundle();
+  const reload = (saves: MemorySaves): GameStore => {
+    const store = createGameStore({ bundle, clock, saves });
+    stores.push(store);
+    return store;
+  };
+
+  it('is the one opened last, also when nothing in it was finished', () => {
+    const { store, saves } = setup({ bundle, raw: serializeSave(saveWith(['c01-lesson-a'])) });
+    store.openNode('cpp01-lesson-a');
+    store.flush();
+    expect(reload(saves).getState().bookId).toBe('cpp');
+  });
+
+  it('is the one gone back to', () => {
+    const { store, saves } = setup({ bundle, raw: serializeSave(saveWith(['c01-lesson-a', 'cpp01-lesson-a'])) });
+    store.openBook('c');
+    expect(reload(saves).getState().bookId).toBe('c');
+  });
+
+  it("is the new save's own book once another save is in its place", () => {
+    const { store, saves } = setup({ bundle, raw: serializeSave(saveWith(['cpp01-lesson-a'])) });
+    store.newGame('견습생', 'mudang');
+    store.flush();
+    expect(reload(saves).getState().bookId).toBe('c');
+  });
+
+  it('is not one the content no longer has', () => {
+    const { saves } = setup({ bundle, raw: serializeSave(saveWith(['cpp01-lesson-a'])) });
+    saves.keepBook('py');
+    expect(reload(saves).getState().bookId).toBe('cpp');
+  });
+
+  it('leaves the save as it was written before there were books', () => {
+    const { store, saves } = setup({ bundle, raw: serializeSave(saveWith(['c01-lesson-a'])) });
+    const before = saves.raw;
+    store.openBook('cpp');
+    store.flush();
+    expect(saves.raw).toBe(before);
+  });
+});

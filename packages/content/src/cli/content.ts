@@ -23,11 +23,12 @@ async function main(): Promise<number> {
       jobs: { type: 'string' },
       'no-cache': { type: 'boolean', default: false },
       strict: { type: 'boolean', default: false },
+      drafts: { type: 'boolean', default: false },
     },
   });
   const command = positionals[0];
   if (command !== 'verify' && command !== 'build') {
-    console.error('사용법: content <verify|build> [--books DIR] [--out FILE] [--jobs N] [--no-cache] [--strict]');
+    console.error('사용법: content <verify|build> [--books DIR] [--out FILE] [--jobs N] [--no-cache] [--strict] [--drafts]');
     return 2;
   }
   const concurrency = values.jobs === undefined ? defaultConcurrency() : Number(values.jobs);
@@ -40,6 +41,7 @@ async function main(): Promise<number> {
   const result = await buildContent({
     booksDir: values.books ?? rootPath('books'),
     createRunner: createNodeRunner,
+    keepDraftBooks: values.drafts,
     concurrency,
     beforeCpp: buildCppParts,
     ...(cache === undefined ? {} : { cache }),
@@ -52,6 +54,9 @@ async function main(): Promise<number> {
   const text = formatIssues(result.issues);
   if (text !== '') console.log(text);
   if (result.drafts.length > 0) console.log(`초안 챕터(§8.2 최소 구성 검사 생략): ${result.drafts.join(', ')}`);
+  if (result.leftOut.length > 0) {
+    console.log(`쓰고 있는 책이라 번들에 넣지 않습니다: ${result.leftOut.map((b) => b.title).join(', ')} (넣어 보려면 --drafts)`);
+  }
   const errors = result.issues.filter((i) => i.level === 'error').length;
   const warnings = result.issues.length - errors;
   console.log(

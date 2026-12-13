@@ -1,5 +1,5 @@
 import { fixedClock, newSave, type SaveData } from '@clg/core';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { makeTestBundle, makeTwoBookBundle } from '../../test/fixture-bundle.ts';
@@ -59,6 +59,25 @@ describe('ShelfScreen', () => {
     expect(realm()).toHaveTextContent('아직 대성한 책이 없습니다.');
   });
 
+  it('says which book is still being written, and which is better read first', () => {
+    const first = 'C언어 비급서를 먼저 배우면 좋습니다. 이미 안다면 바로 펴도 됩니다.';
+    const { store } = renderShelf([]);
+    expect(book('C++ 비급서')).toHaveTextContent('아직 쓰고 있는 책입니다.');
+    expect(book('C++ 비급서')).toHaveTextContent(first);
+    expect(book('C언어 비급서')).not.toHaveTextContent('쓰고 있는');
+    expect(book('C언어 비급서')).not.toHaveTextContent('먼저 배우면');
+
+    // Nobody who has mastered C needs telling.
+    act(() => void store.update((s) => ({ ...s, progress: { ...s.progress, completedNodes: C01_ALL } })));
+    expect(book('C++ 비급서')).not.toHaveTextContent('먼저 배우면');
+  });
+
+  it('copes with a save from a book that is not here', () => {
+    renderShelf(['py01-lesson-a', 'py01-boss-node']);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(realm()).toHaveTextContent('아직 대성한 책이 없습니다.');
+  });
+
   it('says a book begun without a boss beaten is being studied', () => {
     renderShelf(['cpp01-lesson-a']);
     expect(book('C++ 비급서')).toHaveTextContent('수련 중');
@@ -90,6 +109,12 @@ describe('a new game', () => {
     await app.user.click(screen.getByRole('button', { name: '시작하기' }));
     return app.store.getState().screen;
   };
+
+  it('says on the title screen what comes first', () => {
+    renderApp(<App />, { save: null, bundle: makeTwoBookBundle() });
+    expect(screen.getByText('이름을 정하고 배울 책을 고릅니다.')).toBeInTheDocument();
+    expect(screen.queryByText('이름을 정하고 1장부터 시작합니다.')).toBeNull();
+  });
 
   it('goes straight into the only book', async () => {
     expect(await start(makeTestBundle())).toEqual({ name: 'map' });

@@ -13,7 +13,7 @@ afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 /** A books folder with one book and no chapter. */
 const empty = join(tmp, 'books');
 mkdirSync(join(empty, 'c'), { recursive: true });
-writeFileSync(join(empty, 'c', 'book.yaml'), 'id: c\norder: 1\ntitle: C언어 비급서\nmark: C\nsmall: null\ngreat: null\n');
+writeFileSync(join(empty, 'c', 'book.yaml'), 'id: c\norder: 1\ntitle: C언어 비급서\nmark: C\nsmall: null\ngreat: null\ndraft: true\n');
 
 function run(args: string[]): { status: number; stdout: string } {
   try {
@@ -30,7 +30,7 @@ function run(args: string[]): { status: number; stdout: string } {
 
 describe('content CLI', () => {
   it('verifies a book without chapters', () => {
-    const r = run(['verify', '--books', empty]);
+    const r = run(['verify', '--drafts', '--books', empty]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('오류 0개');
   });
@@ -43,13 +43,20 @@ describe('content CLI', () => {
 
   it('builds an empty bundle', () => {
     const out = join(tmp, 'out', 'b.json');
-    const r = run(['build', '--books', empty, '--out', out]);
+    const r = run(['build', '--drafts', '--books', empty, '--out', out]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('번들을 썼습니다');
     expect(existsSync(out)).toBe(true);
     const parsed = contentBundleSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
     expect(parsed.chapters).toEqual([]);
     expect(parsed.books.map((b) => b.title)).toEqual(['C언어 비급서']);
+  });
+
+  it('keeps a draft book out of the bundle, and says so', () => {
+    const r = run(['build', '--books', empty, '--out', join(tmp, 'draft', 'b.json')]);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('쓰고 있는 책이라 번들에 넣지 않습니다: C언어 비급서');
+    expect(r.stdout).toContain('번들에 넣을 책이 없습니다');
   });
 
   it('says so when a failed build writes no bundle', () => {

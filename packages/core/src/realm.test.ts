@@ -12,7 +12,7 @@ function library(count: number): ContentBundle {
   const ids = Array.from({ length: count }, (_, i) => 'abcdefgh'[i] as string);
   return {
     ...makeBundle(),
-    books: ids.map((id, i) => ({ id, order: i + 1, title: `${id} 비급서`, mark: id, small: `${id}02`, great: `${id}03` })),
+    books: ids.map((id, i) => ({ id, order: i + 1, title: `${id} 비급서`, mark: id, small: `${id}02`, great: `${id}03`, assumes: [] })),
     chapters: ids.flatMap((id) =>
       [1, 2, 3].map((n) => ({
         id: `${id}0${n}`,
@@ -48,7 +48,7 @@ describe('bookStage', () => {
   });
 
   it('is none for a book without a chapter', () => {
-    const empty: Book = { id: 'py', order: 3, title: 'Python 비급서', mark: 'Py', small: null, great: null };
+    const empty: Book = { id: 'py', order: 3, title: 'Python 비급서', mark: 'Py', small: null, great: null, assumes: [] };
     expect(bookStage({ ...two, books: [...two.books, empty] }, empty, new Set(['cpp01-boss-node']))).toBe('none');
   });
 });

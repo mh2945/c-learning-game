@@ -145,6 +145,9 @@
 .shelf-book__progress {
   color: var(--ink-soft);
 }
+.shelf-book__label .shelf-book__note {
+  word-break: keep-all;
+}
 .shelf-book__label .btn {
   margin-top: var(--s-2);
 }

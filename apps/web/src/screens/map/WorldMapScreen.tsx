@@ -21,6 +21,7 @@ import './map.css';
 
 const LOCKED_CHAPTERS = '잠긴 장은 앞 장의 보스를 물리치면 열립니다.';
 const ALL_CHAPTERS_DONE = '이 책의 모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
+const WRITTEN_CHAPTERS_DONE = '지금까지 나온 장을 모두 마쳤습니다. 다음 장은 아직 쓰고 있습니다.';
 const MASTERY_CELLS = Array.from({ length: 10 }, (_, i) => i);
 
 const chapterName = (chapter: Chapter): string => `${chapter.order}장 ${chapter.title}`;
@@ -45,6 +46,7 @@ function ChapterPage({
   onSelect,
   mastery,
   allDone,
+  finished,
   focusOnMount,
 }: {
   chapter: Chapter;
@@ -54,6 +56,8 @@ function ChapterPage({
   onSelect: (nodeId: NodeId) => void;
   mastery: SaveData['progress']['mastery'];
   allDone: boolean;
+  /** The book is written to its end. */
+  finished: boolean;
   focusOnMount: boolean;
 }) {
   const store = useGameStore();
@@ -101,7 +105,7 @@ function ChapterPage({
       {allDone && (
         <p className="map-chapter__complete">
           <span className="map-chapter__stamp" aria-hidden="true" />
-          {ALL_CHAPTERS_DONE}
+          {finished ? ALL_CHAPTERS_DONE : WRITTEN_CHAPTERS_DONE}
         </p>
       )}
       <NodeGraph
@@ -262,6 +266,7 @@ function WorldMap({ save, bundle, book, today }: { save: SaveData; bundle: Conte
               onSelect={setSelectedId}
               mastery={save.progress.mastery}
               allDone={allDone}
+              finished={book.great !== null}
               focusOnMount={opened === expanded.id}
             />
           )}

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
   RUN_LIMITS,
-  bookIdSchema,
   bookSchema,
   bossIdSchema,
   chapterIdSchema,
@@ -222,8 +221,8 @@ export type NodeSource = z.infer<typeof nodeSourceSchema>;
 /** book.yaml: one 비급서. */
 export const bookSourceSchema = z.strictObject({
   ...bookSchema.shape,
-  /** Source-only: the books a learner is taken to know, whose syntax this one may use (verify/syntax.ts). */
-  assumes: z.array(bookIdSchema).default([]),
+  /** Source-only: still being written. It is checked like the others, and left out of the bundle (build/assemble.ts). */
+  draft: z.boolean().default(false),
 });
 
 export const chapterSourceSchema = z.strictObject({

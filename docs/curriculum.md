@@ -2,7 +2,7 @@
 
 C 1~22장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `books/c/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
-책 한 권이 `books/<ID>/` 폴더 하나다. ID는 그 권의 모든 ID가 시작하는 글자이고(C는 `c`, C++은 `cpp`), `book.yaml`에 제목, 차례(`order`), 표지 글자(`mark`), 소성과 대성이 되는 장(`small`, `great`. 아직 쓰지 않았으면 `null`), 배우는 사람이 이미 안다고 보는 권(`assumes`)을 적는다. 장의 번호, 앞 장의 보스, 가르친 문법, 보스의 세기는 권마다 따로 센다. 문법만은 `assumes`에 적은 권의 것도 쓸 수 있다.
+책 한 권이 `books/<ID>/` 폴더 하나다. ID는 그 권의 모든 ID가 시작하는 글자이고(C는 `c`, C++은 `cpp`), `book.yaml`에 제목, 차례(`order`), 표지 글자(`mark`), 소성과 대성이 되는 장(`small`, `great`. 아직 쓰지 않았으면 `null`), 먼저 배우면 좋은 권(`assumes`), 아직 쓰고 있는지(`draft`)를 적는다. 장의 번호, 앞 장의 보스, 가르친 문법, 보스의 세기는 권마다 따로 센다. 문법만은 `assumes`에 적은 권의 것도 쓸 수 있고, 만권루의 이름표가 그 권을 먼저 배우면 좋다고 알린다. `draft: true`인 권은 똑같이 검사받지만 게임에는 나오지 않는다. 쓰면서 해 보려면 `npm run build:content -- --drafts`로 묶는다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
