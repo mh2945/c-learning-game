@@ -1,0 +1,46 @@
+id: cpp04-q-promise-fill
+type: fill-blank
+concepts: [cpp04.promise]
+prompt: |
+  통에 든 것보다 많이 꺼내거나 음수만큼 꺼내려 하면 `false`를 돌려주려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  음수이거나 든 것보다 많으면, 둘 가운데 **하나만** 맞아도 거절해야 하므로 `||`입니다. `&&`로 이으면 음수이면서 큰 수일 때만 거절하는데 그런 수는 없습니다. `n > oil_`만 적으면 음수를 꺼내면서 기름이 오히려 늘어납니다.
+template: |
+  #include <iostream>
+
+  class Tank {
+  public:
+      bool draw(int n) {
+          if (____) {
+              return false;
+          }
+          oil_ -= n;
+          return true;
+      }
+      int oil() {
+          return oil_;
+      }
+
+  private:
+      int oil_ = {{a}};
+  };
+
+  int main() {
+      Tank tank;
+      std::cout << tank.draw({{n}}) << ' ';
+      std::cout << tank.draw({{big}}) << ' ';
+      std::cout << tank.draw(-5) << ' ';
+      std::cout << tank.oil() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [50, 90] }
+  n: { int: [5, 30] }
+  big: { int: [100, 200] }
+options: ['n < 0 || n > oil_', 'n < 0 && n > oil_', 'n > oil_', 'n < 0']
+answer: 0
+variants: 8

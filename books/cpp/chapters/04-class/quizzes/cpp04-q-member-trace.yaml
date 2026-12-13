@@ -1,0 +1,38 @@
+id: cpp04-q-member-trace
+type: predict-output
+concepts: [cpp04.member]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  종마다 제 `rings`가 있고, 둘 다 {{s}}에서 시작합니다. `gate.alarm({{n}})` 안의 `ring()`은 점 앞에 온 `gate`가 합니다. 그래서 `gate`는 {{n}}번 울린 뒤 한 번 더 울리고, `yard`는 한 번만 울립니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  struct Bell {
+      int rings = {{s}};
+      void ring() {
+          rings++;
+      }
+      void alarm(int n) {
+          for (int i = 0; i < n; i++) {
+              ring();
+          }
+      }
+  };
+
+  int main() {
+      Bell gate;
+      Bell yard;
+      gate.alarm({{n}});
+      yard.ring();
+      gate.ring();
+      std::cout << gate.rings << ' ' << yard.rings << '\n';
+      return 0;
+  }
+params:
+  s: { int: [0, 20] }
+  n: { int: [3, 6] }
+variants: 8

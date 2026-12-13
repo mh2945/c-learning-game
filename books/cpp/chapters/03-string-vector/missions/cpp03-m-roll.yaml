@@ -50,7 +50,8 @@ solution: |
       std::cin >> n;
 
       std::string title;
-      std::getline(std::cin, title);  // 첫 줄에 남은 줄바꿈을 버린다
+      // 첫 줄에 남은 줄바꿈을 버린다
+      std::getline(std::cin, title);
 
       std::string longest;
       int total = 0;

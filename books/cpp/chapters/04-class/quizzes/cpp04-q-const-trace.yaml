@@ -1,0 +1,39 @@
+id: cpp04-q-const-trace
+type: predict-output
+concepts: [cpp04.const-member]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `look`은 `neon`의 별명입니다. `const`는 `look`**으로는** 바꾸지 않겠다는 뜻이지, `neon`이 바뀌지 않는다는 뜻이 아닙니다. 그래서 `neon`을 벼리면 `look`으로 읽은 값도 바뀝니다. `copy`는 벼리기 전의 사본이라 {{s}}에 머뭅니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Blade {
+  public:
+      void forge(int n) {
+          power_ += n;
+      }
+      int power() const {
+          return power_;
+      }
+
+  private:
+      int power_ = {{s}};
+  };
+
+  int main() {
+      Blade neon;
+      const Blade &look = neon;
+      const Blade copy = neon;
+      neon.forge({{a}});
+      std::cout << look.power() << ' ';
+      std::cout << copy.power() << '\n';
+      return 0;
+  }
+params:
+  s: { int: [10, 40] }
+  a: { int: [3, 30] }
+variants: 8

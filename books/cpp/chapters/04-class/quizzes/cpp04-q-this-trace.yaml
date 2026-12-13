@@ -1,0 +1,42 @@
+id: cpp04-q-this-trace
+type: predict-output
+concepts: [cpp04.this]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  두 함수 모두 `Combo &`로 `*this`를 돌려주므로 이어진 세 번을 모두 `combo`가 합니다. 먼저 {{a}}만큼 더하고, 두 배로 만들고, {{b}}만큼 더합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo &hit(int n) {
+          total_ += n;
+          return *this;
+      }
+      Combo &twice() {
+          total_ *= 2;
+          return *this;
+      }
+      int total() const {
+          return total_;
+      }
+
+  private:
+      int total_ = 0;
+  };
+
+  int main() {
+      Combo combo;
+      combo.hit({{a}}).twice().hit({{b}});
+      std::cout << combo.total() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 12] }
+  b: { int: [3, 15] }
+constraints: ['a != b']
+variants: 8

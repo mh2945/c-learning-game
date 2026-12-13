@@ -1,0 +1,74 @@
+id: cpp04-q-promise-bug
+type: find-bug
+concepts: [cpp04.promise]
+prompt: |
+  전대에 든 것보다 비싼 물건은 사지 못하게 하려 합니다. 그런데 돈이 모자라도 값을 치르고, 전대의 돈이 0보다 적어집니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `coins_ <= 0`은 전대가 **이미 비었는지**만 봅니다. 돈이 조금이라도 있으면 아무리 비싼 값도 통과합니다. 치르고 난 다음에도 약속이 지켜지는지 보려면 `price > coins_`로 값과 견주어야 합니다. 그러면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Purse {
+  public:
+      bool pay(int price) {
+          if (coins_ <= 0) {
+              return false;
+          }
+          coins_ -= price;
+          return true;
+      }
+      int coins() {
+          return coins_;
+      }
+
+  private:
+      int coins_ = {{a}};
+  };
+
+  int main() {
+      Purse purse;
+      std::cout << purse.pay({{p}}) << ' ';
+      std::cout << purse.pay({{q}}) << ' ';
+      std::cout << purse.coins() << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  class Purse {
+  public:
+      bool pay(int price) {
+          if (price > coins_) {
+              return false;
+          }
+          coins_ -= price;
+          return true;
+      }
+      int coins() {
+          return coins_;
+      }
+
+  private:
+      int coins_ = {{a}};
+  };
+
+  int main() {
+      Purse purse;
+      std::cout << purse.pay({{p}}) << ' ';
+      std::cout << purse.pay({{q}}) << ' ';
+      std::cout << purse.coins() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [30, 60] }
+  p: { int: [10, 25] }
+  q: { int: [55, 90] }
+variants: 8

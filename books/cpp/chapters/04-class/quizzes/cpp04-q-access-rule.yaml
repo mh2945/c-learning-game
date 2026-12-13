@@ -1,0 +1,74 @@
+id: cpp04-q-access-rule
+type: mcq
+concepts: [cpp04.access]
+source: https://en.cppreference.com/w/cpp/language/access
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      class Bell {
+          int rings = 0;
+          void ring() {
+              rings++;
+          }
+      };
+
+      int main() {
+          Bell gate;
+          gate.ring();
+          std::cout << "댕\n";
+          return 0;
+      }
+    explain: |
+      `class`는 아무것도 적지 않으면 모두 `private`입니다. 멤버 함수 `ring`까지 닫혀 있으므로 `main`에서 부르면 컴파일 오류입니다. `void ring()` 앞에 `public:`을 적어야 합니다. 멤버 변수의 첫 값은 `class`에도 적을 수 있습니다.
+    options:
+      - '`ring`이 `private`이라 부를 수 없어 컴파일 오류가 납니다'
+      - '`댕`이 찍힙니다'
+      - '`class`에는 첫 값을 적을 수 없어 컴파일 오류가 납니다'
+      - 아무것도 찍히지 않습니다
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: runs
+    code: |
+      #include <iostream>
+
+      class Purse {
+      public:
+          void earn(int n) {
+              coins_ += n;
+          }
+          bool richer(const Purse &other) {
+              return coins_ > other.coins_;
+          }
+
+      private:
+          int coins_ = 0;
+      };
+
+      int main() {
+          Purse mine;
+          Purse his;
+          mine.earn(30);
+          his.earn(20);
+          std::cout << mine.richer(his) << '\n';
+          return 0;
+      }
+    explain: |
+      문은 객체마다가 아니라 **클래스마다** 있습니다. `richer`는 `Purse`의 멤버 함수이므로 `other`가 다른 전대여도 그 `coins_`를 볼 수 있습니다. 30이 20보다 크므로 `1`이 찍힙니다.
+    options:
+      - '`1`이 찍힙니다'
+      - 남의 전대에 든 `coins_`를 보려 해서 컴파일 오류가 납니다
+      - '`0`이 찍힙니다'
+      - '`mine`을 `main`에서 고치려 해서 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: '`struct`와 `class`는 무엇이 다릅니까?'
+    explain: |
+      둘 다 멤버 변수와 멤버 함수를 담고, `public`과 `private`을 쓸 수 있습니다. 다른 점은 아무것도 적지 않았을 때입니다. `struct`는 `public`, `class`는 `private`에서 시작합니다.
+    options:
+      - 아무것도 적지 않았을 때 `struct`는 열려 있고 `class`는 닫혀 있습니다
+      - '`struct`에는 멤버 함수를 넣을 수 없습니다'
+      - '`class`의 멤버 변수는 `public`으로 열 수 없습니다'
+      - '`struct`의 객체만 함수에 넘길 수 있습니다'
+    answer: 0
