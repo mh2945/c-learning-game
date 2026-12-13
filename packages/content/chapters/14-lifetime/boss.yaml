@@ -1,7 +1,7 @@
 id: c14-boss
 name: 중경마(重鏡魔)
-hp: 210
-attack: 35
+hp: 170
+attack: 25
 templateIds:
   - c14-q-storage-rule
   - c14-q-ticket-trace

@@ -1,7 +1,7 @@
 id: c16-boss
 name: 쌍혼자(雙魂者)
-hp: 230
-attack: 40
+hp: 180
+attack: 25
 templateIds:
   - c16-q-enum-rule
   - c16-q-enum-trace

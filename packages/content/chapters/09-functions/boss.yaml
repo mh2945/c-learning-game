@@ -1,7 +1,7 @@
 id: c09-boss
 name: 분영마(分影魔)
-hp: 160
-attack: 30
+hp: 150
+attack: 25
 templateIds:
   - c09-q-parts
   - c09-q-call-flow

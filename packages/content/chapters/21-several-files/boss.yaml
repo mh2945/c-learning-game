@@ -1,7 +1,7 @@
 id: c21-boss
 name: 파책객(破冊客)
-hp: 280
-attack: 50
+hp: 200
+attack: 25
 templateIds:
   - c21-q-header-rule
   - c21-q-header-trace

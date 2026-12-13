@@ -1,7 +1,7 @@
 id: c20-boss
 name: 대필귀(代筆鬼)
-hp: 270
-attack: 45
+hp: 200
+attack: 25
 templateIds:
   - c20-q-define-rule
   - c20-q-define-trace
