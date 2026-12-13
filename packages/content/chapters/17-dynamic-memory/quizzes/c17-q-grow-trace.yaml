@@ -1,0 +1,42 @@
+id: c17-q-grow-trace
+type: predict-output
+concepts: [c17.realloc]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  {{c}}칸에서 시작해, 담으려는데 칸이 다 찼을 때(`count == cap`)마다 두 배로 늘립니다. {{n}}개를 다 담을 수 있게 될 때까지 몇 번 늘어났는지 세어 보십시오. 첫 수는 마지막 칸 수, 둘째 수는 비어 있는 칸, 셋째 수는 늘린 횟수입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      int cap = {{c}};
+      int moves = 0;
+      char *cells = malloc(cap);
+      if (cells == NULL) {
+          return 1;
+      }
+      for (int count = 0; count < {{n}}; count++) {
+          if (count == cap) {
+              char *more = realloc(cells, 2 * cap);
+              if (more == NULL) {
+                  free(cells);
+                  return 1;
+              }
+              cells = more;
+              cap *= 2;
+              moves++;
+          }
+          cells[count] = '*';
+      }
+      printf("%d %d %d\n", cap, cap - {{n}}, moves);
+      free(cells);
+      return 0;
+  }
+params:
+  c: { pick: [1, 2, 3, 5] }
+  n: { int: [6, 20] }
+variants: 8

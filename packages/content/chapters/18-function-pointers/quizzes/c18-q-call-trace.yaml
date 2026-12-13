@@ -1,0 +1,35 @@
+id: c18-q-call-trace
+type: predict-output
+concepts: [c18.declare]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `move(…)`가 부르는 함수는 그때 `move`에 담긴 주소가 정합니다. 처음에는 `mul`로 곱하고, `move = sub;` 다음에는 같은 모양의 호출이 뺄셈이 됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int mul(int a, int b) {
+      return a * b;
+  }
+
+  int sub(int a, int b) {
+      return a - b;
+  }
+
+  int main(void) {
+      int (*move)(int, int) = mul;
+      int power = move({{a}}, {{b}});
+      printf("%d\n", power);
+      move = sub;
+      power = move(power, {{c}});
+      printf("%d\n", power);
+      return 0;
+  }
+params:
+  a: { int: [3, 9] }
+  b: { int: [3, 9] }
+  c: { int: [2, 8] }
+variants: 8

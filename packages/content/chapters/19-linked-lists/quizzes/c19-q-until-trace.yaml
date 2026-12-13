@@ -1,0 +1,41 @@
+id: c19-q-until-trace
+type: predict-output
+concepts: [c19.traverse]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  리스트를 따라가며 값을 더하다가 값이 {{stop}}인 노드를 만나면 멈춥니다. 만난 노드의 값은 더하지 않고, 그다음 노드의 값을 함께 찍습니다. 끝까지 만나지 못하면 `p`가 `NULL`이 되어 나옵니다. `p != NULL`을 먼저 보므로 `NULL`을 따라가는 일은 없습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      struct Node d = {{{y}}, NULL};
+      struct Node c = {7, &d};
+      struct Node b = {{{x}}, &c};
+      struct Node a = {3, &b};
+      int sum = 0;
+      struct Node *p = &a;
+      while (p != NULL && p->value != {{stop}}) {
+          sum += p->value;
+          p = p->next;
+      }
+      if (p == NULL) {
+          printf("끝까지 합 %d\n", sum);
+      } else {
+          printf("합 %d, 다음 %d\n", sum, p->next->value);
+      }
+      return 0;
+  }
+params:
+  x: { int: [10, 29] }
+  y: { int: [30, 59] }
+  stop: { pick: ['7', '5'] }
+variants: 8

@@ -1,0 +1,51 @@
+id: c17-q-dangling-rule
+type: mcq
+concepts: [c17.dangling]
+source: https://en.cppreference.com/w/c/memory/free
+variants:
+  - prompt: '`free(cells);`를 부른 직후 `cells`에 대한 설명으로 옳은 것은 무엇입니까?'
+    explain: |
+      `free`는 메모리를 돌려줄 뿐 포인터 변수를 건드리지 않습니다. `cells`에는 옛 주소가 남아 있지만 따라가면 안 되는 주소입니다. 저절로 `NULL`이 되지 않으므로 `cells = NULL;`은 직접 적어야 합니다. 변수가 사라지는 것은 아니어서 새로 빌린 주소를 담아 다시 쓸 수 있습니다.
+    options:
+      - 옛 주소가 남아 있지만, 따라가면 안 됩니다
+      - '저절로 `NULL`이 됩니다'
+      - 변수가 사라져 이름을 쓰면 컴파일 오류가 납니다
+      - 새로 빌리기 전까지는 옛 값을 읽어도 됩니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int main(void) {
+          int *first = malloc(sizeof(int));
+          if (first == NULL) {
+              return 1;
+          }
+          int *second = first;
+          *first = 9;
+          free(first);
+          first = NULL;
+          if (second != NULL) {
+              printf("%d\n", *second);
+          }
+          return 0;
+      }
+    explain: |
+      `first`와 `second`는 같은 메모리를 가리킵니다. 돌려준 뒤 `first`에는 `NULL`을 넣었지만 `second`에는 옛 주소가 그대로 있습니다. `NULL`이 아니라고 해서 따라가도 되는 주소는 아닙니다. 이미 돌려준 메모리를 읽는 것은 미정의 동작이고, 이 게임은 거기서 멈춥니다.
+    options:
+      - 이미 돌려준 메모리를 읽으려다 멈춥니다
+      - '`second`는 따로 빌린 것이라 `9`가 찍힙니다'
+      - '`second`도 `NULL`이 되어 아무것도 찍히지 않습니다'
+      - '`first`에 `NULL`을 넣는 줄에서 멈춥니다'
+    answer: 0
+  - prompt: 돌려준 포인터에 바로 `NULL`을 넣어 두면 좋은 점은 무엇입니까?
+    explain: |
+      `NULL`인지 검사하면 쓸 수 있는 주소인지 가릴 수 있고, `free(NULL)`은 아무 일도 하지 않으므로 실수로 한 번 더 돌려줘도 탈이 없습니다. `NULL`을 넣는다고 메모리를 돌려주는 것은 아니라서 `free` 없이 `NULL`만 넣으면 누수입니다. 같은 곳을 가리키던 다른 포인터는 바뀌지 않습니다. 변수에 값을 넣을 뿐이라 `malloc`의 빠르기와는 상관이 없습니다.
+    options:
+      - 검사로 걸러 낼 수 있고, 한 번 더 `free`해도 탈이 없습니다
+      - '`free`를 부르지 않아도 메모리를 돌려줍니다'
+      - 같은 곳을 가리키던 다른 포인터도 `NULL`이 됩니다
+      - 다음 `malloc`이 더 빨라집니다
+    answer: 0

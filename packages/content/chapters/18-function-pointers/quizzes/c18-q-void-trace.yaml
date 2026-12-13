@@ -1,0 +1,37 @@
+id: c18-q-void-trace
+type: predict-output
+concepts: [c18.void-ptr]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `at`은 주소만 알고 형은 모르므로 `kind`를 보고 알맞은 포인터로 옮겨 담습니다. 주소를 넘겼으므로 `show`가 읽는 것은 부르는 순간의 값입니다. `n`은 5를 더한 뒤의 값이 나옵니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void show(char kind, const void *at) {
+      if (kind == 'i') {
+          const int *whole = at;
+          printf("%d\n", *whole);
+      } else {
+          const double *real = at;
+          printf("%.1f\n", *real);
+      }
+  }
+
+  int main(void) {
+      int n = {{n}};
+      double x = {{x}};
+      const void *spot = &n;
+      n += 5;
+      show('i', spot);
+      spot = &x;
+      show('d', spot);
+      return 0;
+  }
+params:
+  n: { int: [10, 40] }
+  x: { pick: ['1.5', '2.5', '7.5', '0.5', '4.0', '9.5'] }
+variants: 8

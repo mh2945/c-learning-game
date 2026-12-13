@@ -1,7 +1,7 @@
 import type { Diagnostic } from '@clg/core';
 import { Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
-import { toCmDiagnostics } from './diagnostics.ts';
+import { placeLabel, toCmDiagnostics } from './diagnostics.ts';
 
 const DOC = Text.of([
   '#include <stdio.h>',
@@ -68,5 +68,17 @@ describe('toCmDiagnostics', () => {
     const [d] = toCmDiagnostics(DOC, [diag(3, bytesBefore + 1)]);
     expect(d?.from).toBe(line3.from + x);
     expect(DOC.sliceString(d?.from ?? 0, d?.to ?? 0)).toBe('x');
+  });
+});
+
+describe('placeLabel', () => {
+  const d = { column: 4, severity: 'error', message: 'x' } as const;
+  it.each([
+    [{ ...d, line: 3 }, '3행 4열'],
+    [{ ...d, line: 3, file: 'gate.c' }, 'gate.c 3행 4열'],
+    [{ ...d, line: 0, column: 0, file: 'main.c' }, 'main.c'],
+    [{ ...d, line: 0, column: 0 }, ''],
+  ])('says where %j is', (diagnostic, label) => {
+    expect(placeLabel(diagnostic)).toBe(label);
   });
 });

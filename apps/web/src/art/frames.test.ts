@@ -8,7 +8,7 @@ import { bossSprite, heroSprite } from './sprites.ts';
 
 const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
 /** 망각곡's bosses, who wear its strip of eight lights. */
-const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
+const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {

@@ -1,0 +1,49 @@
+id: c18-q-cmp-rule
+type: mcq
+concepts: [c18.qsort]
+source: https://en.cppreference.com/w/c/algorithm/qsort
+variants:
+  - prompt: '`qsort`가 부른 비교 함수 `cmp(a, b)`가 **음수**를 돌려주면 두 원소는 어떤 차례로 놓입니까?'
+    explain: |
+      음수는 첫째 인자가 가리키는 원소가 앞이라는 뜻이고, 양수는 그 반대입니다. 같다고 보는 것은 0일 때입니다. `qsort`는 비교 함수의 값만 보고 차례를 정하며, 어떤 값이 나와도 정렬을 그만두지 않습니다.
+    options:
+      - '`a`가 가리키는 원소가 앞에 놓입니다'
+      - '`b`가 가리키는 원소가 앞에 놓입니다'
+      - 두 원소가 같다고 보고 차례를 정하지 않습니다
+      - 비교할 수 없다고 보고 정렬을 그만둡니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int byValue(const void *a, const void *b) {
+          const int *x = a;
+          const int *y = b;
+          return *x - *y;
+      }
+
+      int main(void) {
+          int cells[2] = {2000000000, -2000000000};
+          qsort(cells, 2, sizeof(cells[0]), byValue);
+          printf("%d\n", cells[0]);
+          return 0;
+      }
+    explain: |
+      두 수의 차이는 40억이라 `int`에 담기지 않습니다. 부호가 있는 정수의 오버플로는 미정의 동작이고, 이 게임은 뺄셈에서 멈춥니다. 비교 함수의 형은 맞으므로 컴파일은 됩니다. 작은 수끼리는 잘 되므로 놓치기 쉽습니다. `(*x > *y) - (*x < *y)`로 쓰면 빼는 값이 0과 1뿐이라 안전합니다.
+    options:
+      - '뺄셈이 `int`의 범위를 넘어 멈춥니다'
+      - '작은 수가 앞에 와서 `-2000000000`이 찍힙니다'
+      - '큰 수가 앞에 와서 `2000000000`이 찍힙니다'
+      - 비교 함수의 형이 맞지 않아 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 비교 함수가 0을 돌려준 두 원소는 `qsort`가 끝난 뒤 어떤 차례로 놓입니까?
+    explain: |
+      C 표준은 같다고 나온 원소끼리의 차례를 정하지 않습니다. 원래 차례가 지켜질 때도 있지만 믿어서는 안 되고, 거꾸로 놓인다는 규칙도 없습니다. 원소가 지워지는 일은 없습니다. 차례가 중요하면 이름처럼 둘째 기준을 두어 0이 나오지 않게 합니다.
+    options:
+      - 정해져 있지 않습니다
+      - 언제나 원래 차례대로 놓입니다
+      - 언제나 원래 차례와 거꾸로 놓입니다
+      - 하나만 남고 나머지는 지워집니다
+    answer: 0

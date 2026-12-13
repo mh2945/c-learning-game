@@ -1,6 +1,6 @@
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
-import { placeOf } from './lines.ts';
+import { hasSeveralSources, placeOf, placeText } from './lines.ts';
 import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
 import { describeTrap, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
@@ -115,10 +115,10 @@ export function executeWasm(
     // Read before the flush, which runs more of the program.
     const reason =
       err instanceof UndefinedBehaviour
-        ? describeUndefined(err, memoryOf(instance))
+        ? describeUndefined(err, memoryOf(instance), hasSeveralSources(opts.file))
         : err instanceof MemoryError
           ? describeMemory(err.report, placeOf(err.stack, opts.file))
-          : describeTrap(err, stackOf(instance), err instanceof Error ? placeOf(err.stack, opts.file).line : 0);
+          : describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : '');
     flushStdio(instance);
     return finish('crash', null, reason);
   }

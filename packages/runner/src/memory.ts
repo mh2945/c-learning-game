@@ -1,7 +1,7 @@
 // What the memory checker (memory-runtime.ts) found, in words. The numbers come from the program, which can also call
 // the import itself with anything, so nothing here trusts them beyond printing them.
 
-import { placeOf, type Place } from './lines.ts';
+import { placeOf, placeText, type Place } from './lines.ts';
 import {
   LEAK_IMPORT,
   MEMORY_IMPORT,
@@ -85,8 +85,7 @@ export function watchLeaks(): LeakWatch {
     describe: (file) => {
       if (left === undefined) return undefined;
       const { blocks, bytes, first } = left;
-      const { line } = placeOf(traces.get(first)?.stack, file);
-      const from = line > 0 ? `${line}번째 줄에서 ` : '';
+      const from = placeText(placeOf(traces.get(first)?.stack, file));
       const what =
         blocks === 1
           ? `${from}할당받은 ${bytes}바이트를 끝까지 돌려주지 않았습니다.`
@@ -114,7 +113,7 @@ const LIBRARY_FUNCTIONS = new Set([
 export function describeMemory(report: MemoryReport, place: Place): string {
   const { kind, at, start, size, object, objectSize, shadow } = report;
   const callee = place.callee !== undefined && LIBRARY_FUNCTIONS.has(place.callee) ? place.callee : undefined;
-  const line = place.line > 0 ? `${place.line}번째 줄에서 ` : '';
+  const line = placeText(place);
   const who = `${line}${callee === undefined ? '' : `${callee} 함수가 `}`;
   const writes = kind === 'write' || kind === 'size' || kind === 'word';
   const use = writes ? '에 값을 쓰려 했습니다.' : '의 값을 읽으려 했습니다.';

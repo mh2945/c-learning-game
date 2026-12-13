@@ -1,0 +1,75 @@
+id: c19
+order: 19
+title: 연결 리스트
+concepts:
+  - id: c19.node
+    name: 노드와 머리
+  - id: c19.traverse
+    name: 따라가기
+  - id: c19.insert
+    name: 노드 넣기
+  - id: c19.remove
+    name: 노드 빼기와 해제
+  - id: c19.stack-queue
+    name: 스택과 큐
+nodes:
+  - id: c19-lesson-node
+    kind: lesson
+    title: 다음을 가리키기
+    requires: [c18-boss-node]
+    file: lessons/01-node.md
+  - id: c19-lesson-insert
+    kind: lesson
+    title: 노드를 빌려 잇기
+    requires: [c19-lesson-node]
+    file: lessons/02-insert.md
+  - id: c19-quiz-insert
+    kind: quiz
+    title: 잇고 따라가기
+    requires: [c19-lesson-insert]
+    templateIds:
+      - c19-q-node-rule
+      - c19-q-link-trace
+      - c19-q-next-fill
+      - c19-q-walk-fill
+      - c19-q-until-trace
+      - c19-q-walk-bug
+      - c19-q-insert-rule
+      - c19-q-push-trace
+      - c19-q-push-fill
+      - c19-q-append-bug
+    setSize: 5
+  - id: c19-mission-line
+    kind: mission
+    title: 층별로 줄 세우기
+    requires: [c19-quiz-insert]
+    missionId: c19-m-line
+  - id: c19-lesson-remove
+    kind: lesson
+    title: 빼기, 스택과 큐
+    requires: [c19-quiz-insert]
+    file: lessons/03-remove.md
+  - id: c19-quiz-remove
+    kind: quiz
+    title: 빼고 돌려주기
+    requires: [c19-lesson-remove]
+    templateIds:
+      - c19-q-free-rule
+      - c19-q-remove-trace
+      - c19-q-remove-fill
+      - c19-q-remove-bug
+      - c19-q-stack-rule
+      - c19-q-stack-trace
+      - c19-q-queue-trace
+      - c19-q-queue-bug
+    setSize: 5
+  - id: c19-mission-undo
+    kind: mission
+    title: 되돌리는 기록
+    requires: [c19-quiz-remove]
+    missionId: c19-m-undo
+  - id: c19-boss-node
+    kind: boss
+    title: 등롱행자
+    requires: [c19-mission-line, c19-mission-undo]
+    bossId: c19-boss

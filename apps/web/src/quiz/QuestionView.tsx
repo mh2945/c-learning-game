@@ -1,4 +1,4 @@
-import { gradeAnswer, type QuizAnswer, type QuizItem, type QuizTemplate, type QuizVariant } from '@clg/core';
+import { filesOf, gradeAnswer, isSeveralFiles, lineName, type QuizAnswer, type QuizItem, type QuizTemplate, type QuizVariant } from '@clg/core';
 import {
   Fragment,
   useEffect,
@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ReasonButton } from '../app/ReasonButton.tsx';
+import { ProgramText } from '../editor/ProgramText.tsx';
 import { InlineCode } from '../markdown/InlineCode.tsx';
 import { MarkdownView } from '../markdown/MarkdownView.tsx';
 import { displayOptions, showWhitespace, variantOf, type DisplayOption } from './variant.ts';
@@ -44,14 +45,19 @@ function CodePlate({ children }: { children: ReactNode }) {
 function BlankCode({ code, filled }: { code: string; filled: string | null }) {
   return (
     <CodePlate>
-      {code.split('____').map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && (
-            <span className="question__blank">{filled ?? <span className="visually-hidden">빈칸</span>}</span>
-          )}
-          {part}
-        </Fragment>
-      ))}
+      <ProgramText
+        code={code}
+        draw={(text) =>
+          text.split('____').map((part, i) => (
+            <Fragment key={i}>
+              {i > 0 && (
+                <span className="question__blank">{filled ?? <span className="visually-hidden">빈칸</span>}</span>
+              )}
+              {part}
+            </Fragment>
+          ))
+        }
+      />
     </CodePlate>
   );
 }
@@ -201,7 +207,8 @@ function OutputAnswer({ locked, onAnswer }: { locked: boolean; onAnswer(text: st
 }
 
 /**
- * The code as one toggle button per line, named `${n}행` and described by the line's code. The chosen
+ * The code as one toggle button per line, named `${n}행` (with its file, when there are several) and described by
+ * the line's code. Lines are told apart by where they stand in the whole text, as `bugLine` is. The chosen
  * line gets a proofreading mark; "이 줄이 틀렸습니다" answers with it. Once answered, the buggy line says so.
  */
 interface LinePickerProps {
@@ -215,41 +222,51 @@ function LinePicker({ code, bugLine, locked, onAnswer }: LinePickerProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const lineId = useId();
   const reasonId = useId();
-  const lines = code.replace(/\n+$/, '').split('\n');
+  const text = code.replace(/\n+$/, '');
+  const several = isSeveralFiles(text);
   const inert = chosen === null;
 
   return (
     <div className="question__bug">
       <div className="plate question__plate">
         <div className="question__lines">
-          {lines.map((text, i) => {
-            const n = i + 1;
-            return (
-              <button
-                key={n}
-                type="button"
-                className="question__line"
-                aria-label={`${n}행`}
-                aria-describedby={`${lineId}-${n}`}
-                aria-pressed={chosen === n}
-                data-bug={locked && n === bugLine ? 'true' : undefined}
-                disabled={locked}
-                onClick={() => setChosen((current) => (current === n ? null : n))}
-              >
-                <span className="question__ln" aria-hidden="true">
-                  {n}
-                </span>
-                <code id={`${lineId}-${n}`} className="question__line-code">
-                  {text}
-                </code>
-                {locked && n === bugLine && (
-                  <span className="question__line-tag" aria-hidden="true">
-                    틀린 줄
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          {filesOf(text).map((file) => (
+            <Fragment key={file.name}>
+              {several && <p className="file-name question__file">{file.name}</p>}
+              {file.text !== '' &&
+                file.text
+                  .replace(/\n$/, '')
+                  .split('\n')
+                  .map((line, i) => {
+                    const n = file.firstLine + i;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className="question__line"
+                        aria-label={lineName(text, n)}
+                        aria-describedby={`${lineId}-${n}`}
+                        aria-pressed={chosen === n}
+                        data-bug={locked && n === bugLine ? 'true' : undefined}
+                        disabled={locked}
+                        onClick={() => setChosen((current) => (current === n ? null : n))}
+                      >
+                        <span className="question__ln" aria-hidden="true">
+                          {i + 1}
+                        </span>
+                        <code id={`${lineId}-${n}`} className="question__line-code">
+                          {line}
+                        </code>
+                        {locked && n === bugLine && (
+                          <span className="question__line-tag" aria-hidden="true">
+                            틀린 줄
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+            </Fragment>
+          ))}
         </div>
       </div>
       <div className="question__actions">
@@ -287,7 +304,7 @@ function RightAnswer({ variant }: { variant: QuizVariant }) {
     case 'fill-blank':
       return <p className="question__answer">{`정답: ${variant.options[variant.answer] ?? ''}`}</p>;
     case 'find-bug':
-      return <p className="question__answer">{`정답: ${variant.bugLine}행`}</p>;
+      return <p className="question__answer">{`정답: ${lineName(variant.code, variant.bugLine)}`}</p>;
     case 'predict-output':
       return (
         <figure className="question__expected" aria-labelledby={captionId}>
@@ -392,8 +409,8 @@ export function QuestionView({
         <MarkdownView source={variant.prompt} />
       </div>
 
-      {variant.type === 'mcq' && variant.code !== undefined && <CodePlate>{variant.code}</CodePlate>}
-      {variant.type === 'predict-output' && <CodePlate>{variant.code}</CodePlate>}
+      {variant.type === 'mcq' && variant.code !== undefined && <CodePlate><ProgramText code={variant.code} /></CodePlate>}
+      {variant.type === 'predict-output' && <CodePlate><ProgramText code={variant.code} /></CodePlate>}
       {variant.type === 'fill-blank' && (
         <BlankCode code={variant.code} filled={chosen === null ? null : (options[chosen]?.label ?? null)} />
       )}

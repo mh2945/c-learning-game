@@ -129,6 +129,13 @@ describe('predict-output', () => {
     expect(msgs(e, 'warning')).toEqual(['변형 1, 2의 정답이 같습니다']);
   });
 
+  it('takes a program of several files and rejects marks that make none', () => {
+    const several = '// === gate.h ===\nint n;\n// === main.c ===\nint main(void){return 0;}\n';
+    expect(msgs(run(emptyContent(), tpl('c01-q-a', 'predict-output', [predict(several)]), () => ok('5')))).toEqual([]);
+    const e = run(emptyContent(), tpl('c01-q-a', 'predict-output', [predict(several.replace('gate.h', 'Gate.h'))]), () => ok('5'));
+    expect(msgs(e)).toEqual([expect.stringMatching(/^1번째 줄의 파일 표시가 파일이 되지 않습니다/)]);
+  });
+
   it('rejects #pragma in the code', () => {
     const code = '#pragma clang diagnostic ignored "-Wall"\nint main(void){return 0;}';
     const e = run(emptyContent(), tpl('t-p', 'predict-output', [predict(code)]), () => ok('1\n'));

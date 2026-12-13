@@ -1,0 +1,237 @@
+id: c19-m-boss-lanterns
+concepts: [c19.insert, c19.remove, c19.traverse]
+title: 등불을 잇다
+prompt: |
+  등롱행자의 등불은 바로 다음 등불만 비춥니다. 가운데 등불 하나를 끄면 그 뒤의 행렬이 모두 어둠에 잠깁니다. 하나를 빼도 뒤가 이어지도록 행렬을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  back moon
+  back star
+  front sea
+  out moon
+  turn
+  out fog
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  moon
+  moon > star
+  sea > moon > star
+  sea > star
+  star > sea
+  fog 없음
+  ```
+
+  - 명령은 한 줄에 하나씩, 입력이 끝날 때까지 들어옵니다. 이름은 영문 소문자 19글자 이하이고, 같은 이름이 여럿일 수 있습니다.
+  - `back 이름`은 맨 뒤에, `front 이름`은 맨 앞에 등불을 더합니다.
+  - `out 이름`은 그 이름의 등불 하나를 뺍니다. 여럿이면 앞에 있는 것을 뺍니다. 없으면 이름과 `없음`만 출력하고 행렬은 그대로 둡니다.
+  - `turn`은 행렬의 차례를 통째로 뒤집습니다. 이름이 따라오지 않습니다.
+  - 명령을 마치면 앞에서부터 이름을 ` > `로 이어 한 줄에 출력합니다. 등불이 하나도 없으면 `빈 행렬`을 출력합니다.
+  - 등불마다 노드를 하나씩 빌려 `next`로 잇고, 뺀 등불과 마지막에 남은 등불을 모두 돌려주십시오.
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  struct Node {
+      char name[20];
+      struct Node *next;
+  };
+
+  struct Node *makeNode(const char *name) {
+      struct Node *one = malloc(sizeof(struct Node));
+      if (one != NULL) {
+          strcpy(one->name, name);
+          one->next = NULL;
+      }
+      return one;
+  }
+
+  // 맨 뒤에 걸고 머리를 내놓는다.
+  struct Node *hang(struct Node *head, struct Node *one) {
+      if (head == NULL) {
+          return one;
+      }
+      struct Node *p = head;
+      while (p->next != NULL) {
+          p = p->next;
+      }
+      p->next = one;
+      return head;
+  }
+
+  // 등롱행자: 하나를 끄면 그 뒤는 모두 어둠이다.
+  struct Node *drop(struct Node *head, const char *name) {
+      struct Node *p = head;
+      while (p != NULL) {
+          struct Node *q = p->next;
+          if (q != NULL && strcmp(q->name, name) == 0) {
+              p->next = NULL;
+          }
+          p = p->next;
+      }
+      return head;
+  }
+
+  int main(void) {
+      struct Node *head = NULL;
+      char order[6];
+      char name[20];
+      while (scanf("%5s %19s", order, name) == 2) {
+          if (strcmp(order, "back") == 0) {
+              head = hang(head, makeNode(name));
+          } else if (strcmp(order, "out") == 0) {
+              head = drop(head, name);
+          }
+          struct Node *p = head;
+          while (p != NULL) {
+              printf("%s > ", p->name);
+              p = p->next;
+          }
+          printf("\n");
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  struct Node {
+      char name[20];
+      struct Node *next;
+  };
+
+  struct Node *makeNode(const char *name) {
+      struct Node *one = malloc(sizeof(struct Node));
+      if (one != NULL) {
+          strcpy(one->name, name);
+          one->next = NULL;
+      }
+      return one;
+  }
+
+  // 맨 뒤에 걸고 머리를 내놓는다.
+  struct Node *hang(struct Node *head, struct Node *one) {
+      if (head == NULL) {
+          return one;
+      }
+      struct Node *p = head;
+      while (p->next != NULL) {
+          p = p->next;
+      }
+      p->next = one;
+      return head;
+  }
+
+  // name 하나를 빼고 머리를 내놓는다. 찾았는지를 found에 담는다.
+  struct Node *drop(struct Node *head, const char *name, int *found) {
+      struct Node *prev = NULL;
+      struct Node *p = head;
+      while (p != NULL && strcmp(p->name, name) != 0) {
+          prev = p;
+          p = p->next;
+      }
+      *found = p != NULL;
+      if (p == NULL) {
+          return head;
+      }
+      if (prev == NULL) {
+          head = p->next;
+      } else {
+          prev->next = p->next;
+      }
+      free(p);
+      return head;
+  }
+
+  // 앞에서부터 하나씩 떼어 새 행렬의 맨 앞에 붙인다.
+  struct Node *turn(struct Node *head) {
+      struct Node *turned = NULL;
+      while (head != NULL) {
+          struct Node *rest = head->next;
+          head->next = turned;
+          turned = head;
+          head = rest;
+      }
+      return turned;
+  }
+
+  void show(const struct Node *head) {
+      if (head == NULL) {
+          printf("빈 행렬\n");
+          return;
+      }
+      printf("%s", head->name);
+      for (const struct Node *p = head->next; p != NULL; p = p->next) {
+          printf(" > %s", p->name);
+      }
+      printf("\n");
+  }
+
+  int main(void) {
+      struct Node *head = NULL;
+      char order[6];
+      char name[20];
+      while (scanf("%5s", order) == 1) {
+          if (strcmp(order, "turn") == 0) {
+              head = turn(head);
+              show(head);
+              continue;
+          }
+          if (scanf("%19s", name) != 1) {
+              break;
+          }
+          if (strcmp(order, "out") == 0) {
+              int found = 0;
+              head = drop(head, name, &found);
+              if (!found) {
+                  printf("%s 없음\n", name);
+                  continue;
+              }
+          } else {
+              struct Node *one = makeNode(name);
+              if (one == NULL) {
+                  break;
+              }
+              if (strcmp(order, "front") == 0) {
+                  one->next = head;
+                  head = one;
+              } else {
+                  head = hang(head, one);
+              }
+          }
+          show(head);
+      }
+      while (head != NULL) {
+          struct Node *rest = head->next;
+          free(head);
+          head = rest;
+      }
+      return 0;
+  }
+hints:
+  - '`turn`에는 이름이 없으므로 명령을 먼저 읽고, `turn`이 아닐 때만 이름을 읽으십시오.'
+  - '뺄 노드의 **앞 노드**를 기억하며 건너갑니다. 첫 노드를 뺄 때는 앞 노드가 없으니 머리를 옮깁니다. 이은 다음에 `free`로 돌려줍니다.'
+  - '뒤집기는 새 노드가 필요 없습니다. 빈 행렬 하나를 두고, 앞에서부터 노드를 하나씩 떼어 그 맨 앞에 붙이십시오. `next`를 바꾸기 전에 다음 주소를 적어 두어야 합니다.'
+rules:
+  - text: '등불마다 노드를 빌려 `next`로 잇습니다.'
+    uses: [['malloc', 'calloc'], '*next']
+  - text: '빌린 메모리를 모두 돌려줍니다.'
+    freesAll: true
+tests:
+  - stdin: "back moon\nback star\nfront sea\nout moon\nturn\nout fog\n"
+    expected: "moon\nmoon > star\nsea > moon > star\nsea > star\nstar > sea\nfog 없음\n"
+    visible: true
+  - stdin: "turn\nout a\nfront a\nout a\nback b\nturn\n"
+    expected: "빈 행렬\na 없음\na\n빈 행렬\nb\nb\n"
+  - stdin: "back a\nback b\nback a\nout a\nout a\nout a\nout b\n"
+    expected: "a\na > b\na > b > a\nb > a\nb\na 없음\n빈 행렬\n"
+  - stdin: "back a\nback b\nback c\nout c\nback d\nout b\nback e\n"
+    expected: "a\na > b\na > b > c\na > b\na > b > d\na > d\na > d > e\n"
+  - stdin: "front a\nfront b\nfront c\nfront d\nturn\nback e\nturn\nout d\n"
+    expected: "a\nb > a\nc > b > a\nd > c > b > a\na > b > c > d\na > b > c > d > e\ne > d > c > b > a\ne > c > b > a\n"
+  - stdin: "back moon\nback moo\nout moo\nout mo\n"
+    expected: "moon\nmoon > moo\nmoon\nmo 없음\n"

@@ -1,6 +1,7 @@
 import { createContext, memo, useContext, useId, useMemo, type ComponentProps } from 'react';
 import Markdown, { type Components, type ExtraProps, type Options } from 'react-markdown';
 import { ReasonButton } from '../app/ReasonButton.tsx';
+import { ProgramText } from '../editor/ProgramText.tsx';
 import './markdown.css';
 
 const RUN_LABEL = '직접 실행해 보기';
@@ -75,7 +76,9 @@ function Example({ code, example, examples }: { code: string; example: number; e
     <div className="md-example">
       <div className="plate md-example__plate">
         <pre className="md-example__code">
-          <code>{code}</code>
+          <code>
+            <ProgramText code={code} />
+          </code>
         </pre>
       </div>
       {onRunCode !== undefined && (

@@ -1,0 +1,39 @@
+id: c18-q-total-trace
+type: predict-output
+concepts: [c18.callback]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `total`은 배열의 값마다 `change`를 부르고 그 결과를 더합니다. 첫 줄은 두 배로 바꾼 값들의 합이고, 둘째 줄은 제곱한 값들의 합입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int twice(int x) {
+      return 2 * x;
+  }
+
+  int square(int x) {
+      return x * x;
+  }
+
+  int total(const int *cells, int n, int (*change)(int)) {
+      int sum = 0;
+      for (int i = 0; i < n; i++) {
+          sum += change(cells[i]);
+      }
+      return sum;
+  }
+
+  int main(void) {
+      int cells[3] = {2, {{a}}, {{b}}};
+      printf("%d\n", total(cells, 3, twice));
+      printf("%d\n", total(cells, 3, square));
+      return 0;
+  }
+params:
+  a: { int: [1, 6] }
+  b: { int: [3, 8] }
+variants: 8

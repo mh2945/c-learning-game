@@ -1,0 +1,38 @@
+id: c19-q-stack-trace
+type: predict-output
+concepts: [c19.stack-queue]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  0이 아닌 수는 맨 앞에 넣고, 0이면 맨 앞에서 하나를 꺼내 찍습니다. 맨 앞에서 넣고 빼므로 나중에 넣은 수가 먼저 나오는 **스택**입니다. 꺼내지 않은 수는 찍히지 않습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      int orders[7] = {{orders}};
+      struct Node nodes[7];
+      struct Node *top = NULL;
+      for (int i = 0; i < 7; i++) {
+          if (orders[i] != 0) {
+              nodes[i].value = orders[i];
+              nodes[i].next = top;
+              top = &nodes[i];
+          } else if (top != NULL) {
+              printf("%d ", top->value);
+              top = top->next;
+          }
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  orders: { pick: ['{3, 5, 0, 7, 0, 0, 2}', '{4, 8, 6, 0, 0, 1, 0}', '{9, 0, 2, 7, 0, 5, 0}', '{1, 6, 0, 8, 3, 0, 0}', '{7, 2, 4, 0, 9, 0, 0}', '{5, 0, 8, 6, 1, 0, 0}', '{2, 9, 0, 4, 0, 6, 0}', '{8, 3, 7, 0, 0, 0, 5}'] }
+variants: 8

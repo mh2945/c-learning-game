@@ -1,0 +1,42 @@
+id: c18-q-member-fill
+type: fill-blank
+concepts: [c18.callback]
+prompt: |
+  구조체에 담긴 함수를 불러 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  표의 한 줄은 구조체이므로 멤버 `move`를 꺼낸 뒤 괄호를 붙여 `table[i].move(a, b)`로 부릅니다. `table[i]`는 구조체라서 바로 부를 수 없고, `move`는 멤버의 이름이라 혼자 쓰면 그런 이름이 없다는 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  struct Order {
+      char key;
+      int (*move)(int, int);
+  };
+
+  int add(int a, int b) {
+      return a + b;
+  }
+
+  int mul(int a, int b) {
+      return a * b;
+  }
+
+  int main(void) {
+      struct Order table[2] = {{'+', add}, {'*', mul}};
+      int a = {{a}};
+      int b = {{b}};
+      for (int i = 0; i < 2; i++) {
+          printf("%c %d\n", table[i].key, ____);
+      }
+      return 0;
+  }
+params:
+  a: { int: [3, 9] }
+  b: { int: [3, 9] }
+options: ['table[i].move(a, b)', 'table[i](a, b)', 'move(a, b)']
+answer: 0
+variants: 8

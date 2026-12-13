@@ -1,0 +1,47 @@
+id: c19-q-queue-trace
+type: predict-output
+concepts: [c19.stack-queue]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  0이 아닌 수는 맨 뒤에 잇고, 0이면 맨 앞에서 하나를 꺼내 찍습니다. 먼저 넣은 수가 먼저 나오는 **큐**입니다. 리스트가 비면 `tail`도 `NULL`로 바꿔 두므로 그다음 수는 다시 머리가 됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      int orders[7] = {{orders}};
+      struct Node nodes[7];
+      struct Node *head = NULL;
+      struct Node *tail = NULL;
+      for (int i = 0; i < 7; i++) {
+          if (orders[i] != 0) {
+              nodes[i].value = orders[i];
+              nodes[i].next = NULL;
+              if (tail == NULL) {
+                  head = &nodes[i];
+              } else {
+                  tail->next = &nodes[i];
+              }
+              tail = &nodes[i];
+          } else if (head != NULL) {
+              printf("%d ", head->value);
+              head = head->next;
+              if (head == NULL) {
+                  tail = NULL;
+              }
+          }
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  orders: { pick: ['{3, 5, 0, 7, 0, 0, 2}', '{4, 8, 6, 0, 0, 1, 0}', '{9, 0, 2, 7, 0, 5, 0}', '{1, 6, 0, 8, 3, 0, 0}', '{7, 2, 4, 0, 9, 0, 0}', '{5, 0, 8, 6, 1, 0, 0}', '{2, 9, 0, 4, 0, 6, 0}', '{8, 3, 7, 0, 0, 0, 5}'] }
+variants: 8

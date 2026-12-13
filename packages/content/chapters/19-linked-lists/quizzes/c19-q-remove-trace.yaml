@@ -1,0 +1,44 @@
+id: c19-q-remove-trace
+type: predict-output
+concepts: [c19.remove]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `p`의 다음 노드가 짝수이면 `p->next = p->next->next;`로 건너뛰게 합니다. 이때 `p`는 그대로 있으므로 새로 이어진 노드를 다시 봅니다. 첫 노드는 앞 노드가 없어 검사하지 않으므로 짝수라도 남습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      int cells[5] = {{cells}};
+      struct Node nodes[5];
+      struct Node *head = NULL;
+      for (int i = 4; i >= 0; i--) {
+          nodes[i].value = cells[i];
+          nodes[i].next = head;
+          head = &nodes[i];
+      }
+      struct Node *p = head;
+      while (p->next != NULL) {
+          if (p->next->value % 2 == 0) {
+              p->next = p->next->next;
+          } else {
+              p = p->next;
+          }
+      }
+      for (p = head; p != NULL; p = p->next) {
+          printf("%d ", p->value);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{4, 6, 2, 3, 8}', '{1, 2, 4, 5, 7}', '{8, 3, 6, 6, 9}', '{5, 5, 2, 8, 1}', '{2, 4, 7, 6, 3}', '{6, 9, 8, 1, 4}', '{3, 8, 8, 2, 6}', '{10, 7, 4, 9, 2}'] }
+variants: 8
