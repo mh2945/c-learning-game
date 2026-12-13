@@ -36,7 +36,7 @@ describe('createNodeRunner (real worker_threads + clang)', () => {
     });
     expect(res.compile.ok).toBe(false);
     expect(res.compile.diagnostics).toContainEqual(
-      expect.objectContaining({ message: 'undefined symbol: main', hint: expect.stringContaining('main 함수가 없습니다') }),
+      expect.objectContaining({ message: 'undefined symbol: main', hint: expect.stringContaining('main 함수가 없으므로') }),
     );
     expect(res.results).toEqual([]);
   });

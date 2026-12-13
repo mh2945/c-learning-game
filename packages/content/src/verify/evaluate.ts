@@ -1,4 +1,4 @@
-import { compareOutput, dataFiles, judgeMission, normalizeOutput, strayMarks, unmetRules, wrongFiles } from '@clg/core';
+import { compareOutput, dataFiles, filesOf, judgeMission, normalizeOutput, strayMarks, unmetRules, wrongFiles } from '@clg/core';
 import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
@@ -309,10 +309,16 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     push('error', `시작 코드: ${starterProblem}`);
   } else {
     const st = need(results, jobId.mission(m.id, 'starter', 'O0'));
-    if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
+    if (m.starterBroken === true) {
+      if (st.compile.ok) push('error', '시작 코드가 컴파일됩니다(고칠 오류가 없다면 starterBroken을 지우십시오)');
+    } else if (!st.compile.ok) push('error', '시작 코드가 컴파일되지 않습니다');
     else if (testsPass(st, m.starter)) push('error', '시작 코드가 이미 모든 테스트를 통과합니다');
   }
 
+  const names = filesOf(m.starter).map((f) => f.name);
+  for (const { in: file } of m.rules) {
+    if (file !== undefined && !names.includes(file)) push('error', `조건이 보는 파일 ${file}: 시작 코드에 없습니다`);
+  }
   for (const rule of unmetRules(m.rules, m.solution)) push('error', `모범답안이 조건을 지키지 않습니다: ${rule.text}`);
   if (m.rules.length > 0 && !readsInput(m.tests) && unmetRules(m.rules, programCopying(m.tests)).length === 0) {
     push('error', '기대 출력을 그대로 찍는 프로그램도 조건을 모두 지킵니다');

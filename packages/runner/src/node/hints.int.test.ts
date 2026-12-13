@@ -94,6 +94,14 @@ const statements: Array<[string, ...RegExp[]]> = [
   ['enum G g = SHUT; switch (g) { case SHUT: break; case OPEN: break; }', /case/],
   ['enum G g = SHUT; switch (g) { case SHUT: break; }', /case/],
   ['SHUT = 3;', /왼쪽/],
+  // Files
+  ["FILE *f = fopen(\"a\", 'r'); if (f) fclose(f);", /큰따옴표/],
+  ['FILE f = fopen("a", "r"); fclose(&f);', /별표/],
+  ['FILE *f = fopen("a", "w"); fprintf("%d", f, 1); fclose(f);', /맨 앞/, /같은 형/],
+  ['FILE *f = fopen("a", "w"); fputs(f, "x"); fclose(f);', /같은 형/, /맨 앞/],
+  ['FILE *f = fopen("a", "w"); int a = 1; fwrite(a, sizeof a, 1, f); fclose(f);', /&/],
+  ['unsigned char c; while ((c = getchar()) != EOF) putchar(c);', /int 변수/],
+  ['char s[4] = "a"; printf(s);', /%s/],
 ];
 
 /** The same for mistakes outside main. */
@@ -123,6 +131,28 @@ const files: Array<[string, ...RegExp[]]> = [
   [`struct B { unsigned a : 3; };\nint main(void) { struct B b = {9}; return b.a > 1; }\n`, /범위/],
   [`typedef int T;\ntypedef double T;\nint main(void) { T a = 1; return a > 2; }\n`, /typedef/],
   [`#define A 1\n#define A 2\nint main(void) { return A; }\n`, /매크로/],
+  // The preprocessor
+  [`#define SIZE 3;\nint main(void) { int a[SIZE] = {0}; return a[0]; }\n`, /세미콜론/],
+  [`#define ADD(a, b) ((a) + (b))\nint main(void) { return ADD(1); }\n`, /개수/, /철자/],
+  [`#define ADD(a, b) ((a) + (b))\nint main(void) { return ADD(1, 2, 3); }\n`, /개수/, /철자/],
+  [`#define 3 N\n${NO_MAIN}`, /이름/],
+  [`#ifdef\n#endif\n${NO_MAIN}`, /이름/],
+  [`#ifdef A\n${NO_MAIN}`, /#endif/],
+  [`#else\n#endif\n${NO_MAIN}`, /#if/, /#if/],
+  [`#include <stdio.h>;\n#ifdef A\n#endif A\n${NO_MAIN}`, /남는 글자/, /남는 글자/],
+  [`#define N\n#if N > 3\n#endif\n#if\n#endif\n${NO_MAIN}`, /정수/, /정수/],
+  [`#include stdio.h\n${NO_MAIN}`, /묶어/],
+  [`int main(void) { assert(1); return 0; }\n`, /<assert\.h>/],
+  // Several files
+  [`// === gate.h ===\nint f(void);\n// === main.c ===\n#include <gate.h>\n${NO_MAIN}`, /큰따옴표/],
+  [`// === gate.h ===\n#ifndef GATE_H\n#define GATEH\n#endif\n// === main.c ===\n#include "gate.h"\n${NO_MAIN}`, /#ifndef/],
+  [`extern int a = 3;\nint main(void) { return a; }\n`, /extern/],
+  [`int f(int a);\nstatic int f(int a) { return a; }\nint main(void) { return f(0); }\n`, /static/],
+  [`static int f(int a);\nint main(void) { return f(0); }\n`, /이 파일/, /정의/],
+  [`extern int a;\ndouble a = 3;\nint main(void) { return a > 1; }\n`, /형/],
+  // Arguments
+  [`int main(int argc) { return argc; }\n`, /argv/, /main/],
+  [`int main(int argc, char *argv[]) { int n = argv[1]; return n > argc; }\n`, /strtol/],
 ];
 
 describe('hints for real mistakes', () => {
