@@ -1,3 +1,5 @@
+import { CPP_HINTS } from './cpp-hints.ts';
+
 const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^expected ';'/, '문장 끝에 세미콜론(;)이 빠졌습니다. 해당 줄 끝을 확인하십시오.'],
   [/^use of undeclared identifier/, '이름의 철자가 맞는지, 쓰기 전에 선언했는지, 필요한 헤더를 포함했는지 확인하십시오.'],
@@ -153,9 +155,5 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^expression is not assignable/, '등호(=)의 왼쪽에는 값을 담을 수 있는 변수나 칸이 와야 합니다.'],
 ];
 
-export function hintFor(message: string): string | undefined {
-  for (const [re, hint] of HINTS) {
-    if (re.test(message)) return hint;
-  }
-  return undefined;
-}
+export const hintFor = (message: string): string | undefined =>
+  (CPP_HINTS.find(([re]) => re.test(message)) ?? HINTS.find(([re]) => re.test(message)))?.[1];

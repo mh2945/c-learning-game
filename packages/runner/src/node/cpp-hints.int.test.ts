@@ -1,0 +1,80 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { CPP_HINTS } from '../cpp-hints.ts';
+import { createNodeRunner } from './index.ts';
+
+// The mistakes a learner makes in C++, compiled for real (see hints.int.test.ts): the line each is told on, and a word
+// of its hint. Warnings count as well; notes do not.
+const runner = createNodeRunner();
+afterAll(() => runner.dispose());
+
+const IO = '#include <iostream>\n';
+
+const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
+  // Names and headers
+  ['cout without std', `${IO}int main() { cout << 1; }`, [2, /std::를/]],
+  ['a header left out', `${IO}int main() { int a[2] = {1, 2}; std::cout << std::accumulate(a, a + 2, 0); }`, [2, /헤더/]],
+  ['one name in two places', `${IO}using namespace std;\nint count = 1;\nint main() { cout << count; }`, [4, /이름 공간/]],
+  ['cin the wrong way round', `${IO}int main() { int a = 0; std::cin << a; }`, [2, />>/]],
+  ['an own type printed', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << p; }`, [3, /연산자/]],
+  // Types
+  ['auto alone', 'int main() { auto x; }', [1, /처음 넣는 값/]],
+  ['nullptr in a number', 'int main() { int n = nullptr; return n; }', [1, /포인터에만/]],
+  ['a text in a number', '#include <string>\nint main() { std::string s = "1"; int n = s; return n; }', [2, /std::stoi/]],
+  ['a vector of nothing said', '#include <vector>\nint main() { std::vector v; }', [2, /꺾쇠/]],
+  ['a loop over a number', 'int main() { for (int x : 5) { (void)x; } }', [1, /콜론 뒤/]],
+  // References and functions
+  ['a value for a reference', 'void f(int& n) { n++; }\nint main() { f(3); }', [2, /개수와 형/]],
+  ['a reference without a variable', 'int main() { int& r; }', [1, /선언할 때/]],
+  ['a const value behind a plain reference', 'int main() { const int a = 1; int& r = a; return r; }', [1, /const/]],
+  ['too few arguments', 'int add(int a, int b) { return a + b; }\nint main() { return add(1); }', [2, /개수와 형/]],
+  ['a reference to a local', 'int& f() { int x = 1; return x; }\nint main() { return f(); }', [1, /값으로/]],
+  // Classes
+  ['no semicolon after a class', 'class A { int x; }\nint main() { A a; (void)a; }', [1, /중괄호 뒤/], [1, /쓰지 않은/]],
+  ['a private member', `${IO}class A { int x = 1; };\nint main() { A a; std::cout << a.x; }`, [3, /public/]],
+  ['no constructor for that', 'struct A { explicit A(int n) : x(n) {} int x; };\nint main() { A a; return a.x; }', [2, /생성자/]],
+  ['a change through const', 'struct A { int x = 0; void set(int n) { x = n; } };\nint main() { const A a; a.set(1); }', [2, /const를 붙이/]],
+  ['a copy that is not allowed', '#include <memory>\nint main() { auto a = std::make_unique<int>(1); auto b = a; return *b; }', [2, /std::move/]],
+  ['members set out of order', 'struct A { int x; int y; A() : y(1), x(y) {} };\nint main() { A a; return a.x; }', [1, /선언한 순서/], [1, /넣기 전/]],
+  ['a member left out', 'struct A { int& r; A() {} };\nint main() { A a; return a.r; }', [1, /초기화 목록/]],
+  // Inheritance
+  ['an abstract object', 'struct S { virtual int area() const = 0; };\nint main() { S s; return s.area(); }', [2, /순수 가상/]],
+  [
+    'an override that overrides nothing',
+    'struct S { virtual int area() const { return 0; } virtual ~S() {} };\nstruct T : S { int area() override { return 1; } };\nint main() { T t; return t.area(); }',
+    [2, /똑같은 가상 함수/],
+  ],
+  ['delete without a virtual destructor', 'struct A { virtual void f() {} };\nint main() { A* a = new A; delete a; }', [2, /소멸자에 virtual/]],
+  ['the wrong delete', 'int main() { int* p = new int[3]; delete p; }', [1, /delete\[\]/]],
+  ['a virtual function never defined', 'struct A { virtual void f(); virtual ~A() {} };\nint main() { A a; a.f(); }', [0, /정의하지 않았거나/], [0, /가상 함수/]],
+  // Templates, the library, lambdas
+  ['a type that cannot be added', 'template <typename T> T twice(T a) { return a + a; }\nstruct P {};\nint main() { P p; twice(p); }', [1, /자료형/]],
+  [
+    'sorting what cannot be compared',
+    '#include <algorithm>\n#include <vector>\nstruct P { int x; };\nint main() { std::vector<P> v(3); std::sort(v.begin(), v.end()); }',
+    [4, /operator</],
+  ],
+  ['a key that cannot be compared', '#include <map>\nstruct K { int x; };\nint main() { std::map<K, int> m; m[K{1}] = 2; }', [3, /operator</]],
+  ['a library that makes the object', '#include <memory>\nstruct A { A(int) {} };\nint main() { auto p = std::make_unique<A>(); }', [3, /생성자/]],
+  ['a lambda without its capture', 'int main() { int n = 1; auto f = [] { return n; }; return f(); }', [1, /대괄호/]],
+];
+
+describe('hints for real mistakes in C++', () => {
+  it.each(programs)('%s', async (_name, code, ...wanted) => {
+    const { compile } = await runner.run({ code: `${code}\n`, language: 'cpp', stdin: '' });
+    const shown = compile.diagnostics.filter((d) => d.severity !== 'note');
+    expect(shown.map((d) => [d.line, d.hint ?? d.message])).toEqual(wanted.map(([line, word]) => [line, expect.stringMatching(word)]));
+  });
+
+  it('are one whole sentence each', () => {
+    for (const [, hint] of CPP_HINTS) {
+      expect(hint).toMatch(/(니다|십시오)\.$/);
+      expect(hint.match(/\.(\s|$)/g), hint).toHaveLength(1);
+    }
+  });
+
+  it('names the file in a program of several', async () => {
+    const code = '// === hero.hpp ===\nint power();\n// === hero.cpp ===\n#include "hero.hpp"\nint power() { return x; }\n// === main.cpp ===\n#include "hero.hpp"\nint main() { return power(); }\n';
+    const { compile } = await runner.run({ code, language: 'cpp', stdin: '' });
+    expect(compile.diagnostics).toMatchObject([{ file: 'hero.cpp', line: 2, severity: 'error' }]);
+  });
+});

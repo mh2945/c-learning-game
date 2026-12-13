@@ -36,6 +36,7 @@ ADR-0002대로 MSYS2 ucrt64 gcc 16.2를 설치하고 컴파일까지는 됐다. 
 - V8이 내는 트랩 메시지는 `divide by zero`/`remainder by zero`다. 스택 소진은 V8 스택이 먼저 바닥나면 `RangeError: Maximum call stack size exceeded`, 1MiB 선형 메모리 스택이 먼저 바닥나면 `__stack_pointer`가 0 아래로 넘어가(u32로 1MiB 위) `memory access out of bounds`로 나타난다. 실행기는 트랩 직후 export된 `__stack_pointer`를 읽어 두 경우 모두(끝없는 재귀, 스택보다 큰 지역 배열) 스택 오버플로로 알린다.
 - `system`은 실행 시 실패가 아니라 링크 오류(`undefined symbol: system`)다. `fopen`은 NULL, `getenv`는 NULL, `argc`는 1이다. (2026-12-13부터 `fopen`은 한 번의 실행 안에만 있는 메모리 파일을 연다. 실제 파일은 여전히 열리지 않는다. [P5 설계](../superpowers/specs/2026-12-13-memory-files-design.md))
 - `main`이 없거나 철자가 틀리면 wasm-ld가 트랩 스텁(`undefined_weak:main`)을 링크해 링크가 성공한다. 실행기는 wasm name 섹션에서 이 스텁을 찾아 `undefined symbol: main` 컴파일 오류로 바꾼다.
+- (2026-12-13) C++17도 같은 컴파일러로 돌린다. 꾸러미에 없는 예외 처리는 직접 쓴 런타임(`cpp-runtime.ts`)이 맡고, `<iostream>`을 미리 컴파일해 두어 한 번에 0.2~0.4초다([설계](../superpowers/specs/2026-12-13-cpp-runner-design.md)).
 - 컴파일러 Worker는 stderr를 64KiB까지만 모으고, 진단은 100개, 메시지는 500자까지만 넘긴다(core 스키마도 같은 상한). WASI 함수는 범위를 벗어난 포인터·길이에 `EFAULT`(21)를 돌려준다.
 - Worker 오류, 컴파일러 자원 로드 실패, 형식이 틀린 Worker 응답의 자세한 내용(호스트 경로 포함)은 `console.error`로만 남기고, 학습자에게는 고정 문구(`내부 오류가 발생했습니다.`)를 보여준다. host는 Worker 응답을 core 스키마로 검사한다.
 - 한 요청 안에서 첫 시간 초과가 나면 남은 테스트는 실행하지 않고 생략한다. 크래시는 남은 테스트를 막지 않는다.

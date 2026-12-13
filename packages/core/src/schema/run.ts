@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LANGUAGES } from '../files.ts';
 import { COMPARE_MODES, type CompareMode } from '../grading.ts';
 
 export const RUN_LIMITS = {
@@ -65,6 +66,8 @@ const runTestSchema = z.strictObject(testShape);
 export const runRequestSchema = z
   .strictObject({
     code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
+    /** What it is written in. Omitted means C. */
+    language: z.enum(LANGUAGES).optional(),
     tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
     stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
     // Left out: those the code names itself (argsOf). An empty list is none at all.

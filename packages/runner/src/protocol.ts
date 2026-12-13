@@ -1,4 +1,4 @@
-import type { OptLevel } from '@clg/core';
+import type { Language, OptLevel } from '@clg/core';
 import type { CompileOutput } from './compile.ts';
 import type { ExecResult } from './execute.ts';
 
@@ -8,7 +8,7 @@ import type { ExecResult } from './execute.ts';
 // console only (it can hold host paths); learners see fixed text instead.
 
 export type ToCompiler =
-  | { type: 'compile'; id: number; code: string; opt: OptLevel }
+  | { type: 'compile'; id: number; code: string; opt: OptLevel; language: Language }
   | { type: 'version'; id: number };
 
 export type FromCompiler =

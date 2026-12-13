@@ -1,6 +1,9 @@
-// A program of several files is one text: a mark line, which is a C comment, stands before each file. Everything that
+// A program of several files is one text: a mark line, which is a C and C++ comment, stands before each file. Everything that
 // handles a program as a text (requests, drafts, templates, rules, checks) so works for both kinds. A file `*.txt` is no
 // part of the C: the program finds it when it runs.
+
+export const LANGUAGES = ['c', 'cpp'] as const;
+export type Language = (typeof LANGUAGES)[number];
 
 export interface SourceFile {
   name: string;
@@ -9,14 +12,15 @@ export interface SourceFile {
   firstLine: number;
 }
 
-const MAIN = 'main.c';
+/** The file that holds `main`, by language. */
+export const MAIN_FILE: Readonly<Record<Language, string>> = { c: 'main.c', cpp: 'main.cpp' };
 
 /** The line that begins the file `name`. */
 export const fileMark = (name: string): string => `// === ${name} ===`;
 
 const LINE_END = /\r\n|\r|\n/;
 /** Plain names only: the runner writes these files beside its own, and none may reach another folder. */
-const MARK = /^\/\/ === ([a-z][a-z0-9_]{0,19}\.(?:[ch]|txt)) ===$/;
+const MARK = /^\/\/ === ([a-z][a-z0-9_]{0,19}\.(?:[ch](?:pp)?|txt)) ===$/;
 /** What looks like a mark, whatever the name in it. */
 const ANY_MARK = /^\/\/ === (.+) ===$/;
 
@@ -27,12 +31,17 @@ const bare = (line: string): string => line.replace(LINE_END, '');
 
 const startsWithMark = (code: string): boolean => MARK.test(code.slice(0, LINE_END.exec(code)?.index));
 
+/** Whether the files make one program: of C around main.c, or of C++ around main.cpp. */
+const belongTogether = (names: ReadonlySet<string>): boolean =>
+  names.has(MAIN_FILE.cpp) ? ![...names].some((n) => n.endsWith('.c')) : names.has(MAIN_FILE.c) && ![...names].some((n) => n.endsWith('pp'));
+
 /**
- * The files of a program. Marks count only when the first line is one, no name comes twice and one file is main.c;
- * otherwise the whole text is main.c, so a comment a learner happens to write changes nothing.
+ * The files of a program. Marks count only when the first line is one, no name comes twice and one file is main.c (or
+ * main.cpp, among C++ files); otherwise the whole text is that file, so a comment a learner happens to write changes
+ * nothing. `language` says what a program without marks is written in.
  */
-export function filesOf(code: string): SourceFile[] {
-  const alone = [{ name: MAIN, text: code, firstLine: 1 }];
+export function filesOf(code: string, language: Language = 'c'): SourceFile[] {
+  const alone = [{ name: MAIN_FILE[language], text: code, firstLine: 1 }];
   if (!startsWithMark(code)) return alone;
   const files: SourceFile[] = [];
   linesOf(code).forEach((line, i) => {
@@ -42,12 +51,12 @@ export function filesOf(code: string): SourceFile[] {
     else if (current !== undefined) current.text += line;
   });
   const names = new Set(files.map((f) => f.name));
-  return names.has(MAIN) && names.size === files.length ? files : alone;
+  return belongTogether(names) && names.size === files.length ? files : alone;
 }
 
 export const isSeveralFiles = (code: string): boolean => filesOf(code).length > 1;
 
-/** Whether a file of a program is a text for it to read rather than C. */
+/** Whether a file of a program is a text for it to read rather than code. */
 export const isData = (name: string): boolean => name.endsWith('.txt');
 
 /** The texts beside a program, by name. */
@@ -55,7 +64,7 @@ export function dataFiles(code: string): Record<string, string> {
   return Object.fromEntries(filesOf(code).flatMap((f) => (isData(f.name) ? [[f.name, f.text]] : [])));
 }
 
-/** The C of a program, without the texts beside it. */
+/** The code of a program, without the texts beside it. */
 export function sourceText(code: string): string {
   const files = filesOf(code);
   return files.some((f) => isData(f.name)) ? files.flatMap((f) => (isData(f.name) ? [] : [f.text])).join('\n') : code;

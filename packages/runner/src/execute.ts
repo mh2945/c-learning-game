@@ -2,7 +2,8 @@ import type { LeftFile } from '@clg/core';
 import { createDisk } from './disk.ts';
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
-import { hasSeveralSources, placeOf, placeText } from './lines.ts';
+import { LibraryStop, describeLibrary, watchThrows } from './cpp-words.ts';
+import { hasSeveralSources, isCpp, placeOf, placeText } from './lines.ts';
 import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
 import type { Given } from './protocol.ts';
 import { describeAssert, describeTrap, isAbort, type StackState } from './trap.ts';
@@ -34,6 +35,12 @@ function stackOf(instance: WebAssembly.Instance | undefined): StackState | undef
   const high = read('__stack_high');
   return pointer === undefined || high === undefined ? undefined : { pointer, high };
 }
+
+/** A C++ exception that has left main. Engines before WebAssembly's exceptions know no such thing. */
+const isThrown = (err: unknown): boolean => {
+  const { Exception } = WebAssembly as { Exception?: new (...args: never[]) => unknown };
+  return Exception !== undefined && err instanceof Exception;
+};
 
 function memoryOf(instance: WebAssembly.Instance | undefined): ArrayBufferLike | undefined {
   const memory = instance?.exports.memory;
@@ -77,7 +84,8 @@ export function executeWasm(
   });
 
   const leaks = watchLeaks();
-  const envImports = { ...undefinedImports, ...memoryImports, ...leaks.imports };
+  const throws = watchThrows();
+  const envImports = { ...undefinedImports, ...memoryImports, ...leaks.imports, ...throws.imports };
 
   const finish = (
     outcome: ExecResult['outcome'],
@@ -138,7 +146,11 @@ export function executeWasm(
       err instanceof UndefinedBehaviour
         ? describeUndefined(err, memoryOf(instance), several)
         : err instanceof MemoryError
-          ? describeMemory(err.report, placeOf(err.stack, opts.file))
+          ? describeMemory(err.report, placeOf(err.stack, opts.file), isCpp(opts.file))
+          : err instanceof LibraryStop
+          ? describeLibrary(err, memoryOf(instance), opts.file)
+          : isThrown(err)
+          ? throws.describe(instance, memoryOf(instance), opts.file)
           : ((isAbort(err) ? describeAssert(new TextDecoder().decode(wasi.stderrBytes()), several) : undefined) ??
             describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : ''));
     // What was only on its way to a file is lost, as it would be on a real computer.

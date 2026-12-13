@@ -1,6 +1,7 @@
-import { RUN_LIMITS, filesOf, isData, type Diagnostic, type OptLevel } from '@clg/core';
+import { OPT_LEVELS, RUN_LIMITS, filesOf, isData, type Diagnostic, type Language, type OptLevel } from '@clg/core';
+import { CPP_RUNTIME } from './cpp-runtime.ts';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
-import { LIMITS, MEMORY_OBJECT, NAMES_FILE, clangArgs } from './limits.ts';
+import { AHEAD, CLANG_PACKAGE_VERSION, CPP_OBJECT, LIMITS, MEMORY_OBJECT, NAMES_FILE, QUIET_FILE, aheadArgs, clangArgs } from './limits.ts';
 import { MEMORY_RUNTIME } from './memory-runtime.ts';
 import { UB_SYMBOLS_FILE } from './undefined.ts';
 import { functionNames } from './wasm-names.ts';
@@ -63,60 +64,117 @@ const loadCompiler = cacheUntilRejected(async (): Promise<ClangModule> => {
   return clang;
 });
 
-// The memory checker's part inside the program, compiled once for all of them.
-const loadMemoryObject = cacheUntilRejected(async (): Promise<Uint8Array> => {
+type Files = Record<string, string | Uint8Array>;
+
+const COMMAND: Readonly<Record<Language, 'clang' | 'clang++'>> = { c: 'clang', cpp: 'clang++' };
+
+/** Runs clang over `files` for the one file `output`; null when it makes none. */
+async function runClang(language: Language, args: string[], files: Files, output: string): Promise<{ made: Uint8Array | null; text: string }> {
   const clang = await loadCompiler();
+  // A learner's macros can make clang print megabytes; keep the text bounded before parsing.
   const stderr = textCollector(LIMITS.compileStderrMaxChars);
-  const args = ['--target=wasm32-wasip1', '-std=c11', '-Os', '-fno-builtin', '-c', 'memory.c', '-o', MEMORY_OBJECT];
+  let made: Uint8Array | null = null;
   try {
-    const tree = await clang.commands.clang(args, { 'memory.c': MEMORY_RUNTIME }, {
+    const tree = await clang.commands[COMMAND[language]](args, files, {
       stdout: null,
       stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
     });
-    const object = tree?.[MEMORY_OBJECT];
-    if (object instanceof Uint8Array) return object;
+    const file = tree?.[output];
+    if (file instanceof Uint8Array) made = file;
   } catch (e) {
     if (!(e instanceof clang.Exit)) throw e;
   }
-  throw new Error(`the memory checker does not compile: ${stderr.text()}`);
-});
+  return { made, text: stderr.text() };
+}
+
+/** Compiles a file of our own; that it does not is our mistake, not a learner's. */
+async function compileOwn(language: Language, args: string[], files: Files, output: string): Promise<Uint8Array> {
+  const { made, text } = await runClang(language, ['--target=wasm32-wasip1', ...args, '-o', output], files, output);
+  if (made === null) throw new Error(`${output} does not compile: ${text}`);
+  return made;
+}
+
+// The memory checker's part inside the program, compiled once for all of them.
+const loadMemoryObject = cacheUntilRejected(() =>
+  compileOwn('c', ['-std=c11', '-Os', '-fno-builtin', '-c', 'memory.c'], { 'memory.c': MEMORY_RUNTIME }, MEMORY_OBJECT),
+);
+
+/**
+ * What a C++ program needs compiled ahead: our runtime, and AHEAD's header for each level. They take seconds to make,
+ * so they are made when the game is built and loaded from there.
+ */
+export const CPP_PARTS = [CPP_OBJECT, ...OPT_LEVELS.map((opt) => `${opt}.pch` as const)] as const;
+export type CppPart = (typeof CPP_PARTS)[number];
+
+const RUNTIME_ARGS = ['-std=c++17', '-Os', '-fwasm-exceptions', '-c', 'cpp.cpp'];
+
+export async function compileCppPart(part: CppPart): Promise<Uint8Array> {
+  if (part === CPP_OBJECT) return compileOwn('cpp', RUNTIME_ARGS, { 'cpp.cpp': CPP_RUNTIME }, CPP_OBJECT);
+  const files = { [AHEAD.source]: AHEAD.text, [QUIET_FILE.name]: QUIET_FILE.text };
+  return compileOwn('cpp', aheadArgs(part.slice(0, -'.pch'.length) as OptLevel), files, AHEAD.file);
+}
+
+/** Everything that decides how the parts come out. */
+export const cppPartsRecipe = (): string =>
+  JSON.stringify([CLANG_PACKAGE_VERSION, RUNTIME_ARGS, CPP_RUNTIME, AHEAD, QUIET_FILE, OPT_LEVELS.map(aheadArgs)]);
+
+/** Where the parts come from, null for one that is not there: a C++ compile is then only slower. */
+let loadCppPart: (part: CppPart) => Promise<Uint8Array | null> = () => Promise.resolve(null);
+export function provideCppParts(load: (part: CppPart) => Promise<Uint8Array | null>): void {
+  loadCppPart = load;
+}
+
+const loadCppObject = cacheUntilRejected(async () => (await loadCppPart(CPP_OBJECT)) ?? compileCppPart(CPP_OBJECT));
+const loadedAhead = new Map<OptLevel, () => Promise<Uint8Array | null>>(
+  OPT_LEVELS.map((opt) => [opt, cacheUntilRejected(() => loadCppPart(`${opt}.pch`))]),
+);
+
+const INCLUDES_AHEAD = new RegExp(`^[ \\t]*#[ \\t]*include[ \\t]*<${AHEAD.header}>`, 'm');
+
+const REFUSED = /\b(?:precompiled|PCH|AST) file\b/i;
 
 /** `code` is a program of one file or of several (files.ts in core). */
-export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
-  const clang = await loadCompiler();
-  const sources = filesOf(code);
+export async function compileProgram(code: string, opt: OptLevel = 'O0', language: Language = 'c'): Promise<CompileOutput> {
+  await loadCompiler();
+  const sources = filesOf(code, language);
   const several = sources.length > 1;
-  const files: Record<string, string | Uint8Array> = { [NAMES_FILE.name]: NAMES_FILE.text };
+  const compiled = sources.filter(({ name }) => /\.c(?:pp)?$/.test(name));
+  const files: Files = {};
+  if (language === 'c') files[NAMES_FILE.name] = NAMES_FILE.text;
+  else {
+    files[CPP_OBJECT] = await loadCppObject();
+    files[QUIET_FILE.name] = QUIET_FILE.text;
+  }
+  // clang reads it into every file it compiles, so each of them must ask for the header itself.
+  const ahead = language === 'cpp' && compiled.every(({ text }) => INCLUDES_AHEAD.test(text)) ? ((await loadedAhead.get(opt)?.()) ?? null) : null;
+  if (ahead !== null) {
+    files[AHEAD.file] = ahead;
+    files[AHEAD.source] = AHEAD.text;
+  }
   for (const { name, text } of sources) if (!isData(name)) files[name] = text;
   if (opt !== 'O2') {
     files[UB_SYMBOLS_FILE.name] = UB_SYMBOLS_FILE.text;
     files[MEMORY_OBJECT] = await loadMemoryObject();
   }
   const start = performance.now();
-  // A learner's macros can make clang print megabytes; keep the text bounded before parsing.
-  const stderr = textCollector(LIMITS.compileStderrMaxChars);
-  let wasm: Uint8Array | null = null;
-  try {
-    const tree = await clang.commands.clang(clangArgs(opt, sources.map((f) => f.name).filter((name) => name.endsWith('.c'))), files, {
-      stdout: null,
-      stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
-    });
-    const file = tree?.['main.wasm'];
-    if (file instanceof Uint8Array) wasm = file;
-  } catch (e) {
-    if (!(e instanceof clang.Exit)) throw e;
-  }
-  const text = stderr.text();
+  const compile = (withAhead: boolean): ReturnType<typeof runClang> =>
+    runClang(language, clangArgs(opt, compiled.map((f) => f.name), language, withAhead), files, 'main.wasm');
+  let { made: wasm, text } = await compile(ahead !== null);
+  // clang refuses a precompiled header that does not fit (another build of the compiler, half a file).
+  if (wasm === null && ahead !== null && REFUSED.test(text)) ({ made: wasm, text } = await compile(false));
   if (wasm !== null && [...functionNames(wasm).values()].includes(MISSING_MAIN_STUB)) {
-    const diagnostics = parseDiagnostics(text, true, several).slice(0, RUN_LIMITS.maxDiagnostics - 1);
+    const diagnostics = parseDiagnostics(text, true, { language, several }).slice(0, RUN_LIMITS.maxDiagnostics - 1);
     diagnostics.push(diagnostic(0, 0, 'error', 'undefined symbol: main'));
     return { ok: false, wasm: null, diagnostics, durationMs: performance.now() - start };
   }
   const ok = wasm !== null;
-  return { ok, wasm, diagnostics: parseDiagnostics(text, ok, several), durationMs: performance.now() - start };
+  return { ok, wasm, diagnostics: parseDiagnostics(text, ok, { language, several }), durationMs: performance.now() - start };
 }
 
-// Waits for everything a first run needs, so that health() also warms it up.
+/** A program in C. */
+export const compileC = (code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> => compileProgram(code, opt, 'c');
+
+// Waits for everything a first run in C needs, so that health() also warms it up.
 export async function compilerVersion(): Promise<string> {
   const mod: Record<string, unknown> = { ...(await loadCompiler()) };
   await loadMemoryObject();

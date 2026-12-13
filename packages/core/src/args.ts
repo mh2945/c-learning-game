@@ -1,4 +1,4 @@
-import { filesOf } from './files.ts';
+import { MAIN_FILE, filesOf } from './files.ts';
 
 /** The program's name as `argv[0]` and as learners would type it. */
 export const PROGRAM = './main';
@@ -17,7 +17,7 @@ const COMMAND = /^\/\/ \$ \.\/main (.+?)\r?$/;
 
 /** The arguments an example is started with: its first line may say so, as `// $ ./main 3 roster.txt`. */
 export function argsOf(code: string): string[] | undefined {
-  const main = filesOf(code).find((f) => f.name === 'main.c')?.text ?? '';
+  const main = filesOf(code).find((f) => f.name === MAIN_FILE.c || f.name === MAIN_FILE.cpp)?.text ?? '';
   const line = COMMAND.exec(main.slice(0, /\n|$/.exec(main)?.index))?.[1];
   return line === undefined ? undefined : splitArgs(line);
 }
