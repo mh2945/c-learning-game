@@ -1,0 +1,91 @@
+# Publishes the game on GitHub Pages. Started by hand from the Actions page: merging to main publishes nothing.
+# Chapter 1 is played from a new game to the next day's review twice: in the very files that go out, before
+# they do, and then at the published address.
+name: pages
+
+on:
+  workflow_dispatch:
+  # A change to this file is tried as far as it goes without publishing.
+  pull_request:
+    paths: [.github/workflows/pages.yml]
+
+permissions:
+  contents: read
+
+# One at a time, and never one stopped halfway.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Read only: check.yml and content-cache.yml keep it (the path and the key are theirs).
+      - uses: actions/cache/restore@v6
+        with:
+          path: .cache/content-runs.json
+          key: content-runs-${{ hashFiles('packages/content/chapters/**', 'packages/runner/src/**', 'package-lock.json') }}
+          restore-keys: content-runs-
+      - run: npm run build:content
+      # The game is served from a folder named after the repository.
+      - run: npm run build -w @clg/web -- --base "/${{ github.event.repository.name }}/"
+      - name: play what goes out
+        working-directory: apps/web
+        env:
+          CLG_E2E_SITE: http://127.0.0.1:4173/${{ github.event.repository.name }}/
+        run: |
+          npm run preview -- --base "/${{ github.event.repository.name }}/" &
+          for i in $(seq 1 30); do curl -sf -o /dev/null "$CLG_E2E_SITE" && break; sleep 1; done
+          npx playwright test golden-path
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      address: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  play:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v6
+        with:
+          path: .cache/content-runs.json
+          key: content-runs-${{ hashFiles('packages/content/chapters/**', 'packages/runner/src/**', 'package-lock.json') }}
+          restore-keys: content-runs-
+      # The test answers the questions from the bundle.
+      - run: npm run build:content
+      - name: play the published game
+        working-directory: apps/web
+        env:
+          CLG_E2E_SITE: ${{ needs.deploy.outputs.address }}
+        run: npx playwright test golden-path
