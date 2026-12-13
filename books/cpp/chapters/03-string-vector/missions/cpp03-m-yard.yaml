@@ -28,8 +28,8 @@ prompt: |
   - `in` 다음의 수(1 이상 1000 이하)는 새 상자의 무게입니다. 맨 위에 올립니다.
   - `out`은 맨 위의 상자를 치웁니다. 상자가 없으면 `빈 뜰`만 출력합니다.
   - `rain` 다음의 수(1 이상 10 이하)만큼 **모든** 상자가 무거워집니다.
-  - `빈 뜰`이 아니면 명령을 마칠 때마다 상자의 수와 무게의 합을 출력합니다.
-  - `rain`은 뜰의 벡터를 참조로 받는 함수입니다.
+  - `빈 뜰`을 출력한 때만 빼고, 명령을 마칠 때마다 상자의 수와 무게의 합을 출력합니다. 상자가 없으면 `0개 0`입니다.
+  - `rain`은 뜰의 벡터를 참조로 받는 함수입니다. 매개변수의 차례는 그대로 둡니다.
 starter: |
   #include <iostream>
   #include <string>
@@ -115,7 +115,7 @@ hints:
   - '`total`은 읽기만 하므로 `const std::vector<int> &yard`로 받으면 부를 때마다 벡터를 복사하지 않습니다. 고치지 않아도 답은 맞습니다.'
 rules:
   - text: '`rain`은 뜰의 벡터를 참조로 받습니다.'
-    uses: [['void rain(std::vector<int> &', 'void rain(vector<int> &']]
+    uses: [['rain(std::vector<int> &', 'rain(vector<int> &']]
 tests:
   - stdin: "in 30\nin 12\nrain 3\nout\nout\nout\n"
     expected: "1개 30\n2개 42\n2개 48\n1개 33\n0개 0\n빈 뜰\n"

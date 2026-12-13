@@ -187,5 +187,7 @@ describe('mission rules', () => {
     for (const good of ['std::vector<int> &yard', 'std::vector<int>& yard', 'vector<int> &yard', 'std::vector< int > &boxes']) expect(rain(good)).toEqual([]);
     expect(rain('std::vector<int> yard')).toHaveLength(1);
     expect(rain('std::vector<int> *yard')).toHaveLength(1);
+    // What it gives back is the learner's business.
+    expect(brokenIn('cpp03-m-yard', ['main.cpp', 'int rain(std::vector<int> &yard, int water) { return water; }\nint main() {}'])).toEqual([]);
   });
 });

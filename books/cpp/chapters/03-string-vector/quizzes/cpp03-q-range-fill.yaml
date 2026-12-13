@@ -15,13 +15,13 @@ template: |
 
   int main() {
       std::vector<int> lamps = { {{a}}, {{b}} };
-      int cut = 0;
+      int sum = 0;
       for (____ : lamps) {
           light -= {{k}};
-          cut += light;
+          sum += light;
       }
       std::cout << lamps[0] << ' ' << lamps[1];
-      std::cout << ", 합 " << cut << '\n';
+      std::cout << ", 합 " << sum << '\n';
       return 0;
   }
 params:

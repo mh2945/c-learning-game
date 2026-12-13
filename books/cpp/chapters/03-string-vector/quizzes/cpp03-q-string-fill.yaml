@@ -8,7 +8,7 @@ prompt: |
   {{output}}
   ```
 explain: |
-  인덱스는 0부터 `size() - 1`까지이므로 마지막 글자에서 시작하려면 1을 빼야 합니다. 빼지 않으면 글의 끝에 있는 널 문자부터 찍습니다. `size`는 함수라서 빈 괄호가 없으면 컴파일 오류입니다.
+  인덱스는 0부터 `size() - 1`까지이므로 마지막 글자에서 시작하려면 1을 빼야 합니다. 빼지 않으면 글의 끝에 있는 널 문자부터 찍어 앞에 빈 자리가 생깁니다. `size`는 함수라서 빈 괄호가 없으면 컴파일 오류입니다.
 template: |
   #include <iostream>
   #include <string>
@@ -17,7 +17,7 @@ template: |
       std::string word = "{{w}}";
       int last = ____;
       for (int i = last; i >= 0; i--) {
-          std::cout << word[i];
+          std::cout << word[i] << ' ';
       }
       std::cout << '\n';
       return 0;

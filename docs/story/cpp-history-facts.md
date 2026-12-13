@@ -13,9 +13,10 @@
 | f-overload-1984 | 1984 | 1984년 9월, 스트롭스트룹이 캔터베리의 학술 모임에서 C++의 연산자 오버로딩을 발표했습니다. 첫 구현은 컴파일러 Cfront에 18줄을 더해 두 시간 만에 마쳤다고 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 | f-algol68-1985 | 1985 | 1985년에 나온 C++의 참조와 연산자 오버로딩은 Algol68에서 왔습니다. 참조의 주인을 바꿀 수 없게 한 것은 Algol68을 디버깅하며 겪은 어려움 때문이었다고 스트롭스트룹은 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 | f-overload-word-1989 | 1989 | 1989년 6월에 나온 Cfront 2.0부터는 이름이 같은 함수를 만들 때 overload라는 낱말로 먼저 알리지 않아도 됩니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
-| f-stepanov-1993 | 1993 | 1993년 10월, 알렉산더 스테파노프가 새너제이에서 열린 C++ 표준화 회의에서 저녁 강연을 했습니다. 이 강연을 계기로 회의는 그의 라이브러리를 살펴보기로 했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
+| f-stepanov-1993 | 1993 | 1993년 11월, 알렉산더 스테파노프가 C++ 표준화 회의에서 자기 라이브러리의 바탕이 된 생각을 발표했습니다. | https://en.wikipedia.org/wiki/History_of_the_Standard_Template_Library | 2026-12-13 |
 | f-string-1994 | 1994 | 1994년, 샌디에이고에서 열린 회의가 string을 C++ 표준에 넣기로 정했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
-| f-stl-1994 | 1994 | 1994년 10월, 캐나다 워털루에서 열린 회의가 벡터가 든 라이브러리 STL을 C++ 표준에 넣었습니다. 그 전에 스트롭스트룹이 펜으로 글의 3분의 2쯤을 지웠습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
+| f-stl-1994 | 1994 | 1994년 7월, 표준화 회의가 벡터가 든 라이브러리 STL을 최종 승인했습니다. | https://en.wikipedia.org/wiki/History_of_the_Standard_Template_Library | 2026-12-13 |
+| f-stl-paper-2007 | 2007 | 2007년, 스트롭스트룹은 STL이 표준이 된 과정을 논문에 적었습니다. 스테파노프의 청으로 글의 3분의 2쯤을 펜으로 지웠고, 스테파노프는 가슴이 아팠다고 했습니다. 스테파노프는 그 전에 십 년 넘게 Scheme과 Ada 같은 언어로 같은 생각을 다듬었습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
 
 ## 원문
 
@@ -29,12 +30,12 @@
 - **f-overload-word-1989:** 3.3.3절의 "Requiring explicit overload declarations was plain wrong and the requirement was dropped in release 2.0"와 3.2절의 "Release 2.0 was a major cleanup that also introduced multiple inheritance (§4.2) in June 1989"
 - **주인을 바꿀 수 없게 한 까닭(f-algol68-1985와 서막):** 3.3.4절의 "Problems with debugging Algol68 convinced me that having references that didn't change what object they referred to after initialization was a good thing"
 
-3장의 세 사실은 f-namespace-1993과 같은 논문의 4.1.2절과 3.2절에서 왔습니다.
+3장의 string과 2007년의 사실은 f-namespace-1993과 같은 논문의 3.2절과 4.1.2절에서 왔습니다.
 
-- **f-stepanov-1993:** "Andrew Koenig and I invited Alex to give an evening presentation at the October 1993 standards committee meeting in San Jose, California"와 "basically swung the committee away from the attitude of "it's impossible to do something major at this stage" to "well, let's have a look""
+- **f-stepanov-1993:** 위키백과의 STL 역사에 쾨니히가 "at a November 1993 meeting"에서 발표해 달라고 청했다고 나옵니다. 논문의 4.1.2절은 같은 회의를 "October 1993 standards committee meeting in San Jose"라고 적었지만, 같은 논문의 5.1.1절은 새너제이 회의를 11월이라고 합니다. 위원회의 [1994년 1월 작업 문서 머리말](https://www.open-std.org/JTC1/SC22/WG21/docs/wp/txt/jan94/foreword.txt)도 "in November, 1993, at their meeting in San Jose, California"이므로 11월로 씁니다.
 - **f-string-1994:** 3.2절 연표의 "1994 string (templatized by character type) (San Diego, California)"
-- **f-stl-1994:** "I took a pen and literally crossed out something like two thirds of all the text"와 "it made it into the ISO C++ standard at the October 1994 meeting in Waterloo, Canada". 3.2절의 연표는 STL을 샌디에이고 회의로 적었지만, 그때는 전체 설명을 발표한 회의(1994년 3월)라고 본문이 밝히므로 본문을 따릅니다.
-- **서막의 "십 년 넘게", "여러 언어", "가슴이 아프셨으나":** "He worked with the fundamental ideals and techniques for well over a decade before the STL, unsuccessfully using languages such as Scheme and Ada"와 "Alex later claimed that it broke his heart"
+- **f-stl-1994:** 위키백과의 STL 역사에 "received final approval at the July 1994 ANSI/ISO committee meeting"이라고 나옵니다. 논문은 "the October 1994 meeting in Waterloo, Canada"라고 적었지만, 위원회 문서 [N0597](https://open-std.org/jtc1/sc22/WG21/docs/papers/1995/N0597.asc)은 그해 캐나다 회의를 "the Kitchener meeting (July '94)"이라고 하고, 다음 회의는 11월 미국에서 열렸습니다. 달은 7월로 쓰고, 도시는 적지 않습니다.
+- **f-stl-paper-2007:** "Finally, at Alex's urging, I took a pen and literally crossed out something like two thirds of all the text", "Alex later claimed that it broke his heart", "He worked with the fundamental ideals and techniques for well over a decade before the STL, unsuccessfully using languages such as Scheme and Ada"
 
 ## 확인하지 못해 쓰지 않은 것
 
