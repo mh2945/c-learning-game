@@ -1,8 +1,8 @@
 import type { PixelActor } from './actor.ts';
+import { compositeOver } from './composite.ts';
 import {
   actorAlphaOf,
   clearFrame,
-  composite,
   createFrame,
   createFx,
   type Frame,
@@ -58,7 +58,7 @@ export interface Stage {
 export interface StageOptions {
   width: number;
   height: number;
-  /** A colour, or one colour per pixel (width x height), packed like the frame's. */
+  /** A colour, or one colour per pixel (width x height), packed like the frame's and opaque. */
   background: Uint32Array | number;
   reducedMotion: boolean;
   /** The effects `play` knows. Default: `FX_REGISTRY`. */
@@ -69,6 +69,10 @@ export interface StageOptions {
 const MAX_DT = 0.05;
 /** Leftover hit-stop below this is float noise, not time to wait. */
 const EPSILON = 1e-9;
+/** How long a shaken picture stays on one side, in seconds: two frames at 60 Hz, and as long on a faster screen. */
+const SHAKE_SIDE_S = 1 / 30;
+/** It changes side this much early, between the frames of a 60 or 120 Hz screen: on one, jitter would pick the side. */
+const SHAKE_LEAD_S = SHAKE_SIDE_S / 8;
 
 interface Playing {
   fx: FxInstance;
@@ -116,7 +120,6 @@ export function createStage(opts: StageOptions): Stage {
   let shakeLeft = 0;
   let shakeLength = 0;
   let shakeAmp = 0;
-  let shakeSign = 1;
   let shake: [number, number] = [0, 0];
 
   const live = (p: Playing): boolean => !p.fx.done();
@@ -137,11 +140,11 @@ export function createStage(opts: StageOptions): Stage {
 
   const nextShake = (): [number, number] => {
     if (opts.reducedMotion || shakeLeft <= 0) return [0, 0];
-    // Flips side every frame and dies away with the time left.
-    shakeSign = -shakeSign;
+    // Changes side by the clock, not by the frame (a 144 Hz screen would only buzz), and dies away with the time left.
+    const side = Math.floor((shakeLength - shakeLeft + SHAKE_LEAD_S) / SHAKE_SIDE_S) % 2 === 0 ? -1 : 1;
     const size = Math.round(shakeAmp * (shakeLeft / shakeLength));
     const half = Math.trunc(size / 2);
-    return [size === 0 ? 0 : shakeSign * size, half === 0 ? 0 : -shakeSign * half];
+    return [size === 0 ? 0 : side * size, half === 0 ? 0 : -side * half];
   };
 
   return {
@@ -191,7 +194,7 @@ export function createStage(opts: StageOptions): Stage {
       for (const p of shown) p.fx.draw(frame, 'back');
       drawActors(frame);
       for (const p of shown) p.fx.draw(frame, 'front');
-      composite(frame, out, opts.background);
+      compositeOver(frame, out, opts.background);
     },
 
     get shake() {
