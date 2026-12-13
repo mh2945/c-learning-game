@@ -80,7 +80,7 @@ describe('drawFighter', () => {
 
   it('flashes the dark cells dark and the light ones light, so the struck body still reads', () => {
     const two = actorFromSprite(['ab'], { a: '#2A2C41', b: '#E9E5EA' });
-    const figure = { ...heroFigure('mudang', []), frames: { stand: two, windup: two, dash: two, strike: two } };
+    const figure = { ...heroFigure('mudang', []), frames: { stand: two, windup: two, dash: two, swing: two, strike: two } };
     const { color } = drawn(hero(null, { figure, flash: true }), 0, true);
     expect([...color.filter((c) => c >>> 24 === 255)]).toEqual([packColor('#4A1410'), packColor('#FF7A6B')]);
   });
@@ -96,7 +96,7 @@ describe('drawFighter', () => {
 
   it('spreads a neon four cells and no further', () => {
     const one = actorFromSprite(['n'], { n: '#41E0A8' });
-    const figure = { ...bossFigure('c01-boss' as BossId), frames: { stand: one, windup: one, dash: one, strike: one } };
+    const figure = { ...bossFigure('c01-boss' as BossId), frames: { stand: one, windup: one, dash: one, swing: one, strike: one } };
     const { light, color } = drawn({ ...hero(), figure, spot: bossX }, 0, true);
     const at = color.indexOf(VERDIGRIS);
     const lit = (dx: number, dy: number): boolean => ((light[at + dy * width + dx] ?? 0) & 0xffffff) !== 0;

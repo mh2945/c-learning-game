@@ -1,14 +1,16 @@
 import type { BossId, FactionId } from '@clg/core';
 import { actorFromSprite } from '../fx/actor.ts';
 import type { Drawing, Rig } from '../fx/pose.ts';
+import { BLOW as C06_BLOW } from './bosses/c06.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
+import { patched, type Block, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' leaves the cell under it, any other character is a key of the hero's palette.
 
 /** The drawings a fighter fights in: standing, the weapon drawn back, rushing in with it, and the blow. */
-export type FrameName = 'stand' | 'windup' | 'dash' | 'strike';
+export type FrameName = 'stand' | 'windup' | 'dash' | 'swing' | 'strike';
 
 /** A fighter the stage can move: its drawings and where they bend. */
 export interface Figure {
@@ -18,34 +20,16 @@ export interface Figure {
   neon: readonly string[];
 }
 
-/** A block of cells laid over the hero, its top-left at (x, y) in the hero's own columns and rows. */
-interface Block {
-  x: number;
-  y: number;
-  rows: readonly string[];
-}
-
-/**
- * What a fighting drawing changes: the cells it clears ([x0, y0, x1, y1], inclusive), the clothes that show where
- * an arm hung (`under`: drawn in empty cells only, beneath a cape), and what it lays over everything.
- */
-interface Patch {
-  cut: readonly (readonly [number, number, number, number])[];
-  under?: readonly Block[];
-  draw: readonly Block[];
-}
-
-/** Room round the hero's grid for a raised or outstretched weapon (the same left and right, so the feet stay). */
-const SIDE = 14;
-const ABOVE = 9;
-
 interface HeroMoves {
   windup: Patch;
+  /** Between the two, for a weapon that swings; a thrust goes straight to its blow. */
+  swing?: Patch;
   strike: Patch;
 }
 
 /** The legs thrown apart in a lunge, under the hem: the three heroes wear the same boots. */
 const LUNGE: Patch = {
+  legs: true,
   cut: [[13, 31, 31, 34]],
   draw: [{
     x: 9,
@@ -60,7 +44,7 @@ const LUNGE: Patch = {
 };
 
 const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
-  // The light-sword: raised high behind the head, then cut level through the enemy.
+  // The light-sword: raised high behind the head, swung over, then cut down through the enemy.
   mudang: {
     windup: {
       cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
@@ -107,17 +91,78 @@ const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
         ],
       }],
     },
+    swing: {
+      cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
+      draw: [{
+        x: 36,
+        y: -4,
+        rows: [
+          '............z',
+          '...........zx',
+          '..........zxZ',
+          '.........zxZ.',
+          '.........zxZ.',
+          '........zxZ..',
+          '.......zxZ...',
+          '......zxZ....',
+          '.....zxZ.....',
+          '.....zxZ.....',
+          '....zxZ......',
+          'GG.zxZ.......',
+          '.GzxZ........',
+          '..GG.........',
+          '...G.........',
+        ],
+      }, {
+        x: 24,
+        y: 9,
+        rows: [
+          '............ss',
+          '...........Nss',
+          '..........NNN.',
+          '.......RRrrNn.',
+          '......RRRrrrd.',
+          '.....RRRrrrrd.',
+          '....RRRRrrrdd.',
+          '...RRRRrrrrd..',
+          '..RRRRrrrrdd..',
+          '..RRRRrrrdd...',
+          '.RRRRrrrrd....',
+          'RRRRrrrrdd....',
+          'RRRrrrrdd.....',
+          '.rrrrddd......',
+          '..dddd........',
+        ],
+      }],
+    },
     strike: {
       cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
       draw: [{
-        x: 24,
-        y: 19,
+        x: 40,
+        y: 22,
         rows: [
-          '.RRRRrrrr.....G................',
-          'RRRRRrrrrNNssnGzzzzzzzzzzzzzz..',
-          'RRRrrrrddNNssnGxxxxxxxxxxxxxxz.',
-          '.rrrrddd......GZZZZZZZZZZZZZ...',
-          '..dddd........G................',
+          'z..............',
+          'xzz............',
+          'Zxxzz..........',
+          '.ZZxxzz........',
+          '...ZZxxzz......',
+          '.....ZZxxzz....',
+          '.......ZZxxzz..',
+          '.........ZZxxz.',
+          '...........ZZxz',
+        ],
+      }, {
+        x: 24,
+        y: 18,
+        rows: [
+          '..RRRr...........',
+          '.RRRRrrr.........',
+          'RRRRRrrrrr......G',
+          'RRRRrrrrrrrN....G',
+          '.RRrrrrrrrdNNssG.',
+          '..rrrrrrdddnNssG.',
+          '...rrrdddd....G..',
+          '....dddd......G..',
         ],
       }],
     },
@@ -310,58 +355,6 @@ const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
   },
 };
 
-/** `rows` on a grid with `SIDE` empty columns each side and `ABOVE` empty rows on top. */
-function widened(rows: readonly string[]): string[][] {
-  const w = (rows[0]?.length ?? 0) + SIDE * 2;
-  const side = '.'.repeat(SIDE);
-  return [...Array.from({ length: ABOVE }, () => [...'.'.repeat(w)]), ...rows.map((row) => [...side, ...row, ...side])];
-}
-
-/** Lays a block's cells over the grid. A cell off the grid is a mistake in the drawing, so it throws. */
-function lay(grid: string[][], { x, y, rows }: Block): void {
-  rows.forEach((row, j) => {
-    [...row].forEach((cell, i) => {
-      if (cell === '.') return;
-      const line = grid[y + j + ABOVE];
-      if (line?.[x + i + SIDE] === undefined) throw new RangeError(`a cell at (${x + i}, ${y + j}) is off the grid`);
-      line[x + i + SIDE] = cell;
-    });
-  });
-}
-
-/** `rows` with only the cells that are empty in `grid`. */
-function behind(grid: readonly (readonly string[])[], { x, y, rows }: Block): Block {
-  const empty = (i: number, j: number): boolean => ' .'.includes(grid[y + j + ABOVE]?.[x + i + SIDE] ?? 'x');
-  return { x, y, rows: rows.map((row, j) => [...row].map((cell, i) => (empty(i, j) ? cell : '.')).join('')) };
-}
-
-/**
- * The hero's rows with `patches` on: every cut first, then the clothes under an arm, then what the hero wears
- * (a space in `worn` is a cell it hides), then the new cells. `rigid` marks the new cells, so a staff that
- * crosses the scarf does not wave with it.
- */
-function patched(rows: readonly string[], worn: readonly string[], patches: readonly Patch[]): { rows: string[]; rigid: Uint8Array } {
-  const grid = widened(rows);
-  for (const { cut } of patches) {
-    for (const [x0, y0, x1, y1] of cut) {
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lay(grid, { x, y, rows: [' '] });
-    }
-  }
-  for (const { under = [] } of patches) for (const block of under) lay(grid, behind(grid, block));
-  lay(grid, { x: 0, y: 0, rows: worn });
-  const fresh = grid.map((row) => row.map(() => '.'));
-  for (const { draw } of patches) {
-    for (const block of draw) {
-      lay(grid, block);
-      lay(fresh, block);
-    }
-  }
-  return {
-    rows: grid.map((row) => row.join('').replaceAll(' ', '.')),
-    rigid: Uint8Array.from(fresh.flat(), (cell) => (cell === '.' ? 0 : 1)),
-  };
-}
-
 /** Each faction's neon, and the bosses' verdigris and the seal neon of 쌍갈래 검마's near sword (direction §11.1). */
 const HERO_NEON: Readonly<Record<FactionId, readonly string[]>> = { mudang: ['#6FC3FF'], sorim: ['#FFB938'], magyo: ['#FF4A5C'] };
 const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C'];
@@ -385,6 +378,12 @@ const HERO_RIGS: Readonly<Record<FactionId, Rig>> = {
   magyo: { ...HERO_RIG, cloth: [{ top: 5, bottom: 15, root: 16, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#F6E2D8' } },
 };
 
+/** What a hero holds across the waist while standing: its own cells again, so they count as held (`rigid`). */
+const HERO_HELD: Readonly<Partial<Record<FactionId, (rows: readonly string[]) => Block>>> = {
+  // The far hand and the light-sword.
+  mudang: (rows) => ({ x: 31, y: 22, rows: rows.slice(22, 33).map((row) => row.slice(31)) }),
+};
+
 /** The hero as a fighter, dressed as the save dresses them (`heroSprite`). */
 export function heroFigure(faction: FactionId | null, cosmetics: readonly string[]): Figure {
   const who = faction ?? 'mudang';
@@ -397,8 +396,9 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
     const drawn = patched(plain, worn, patches);
     return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
   };
+  const held = HERO_HELD[who];
   return {
-    frames: { stand: frame(), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), strike: frame(LUNGE, moves.strike) },
+    frames: { stand: held === undefined ? frame() : frame({ cut: [], draw: [held(plain)] }), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), swing: frame(LUNGE, moves.swing ?? moves.strike), strike: frame(LUNGE, moves.strike) },
     rig: cosmetics.includes('cape-red') ? { ...rig, cloth: rig.cloth.map((c) => (c === SCARF ? CAPE : c)) } : rig,
     neon: HERO_NEON[who],
   };
@@ -458,10 +458,23 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c22-boss': { ...BOSS_RIG, waist: 29, arm: { top: 3, bottom: 27, joint: 14 }, cloth: [{ top: 16, bottom: 36, root: 30, dir: 1 }] },
 };
 
-/** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
+/** The blows drawn so far. The other bosses strike with the drawing they stand in, bent by their rig. */
+const BLOWS: Readonly<Record<BossId, Blow>> = {
+  'c06-boss': C06_BLOW,
+};
+
+/** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
 export function bossFigure(id: BossId): Figure {
   const { rows, pal } = bossSprite(id);
   const actor = actorFromSprite(rows, pal);
+  const blow = Object.hasOwn(BLOWS, id) ? BLOWS[id] : undefined;
   const rig = (Object.hasOwn(BOSS_RIGS, id) ? BOSS_RIGS[id] : undefined) ?? C01_RIG;
-  return { frames: { stand: actor, windup: actor, dash: actor, strike: actor }, rig, neon: BOSS_NEON };
+  if (blow === undefined) return { frames: { stand: actor, windup: actor, dash: actor, swing: actor, strike: actor }, rig, neon: BOSS_NEON };
+  const bare = rows.map((row) => '.'.repeat(row.length));
+  const frame = (patch: Patch): Drawing => {
+    const drawn = patched(rows, bare, [patch]);
+    return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
+  };
+  const windup = frame(blow.windup);
+  return { frames: { stand: actor, windup, dash: windup, swing: frame(blow.swing), strike: frame(blow.strike) }, rig, neon: BOSS_NEON };
 }

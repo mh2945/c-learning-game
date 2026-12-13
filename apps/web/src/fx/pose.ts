@@ -47,7 +47,10 @@ export interface Rig {
   eyes?: { cells: readonly (readonly [number, number])[]; lid: string };
 }
 
-/** A drawing to pose. `rigid` marks (1) cells that never wave though they cross the cloth: a weapon, an arm. */
+/**
+ * A drawing to pose. `rigid` marks (1) what is held or stiff, a weapon or the arm that swings it: it never waves though
+ * it crosses the cloth, and it keeps its shape when the body folds at the waist.
+ */
 export interface Drawing extends PixelActor {
   rigid?: Uint8Array;
 }
@@ -76,7 +79,9 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
   const body = new Uint32Array(w * h);
   const cloth: [number, number, number][] = [];
   const arm: [number, number, number][] = [];
-  const reach = Math.round(pose.reach);
+  const held: [number, number, number][] = [];
+  // A drawing of a blow has the arm where the blow puts it.
+  const reach = actor.rigid === undefined ? Math.round(pose.reach) : 0;
   for (let j = 0; j < actor.h; j++) {
     const y = j + PAD - top;
     for (let i = 0; i < actor.w; i++) {
@@ -84,7 +89,11 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
       if (colour === 0) continue;
       const x = i + PAD - left;
       const at = (j + PAD) * w + i + PAD;
-      const wave = actor.rigid?.[j * actor.w + i] === 1 ? undefined : rig.cloth.find((c) => y >= c.top && y <= c.bottom && (x - c.root) * c.dir > 0);
+      if (actor.rigid?.[j * actor.w + i] === 1) {
+        held.push([i + PAD, j + PAD, colour]);
+        continue;
+      }
+      const wave = rig.cloth.find((c) => y >= c.top && y <= c.bottom && (x - c.root) * c.dir > 0);
       if (wave !== undefined && pose.sway !== 0) {
         const d = Math.abs(x - wave.root);
         const dy = Math.round(pose.sway * Math.sin(pose.phase - d * WAVE_STEP) * Math.min(1, d / WAVE_RISE));
@@ -115,18 +124,21 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
   const waist = rig.waist + top;
   const crouch = Math.round(pose.crouch);
   const floor = h - FEET;
+  const leant = (r: number): number => Math.round(pose.lean * rig.facing * Math.min(1, Math.max(0, (floor - r) / (rig.h - FEET))));
+  const place = (x: number, r: number, colour: number): void => {
+    if (colour === 0 || x < 0 || x >= w || r < 0 || r >= h) return;
+    pixels[r * w + x] = colour;
+    data[r * w + x] = 1;
+  };
   for (let r = 0; r < h; r++) {
     const from = r - crouch < waist ? r - crouch : Math.max(r, waist);
     if (from < 0) continue;
-    const dx = Math.round(pose.lean * rig.facing * Math.min(1, Math.max(0, (floor - r) / (rig.h - FEET))));
-    for (let x = 0; x < w; x++) {
-      const colour = body[from * w + x] ?? 0;
-      const to = x + dx;
-      if (colour === 0 || to < 0 || to >= w) continue;
-      pixels[r * w + to] = colour;
-      data[r * w + to] = 1;
-    }
+    const dx = leant(r);
+    for (let x = 0; x < w; x++) place(x + dx, r, body[from * w + x] ?? 0);
   }
+  // What is held sinks with the body in one piece, over it, and no lower than the floor.
+  const sunk = Math.min(crouch, h - 1 - Math.max(...held.map(([, y]) => y)));
+  for (const [x, y, colour] of held) place(x + leant(y + sunk), y + sunk, colour);
   return {
     mask: { w, h, data },
     pixels,
