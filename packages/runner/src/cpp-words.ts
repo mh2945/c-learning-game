@@ -37,7 +37,7 @@ const RULES: readonly (readonly [RegExp, string])[] = [
   [/^vector\[\] index out of bounds/, `벡터의 범위를 벗어난 인덱스를 썼습니다. ${INDEX}`],
   [/^string index out of bounds/, `문자열의 범위를 벗어난 인덱스를 썼습니다. ${INDEX}`],
   [/index out of (bounds|range)|out-of-bounds access/, `컨테이너의 범위를 벗어난 인덱스를 썼습니다. ${INDEX}`],
-  [/\bempty\b/, '빈 컨테이너의 값을 꺼내려 했습니다. empty()로 비었는지 먼저 확인하십시오.'],
+  [/\bempty\b/, '빈 벡터나 문자열의 값을 꺼내려 했습니다. empty()로 비었는지 먼저 확인하십시오.'],
   [
     /strict[- ]weak/i,
     '정렬에 준 비교 함수가 앞뒤가 맞지 않는 답을 했습니다. 두 값이 같을 때는 false여야 하므로, <= 대신 <로 비교하십시오.',

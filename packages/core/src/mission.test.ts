@@ -191,9 +191,13 @@ describe('suppressesDiagnostics', () => {
     ['40 adjacent block comments on one line', `int main(void) {\n  ${'/**/ '.repeat(40)}\n  return 0;\n}\n`],
     ['30000 newlines', `int main(void) {${'\n'.repeat(30000)}return 0; }`],
   ])('answers within 50 ms for %s', (_name, code) => {
-    const started = performance.now();
-    expect(suppressesDiagnostics(code)).toBe(false);
-    expect(performance.now() - started).toBeLessThan(50);
+    // The quickest of a few: a busy machine can hold up any one of them, a pattern that backtracks is slow each time.
+    const took = Array.from({ length: 5 }, () => {
+      const started = performance.now();
+      expect(suppressesDiagnostics(code)).toBe(false);
+      return performance.now() - started;
+    });
+    expect(Math.min(...took)).toBeLessThan(50);
   });
 
   it('still reads a directive after several comments on its line', () => {
