@@ -13,7 +13,7 @@ const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
 const TRAIL = packColor('#2B8CE3');
 /** The bosses whose blow is drawn (art/frames.ts). */
-const DRAWN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
+const DRAWN = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss`), 'cpp01-boss'] as BossId[];
 
 const hero = (act: ActName | null = null, over: Partial<Fighter> = {}): Fighter => ({
   figure: heroFigure('mudang', []),
@@ -153,7 +153,8 @@ describe('drawFighter', () => {
       }
     }
     expect(apart).toEqual([]);
-  });
+    // Every moment of every act: two seconds on an idle machine, over five on a busy one.
+  }, 30_000);
 
   it('never crosses the eyes of a boss with the arm it strikes with, at any moment of the blow', () => {
     for (const id of DRAWN) {
