@@ -19,7 +19,7 @@ export type FromCompiler =
 export interface Given {
   stdin: string;
   args?: readonly string[] | undefined;
-  files?: Readonly<Record<string, string>> | undefined;
+  files: Readonly<Record<string, string>>;
 }
 
 export type ToExecutor = { type: 'exec'; id: number; wasm: Uint8Array; given: Given };

@@ -172,14 +172,18 @@ describe('WasmCodeRunner', () => {
     expect(f.execMessages()).toHaveLength(2);
   });
 
-  it('starts the program with the given arguments and files, for one run and for each test', async () => {
-    const given = { args: ['3'], files: { 'a.txt': 'x' } };
-    await runner.run({ code: CODE, ...given });
-    await runner.run({ code: CODE, tests: [{ ...testCase(''), ...given }, testCase('')] });
+  it('starts the program with the arguments and texts of the request, the code or the test', async () => {
+    const code = `// === a.txt ===\nx\n// === main.c ===\n// $ ./main 1\n${CODE}\n`;
+    const texts = { 'a.txt': 'x\n' };
+    await runner.run({ code });
+    await runner.run({ code, args: ['2'] });
+    const more = { args: ['3'], files: { 'b.txt': 'y' } };
+    await runner.run({ code, tests: [{ ...testCase(''), ...more }, testCase('')] });
     expect(f.execMessages().map((m) => m.given)).toEqual([
-      { stdin: '', ...given },
-      { stdin: '', ...given },
-      { stdin: '' },
+      { stdin: '', args: ['1'], files: texts },
+      { stdin: '', args: ['2'], files: texts },
+      { stdin: '', args: ['3'], files: { 'b.txt': 'y' } },
+      { stdin: '', files: {} },
     ]);
   });
 

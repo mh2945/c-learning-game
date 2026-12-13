@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commandLine, splitArgs } from './args.ts';
+import { argsOf, commandLine, splitArgs } from './args.ts';
 
 describe('commandLine', () => {
   it('shows how the program is started', () => {
@@ -23,5 +23,17 @@ describe('splitArgs', () => {
   it('reads back what commandLine shows', () => {
     const args = ['가람', '두 낱말', '', '-n'];
     expect(splitArgs(commandLine(args)).slice(1)).toEqual(args);
+  });
+});
+
+describe('argsOf', () => {
+  it('reads the command in the first line of main.c', () => {
+    expect(argsOf('// $ ./main 3 "홍 길동"\nint main(void) { return 0; }\n')).toEqual(['3', '홍 길동']);
+    expect(argsOf('// === a.txt ===\n// $ ./main 1\n// === main.c ===\n// $ ./main 2\r\nint x;\n')).toEqual(['2']);
+  });
+  it('finds none anywhere else', () => {
+    for (const code of ['int x;\n// $ ./main 3\n', '// $ ./main\n', '// $ ./mainly 3\n', '// ./main 3\n', '']) {
+      expect(argsOf(code), code).toBeUndefined();
+    }
   });
 });

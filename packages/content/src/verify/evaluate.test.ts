@@ -432,6 +432,25 @@ describe('missions', () => {
     const t = { stdin: 's', expected: '1', visible: true, mode: 'lenient' as const };
     const e = run(mission('sol', [t, t]), {}, (id) => good(id, 2));
     expect(msgs(e, 'warning')).toEqual(['테스트 0, 1의 입력이 같습니다']);
+    const other = [t, { ...t, args: ['1'] }, { ...t, args: ['2'] }];
+    expect(msgs(run(mission('sol', other), {}, (id) => good(id, 3)), 'warning')).toEqual([]);
+  });
+
+  it('takes arguments and files into the bundle, for files that stand beside the starter', () => {
+    const t = { stdin: '', args: ['3'], files: { 'a.txt': '1\n' }, leaves: { 'b.txt': '2\n' }, expected: '', visible: true, mode: 'lenient' as const };
+    const alone = run(mission('sol', [t]), {}, (id) => good(id));
+    expect(msgs(alone)).toEqual(['테스트가 주는 파일 a.txt: 시작 코드에도 표시 줄과 함께 있어야 합니다']);
+    const source = mission('sol', [t]);
+    for (const { value } of Object.values(source.missions)) value.starter = '// === a.txt ===\n5\n// === main.c ===\nst\n';
+    const e = run(source, {}, (id) => good(id));
+    expect(msgs(e)).toEqual([]);
+    expect(e.missions['c01-m-a' as MissionId]?.tests).toEqual([t]);
+  });
+
+  it('names the file a solution leaves wrong', () => {
+    const t = { stdin: 's', leaves: { 'b.txt': '2\n' }, expected: '', visible: true, mode: 'lenient' as const };
+    const e = run(mission('sol', [t]), {}, (id) => (id.includes('/solution') ? mres([false]) : good(id)));
+    expect(msgs(e)).toEqual(['모범답안이 테스트를 통과하지 못합니다: 테스트 0 (ok, 남긴 파일이 다름: b.txt)']);
   });
 
   const SILENT = [{ stdin: '', expected: '7\n', visible: true, mode: 'lenient' as const }];

@@ -161,6 +161,11 @@ describe('missionSourceSchema', () => {
     ]);
     const withInput = { ...silent, tests: [{ stdin: '1\n', expected: 'x', visible: true }, { expected: 'y' }] };
     expect(missionSourceSchema.parse(withInput).rules).toEqual([]);
+    for (const given of [{ args: ['3'] }, { files: { 'a.txt': '1\n' } }]) {
+      const parsed = missionSourceSchema.parse({ ...silent, tests: [{ ...given, expected: 'x', visible: true }] });
+      expect(parsed.rules).toEqual([]);
+      expect(parsed.tests[0]).toEqual({ ...given, stdin: '', expected: 'x', visible: true, mode: 'lenient' });
+    }
   });
   it('requires a visible test', () => {
     expect(ok(missionSourceSchema, { ...mission, tests: [{ expected: 'x' }] })).toBe(false);

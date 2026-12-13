@@ -1,4 +1,4 @@
-import { RUN_LIMITS, filesOf, type Diagnostic, type OptLevel } from '@clg/core';
+import { RUN_LIMITS, filesOf, isData, type Diagnostic, type OptLevel } from '@clg/core';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
 import { LIMITS, MEMORY_OBJECT, NAMES_FILE, clangArgs } from './limits.ts';
 import { MEMORY_RUNTIME } from './memory-runtime.ts';
@@ -87,7 +87,7 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
   const sources = filesOf(code);
   const several = sources.length > 1;
   const files: Record<string, string | Uint8Array> = { [NAMES_FILE.name]: NAMES_FILE.text };
-  for (const { name, text } of sources) files[name] = text;
+  for (const { name, text } of sources) if (!isData(name)) files[name] = text;
   if (opt !== 'O2') {
     files[UB_SYMBOLS_FILE.name] = UB_SYMBOLS_FILE.text;
     files[MEMORY_OBJECT] = await loadMemoryObject();

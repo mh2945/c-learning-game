@@ -1,4 +1,4 @@
-import { compareOutput, judgeMission, normalizeOutput, strayMarks, unmetRules } from '@clg/core';
+import { compareOutput, dataFiles, judgeMission, normalizeOutput, strayMarks, unmetRules, wrongFiles } from '@clg/core';
 import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
@@ -285,7 +285,9 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
       } else {
         const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
-        push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'})`);
+        const wrong = wrongFiles(m.tests[k]?.leaves, s0.results[k]?.files, m.tests[k]?.mode);
+        const files = wrong.length === 0 ? '' : `, 남긴 파일이 다름: ${wrong.join(', ')}`;
+        push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'}${files})`);
       }
     } else if (!testsPass(s2, m.solution)) {
       push('error', '모범답안이 -O2 -Werror에서 통과하지 못합니다(경고 또는 미정의 동작 의심)');
@@ -316,9 +318,16 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     push('error', '기대 출력을 그대로 찍는 프로그램도 조건을 모두 지킵니다');
   }
 
+  // The learner tries the program with the texts beside the code, so a file only the tests have would be a surprise.
+  const beside = dataFiles(m.starter);
+  for (const name of new Set(m.tests.flatMap((t) => Object.keys(t.files ?? {})))) {
+    if (!Object.hasOwn(beside, name)) push('error', `테스트가 주는 파일 ${name}: 시작 코드에도 표시 줄과 함께 있어야 합니다`);
+  }
+
+  const inputs = m.tests.map(({ stdin, args, files }) => JSON.stringify([stdin, args, files]));
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      if (m.tests[i]?.stdin === m.tests[j]?.stdin) push('warning', `테스트 ${i}, ${j}의 입력이 같습니다`);
+      if (inputs[i] === inputs[j]) push('warning', `테스트 ${i}, ${j}의 입력이 같습니다`);
     }
   }
 
@@ -330,7 +339,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
     prompt: m.prompt,
     starter: m.starter,
     hints: m.hints,
-    tests: m.tests.map(({ stdin, expected, visible, mode }) => ({ stdin, expected, visible, mode })),
+    tests: m.tests,
     rules: m.rules,
   };
 }

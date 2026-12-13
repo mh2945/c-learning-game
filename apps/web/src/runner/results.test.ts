@@ -1,7 +1,7 @@
 import { RUN_LIMITS, type Mission } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { runResult } from '../test/fake-runner.ts';
-import { isSkipped, limitProblem, lineDiff, missionRunRequest, outcomeText, TIMEOUT_OUTPUT_NOTE } from './results.ts';
+import { argsProblem, isSkipped, limitProblem, lineDiff, missionRunRequest, outcomeText, TIMEOUT_OUTPUT_NOTE } from './results.ts';
 
 describe('isSkipped', () => {
   it('is a timeout that never ran', () => {
@@ -81,19 +81,27 @@ describe('limitProblem', () => {
   });
 });
 
+describe('argsProblem', () => {
+  it('explains too many or too long arguments', () => {
+    expect(argsProblem(['1', '2'])).toBeNull();
+    expect(argsProblem(Array.from({ length: RUN_LIMITS.maxArgs + 1 }, () => 'a'))).toBe('인자가 너무 많습니다. 8개 이하로 줄이십시오.');
+    expect(argsProblem(['a'.repeat(RUN_LIMITS.argMaxChars + 1)])).toBe('인자가 너무 깁니다. 하나를 100자 이하로 줄이십시오.');
+  });
+});
+
 describe('missionRunRequest', () => {
   it('sends the code with every test, without the visible flag', () => {
     const mission = {
       tests: [
         { stdin: '3\n', expected: '9\n', visible: true, mode: 'lenient' },
-        { stdin: '', expected: 'x', visible: false, mode: 'exact' },
+        { stdin: '', args: ['3'], files: { 'a.txt': '1' }, leaves: { 'b.txt': '2' }, expected: 'x', visible: false, mode: 'exact' },
       ],
     } as Pick<Mission, 'tests'> as Mission;
     expect(missionRunRequest(mission, 'int main;')).toStrictEqual({
       code: 'int main;',
       tests: [
         { stdin: '3\n', expected: '9\n', mode: 'lenient' },
-        { stdin: '', expected: 'x', mode: 'exact' },
+        { stdin: '', args: ['3'], files: { 'a.txt': '1' }, leaves: { 'b.txt': '2' }, expected: 'x', mode: 'exact' },
       ],
     });
   });

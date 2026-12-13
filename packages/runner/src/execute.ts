@@ -68,7 +68,7 @@ export function executeWasm(
   opts: { outputLimitBytes?: number; file?: Uint8Array } = {},
 ): ExecResult {
   const started = performance.now();
-  const disk = createDisk(given.files ?? {});
+  const disk = createDisk(given.files);
   const wasi = createWasi({
     stdin: new TextEncoder().encode(given.stdin),
     outputLimitBytes: opts.outputLimitBytes ?? LIMITS.outputLimitBytes,

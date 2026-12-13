@@ -1,4 +1,13 @@
-import type { RunResponse, SourceRule, TestCase, TestRunResult } from '@clg/core';
+import {
+  commandLine,
+  compareOutput,
+  wrongFiles,
+  type LeftFile,
+  type RunResponse,
+  type SourceRule,
+  type TestCase,
+  type TestRunResult,
+} from '@clg/core';
 import { useId, type ReactNode, type Ref } from 'react';
 import { InlineCode } from '../../markdown/InlineCode.tsx';
 import { showWhitespace } from '../../quiz/variant.ts';
@@ -34,11 +43,11 @@ function MarkedLine({ text, column, missing }: { text: string; column: number; m
   );
 }
 
-function Diff({ expected, actual }: { expected: string; actual: string }) {
+function Diff({ expected, actual, same = '기대 출력과 다릅니다.' }: { expected: string; actual: string; same?: string }) {
   const rows = lineDiff(expected, actual).filter((r): r is LineDiff & { column: number } => r.column !== null);
   const expectedLines = expected.replace(/\n+$/, '').split('\n').length;
   const actualLines = actual.replace(/\n+$/, '').split('\n').length;
-  if (rows.length === 0) return <p className="test-result__detail">기대 출력과 다릅니다.</p>;
+  if (rows.length === 0) return <p className="test-result__detail">{same}</p>;
   return (
     <div className="test-diff">
       {rows.slice(0, MAX_DIFF_LINES).map((row) => (
@@ -63,6 +72,32 @@ function Diff({ expected, actual }: { expected: string; actual: string }) {
   );
 }
 
+/** Why a file the test asks for is not right. */
+function WrongFile({ name, expected, left }: { name: string; expected: string; left: LeftFile | undefined }) {
+  if (left?.text === undefined) {
+    return (
+      <p className="test-result__detail">
+        {left === undefined ? `프로그램이 ${name} 파일을 새로 쓰지 않았습니다.` : `${name} 파일에 글이 아닌 바이트가 있습니다.`}
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className="test-result__detail">{`프로그램이 남긴 ${name} 파일의 내용이 다릅니다.`}</p>
+      <Diff expected={expected} actual={left.text} same="기대한 내용과 다릅니다." />
+    </>
+  );
+}
+
+/** One line of what a test starts with, its invisible characters drawn. */
+function Started({ label, text }: { label: string; text: string }) {
+  return (
+    <p className="test-result__stdin">
+      {label} <code>{text.split('\n').map(showWhitespace).join('↵')}</code>
+    </p>
+  );
+}
+
 function PublicTest({ index, test, result }: { index: number; test: TestCase; result: TestRunResult | undefined }) {
   const state = stateOf(result);
   return (
@@ -71,11 +106,15 @@ function PublicTest({ index, test, result }: { index: number; test: TestCase; re
         <span className="test-result__state">{STATE_WORDS[state]}</span>
         <span className="test-result__name">{`공개 테스트 ${index}`}</span>
       </p>
-      {test.stdin !== '' && (
+      {test.args !== undefined && (
         <p className="test-result__stdin">
-          입력 <code>{test.stdin.split('\n').map(showWhitespace).join('↵')}</code>
+          명령 <code>{commandLine(test.args)}</code>
         </p>
       )}
+      {Object.entries(test.files ?? {}).map(([name, text]) => (
+        <Started key={name} label={`파일 ${name}`} text={text} />
+      ))}
+      {test.stdin !== '' && <Started label="입력" text={test.stdin} />}
       {state !== 'pass' &&
         (result === undefined ? (
           <p className="test-result__detail">이 테스트의 결과를 받지 못했습니다.</p>
@@ -87,7 +126,17 @@ function PublicTest({ index, test, result }: { index: number; test: TestCase; re
             )}
           </>
         ) : (
-          <Diff expected={test.expected} actual={result.stdout} />
+          <>
+            {!compareOutput(result.stdout, test.expected, test.mode) && <Diff expected={test.expected} actual={result.stdout} />}
+            {wrongFiles(test.leaves, result.files, test.mode).map((name) => (
+              <WrongFile
+                key={name}
+                name={name}
+                expected={test.leaves?.[name] ?? ''}
+                left={result.files?.find((file) => file.name === name)}
+              />
+            ))}
+          </>
         ))}
     </li>
   );

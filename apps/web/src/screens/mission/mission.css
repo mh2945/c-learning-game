@@ -306,6 +306,20 @@
   resize: vertical;
   scrollbar-color: var(--brass) var(--plate-2);
 }
+/* The program's name stands before its arguments, as in a terminal. */
+.run-input__command {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+}
+.run-input__command code {
+  font: var(--fs-editor)/var(--lh-editor) var(--font-code);
+  color: var(--plate-muted);
+}
+.run-input__command .run-input__field {
+  min-height: 0;
+}
 .run-input__field[aria-invalid='true'] {
   border-color: var(--seal-light);
 }

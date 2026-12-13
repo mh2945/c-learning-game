@@ -1,4 +1,4 @@
-import { fixedClock, newSave, type Clock, type ContentBundle, type Diagnostic, type RunResponse, type SaveData } from '@clg/core';
+import { fixedClock, newSave, type Clock, type ContentBundle, type Diagnostic, type RunResponse, type SaveData, type TestRunResult } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -614,5 +614,73 @@ describe('MissionScreen', () => {
     expect(screen.getByText('잠긴 노드입니다. 먼저 앞 노드를 끝내십시오.')).toBeInTheDocument();
     expect(document.querySelector('.cm-editor')).toBeNull();
     expect(runner.calls).toHaveLength(0);
+  });
+});
+
+describe('a mission that starts with arguments and files', () => {
+  const ROSTER = '가람 3\n나래 7\n';
+  const code = `// === roster.txt ===\n${ROSTER}// === main.c ===\n${STARTER}\n`;
+
+  function bundle(): ContentBundle {
+    const made = makeTestBundle();
+    const id = Object.keys(made.missions).find((key) => made.missions[key as keyof typeof made.missions]?.title === '첫 미션') as keyof typeof made.missions;
+    const mission = made.missions[id];
+    if (mission === undefined) throw new Error('no mission');
+    const test = { stdin: '', files: { 'roster.txt': ROSTER }, leaves: { 'sum.txt': '10\n' }, expected: 'ok\n', mode: 'lenient' as const };
+    const tests = [
+      { ...test, args: ['3', '홍 길동'], visible: true },
+      { ...test, args: ['4'], visible: false },
+    ];
+    return { ...made, missions: { ...made.missions, [id]: { ...mission, starter: code, tests } } };
+  }
+
+  it('runs with the arguments of the first public test, which the learner can change', async () => {
+    const { runner, user } = await renderReady({ bundle: bundle() });
+    const field = screen.getByRole('textbox', { name: '인자' });
+    expect(field).toHaveValue('3 "홍 길동"');
+    await user.click(button(RUN));
+    expect(runner.calls.at(-1)?.req).toEqual({ code, stdin: '', args: ['3', '홍 길동'] });
+    await user.clear(field);
+    await user.click(button(RUN));
+    expect(runner.calls.at(-1)?.req).toEqual({ code, stdin: '' });
+    await user.type(field, '1 2 3 4 5 6 7 8 9');
+    expect(screen.getByText('인자가 너무 많습니다. 8개 이하로 줄이십시오.')).toBeInTheDocument();
+    expect(button(RUN)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('shows the files a run left, as text or as bytes', async () => {
+    const runner = new FakeRunner();
+    const left = [
+      { name: 'sum.txt', size: 3, text: '10\n' },
+      { name: 'empty.txt', size: 0, text: '' },
+      { name: 'n.bin', size: 70, hex: '01 00' },
+    ];
+    runner.respondWith({ compile: { ok: true, diagnostics: [], durationMs: 1 }, results: [runResult({ files: left })] });
+    const { user } = await renderReady({ bundle: bundle(), runner });
+    await user.click(button(RUN));
+    expect(await within(results()).findByRole('figure', { name: '남긴 파일 sum.txt (3바이트)' })).toHaveTextContent('10');
+    expect(within(results()).getByRole('figure', { name: '남긴 파일 empty.txt (0바이트)' })).toHaveTextContent('(빈 파일)');
+    expect(within(results()).getByRole('figure', { name: /^남긴 파일 n\.bin \(70바이트\), 16진수/ })).toHaveTextContent('01 00 …');
+  });
+
+  it('tells how a public test was started and which file came out wrong', async () => {
+    const runner = new FakeRunner();
+    const { user } = await renderReady({ bundle: bundle(), runner });
+    const answer = (files: TestRunResult['files']): RunResponse => ({
+      compile: { ok: true, diagnostics: [], durationMs: 1 },
+      results: [runResult({ stdout: 'ok\n', passed: false, files }), runResult({ passed: false })],
+    });
+    runner.respondWith(answer([{ name: 'sum.txt', size: 3, text: '11\n' }]));
+    await user.click(button(SUBMIT));
+    const page = within(grading());
+    expect(await page.findByText('./main 3 "홍 길동"')).toBeInTheDocument();
+    expect(page.getByText('가람·3↵나래·7↵')).toBeInTheDocument();
+    expect(page.getByText('프로그램이 남긴 sum.txt 파일의 내용이 다릅니다.')).toBeInTheDocument();
+    expect(page.getByText('1행 2번째 글자부터 다릅니다.')).toBeInTheDocument();
+    expect(page.queryByText('기대 출력과 다릅니다.')).toBeNull();
+
+    runner.respondWith(answer(undefined));
+    await user.click(button(SUBMIT));
+    expect(await page.findByText('프로그램이 sum.txt 파일을 새로 쓰지 않았습니다.')).toBeInTheDocument();
   });
 });

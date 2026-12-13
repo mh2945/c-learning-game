@@ -5,7 +5,7 @@ import { executeWasm } from './execute.ts';
 async function run(code: string, stdin = '') {
   const c = await compileC(code, 'O0');
   if (!c.wasm) throw new Error(`compile failed: ${JSON.stringify(c.diagnostics)}`);
-  return executeWasm(new WebAssembly.Module(c.wasm as BufferSource), { stdin });
+  return executeWasm(new WebAssembly.Module(c.wasm as BufferSource), { stdin, files: {} });
 }
 
 describe('executeWasm (real clang)', () => {

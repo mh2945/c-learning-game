@@ -1,4 +1,4 @@
-import { compareOutput, runRequestSchema, runResponseSchema, testRunResultSchema, wrongFiles } from '@clg/core';
+import { argsOf, compareOutput, dataFiles, runRequestSchema, runResponseSchema, testRunResultSchema, wrongFiles } from '@clg/core';
 import type {
   AbortSignalLike,
   CodeRunner,
@@ -311,13 +311,15 @@ export class WasmCodeRunner implements CodeRunner {
     this.#assertLive();
     if (wasm === null) return { compile, results: [] };
     if (req.tests === undefined) {
-      const result = await this.#exec(wasm, { stdin: req.stdin ?? '', args: req.args, files: req.files }, signal);
+      const args = req.args ?? argsOf(req.code);
+      const result = await this.#exec(wasm, { stdin: req.stdin ?? '', args, files: dataFiles(req.code) }, signal);
       this.#assertLive();
       return { compile, results: [{ passed: null, ...result }] };
     }
     const results: TestRunResult[] = [];
     const execStart = performance.now();
     let timedOut = false;
+    // The texts beside the code are for the learner to try things with: a test brings its own.
     for (const test of req.tests) {
       // After one timeout the rest would most likely time out too; skip them instead of waiting.
       // The deadline is checked only before a test starts, never mid-test.
@@ -326,7 +328,7 @@ export class WasmCodeRunner implements CodeRunner {
         results.push({ passed: false, ...TIMED_OUT, durationMs: 0 });
         continue;
       }
-      const result = await this.#exec(wasm, test, signal);
+      const result = await this.#exec(wasm, { ...test, files: test.files ?? {} }, signal);
       this.#assertLive();
       timedOut = result.outcome === 'timeout';
       const passed =

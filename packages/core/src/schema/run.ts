@@ -53,7 +53,7 @@ export const textFilesSchema = z
 export const testShape = {
   stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
   args: argsSchema.optional(),
-  /** Files that are there when the program starts. */
+  /** The files that are there when the program starts: these alone, not the texts beside the submitted code. */
   files: textFilesSchema.optional(),
   expected: z.string().max(RUN_LIMITS.expectedMaxChars),
   /** Files that must be there when it ends, compared in the same mode as the output. */
@@ -68,13 +68,13 @@ export const runRequestSchema = z
     code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
     tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
     stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
+    // Left out: those the code names itself (argsOf).
     args: argsSchema.optional(),
-    files: textFilesSchema.optional(),
     // How to compile. Omitted means O0. O2 means `-O2 -Werror`; trap means -O2 with a stop on undefined behaviour.
     optLevel: z.enum(OPT_LEVELS).optional(),
   })
-  .refine((r) => r.tests === undefined || (r.stdin === undefined && r.args === undefined && r.files === undefined), {
-    message: 'tests와 함께 stdin, args, files를 보낼 수 없습니다',
+  .refine((r) => r.tests === undefined || (r.stdin === undefined && r.args === undefined), {
+    message: 'tests와 함께 stdin이나 args를 보낼 수 없습니다',
   });
 export type RunRequest = z.infer<typeof runRequestSchema>;
 

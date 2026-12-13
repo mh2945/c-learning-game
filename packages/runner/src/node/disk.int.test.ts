@@ -1,4 +1,4 @@
-import type { OptLevel } from '@clg/core';
+import { fileMark, type OptLevel } from '@clg/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createNodeRunner } from './index.ts';
 
@@ -11,8 +11,10 @@ type Extra = { stdin?: string; args?: string[]; files?: Record<string, string>; 
 const prog = (body: string): string =>
   `#include <stdio.h>\n#include <stdlib.h>\n#include <errno.h>\nint main(int argc, char *argv[]) {\n(void)argc; (void)argv;\n${body}\nreturn 0;\n}\n`;
 
-async function run(body: string, extra: Extra = {}) {
-  const res = await runner.run({ code: prog(body), ...extra });
+async function run(body: string, { files = {}, ...extra }: Extra = {}) {
+  const texts = Object.entries(files).map(([name, text]) => `${fileMark(name)}\n${text}`);
+  const code = texts.length === 0 ? prog(body) : `${texts.join('')}${fileMark('main.c')}\n${prog(body)}`;
+  const res = await runner.run({ code, ...extra });
   expect(res.compile.ok, JSON.stringify(res.compile.diagnostics)).toBe(true);
   const r = res.results[0];
   if (r === undefined) throw new Error('no result');
@@ -168,7 +170,7 @@ describe('mistakes with files', () => {
   });
 
   it('reading or writing more than the array holds', async () => {
-    const files = { 'a.txt': '0123456789012345678901234567890123456789' };
+    const files = { 'a.txt': '0123456789012345678901234567890123456789\n' };
     expect(
       await reason('int a[4]; FILE *f = fopen("a.txt", "rb"); fread(a, sizeof a[0], 8, f); printf("%d", a[0]);', files),
     ).toBe('배열 범위 초과: 6번째 줄에서 fread 함수에 넘긴 크기는 32인데, 쓸 수 있는 자리는 16바이트입니다.');

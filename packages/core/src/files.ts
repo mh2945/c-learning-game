@@ -1,5 +1,6 @@
 // A program of several files is one text: a mark line, which is a C comment, stands before each file. Everything that
-// handles a program as a text (requests, drafts, templates, rules, checks) so works for both kinds.
+// handles a program as a text (requests, drafts, templates, rules, checks) so works for both kinds. A file `*.txt` is no
+// part of the C: the program finds it when it runs.
 
 export interface SourceFile {
   name: string;
@@ -15,7 +16,7 @@ export const fileMark = (name: string): string => `// === ${name} ===`;
 
 const LINE_END = /\r\n|\r|\n/;
 /** Plain names only: the runner writes these files beside its own, and none may reach another folder. */
-const MARK = /^\/\/ === ([a-z][a-z0-9_]{0,19}\.[ch]) ===$/;
+const MARK = /^\/\/ === ([a-z][a-z0-9_]{0,19}\.(?:[ch]|txt)) ===$/;
 /** What looks like a mark, whatever the name in it. */
 const ANY_MARK = /^\/\/ === (.+) ===$/;
 
@@ -42,6 +43,20 @@ export function filesOf(code: string): SourceFile[] {
 }
 
 export const isSeveralFiles = (code: string): boolean => MARK.test(bare(linesOf(code)[0] ?? '')) && filesOf(code).length > 1;
+
+/** Whether a file of a program is a text for it to read rather than C. */
+export const isData = (name: string): boolean => name.endsWith('.txt');
+
+/** The texts beside a program, by name. */
+export function dataFiles(code: string): Record<string, string> {
+  return Object.fromEntries(filesOf(code).flatMap((f) => (isData(f.name) ? [[f.name, f.text]] : [])));
+}
+
+/** The C of a program, without the texts beside it. */
+export function sourceText(code: string): string {
+  const files = filesOf(code);
+  return files.some((f) => isData(f.name)) ? files.flatMap((f) => (isData(f.name) ? [] : [f.text])).join('\n') : code;
+}
 
 /** The program with the text of one file changed. */
 export function replaceFile(code: string, name: string, text: string): string {

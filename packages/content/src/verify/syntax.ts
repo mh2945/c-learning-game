@@ -1,4 +1,4 @@
-import { tokenize, unifyLineEnds } from '@clg/core';
+import { sourceText, tokenize, unifyLineEnds } from '@clg/core';
 import type { Token } from '@clg/core';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { ContentIssue } from '../issues.ts';
@@ -84,7 +84,7 @@ export function syntaxIn(code: string): Set<string> {
   for (const [, header = ''] of unifyLineEnds(code).matchAll(/^[ \t]*#[ \t]*include[ \t]*(<[^>\n]+>)/gm)) {
     found.add(header);
   }
-  const tokens = tokenize(code);
+  const tokens = tokenize(sourceText(code));
   // A function the code declares itself is not the library's, whatever its name.
   const own = new Set(tokens.filter((t, i) => t.kind === 'word' && tokens[i + 1]?.text === '(' && !isCall(tokens, i)).map((t) => t.text));
   tokens.forEach((t, i) => {
