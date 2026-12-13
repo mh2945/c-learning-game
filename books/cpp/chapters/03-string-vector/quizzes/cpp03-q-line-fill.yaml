@@ -1,0 +1,38 @@
+id: cpp03-q-line-fill
+type: fill-blank
+concepts: [cpp03.getline]
+prompt: |
+  입력의 첫 줄은 수이고, 그다음 줄은 빈칸이 든 이름입니다.
+
+  ```text
+  {{input}}
+  ```
+
+  아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  수를 읽고 나면 그 줄의 줄바꿈이 남습니다. `std::getline`을 한 번 불러 남은 줄을 버린 다음에 이름을 읽어야 합니다. `std::cin >> name`은 낱말 하나를 먼저 먹어 버려 뒷부분만 남고, 수를 한 번 더 읽으려 하면 실패해서 그 뒤로는 아무것도 읽지 못합니다.
+template: |
+  #include <iostream>
+  #include <string>
+
+  int main() {
+      int n;
+      std::string name;
+      std::cin >> n;
+      ____;
+      std::getline(std::cin, name);
+      std::cout << n << "번 " << name << '\n';
+      return 0;
+  }
+stdin: "{{n}}\n{{a}} {{b}}\n"
+params:
+  n: { int: [2, 60] }
+  a: { pick: [red, old, iron] }
+  b: { pick: [crane, tiger, monk] }
+options: ['std::getline(std::cin, name)', 'std::cin >> name', 'std::cin >> n', 'name = ""']
+answer: 0
+variants: 8

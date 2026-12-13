@@ -181,4 +181,11 @@ describe('mission rules', () => {
     expect(program(tags, 'void line(char mark, int width) {}')).toHaveLength(1);
     expect(program('void tag(double value) {}', "void line(char mark = '-', int width = 10) {}")).toHaveLength(1);
   });
+
+  it('takes a vector by reference with or without std::', () => {
+    const rain = (first: string): string[] => brokenIn('cpp03-m-yard', ['main.cpp', `void rain(${first}, int water) {}\nint main() {}`]);
+    for (const good of ['std::vector<int> &yard', 'std::vector<int>& yard', 'vector<int> &yard', 'std::vector< int > &boxes']) expect(rain(good)).toEqual([]);
+    expect(rain('std::vector<int> yard')).toHaveLength(1);
+    expect(rain('std::vector<int> *yard')).toHaveLength(1);
+  });
 });

@@ -13,6 +13,9 @@
 | f-overload-1984 | 1984 | 1984년 9월, 스트롭스트룹이 캔터베리의 학술 모임에서 C++의 연산자 오버로딩을 발표했습니다. 첫 구현은 컴파일러 Cfront에 18줄을 더해 두 시간 만에 마쳤다고 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 | f-algol68-1985 | 1985 | 1985년에 나온 C++의 참조와 연산자 오버로딩은 Algol68에서 왔습니다. 참조의 주인을 바꿀 수 없게 한 것은 Algol68을 디버깅하며 겪은 어려움 때문이었다고 스트롭스트룹은 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 | f-overload-word-1989 | 1989 | 1989년 6월에 나온 Cfront 2.0부터는 이름이 같은 함수를 만들 때 overload라는 낱말로 먼저 알리지 않아도 됩니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
+| f-stepanov-1993 | 1993 | 1993년 10월, 알렉산더 스테파노프가 새너제이에서 열린 C++ 표준화 회의에서 저녁 강연을 했습니다. 이 강연을 계기로 회의는 그의 라이브러리를 살펴보기로 했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
+| f-string-1994 | 1994 | 1994년, 샌디에이고에서 열린 회의가 string을 C++ 표준에 넣기로 정했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
+| f-stl-1994 | 1994 | 1994년 10월, 캐나다 워털루에서 열린 회의가 벡터가 든 라이브러리 STL을 C++ 표준에 넣었습니다. 그 전에 스트롭스트룹이 펜으로 글의 3분의 2쯤을 지웠습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
 
 ## 원문
 
@@ -25,6 +28,13 @@
 - **f-algol68-1985:** 2.4.4절의 "only C, Simula, Algol68, and in one case BCPL left noticeable traces in C++ as released in 1985. Simula gave classes, Algol68 operator overloading (§3.3.3), references (§3.3.4), and the ability to declare variables anywhere in a block (§3.3.1), and BCPL gave // comments"
 - **f-overload-word-1989:** 3.3.3절의 "Requiring explicit overload declarations was plain wrong and the requirement was dropped in release 2.0"와 3.2절의 "Release 2.0 was a major cleanup that also introduced multiple inheritance (§4.2) in June 1989"
 - **주인을 바꿀 수 없게 한 까닭(f-algol68-1985와 서막):** 3.3.4절의 "Problems with debugging Algol68 convinced me that having references that didn't change what object they referred to after initialization was a good thing"
+
+3장의 세 사실은 f-namespace-1993과 같은 논문의 4.1.2절과 3.2절에서 왔습니다.
+
+- **f-stepanov-1993:** "Andrew Koenig and I invited Alex to give an evening presentation at the October 1993 standards committee meeting in San Jose, California"와 "basically swung the committee away from the attitude of "it's impossible to do something major at this stage" to "well, let's have a look""
+- **f-string-1994:** 3.2절 연표의 "1994 string (templatized by character type) (San Diego, California)"
+- **f-stl-1994:** "I took a pen and literally crossed out something like two thirds of all the text"와 "it made it into the ISO C++ standard at the October 1994 meeting in Waterloo, Canada". 3.2절의 연표는 STL을 샌디에이고 회의로 적었지만, 그때는 전체 설명을 발표한 회의(1994년 3월)라고 본문이 밝히므로 본문을 따릅니다.
+- **서막의 "십 년 넘게", "여러 언어", "가슴이 아프셨으나":** "He worked with the fundamental ideals and techniques for well over a decade before the STL, unsuccessfully using languages such as Scheme and Ada"와 "Alex later claimed that it broke his heart"
 
 ## 확인하지 못해 쓰지 않은 것
 

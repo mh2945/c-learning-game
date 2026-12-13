@@ -1,0 +1,39 @@
+id: cpp03-q-line-trace
+type: predict-output
+concepts: [cpp03.getline]
+prompt: |
+  입력이 아래와 같습니다.
+
+  ```text
+  {{input}}
+  ```
+
+  다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `>>`는 첫 낱말만 꺼냅니다. 이어서 부른 `std::getline`은 그 줄에 **남은 것**을 빈칸까지 읽습니다. 두 번째 `>>`는 다음 줄의 낱말을 읽습니다. 길이에는 맨 앞의 빈칸도 들어갑니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+  #include <string>
+
+  int main() {
+      std::string first;
+      std::string rest;
+      std::string next;
+      std::cin >> first;
+      std::getline(std::cin, rest);
+      std::cin >> next;
+      std::cout << first << ' ' << rest.size() << ' ';
+      std::cout << next << '\n';
+      return 0;
+  }
+stdin: "{{a}} {{b}} {{c}}\n{{d}}\n"
+params:
+  a: { pick: [red, blue] }
+  b: { pick: [lamp, gate, stone] }
+  c: { pick: [on, off, up] }
+  d: { pick: [bell, wind] }
+variants: 8

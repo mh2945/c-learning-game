@@ -1,0 +1,46 @@
+id: cpp03-q-grow-rule
+type: mcq
+concepts: [cpp03.capacity]
+source: https://en.cppreference.com/w/cpp/container/vector/push_back
+variants:
+  - prompt: '`int &first = box[0];`으로 별명을 잡아 두고 `box.push_back(9);`를 불렀습니다. 그다음 `first = 5;`라고 적으면 어떻게 됩니까?'
+    explain: |
+      자리가 다 차 있었다면 벡터는 더 넓은 곳으로 이사하고 옛 자리를 돌려줍니다. 그때 `first`는 옛 자리의 별명이므로 쓰면 미정의 동작입니다. 자리가 남아 있었다면 멀쩡합니다. 컴파일러는 이것을 알지 못하고, 별명이 새 자리로 따라가지도 않습니다.
+    options:
+      - 벡터가 이사했다면 사라진 자리에 쓰는 미정의 동작입니다
+      - 별명이 새 자리로 따라가므로 언제나 괜찮습니다
+      - 컴파일러가 알아채고 오류를 냅니다
+      - '`push_back`은 맨 뒤만 바꾸므로 첫 칸은 언제나 괜찮습니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+      #include <vector>
+
+      int main() {
+          std::vector<int> box;
+          box.reserve(10);
+          box.push_back(4);
+          box.push_back(7);
+          std::cout << box.size() << ' ';
+          std::cout << (box.capacity() >= 10) << '\n';
+          return 0;
+      }
+    explain: |
+      `reserve(10)`은 열 개를 담을 **자리**만 잡습니다. 든 값의 수인 크기는 0에서 시작해 두 번 넣은 뒤 2입니다. 용량은 적어도 10이므로 견준 값은 `1`입니다.
+    options:
+      - '`2 1`'
+      - '`10 1`'
+      - '`12 1`'
+      - '`2 0`'
+    answer: 0
+  - prompt: 벡터가 자라도 언제나 같은 값을 다시 찾아갈 수 있게 적어 두는 것은 무엇입니까? 앞의 값을 빼거나 끼워 넣지는 않습니다.
+    explain: |
+      이사해도 차례는 그대로이므로 **몇 번째인지**를 적어 두면 `box[at]`으로 새 자리를 찾아갑니다. 참조와 포인터는 둘 다 옛 자리를 가리킵니다. 용량은 값이 있는 자리를 알려 주지 않습니다.
+    options:
+      - 그 값의 인덱스
+      - 그 값의 참조
+      - 그 값을 가리키는 포인터
+      - 그때의 용량
+    answer: 0

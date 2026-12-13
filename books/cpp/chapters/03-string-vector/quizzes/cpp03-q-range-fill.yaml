@@ -1,0 +1,33 @@
+id: cpp03-q-range-fill
+type: fill-blank
+concepts: [cpp03.range-for]
+prompt: |
+  모든 등의 밝기를 {{k}}씩 낮추려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  벡터의 칸을 바꾸려면 별명 `int &light`로 받아야 합니다. `int light`와 `auto light`는 사본이라 벡터가 그대로입니다. `auto`는 참조까지 짐작해 주지 않습니다. `const int &light`는 바꿀 수 없어 컴파일 오류입니다.
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> lamps = { {{a}}, {{b}} };
+      int cut = 0;
+      for (____ : lamps) {
+          light -= {{k}};
+          cut += light;
+      }
+      std::cout << lamps[0] << ' ' << lamps[1];
+      std::cout << ", 합 " << cut << '\n';
+      return 0;
+  }
+params:
+  a: { int: [40, 60] }
+  b: { int: [61, 90] }
+  k: { int: [5, 20] }
+options: ['int &light', 'int light', 'auto light', 'const int &light']
+answer: 0
+variants: 8

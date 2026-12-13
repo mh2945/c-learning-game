@@ -1,0 +1,83 @@
+id: cpp03-m-roll
+concepts: [cpp03.string, cpp03.getline]
+title: 문 앞의 명부
+prompt: |
+  공방의 문지기가 손님의 별호를 명부에 적습니다. 별호에는 빈칸이 들어 있는데, 지금은 낱말마다 잘려 엉뚱한 명부가 됩니다. 한 줄을 통째로 읽어 명부를 바르게 적으십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3
+  blue crane
+  iron wall monk
+  ha
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  1. blue crane (10)
+  2. iron wall monk (14)
+  3. ha (2)
+  가장 긴 별호: iron wall monk
+  모두 26칸
+  ```
+
+  - 첫 줄에는 손님의 수(1 이상 50 이하)가, 그다음에는 한 줄에 하나씩 별호가 들어옵니다. 별호는 영문자와 빈칸으로 되어 있고 비어 있지 않습니다.
+  - 손님마다 번호, 별호, 괄호 안에 별호의 길이를 출력합니다. 빈칸도 길이에 넣습니다.
+  - 그다음 줄에는 가장 긴 별호를 출력합니다. 길이가 같으면 먼저 온 손님의 것입니다.
+  - 마지막 줄에는 별호의 길이를 모두 더해 출력합니다.
+starter: |
+  #include <iostream>
+  #include <string>
+
+  int main() {
+      int n;
+      std::cin >> n;
+
+      std::string title;
+      for (int i = 1; i <= n; i++) {
+          std::cin >> title;
+          std::cout << i << ". " << title;
+          std::cout << " (" << title.size() << ")\n";
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+  #include <string>
+
+  int main() {
+      int n;
+      std::cin >> n;
+
+      std::string title;
+      std::getline(std::cin, title);  // 첫 줄에 남은 줄바꿈을 버린다
+
+      std::string longest;
+      int total = 0;
+      for (int i = 1; i <= n; i++) {
+          std::getline(std::cin, title);
+          std::cout << i << ". " << title;
+          std::cout << " (" << title.size() << ")\n";
+          if (title.size() > longest.size()) {
+              longest = title;
+          }
+          total += title.size();
+      }
+      std::cout << "가장 긴 별호: " << longest << '\n';
+      std::cout << "모두 " << total << "칸\n";
+      return 0;
+  }
+hints:
+  - '빈칸이 든 한 줄은 `std::getline(std::cin, title)`로 읽습니다.'
+  - '첫 손님의 별호가 비어 나온다면, `std::cin >> n`이 남긴 줄바꿈을 읽은 것입니다. 반복을 시작하기 전에 `std::getline`을 한 번 불러 그 줄을 버리십시오.'
+  - '가장 긴 별호는 `std::string longest;`에 담아 두고, `title.size() > longest.size()`일 때만 `longest = title;`로 바꾸십시오. 처음의 `longest`는 빈 글이라 길이가 0입니다.'
+tests:
+  - stdin: "3\nblue crane\niron wall monk\nha\n"
+    expected: "1. blue crane (10)\n2. iron wall monk (14)\n3. ha (2)\n가장 긴 별호: iron wall monk\n모두 26칸\n"
+    visible: true
+  - stdin: "1\nthe last lamp keeper of the north gate\n"
+    expected: "1. the last lamp keeper of the north gate (38)\n가장 긴 별호: the last lamp keeper of the north gate\n모두 38칸\n"
+  - stdin: "4\nab cd\nabcde\nx\nde fg\n"
+    expected: "1. ab cd (5)\n2. abcde (5)\n3. x (1)\n4. de fg (5)\n가장 긴 별호: ab cd\n모두 16칸\n"
+  - stdin: "2\na\na b\n"
+    expected: "1. a (1)\n2. a b (3)\n가장 긴 별호: a b\n모두 4칸\n"

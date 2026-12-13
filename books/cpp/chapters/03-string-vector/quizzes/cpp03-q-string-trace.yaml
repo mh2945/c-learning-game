@@ -1,0 +1,26 @@
+id: cpp03-q-string-trace
+type: predict-output
+concepts: [cpp03.string]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `+=`는 뒤에 이어 붙입니다. 수는 `std::to_string`으로 글이 되어 붙습니다. 길이에는 붙은 글자가 모두 들어갑니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+  #include <string>
+
+  int main() {
+      std::string tag = "{{w}}";
+      tag += '-';
+      tag += std::to_string({{n}} + {{k}});
+      std::cout << tag << ' ' << tag.size() << '\n';
+      return 0;
+  }
+params:
+  w: { pick: [box, lamp, blade, gate] }
+  n: { pick: [7, 95, 120] }
+  k: { int: [2, 8] }
+variants: 8

@@ -1,0 +1,55 @@
+id: cpp03-q-string-rule
+type: mcq
+concepts: [cpp03.string]
+source: https://en.cppreference.com/w/cpp/string/basic_string
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+      #include <string>
+
+      int main() {
+          std::string gate = "red" + "gate";
+          std::cout << gate << '\n';
+          return 0;
+      }
+    explain: |
+      큰따옴표로 적은 글은 `std::string`이 아니라 C의 글자 배열입니다. 배열끼리는 더할 수 없어 컴파일 오류입니다. `+`의 한쪽이 `std::string`이면 됩니다. 그래서 `std::string gate = "red"; gate += "gate";`는 괜찮습니다.
+    options:
+      - 글자 배열끼리는 더할 수 없어 컴파일 오류가 납니다
+      - '`redgate`가 찍힙니다'
+      - '`red gate`가 찍힙니다'
+      - '`std::string`에는 `=`로 글을 넣을 수 없어 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+      #include <string>
+
+      int main() {
+          std::string mine = "staff";
+          std::string his = mine;
+          his[0] = 'S';
+          his += "!";
+          std::cout << mine << ' ' << his << '\n';
+          return 0;
+      }
+    explain: |
+      `std::string`의 `=`는 글을 통째로 복사합니다. 그래서 `his`를 바꾸어도 `mine`은 그대로입니다. C의 포인터 둘이 같은 글을 가리키던 것과 다릅니다.
+    options:
+      - '`staff Staff!`'
+      - '`Staff! Staff!`'
+      - '`Staff Staff!`'
+      - '`staff staff!`'
+    answer: 0
+  - prompt: '`std::string name = "검객";`일 때 `name.size()`가 2가 아니라 6인 까닭은 무엇입니까?'
+    explain: |
+      `size()`는 글자 수가 아니라 칸 수(바이트)입니다. 한글은 한 글자가 세 칸을 차지하므로 두 글자가 6입니다. `std::string`의 `size()`는 끝의 널 문자를 세지 않고, 미리 잡아 둔 자리도 세지 않습니다.
+    options:
+      - 한글 한 글자가 세 칸을 차지하고 `size()`는 칸을 셉니다
+      - 글의 끝에 든 널 문자까지 셉니다
+      - 앞으로 쓸 자리를 세 배로 미리 잡아 둡니다
+      - 큰따옴표와 줄바꿈도 길이에 넣습니다
+    answer: 0

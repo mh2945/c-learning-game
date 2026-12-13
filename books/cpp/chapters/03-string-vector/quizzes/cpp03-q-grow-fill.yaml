@@ -1,0 +1,31 @@
+id: cpp03-q-grow-fill
+type: fill-blank
+concepts: [cpp03.capacity]
+prompt: |
+  이사하지 않고 **더 넣을 수 있는** 상자의 수를 찍으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  용량은 이사하지 않고 담을 수 있는 모든 수이고, 크기는 이미 든 수입니다. 그래서 남은 자리는 용량에서 크기를 뺀 수입니다. 거꾸로 빼면 부호 없는 정수라서 아주 큰 수가 나옵니다.
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> box;
+      box.reserve({{r}});
+      for (int i = 0; i < {{n}}; i++) {
+          box.push_back(i);
+      }
+      std::cout << "남은 자리 " << box.____ << '\n';
+      return 0;
+  }
+params:
+  r: { int: [12, 30] }
+  n: { int: [3, 9] }
+constraints: ['r != n * 2']
+options: ['capacity() - box.size()', 'size() - box.capacity()', 'capacity()', 'size()']
+answer: 0
+variants: 8

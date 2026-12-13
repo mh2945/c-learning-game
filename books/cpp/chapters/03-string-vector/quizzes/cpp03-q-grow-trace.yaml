@@ -1,0 +1,29 @@
+id: cpp03-q-grow-trace
+type: predict-output
+concepts: [cpp03.capacity]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `at`에는 몇 번째인지를 적어 두었습니다. 벡터가 자라며 이사해도 차례는 바뀌지 않으므로 `power[at]`은 언제나 같은 값을 찾아갑니다. 마지막 크기는 처음의 둘에 넣은 {{n}}개를 더한 수입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> power = { {{a}}, {{b}} };
+      int at = 1;
+      for (int i = 0; i < {{n}}; i++) {
+          power.push_back(i);
+          power[at] += i;
+      }
+      std::cout << power[at] << ' ' << power.size() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [10, 40] }
+  n: { int: [4, 7] }
+variants: 8

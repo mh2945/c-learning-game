@@ -1,0 +1,59 @@
+id: cpp03-q-vector-rule
+type: mcq
+concepts: [cpp03.vector]
+source: https://en.cppreference.com/w/cpp/container/vector
+variants:
+  - prompt: '`std::vector<int> box;`를 선언하고 바로 `box[0] = 5;`라고 적었습니다. 어떻게 됩니까?'
+    explain: |
+      갓 만든 벡터는 비어 있어 0번 칸이 없습니다. 없는 칸에 넣는 것은 미정의 동작입니다. 인덱스로 적는다고 칸이 저절로 생기지 않습니다. `box.push_back(5);`로 넣거나, `std::vector<int> box(1);`처럼 칸을 먼저 만들어야 합니다.
+    options:
+      - 없는 칸에 넣으므로 미정의 동작입니다
+      - 칸이 하나 생기고 5가 들어갑니다
+      - 컴파일 오류가 납니다
+      - 아무 일도 일어나지 않고 넘어가도록 정해져 있습니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+      #include <vector>
+
+      void add(std::vector<int> box) {
+          box.push_back(9);
+      }
+
+      int main() {
+          std::vector<int> box = {4, 5};
+          add(box);
+          std::cout << box.size() << ' ' << box.back() << '\n';
+          return 0;
+      }
+    explain: |
+      벡터는 값으로 넘기면 통째로 복사됩니다. 함수는 사본에 9를 넣고, 사본은 함수가 끝나면 사라집니다. 배열을 넘길 때와 다릅니다. 부른 쪽의 벡터를 바꾸려면 `std::vector<int> &box`로 받습니다.
+    options:
+      - '`2 5`'
+      - '`3 9`'
+      - '`2 9`'
+      - '`3 5`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+      #include <vector>
+
+      int main() {
+          std::vector<int> a(3);
+          std::vector<int> b = {3};
+          std::cout << a.size() << a[0] << ' ';
+          std::cout << b.size() << b[0] << '\n';
+          return 0;
+      }
+    explain: |
+      둥근 괄호의 `a(3)`은 0이 든 **칸 셋**이고, 중괄호의 `{3}`은 3이라는 **값 하나**입니다. 그래서 `a`는 크기 3에 첫 값 0, `b`는 크기 1에 첫 값 3입니다.
+    options:
+      - '`30 13`'
+      - '`13 13`'
+      - '`30 30`'
+      - '`13 30`'
+    answer: 0

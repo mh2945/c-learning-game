@@ -1,0 +1,29 @@
+id: cpp03-q-vector-trace
+type: predict-output
+concepts: [cpp03.vector]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `push_back`은 맨 뒤에 하나를 더하고 `pop_back`은 맨 뒤의 하나를 뺍니다. 크기와 맨 뒤의 값을 한 줄씩 따라가며 적어 보십시오.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> box = { {{a}}, {{b}} };
+      box.push_back({{c}});
+      box.push_back(box[0] + box[2]);
+      box.pop_back();
+      box[0] = box.back();
+      std::cout << box.size() << ": ";
+      std::cout << box[0] << ' ' << box[1] << '\n';
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [10, 19] }
+  c: { int: [20, 29] }
+variants: 8
