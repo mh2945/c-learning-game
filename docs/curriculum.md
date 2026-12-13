@@ -1124,7 +1124,7 @@ flowchart TD
 | `c18-lesson-declare` | 레슨 | `c17-boss-node` | `lessons/01-declare.md`: 함수의 주소, 선언을 읽는 법과 괄호, 담을 때와 부를 때, 형이 같은 함수만 담는 것, `NULL`, `typedef` |
 | `c18-lesson-callback` | 레슨 | `c18-lesson-declare` | `lessons/02-callback.md`: 함수를 매개변수로 받기(콜백), 글자와 함수를 묶은 함수표, 함수 포인터의 배열과 열거형의 차례 |
 | `c18-quiz-callback` | 퀴즈 (5문항 세트) | `c18-lesson-callback` | 템플릿 10개: `c18-q-declare-rule`, `c18-q-call-trace`, `c18-q-declare-fill`, `c18-q-null-rule`, `c18-q-total-trace`, `c18-q-pass-fill`, `c18-q-table-trace`, `c18-q-table-bug`, `c18-q-callback-bug`, `c18-q-member-fill` |
-| `c18-mission-moves` | 미션 | `c18-quiz-callback` | `c18-m-moves`: 글자마다 다른 초식을 표에서 찾아 부르기. 조건: 함수 포인터로 부른다. 시작 코드는 첫 줄의 함수만 부른다 |
+| `c18-mission-moves` | 미션 | `c18-quiz-callback` | `c18-m-moves`: 글자마다 다른 초식을 표에서 찾아 부르기. 조건: 함수 포인터로 부른다. 시작 코드는 무엇을 들어도 더하기만 한다 |
 | `c18-lesson-qsort` | 레슨 | `c18-quiz-callback` | `lessons/03-qsort.md`: `qsort`의 인자 넷, `void` 포인터, 비교 함수의 약속과 빼기의 오버플로, 같은 원소의 차례, 두 기준으로 정렬하기 |
 | `c18-quiz-qsort` | 퀴즈 (5문항 세트) | `c18-lesson-qsort` | 템플릿 8개: `c18-q-void-rule`, `c18-q-void-trace`, `c18-q-void-fill`, `c18-q-cmp-rule`, `c18-q-cmp-fill`, `c18-q-sort-trace`, `c18-q-size-bug`, `c18-q-key-bug` |
 | `c18-mission-ranks` | 미션 | `c18-quiz-qsort` | `c18-m-ranks`: 공은 큰 순, 이름은 사전 순으로 명단 세우기. 조건: `qsort`를 쓴다. 시작 코드는 빼기로만 견주어 오버플로가 난다 |
