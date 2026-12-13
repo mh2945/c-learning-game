@@ -36,7 +36,7 @@ interface Program {
 }
 
 /** How much of the source a hint looks at before and after its place: one line can be the whole program. */
-const LOOK = { lines: 3, before: 200, after: 20 } as const;
+const LOOK = { lines: 3, before: 200, after: 40 } as const;
 
 /** The statement a place in a C++ file is in, broken in two there. clang counts its columns in bytes. */
 function brokenAt({ language, sources }: Program, file: string, line: number, column: number): string | undefined {
