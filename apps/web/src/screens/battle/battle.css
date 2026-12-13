@@ -3,7 +3,7 @@
  * pixelated, its numbers (HUD), words and the compiling notice in the DOM over it, and the battle log on
  * a sewn page under it; at the right, the page that holds the step in hand (the actions, a question, the
  * finisher mission, the result). The stage takes its size from the window alone, so it stays where it is while
- * the step beside it changes. At 1023px and below it is one column: stage, step, log.
+ * the step beside it changes. At 1023px and below it is one column (stage, step, log), and the stage sticks.
  * Two classes where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads
  * before frames.css.
  */
@@ -66,24 +66,68 @@ html:has(.battle) {
   }
 }
 
-/* One column: the stage, the step in hand, then the log. */
+/*
+ * One column: the stage, the step in hand, then the log. A question is longer than the window, so the stage sticks
+ * under the top bar and the rest scrolls under it: the blow plays while the answered question is still open.
+ * It is the largest whole number of 320s that fits the width and takes at most 40% of the height under the bar, 1x at
+ * the least, on a plate as wide as the window. The bar and the stage start where they stick, flush, so a fight's
+ * first scroll does not move them and the page never shows between them. The width is worked out on html, for the
+ * scroll padding that keeps the focus from under the stage.
+ * A flex column, not a grid: a grid item sticks only within its own row.
+ */
 @media (max-width: 1023px) {
+  html:has(.battle) {
+    --plate-edge: calc(2 * var(--s-2) + 2 * var(--bw));
+    --stage-w: max(
+      320px,
+      round(
+        down,
+        min(100vw - 16px - 2 * var(--s-4) - var(--plate-edge), (100vh - var(--topbar-h, 0px)) * 0.4 * 16 / 9),
+        320px
+      )
+    );
+    --stage-h: calc(var(--stage-w) * 9 / 16);
+  }
+  .app:has(.battle) {
+    padding-block-start: 0;
+  }
+  .app__screen:has(> .battle) {
+    gap: 0;
+  }
   .battle {
-    grid-template-columns: minmax(0, 1fr);
+    --stage-w: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     margin-inline-start: 0;
-    grid-template-areas:
-      'stage'
-      'side'
-      'log';
   }
   .battle__main {
     display: contents;
   }
-  .plate.battle-stage {
-    grid-area: stage;
+  .battle__side {
+    order: 1;
   }
   .page.battle-log {
-    grid-area: log;
+    order: 2;
+  }
+  /* Two classes: the plain rules come further down this file. */
+  .battle .battle-stage__screen {
+    height: var(--stage-h);
+    aspect-ratio: auto;
+  }
+  .battle .battle-fx {
+    padding-top: calc(var(--stage-w) * 0.22);
+  }
+}
+/* A window lower than this (a phone on its side) has no room for both. */
+@media (max-width: 1023px) and (min-height: 600px) {
+  html:has(.battle) {
+    scroll-padding-top: calc(var(--topbar-h, 0px) + var(--stage-h) + var(--plate-edge) + var(--s-2));
+  }
+  .plate.battle-stage {
+    position: sticky;
+    top: var(--topbar-h, 0px);
+    z-index: calc(var(--z-raised) - 1);
   }
 }
 
