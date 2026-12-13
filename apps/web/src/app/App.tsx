@@ -7,6 +7,7 @@ import { EpilogueScreen } from '../screens/prologue/EpilogueScreen.tsx';
 import { PrologueScreen } from '../screens/prologue/PrologueScreen.tsx';
 import { QuizScreen } from '../screens/quiz/QuizScreen.tsx';
 import { ReviewScreen } from '../screens/review/ReviewScreen.tsx';
+import { ShelfScreen } from '../screens/shelf/ShelfScreen.tsx';
 import { TitleScreen } from '../screens/title/TitleScreen.tsx';
 import { useGame } from '../state/GameProvider.tsx';
 import type { Screen } from '../state/store.ts';
@@ -19,6 +20,7 @@ import { useReducedMotion } from './useReducedMotion.ts';
 function ScreenView({ screen }: { screen: Screen }) {
   if (screen.name === 'title') return <TitleScreen />;
   if (screen.name === 'map') return <WorldMapScreen />;
+  if (screen.name === 'shelf') return <ShelfScreen />;
   if (screen.name === 'lesson') return <LessonScreen nodeId={screen.nodeId} />;
   if (screen.name === 'quiz') return <QuizScreen nodeId={screen.nodeId} />;
   if (screen.name === 'mission') return <MissionScreen nodeId={screen.nodeId} />;

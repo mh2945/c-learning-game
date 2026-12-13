@@ -26,6 +26,8 @@ import { statusOf } from './selectors.ts';
 export type Screen =
   | { name: 'title' }
   | { name: 'map' }
+  /** 만권루: every book, and the player's realm. */
+  | { name: 'shelf' }
   | { name: 'character' }
   | { name: 'review' }
   | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId }

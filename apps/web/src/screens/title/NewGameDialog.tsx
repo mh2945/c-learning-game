@@ -40,9 +40,12 @@ export function NewGameDialog({
 
   const start = (): void => {
     store.newGame(name, faction);
-    // The story starts with the first chapter's prologue (the map at once when there is none).
-    const first = store.context().bundle.chapters[0];
-    if (first === undefined) store.go({ name: 'map' });
+    // With books to choose from, the choice comes first. The only book starts with its first chapter's prologue (the map
+    // at once when there is none).
+    const { books, chapters } = store.context().bundle;
+    const first = chapters[0];
+    if (books.length > 1) store.go({ name: 'shelf' });
+    else if (first === undefined) store.go({ name: 'map' });
     else store.openPrologue(first.id, 'map', false);
   };
 
