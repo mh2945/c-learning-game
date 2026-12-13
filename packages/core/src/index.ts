@@ -10,6 +10,7 @@ export * from './files.ts';
 export * from './args.ts';
 export * from './progression.ts';
 export * from './books.ts';
+export * from './realm.ts';
 export * from './unlock.ts';
 export * from './review/dates.ts';
 export * from './review/leitner.ts';
