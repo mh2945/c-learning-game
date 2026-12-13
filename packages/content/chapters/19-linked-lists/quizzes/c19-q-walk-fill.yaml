@@ -1,0 +1,38 @@
+id: c19-q-walk-fill
+type: fill-blank
+concepts: [c19.traverse]
+prompt: |
+  리스트의 모든 값을 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  다음 노드의 주소는 지금 노드의 `next`에 적혀 있으므로 `p->next`입니다. 노드는 배열처럼 나란히 놓여 있지 않아서 `p + 1`은 다음 노드가 아니라 엉뚱한 곳입니다. `a.next`는 언제나 둘째 노드라서, 거기서 더 나아가지 못하고 끝없이 돕니다.
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      struct Node c = {{{z}}, NULL};
+      struct Node b = {{{y}}, &c};
+      struct Node a = {{{x}}, &b};
+      struct Node *p = &a;
+      while (p != NULL) {
+          printf("%d ", p->value);
+          p = ____;
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  x: { int: [10, 39] }
+  y: { int: [40, 69] }
+  z: { int: [70, 99] }
+options: ['p->next', 'p + 1', 'a.next']
+answer: 0
+variants: 8

@@ -1,0 +1,49 @@
+id: c19-q-remove-fill
+type: fill-blank
+concepts: [c19.remove]
+prompt: |
+  다음 프로그램은 둘째 노드를 빼고 나머지를 출력합니다. 아래와 같이 출력하고 빌린 메모리를 모두 돌려주려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  첫 노드가 셋째 노드를 가리키면 둘째는 리스트에서 빠집니다. 셋째의 주소는 `gone->next`에 있습니다. `gone`을 넣으면 곧 돌려줄 노드를 그대로 가리키고, `NULL`을 넣으면 셋째 노드까지 잃어 누수가 됩니다.
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      struct Node *head = NULL;
+      for (int i = 3; i >= 1; i--) {
+          struct Node *fresh = malloc(sizeof(struct Node));
+          if (fresh == NULL) {
+              return 1;
+          }
+          fresh->value = i * {{k}} + {{b}};
+          fresh->next = head;
+          head = fresh;
+      }
+      struct Node *gone = head->next;
+      head->next = ____;
+      free(gone);
+      while (head != NULL) {
+          struct Node *rest = head->next;
+          printf("%d ", head->value);
+          free(head);
+          head = rest;
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  k: { int: [2, 9] }
+  b: { int: [0, 5] }
+options: ['gone->next', 'gone', 'NULL']
+answer: 0
+variants: 8

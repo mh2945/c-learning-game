@@ -1,0 +1,60 @@
+id: c19-q-node-rule
+type: mcq
+concepts: [c19.node]
+source: https://en.cppreference.com/w/c/language/struct
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      struct Node {
+          int value;
+          struct Node next;
+      };
+
+      int main(void) {
+          struct Node first = {7};
+          printf("%d\n", first.value);
+          return 0;
+      }
+    explain: |
+      `struct Node next;`는 `struct Node` 안에 `struct Node`를 통째로 넣으라는 뜻입니다. 그 안에도 또 하나가 들어가야 하므로 크기를 정할 수 없어 컴파일 오류가 납니다. `struct Node *next;`로 주소만 담으면 됩니다. 실행까지 가지 못하므로 `7`이 찍히거나 메모리가 모자라는 일은 없습니다.
+    options:
+      - '자기 자신을 통째로 담을 수 없어 컴파일 오류가 납니다'
+      - '`7`이 찍힙니다'
+      - '`next`가 `NULL`이 되고 `7`이 찍힙니다'
+      - 컴파일은 되지만 메모리가 모자라 멈춥니다
+    answer: 0
+  - prompt: 연결 리스트의 **마지막** 노드의 `next`에는 무엇을 넣습니까?
+    explain: |
+      `NULL`이 끝이라는 표시입니다. 따라가는 코드는 `p != NULL`인 동안만 건너가므로 거기서 멈춥니다. 첫 노드나 자기 자신의 주소를 넣으면 끝없이 돌게 됩니다. 아무것도 넣지 않으면 무슨 값이 들어 있을지 몰라 엉뚱한 주소를 따라갑니다.
+    options:
+      - '`NULL`을 넣습니다'
+      - 첫 노드의 주소를 넣습니다
+      - 자기 자신의 주소를 넣습니다
+      - 아무것도 넣지 않습니다
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      typedef struct {
+          int value;
+          Node *next;
+      } Node;
+
+      int main(void) {
+          Node first = {7, NULL};
+          printf("%d\n", first.value);
+          return 0;
+      }
+    explain: |
+      `Node`라는 이름은 `typedef` 선언이 끝난 다음부터 쓸 수 있습니다. 멤버를 적는 자리에서는 아직 없는 이름이라 컴파일 오류가 납니다. `typedef struct Node { … struct Node *next; } Node;`처럼 구조체에도 이름을 붙이고 안에서는 `struct Node *`로 적으십시오. 포인터를 담는 것 자체는 잘못이 아닙니다.
+    options:
+      - '`next`를 적는 자리에 아직 `Node`라는 이름이 없어 컴파일 오류가 납니다'
+      - '`7`이 찍힙니다'
+      - 구조체는 포인터를 멤버로 둘 수 없어 컴파일 오류가 납니다
+      - '`next`가 `NULL`이라 실행하다가 멈춥니다'
+    answer: 0
