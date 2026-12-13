@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { MissionId, TemplateId } from '@clg/core';
-import { createNodeRunner } from '@clg/runner/node';
+import { buildCppParts, createNodeRunner } from '@clg/runner/node';
 import { buildContent } from './pipeline.ts';
 import { openRunCache } from './verify/cache.ts';
 import { PARTICLE_MESSAGE } from './verify/particles.ts';
@@ -13,7 +13,7 @@ const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${n
 const tmp = mkdtempSync(join(tmpdir(), 'clg-pipeline-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-const base = { createRunner: createNodeRunner, concurrency: 2 };
+const base = { createRunner: createNodeRunner, concurrency: 2, beforeCpp: buildCppParts };
 
 describe('buildContent (good fixture)', () => {
   it('builds a clean bundle', async () => {
@@ -78,7 +78,8 @@ describe('buildContent (a chapter in C++)', () => {
       if (v.type !== 'find-bug') throw new Error('type');
       expect(v.bugLine).toBe(5);
     }
-  });
+    // Where nothing is compiled ahead yet, as in a fresh checkout, that comes first.
+  }, 240_000);
 });
 
 describe('buildContent (bad fixture)', () => {

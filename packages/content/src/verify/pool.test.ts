@@ -88,6 +88,33 @@ describe('runJobs', () => {
     expect(runners.every((r) => r.disposed === 1)).toBe(true);
   });
 
+  it('gets ready for C++ once, before it runs any program, and only when a program in C++ is left to run', async () => {
+    const cpp: RunRequest = { code: 'x', language: 'cpp' };
+    const order = async (requests: RunRequest[], cache?: RunCache): Promise<string[]> => {
+      const seen: string[] = [];
+      await runJobs(
+        requests.map((r, i) => ({ id: `j${i}`, req: r })),
+        {
+          concurrency: 2,
+          createRunner: () =>
+            new FakeRunner(async () => {
+              seen.push('run');
+              return resp();
+            }),
+          beforeCpp: async () => {
+            await new Promise((res) => setTimeout(res, 5));
+            seen.push('ready');
+          },
+          ...(cache === undefined ? {} : { cache }),
+        },
+      );
+      return seen;
+    };
+    expect(await order([req('x'), cpp, { ...cpp, code: 'y' }])).toEqual(['ready', 'run', 'run', 'run']);
+    expect(await order([req('x')])).toEqual(['run']);
+    expect(await order([req('x'), cpp], memCache({ [cacheKey(cpp)]: resp() }))).toEqual(['run']);
+  });
+
   it('creates no runner when everything is cached', async () => {
     const jobs = Array.from({ length: 5 }, (_, i) => ({ id: `j${i}`, req: req(`c${i}`) }));
     const cache = memCache(Object.fromEntries(jobs.map((j) => [cacheKey(j.req), resp()])));

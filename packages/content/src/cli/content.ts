@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { createNodeRunner } from '@clg/runner/node';
+import { buildCppParts, createNodeRunner } from '@clg/runner/node';
 import { buildContent } from '../pipeline.ts';
 import { exitCodeFor, formatIssues } from '../report.ts';
 import { openRunCache } from '../verify/cache.ts';
@@ -41,6 +41,7 @@ async function main(): Promise<number> {
     chaptersDir: values.chapters ?? rootPath('packages/content/chapters'),
     createRunner: createNodeRunner,
     concurrency,
+    beforeCpp: buildCppParts,
     ...(cache === undefined ? {} : { cache }),
     onProgress: (done, total) => {
       if (process.stderr.isTTY) process.stderr.write(`\r실행 ${done}/${total}`);

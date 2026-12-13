@@ -10,6 +10,8 @@ export interface DisposableRunner extends CodeRunner {
 export interface RunJobsOptions {
   createRunner: () => DisposableRunner;
   concurrency: number;
+  /** Awaited once before anything runs, when a program in C++ is among what is left to run. */
+  beforeCpp?: () => Promise<unknown>;
   cache?: RunCache;
   onProgress?: (done: number, total: number) => void;
 }
@@ -51,6 +53,8 @@ export async function runJobs(
       queue.push({ key, req, ids });
     }
   }
+
+  if (queue.some(({ req }) => req.language === 'cpp')) await opts.beforeCpp?.();
 
   const runners: DisposableRunner[] = [];
   let failed = false;
