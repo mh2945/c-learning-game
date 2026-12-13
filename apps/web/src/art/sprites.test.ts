@@ -24,6 +24,8 @@ import * as C20 from './bosses/c20.ts';
 import * as C21 from './bosses/c21.ts';
 import * as C22 from './bosses/c22.ts';
 import * as CPP01 from './bosses/cpp01.ts';
+import * as CPP02 from './bosses/cpp02.ts';
+import * as CPP03 from './bosses/cpp03.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -52,7 +54,7 @@ const VALLEY_MODULES = {
   'c22-boss': C22,
 };
 /** The bosses of 만상공방 (book 2, C++), each drawn in its own module. */
-const WORKS_MODULES = { 'cpp01-boss': CPP01 };
+const WORKS_MODULES = { 'cpp01-boss': CPP01, 'cpp02-boss': CPP02, 'cpp03-boss': CPP03 };
 const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES, ...WORKS_MODULES };
 
 type ChaosKey = keyof typeof CHAOS_MODULES;
@@ -448,6 +450,28 @@ describe('bossSprite', () => {
     }
     for (const id of [...CHAOS_IDS, ...VALLEY_IDS]) expect(keysOf(bossSprite(id).pal, LIME), id).toHaveLength(0);
     for (const faction of FACTION_IDS) expect(keysOf(HEROES[faction].pal, LIME), faction).toHaveLength(0);
+  });
+
+  it('draws 잔영귀 as a line of light with no one in it', () => {
+    const { rows, pal } = bossSprite('cpp02-boss' as BossId);
+    const line = ['#DDE7FF', '#8798EE', '#95A6F0'].flatMap((colour) => keysOf(pal, colour));
+    const old = ['#6370BC', '#4B5698'].flatMap((colour) => keysOf(pal, colour));
+    expect([line.length, old.length]).toEqual([3, 2]);
+    // Everything the street cannot reach from outside, going up, down and sideways, is inside the outline.
+    const [w, h] = [rows[0]?.length ?? 0, rows.length];
+    const outside = new Set([0]);
+    for (const at of outside) {
+      const [x, y] = [at % (w + 2), Math.floor(at / (w + 2))];
+      for (const [i, j] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) {
+        if (i >= 0 && j >= 0 && i < w + 2 && j < h + 2 && (rows[j - 1]?.[i - 1] ?? '.') === '.') outside.add(j * (w + 2) + i);
+      }
+    }
+    const within = rows.flatMap((row, y) => [...row].flatMap((key, x) => (key === '.' && !outside.has((y + 1) * (w + 2) + x + 1) ? [`${x},${y}`] : [])));
+    // The street shows through him: the head and the robe are empty.
+    expect(within.length).toBeGreaterThan(300);
+    // Solid are only his eyes, the plate and the lantern.
+    const solid = rows.flatMap((row, y) => [...row].flatMap((key, x) => (key === '.' || key === 'e' || line.includes(key) || old.includes(key) ? [] : [[x, y] as const])));
+    for (const [x, y] of solid) expect((x >= 11 && x <= 18 && y >= 25 && y <= 28) || (x >= 11 && x <= 18 && y >= 32), `(${x}, ${y})`).toBe(true);
   });
 
   it("keeps the heroes' neons off the bosses, but for 쌍갈래 검마's seal-neon sword", () => {

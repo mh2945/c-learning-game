@@ -10,10 +10,10 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'knee
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 /** 만상공방's bosses, who wear its owner's plate. */
-const WORKS = ['cpp01-boss' as BossId];
+const WORKS = ['cpp01-boss', 'cpp02-boss', 'cpp03-boss'] as BossId[];
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY, ...WORKS];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
-const DRAWN_BLOWS = [...BOSSES.slice(0, 16), 'cpp01-boss' as BossId];
+const DRAWN_BLOWS = [...BOSSES.slice(0, 16), ...WORKS];
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
@@ -21,7 +21,7 @@ const NEON: Readonly<Record<FactionId, number>> = {
   magyo: packColor('#FF4A5C'),
 };
 
-const BOSS_NEONS = ['#41E0A8', '#FF4A5C', '#C6F24E'];
+const BOSS_NEONS = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE'];
 
 /** As far as motion.ts bends a boss: through its own blow, then struck down by the finisher. */
 const BLOW_POSES = [
@@ -37,6 +37,14 @@ function cells(d: Drawing): [number, number][] {
 }
 const reachOf = (d: Drawing): number => Math.max(...cells(d).map(([x]) => x));
 const feet = (d: Drawing): number => Math.max(...cells(d).map(([, y]) => y));
+
+/** Where a pattern of cells lies in a drawing, as the [x, y] of its first: each letter stands for the colours it may have. */
+function found(d: Drawing, pattern: readonly string[], colours: Readonly<Record<string, readonly string[]>>): [number, number][] {
+  const packed = new Map(Object.entries(colours).map(([key, list]) => [key, list.map(packColor)]));
+  return cells(d).filter(([x, y]) =>
+    pattern.every((line, j) => [...line].every((key, i) => packed.get(key)?.includes(d.pixels[(y + j - d.y) * d.w + x + i - d.x] ?? 0))),
+  );
+}
 
 /** Under a moved arm the drawing has the same body without it, for when the two bend apart. */
 function bodyBehind(d: Drawing, name: string): void {
@@ -299,18 +307,8 @@ describe('bossFigure', () => {
   });
 
   it("keeps 만상공방's owner's plate whole and in sight however the body is held", () => {
-    const brass = ['#F8DC8C', '#D6A044', '#94662A', '#5E3D1C'].map(packColor);
-    const inside = { '.': packColor('#100C0B'), L: packColor('#C6F24E') };
-    const plate = ['bbbbbbbb', 'b....bLb', 'b....bLb', 'bbbbbbbb'];
-    const plates = (d: Drawing): number =>
-      [...d.pixels.keys()].filter((i) =>
-        plate.every((line, y) =>
-          [...line].every((cell, x) => {
-            const c = d.pixels[i + y * d.w + x] ?? 0;
-            return cell === 'b' ? brass.includes(c) : c === inside[cell as '.' | 'L'];
-          }),
-        ),
-      ).length;
+    const colours = { b: ['#F8DC8C', '#D6A044', '#94662A', '#5E3D1C'], '.': ['#100C0B'], L: ['#C6F24E'] };
+    const plates = (d: Drawing): number => found(d, ['bbbbbbbb', 'b....bLb', 'b....bLb', 'bbbbbbbb'], colours).length;
     for (const id of WORKS) {
       const { rig, frames, neon } = bossFigure(id);
       const all = [...new Set(Object.values(frames))];
@@ -335,6 +333,40 @@ describe('bossFigure', () => {
       expect(cards.filter(([x, y]) => at(board, x, y) !== at(next, x, y)).length, `drawing ${i}`).toBeGreaterThan(40);
       for (let x = 10; x <= 27; x++) expect(at(board, x, 14), `the rail of drawing ${i} at ${x}`).toBe(at(frames.stand, x, 14));
     });
+  });
+
+  it("leaves 잔영귀's old outline behind when he strikes, and the lantern with it", () => {
+    const { frames } = bossFigure('cpp02-boss' as BossId);
+    const [old, light] = [packColor('#6370BC'), packColor('#FFFFFF')];
+    /** The columns the cells of a colour are in, from the feet, and how many there are. */
+    const span = (d: Drawing, colour: number): { left: number; right: number; n: number } => {
+      const xs = cells(d).filter(([x, y]) => d.pixels[(y - d.y) * d.w + x - d.x] === colour).map(([x]) => x);
+      return { left: Math.min(...xs), right: Math.max(...xs), n: xs.length };
+    };
+    expect(span(frames.windup, old).right).toBeLessThan(span(frames.stand, old).right);
+    for (const d of [frames.swing, frames.strike]) {
+      expect(span(d, old).right).toBeGreaterThan(span(frames.stand, old).right + 4);
+      expect(span(d, old).n).toBeGreaterThan(span(frames.stand, old).n);
+      expect(span(d, light).left).toBeGreaterThan(span(frames.stand, light).right);
+      expect(span(d, light).n).toBe(span(frames.stand, light).n);
+    }
+  });
+
+  it("keeps 이거마's house in one piece, and its address board pointing back the way he came", () => {
+    const { frames, rig } = bossFigure('cpp03-boss' as BossId);
+    const colours = { '.': ['#EFE2C4'], x: ['#100C0B'], M: ['#D6A044'], m: ['#94662A'] };
+    /** From the end of the roof's ridge to the arrow on the board under the floor, in columns and rows. */
+    const apart = (d: Drawing): number[][] =>
+      found(d, ['MMMMMMm'], colours).filter(([, y]) => y < -20).slice(0, 1).flatMap(([x, y]) =>
+        // The head of the arrow is at its right: away from the hero.
+        found(d, ['....x..', '.xxxxx.', '....x..'], colours).map(([i, j]) => [i - x, j - y]),
+      );
+    const standing = apart(frames.stand);
+    expect(standing).toHaveLength(1);
+    for (const d of new Set(Object.values(frames))) {
+      expect(apart(d)).toEqual(standing);
+      for (const pose of [...BLOW_POSES, STRUCK_DOWN]) expect(apart(poseActor(d, rig, { ...STILL, ...pose }))).toEqual(standing);
+    }
   });
 
   it("moves a boss not drawn yet like the first chapter's (R11b)", () => {
