@@ -57,7 +57,29 @@ variants:
       반환형이 그냥 `int`이므로 `first(bag)`은 복사한 값 `3`입니다. `3 = 10;`이라고 적은 것과 같아서 컴파일 오류입니다. 반환형을 `int &`로 적으면 `bag[0]`의 별명이 돌아와 값을 넣을 수 있습니다.
     options:
       - 돌아온 값은 변수가 아니라서 컴파일 오류가 납니다
+      - 배열의 크기를 넘기지 않아 컴파일 오류가 납니다
       - '`10`이 찍힙니다'
       - 사본이 바뀌어 `3`이 찍힙니다
-      - 실행하다가 멈춥니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
+    code: |
+      #include <iostream>
+
+      const int &larger(const int &a, const int &b) {
+          return a > b ? a : b;
+      }
+
+      int main() {
+          const int &top = larger(3, 4);
+          std::cout << top << '\n';
+          return 0;
+      }
+    explain: |
+      `const int &`는 변수가 아닌 값도 받습니다. 그러나 `3`과 `4`를 담아 둔 자리는 `larger(3, 4)`를 부른 줄이 끝나면 사라집니다. 다음 줄에서 `top`을 읽는 것은 미정의 동작이고, 이 게임은 거기서 멈춥니다. `int top`으로 받으면 사라지기 전에 값을 복사하므로 괜찮습니다.
+    options:
+      - 이미 사라진 값을 읽으려다 멈춥니다
+      - '`4`가 찍힙니다'
+      - '`3`이 찍힙니다'
+      - 변수가 아닌 값을 넘겨 컴파일 오류가 납니다
     answer: 0
