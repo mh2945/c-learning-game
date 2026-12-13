@@ -642,7 +642,7 @@ describe('a mission that starts with arguments and files', () => {
     expect(runner.calls.at(-1)?.req).toEqual({ code, stdin: '', args: ['3', '홍 길동'] });
     await user.clear(field);
     await user.click(button(RUN));
-    expect(runner.calls.at(-1)?.req).toEqual({ code, stdin: '' });
+    expect(runner.calls.at(-1)?.req).toEqual({ code, stdin: '', args: [] });
     await user.type(field, '1 2 3 4 5 6 7 8 9');
     expect(screen.getByText('인자가 너무 많습니다. 8개 이하로 줄이십시오.')).toBeInTheDocument();
     expect(button(RUN)).toHaveAttribute('aria-disabled', 'true');

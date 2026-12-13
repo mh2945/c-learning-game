@@ -223,7 +223,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const runBlockers = inputProblem === null ? blockers : [...blockers, inputProblemId];
 
   const runWithInput = (): void => {
-    void run.start('input', { code, stdin, ...(words.length === 0 ? {} : { args: words }) }).then((resp) => {
+    void run.start('input', { code, stdin, ...(args === null ? {} : { args: words }) }).then((resp) => {
       if (resp !== null) setLatest(resp);
     });
   };

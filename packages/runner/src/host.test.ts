@@ -177,11 +177,13 @@ describe('WasmCodeRunner', () => {
     const texts = { 'a.txt': 'x\n' };
     await runner.run({ code });
     await runner.run({ code, args: ['2'] });
+    await runner.run({ code, args: [] });
     const more = { args: ['3'], files: { 'b.txt': 'y' } };
     await runner.run({ code, tests: [{ ...testCase(''), ...more }, testCase('')] });
     expect(f.execMessages().map((m) => m.given)).toEqual([
       { stdin: '', args: ['1'], files: texts },
       { stdin: '', args: ['2'], files: texts },
+      { stdin: '', args: [], files: texts },
       { stdin: '', args: ['3'], files: { 'b.txt': 'y' } },
       { stdin: '', files: {} },
     ]);

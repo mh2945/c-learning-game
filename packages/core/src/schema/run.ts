@@ -36,7 +36,6 @@ type _CompareModeInSync = Assert<
 /** The words after the program's name, as `argv` shows them from `argv[1]` on. */
 export const argsSchema = z
   .array(z.string().max(RUN_LIMITS.argMaxChars).refine((arg) => !arg.includes('\0'), { error: '인자에 널 문자를 넣을 수 없습니다' }))
-  .min(1)
   .max(RUN_LIMITS.maxArgs);
 // An extension is required, so no name can be one that objects have from the start (`constructor`).
 const fileNameSchema = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,20}\.[a-z0-9]{1,4}$/, {
@@ -52,7 +51,7 @@ export const textFilesSchema = z
 /** What one test starts the program with and asks of it. Keys of their own are left out when there is nothing to say. */
 export const testShape = {
   stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
-  args: argsSchema.optional(),
+  args: argsSchema.min(1).optional(),
   /** The files that are there when the program starts: these alone, not the texts beside the submitted code. */
   files: textFilesSchema.optional(),
   expected: z.string().max(RUN_LIMITS.expectedMaxChars),
@@ -68,7 +67,7 @@ export const runRequestSchema = z
     code: z.string().min(1).max(RUN_LIMITS.codeMaxChars),
     tests: z.array(runTestSchema).max(RUN_LIMITS.maxTests).optional(),
     stdin: z.string().max(RUN_LIMITS.stdinMaxChars).optional(),
-    // Left out: those the code names itself (argsOf).
+    // Left out: those the code names itself (argsOf). An empty list is none at all.
     args: argsSchema.optional(),
     // How to compile. Omitted means O0. O2 means `-O2 -Werror`; trap means -O2 with a stop on undefined behaviour.
     optLevel: z.enum(OPT_LEVELS).optional(),

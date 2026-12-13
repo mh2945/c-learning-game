@@ -25,24 +25,27 @@ const linesOf = (code: string): string[] => code.split(/(?<=\r\n|\n|\r(?!\n))/);
 
 const bare = (line: string): string => line.replace(LINE_END, '');
 
+const startsWithMark = (code: string): boolean => MARK.test(code.slice(0, LINE_END.exec(code)?.index));
+
 /**
  * The files of a program. Marks count only when the first line is one, no name comes twice and one file is main.c;
  * otherwise the whole text is main.c, so a comment a learner happens to write changes nothing.
  */
 export function filesOf(code: string): SourceFile[] {
+  const alone = [{ name: MAIN, text: code, firstLine: 1 }];
+  if (!startsWithMark(code)) return alone;
   const files: SourceFile[] = [];
   linesOf(code).forEach((line, i) => {
     const name = MARK.exec(bare(line))?.[1];
     const current = files.at(-1);
-    if (name !== undefined && (i === 0 || current !== undefined)) files.push({ name, text: '', firstLine: i + 2 });
+    if (name !== undefined) files.push({ name, text: '', firstLine: i + 2 });
     else if (current !== undefined) current.text += line;
   });
   const names = new Set(files.map((f) => f.name));
-  if (!names.has(MAIN) || names.size !== files.length) return [{ name: MAIN, text: code, firstLine: 1 }];
-  return files;
+  return names.has(MAIN) && names.size === files.length ? files : alone;
 }
 
-export const isSeveralFiles = (code: string): boolean => MARK.test(bare(linesOf(code)[0] ?? '')) && filesOf(code).length > 1;
+export const isSeveralFiles = (code: string): boolean => filesOf(code).length > 1;
 
 /** Whether a file of a program is a text for it to read rather than C. */
 export const isData = (name: string): boolean => name.endsWith('.txt');

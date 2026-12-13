@@ -62,7 +62,8 @@ describe('arguments and files', () => {
     expect(given({ files: { 'a-1_b.txt': '' } })).toBe(true);
   });
   it('caps their number and their length', () => {
-    expect(ok({ args: [] })).toBe(false);
+    expect(ok({ args: [] })).toBe(true);
+    expect(given({ args: [] })).toBe(false);
     expect(given({ files: {} })).toBe(false);
     expect(ok({ args: Array.from({ length: RUN_LIMITS.maxArgs + 1 }, () => 'a') })).toBe(false);
     expect(ok({ args: ['a'.repeat(RUN_LIMITS.argMaxChars + 1)] })).toBe(false);
