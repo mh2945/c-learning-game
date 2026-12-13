@@ -1,0 +1,32 @@
+id: cpp02-q-ref-trace
+type: predict-output
+concepts: [cpp02.reference]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `power`는 참조라서 `mine`의 별명입니다. 함수 안에서 더한 값이 `mine`에 남습니다. `days`는 값으로 받은 사본이므로 함수 안에서 0으로 만들어도 부른 쪽의 `rest`는 그대로입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  void train(int &power, int days) {
+      while (days > 0) {
+          power += {{k}};
+          days--;
+      }
+  }
+
+  int main() {
+      int mine = {{p}};
+      int rest = {{d}};
+      train(mine, rest);
+      std::cout << mine << ' ' << rest << '\n';
+      return 0;
+  }
+params:
+  k: { int: [2, 6] }
+  p: { int: [10, 40] }
+  d: { int: [3, 6] }
+variants: 8

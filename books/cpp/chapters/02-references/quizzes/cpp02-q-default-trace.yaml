@@ -1,0 +1,28 @@
+id: cpp02-q-default-trace
+type: predict-output
+concepts: [cpp02.default-arg]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  넘긴 인자는 왼쪽부터 채우고, 모자란 자리는 기본값이 채웁니다. `strike({{p}}, {{t}})`의 둘째 수는 `times`이고 `bonus`가 아닙니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int strike(int power, int times = {{d}}, int bonus = 1) {
+      return power * times + bonus;
+  }
+
+  int main() {
+      std::cout << strike({{p}}) << ' ';
+      std::cout << strike({{p}}, {{t}}) << ' ';
+      std::cout << strike({{p}}, {{t}}, 0) << '\n';
+      return 0;
+  }
+params:
+  d: { int: [2, 4] }
+  p: { int: [5, 12] }
+  t: { int: [5, 7] }
+variants: 8

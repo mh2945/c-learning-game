@@ -1,0 +1,39 @@
+id: cpp02-q-mixed-trace
+type: predict-output
+concepts: [cpp02.overload, cpp02.default-arg]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  글자를 넘기면 `char`를 받는 `line`이, 수를 넘기면 `int`를 받는 `line`이 불립니다. 그다음에 빠진 인자를 그 함수의 기본값으로 채웁니다. 횟수를 적지 않으면 글자는 세 번, 수는 한 번 찍습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  void line(char mark, int times = 3) {
+      for (int i = 0; i < times; i++) {
+          std::cout << mark;
+      }
+      std::cout << '\n';
+  }
+
+  void line(int number, int times = 1) {
+      for (int i = 0; i < times; i++) {
+          std::cout << number;
+      }
+      std::cout << '\n';
+  }
+
+  int main() {
+      line('{{c}}');
+      line({{n}});
+      line('{{c}}', {{t}});
+      line({{n}}, 2);
+      return 0;
+  }
+params:
+  c: { pick: ['#', '*', '+', '='] }
+  n: { int: [3, 9] }
+  t: { pick: [2, 5] }
+variants: 8

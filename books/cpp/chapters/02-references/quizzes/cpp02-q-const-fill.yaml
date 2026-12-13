@@ -1,0 +1,30 @@
+id: cpp02-q-const-fill
+type: fill-blank
+concepts: [cpp02.const-ref]
+prompt: |
+  `doubled`는 변수도, 바로 적은 수도 받아야 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `doubled({{n}})`처럼 변수가 아닌 값도 넘기므로 `const int &`로 받아야 합니다. `int &`는 변수에만 별명을 붙일 수 있어 컴파일 오류입니다. `int *`와 `const int *`는 주소를 받으므로 수를 넘길 수 없습니다.
+template: |
+  #include <iostream>
+
+  int doubled(____n) {
+      return n * 2;
+  }
+
+  int main() {
+      int hp = {{h}};
+      std::cout << doubled(hp) << ' ';
+      std::cout << doubled({{n}}) << '\n';
+      return 0;
+  }
+params:
+  h: { int: [20, 60] }
+  n: { int: [3, 19] }
+options: ['const int &', 'int &', 'int *', 'const int *']
+answer: 0
+variants: 8

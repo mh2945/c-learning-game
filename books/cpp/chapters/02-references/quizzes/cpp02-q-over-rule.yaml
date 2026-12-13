@@ -1,0 +1,67 @@
+id: cpp02-q-over-rule
+type: mcq
+concepts: [cpp02.overload]
+source: https://en.cppreference.com/w/cpp/language/overload_resolution
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      int half(int n) {
+          return n / 2;
+      }
+
+      double half(int n) {
+          return n / 2.0;
+      }
+
+      int main() {
+          std::cout << half(7) << '\n';
+          return 0;
+      }
+    explain: |
+      이름이 같은 함수는 **매개변수**가 달라야 합니다. 두 `half`는 반환형만 다르므로 컴파일 오류입니다. `half(7)`만 보고는 어느 쪽을 바라는지 알 길이 없습니다.
+    options:
+      - 반환형만 다른 함수는 둘 수 없어 컴파일 오류가 납니다
+      - '`3`이 찍힙니다'
+      - '`3.5`가 찍힙니다'
+      - '`3`과 `3.5`가 차례로 찍힙니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      void tag(int count) {
+          std::cout << count << "개 ";
+      }
+
+      void tag(char grade) {
+          std::cout << grade << "등급 ";
+      }
+
+      int main() {
+          char mark = 'A';
+          tag(mark);
+          tag(mark + 2);
+          std::cout << '\n';
+          return 0;
+      }
+    explain: |
+      `mark`는 `char`이므로 글자를 받는 `tag`가 불립니다. `mark + 2`는 계산하면서 `int`가 되므로 수를 받는 `tag`가 불려 `67개`가 찍힙니다. 고르는 기준은 값의 뜻이 아니라 **형**입니다.
+    options:
+      - '`A등급 67개`'
+      - '`A등급 C등급`'
+      - '`65개 67개`'
+      - '`A등급 2개`'
+    answer: 0
+  - prompt: 이름이 같은 함수가 여럿일 때, 어느 것을 부를지는 언제 무엇을 보고 정해집니까?
+    explain: |
+      컴파일러가 컴파일할 때 넘긴 인자의 **형과 개수**를 보고 정합니다. 매개변수의 이름이나 반환형, 적은 차례는 보지 않습니다. 프로그램이 도는 동안에 하나씩 불러 보는 것도 아닙니다.
+    options:
+      - 컴파일할 때, 넘긴 인자의 형과 개수를 보고 정합니다
+      - 컴파일할 때, 먼저 정의한 함수로 정합니다
+      - 실행하는 동안, 결과를 담을 변수의 형을 보고 정합니다
+      - 실행하는 동안, 차례로 불러 보고 맞는 것을 고릅니다
+    answer: 0

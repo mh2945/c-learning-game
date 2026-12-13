@@ -1,0 +1,28 @@
+id: cpp02-boss
+name: 잔영귀(殘影鬼)
+hp: 90
+attack: 20
+templateIds:
+  - cpp02-q-ref-rule
+  - cpp02-q-ref-trace
+  - cpp02-q-ref-fill
+  - cpp02-q-ref-bug
+  - cpp02-q-const-rule
+  - cpp02-q-const-trace
+  - cpp02-q-const-fill
+  - cpp02-q-return-rule
+  - cpp02-q-return-trace
+  - cpp02-q-return-bug
+  - cpp02-q-over-rule
+  - cpp02-q-over-trace
+  - cpp02-q-over-fill
+  - cpp02-q-over-bug
+  - cpp02-q-default-rule
+  - cpp02-q-default-trace
+  - cpp02-q-default-fill
+  - cpp02-q-default-bug
+  - cpp02-q-mixed-trace
+finisherMissionId: cpp02-m-boss-afterimage
+reward:
+  title: 별명의 주인을 찾은 자
+  cosmetic: null

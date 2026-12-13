@@ -1,0 +1,36 @@
+id: cpp02-q-over-trace
+type: predict-output
+concepts: [cpp02.overload]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `share({{n}})`에는 `int`를 받는 함수가 꼭 맞아 정수끼리 나눕니다. `{{n}} * 1.0`은 `double`이므로 `double`을 받는 함수가 불려 소수점 아래까지 나옵니다. 인자가 둘이면 둘을 받는 함수가 불립니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int share(int coins) {
+      return coins / 2;
+  }
+
+  double share(double coins) {
+      return coins / 2;
+  }
+
+  int share(int coins, int people) {
+      return coins / people;
+  }
+
+  int main() {
+      std::cout << share({{n}}) << ' ';
+      std::cout << share({{n}} * 1.0) << ' ';
+      std::cout << share({{n}}, {{p}}) << '\n';
+      return 0;
+  }
+params:
+  n: { int: [21, 59] }
+  p: { int: [3, 6] }
+constraints: ['n % 2 == 1']
+variants: 8

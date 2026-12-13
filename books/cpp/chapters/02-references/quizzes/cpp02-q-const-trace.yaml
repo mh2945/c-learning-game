@@ -1,0 +1,25 @@
+id: cpp02-q-const-trace
+type: predict-output
+concepts: [cpp02.const-ref]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `seen`은 `hp`의 별명입니다. `const`는 `seen`이라는 **이름으로** 바꾸지 않겠다는 뜻일 뿐이라서, `hp`가 바뀌면 `seen`으로 본 값도 바뀝니다. `noted`는 그때의 값을 따로 담은 변수라서 그대로입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int main() {
+      int hp = {{h}};
+      const int &seen = hp;
+      const int noted = hp;
+      hp -= {{d}};
+      std::cout << seen << ' ' << noted << '\n';
+      return 0;
+  }
+params:
+  h: { int: [50, 99] }
+  d: { int: [5, 45] }
+variants: 8

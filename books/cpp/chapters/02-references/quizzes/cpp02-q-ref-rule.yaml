@@ -1,0 +1,57 @@
+id: cpp02-q-ref-rule
+type: mcq
+concepts: [cpp02.reference]
+source: https://en.cppreference.com/w/cpp/language/reference
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      int main() {
+          int sword = 10;
+          int staff = 20;
+          int &held = sword;
+          held = staff;
+          staff = 90;
+          std::cout << sword << ' ' << held << '\n';
+          return 0;
+      }
+    explain: |
+      `held`는 끝까지 `sword`의 별명입니다. `held = staff;`는 별명을 옮기지 않고 `sword`에 20을 넣습니다. 그 뒤에 `staff`를 바꾸어도 `sword`는 그대로이므로 `20 20`입니다.
+    options:
+      - '`20 20`'
+      - '`10 90`'
+      - '`10 20`'
+      - '`90 90`'
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      int main() {
+          int hp = 30;
+          int &health;
+          health = hp;
+          std::cout << health << '\n';
+          return 0;
+      }
+    explain: |
+      참조는 선언할 때 누구의 별명인지 정해야 합니다. `int &health;`에는 주인이 없으므로 컴파일 오류입니다. `int &health = hp;`처럼 한 줄에 적습니다. 나중에 정할 수 있는 것은 포인터입니다.
+    options:
+      - 별명의 주인을 정하지 않아 컴파일 오류가 납니다
+      - '`30`이 찍힙니다'
+      - '`0`이 찍힙니다'
+      - '`hp`의 주소가 찍힙니다'
+    answer: 0
+  - prompt: |
+      `void trade(int &a, int &b)`가 있습니다. 컴파일되지 **않는** 호출은 무엇입니까? `mine`과 `his`는 `int` 변수이고 `bag`은 `int` 배열입니다.
+    explain: |
+      `int &`는 변수의 별명이므로 넘기는 것이 변수여야 합니다. `8`은 값일 뿐 변수가 아니라서 별명을 붙일 수 없습니다. 배열의 원소도 변수이므로 넘길 수 있고, 같은 변수를 두 번 넘겨도 컴파일은 됩니다.
+    options:
+      - '`trade(mine, 8)`'
+      - '`trade(mine, his)`'
+      - '`trade(bag[0], bag[1])`'
+      - '`trade(mine, mine)`'
+    answer: 0
