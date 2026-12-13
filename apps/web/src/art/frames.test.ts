@@ -6,16 +6,20 @@ import { bossFigure, heroFigure, type FrameName } from './frames.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
-const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'strike'];
+const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'kneel'];
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
+/** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
+const DRAWN_BLOWS = [1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId);
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
   sorim: packColor('#FFB938'),
   magyo: packColor('#FF4A5C'),
 };
+
+const BOSS_NEONS = ['#41E0A8', '#FF4A5C'];
 
 /** The filled cells, as [x, y] from the feet. */
 function cells(d: Drawing): [number, number][] {
@@ -92,6 +96,42 @@ describe('heroFigure', () => {
     }
   });
 
+  it('sinks the arm with the shoulder in a blow, so it never crosses the eyes', () => {
+    for (const who of FACTION_IDS) {
+      const { frames, rig } = heroFigure(who, []);
+      const { pal } = heroSprite(who, []);
+      const lash = packColor(pal['e'] ?? '');
+      const lashes = (d: Drawing): number => d.pixels.filter((c) => c === lash).length;
+      for (const f of FRAMES) {
+        const standing = lashes(poseActor(frames[f], rig, STILL));
+        expect(standing, `${who} ${f}`).toBeGreaterThan(4);
+        for (const crouch of [2, 4, 5]) expect(lashes(poseActor(frames[f], rig, { ...STILL, crouch })), `${who} ${f}, sunk ${crouch}`).toBe(standing);
+      }
+      // The arm is as high over the belt as it was drawn: both sank as far.
+      const top = (d: Drawing): number => Math.min(...cells(d).filter(([x]) => x > 12).map(([, y]) => y));
+      expect(top(poseActor(frames.strike, rig, { ...STILL, crouch: 4 })) - top(poseActor(frames.strike, rig, STILL)), who).toBe(4);
+    }
+  });
+
+  it("keeps 무당's sword in one piece however low the body is held", () => {
+    const { frames, rig } = heroFigure('mudang', []);
+    const blade = ['#F4F2EF', '#6FC3FF', '#2B8CE3'].map(packColor);
+    /** How many cells of the blade are joined to its white core's lowest one, corners included. */
+    const joined = (d: Drawing): number => {
+      const cell = (i: number): boolean => blade.includes(d.pixels[i] ?? 0);
+      const start = [...d.pixels.keys()].filter((i) => d.pixels[i] === blade[0]).at(-1) ?? 0;
+      const seen = new Set([start]);
+      for (const i of seen) for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) if (cell(i + dy * d.w + dx)) seen.add(i + dy * d.w + dx);
+      return seen.size;
+    };
+    for (const f of FRAMES) {
+      const whole = joined(poseActor(frames[f], rig, STILL));
+      // Beaten, the hero leans on it: most of the blade is in the ground.
+      expect(whole, f).toBeGreaterThan(f === 'kneel' ? 12 : 20);
+      for (const crouch of [1, 2, 4, 5]) expect(joined(poseActor(frames[f], rig, { ...STILL, crouch })), `${f}, sunk ${crouch}`).toBe(whole);
+    }
+  });
+
   it('wears the cape through every blow, with no scarf tail flying out from under it', () => {
     const cape = new Set(['#D9584A', '#A82A20', '#74201A'].map(packColor));
     const worn = (d: Drawing): Set<string> => new Set(cells(d).filter(([x, y]) => cape.has(d.pixels[(y - d.y) * d.w + x - d.x] ?? 0)).map(String));
@@ -130,7 +170,7 @@ describe('bossFigure', () => {
       const { rig, frames } = bossFigure(id);
       const { rows } = bossSprite(id);
       expect([rig.w, rig.h, rig.facing], id).toEqual([rows[0]?.length, rows.length, -1]);
-      expect(frames.strike, id).toBe(frames.stand);
+      if (!DRAWN_BLOWS.includes(id)) expect(new Set(Object.values(frames)), id).toEqual(new Set([frames.stand]));
       expect(rig.waist, id).toBeGreaterThan(24);
       const inCloth = (x: number, y: number): boolean => rig.cloth.some((c) => y >= c.top && y <= c.bottom && x > c.root);
       const { arm } = rig;
@@ -153,6 +193,40 @@ describe('bossFigure', () => {
         expect(c.dir, id).toBe(1);
         const waving = rows.slice(c.top, c.bottom + 1).some((row) => /[^.]/.test(row.slice(c.root + 1)));
         expect(waving, id).toBe(true);
+      }
+    }
+  });
+
+  it('draws a blow over the body it stands in: the arm up, then out, then down at the hero', () => {
+    for (const id of DRAWN_BLOWS) {
+      const { frames, rig } = bossFigure(id);
+      const { rows, pal } = bossSprite(id);
+      const colourAt = (d: Drawing, x: number, y: number): number => d.pixels[(y - d.y) * d.w + x - d.x] ?? 0;
+      const drawn = (d: Drawing): [number, number][] => cells(d).filter(([x, y]) => d.rigid?.[(y - d.y) * d.w + x - d.x] === 1);
+      const left = (d: Drawing): number => Math.min(...drawn(d).map(([x]) => x));
+      const high = (d: Drawing): number => Math.min(...drawn(d).map(([, y]) => y));
+      const low = (d: Drawing): number => Math.max(...drawn(d).map(([, y]) => y));
+      const { windup, swing, strike } = frames;
+      expect(frames.dash, id).toBe(windup);
+
+      // Up, out and down, each a drawing of its own, and the blow ends on the hero's body (its head is 32 cells up).
+      expect(high(windup), `${id} windup`).toBeLessThan(high(swing));
+      expect(high(swing), `${id} swing`).toBeLessThan(high(strike));
+      expect(low(strike), `${id} strike`).toBeGreaterThan(low(swing));
+      for (const d of [swing, strike]) expect(left(d), id).toBeLessThanOrEqual(Math.min(...cells(frames.stand).map(([x]) => x)) - 4);
+      // The rush stops 58 cells from the hero: an arm any longer would go through them.
+      for (const d of [swing, strike]) expect(left(d), id).toBeGreaterThanOrEqual(-36);
+
+      const neon = [...BOSS_NEONS].map(packColor);
+      const lit = (d: Drawing): number => d.pixels.filter((c) => neon.includes(c)).length;
+      for (const f of ['windup', 'swing', 'strike'] as const) {
+        const d = frames[f];
+        // The feet and both eyes stay, and no neon is added: the art rules allow a boss 40 cells of it.
+        expect(feet(d), `${id} ${f}`).toBe(-1);
+        rows.forEach((row, y) => [...row].forEach((key, x) => {
+          if (key === 'e') expect(colourAt(d, x - rig.w / 2, y - rig.h), `${id} ${f} eye at (${x}, ${y})`).toBe(packColor(pal['e'] ?? ''));
+        }));
+        expect(lit(d), `${id} ${f}`).toBeLessThanOrEqual(Math.max(40, lit(frames.stand)));
       }
     }
   });

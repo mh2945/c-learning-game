@@ -67,6 +67,7 @@ const ACTS: Readonly<Record<ActName, Act>> = {
       { at: 70, crouch: 2, lean: -2, x: -4, frame: 'windup' },
       { at: 135, crouch: 4, lean: -4, x: -8 },
       { at: 140, crouch: 4, lean: 2, x: -4, frame: 'dash', rush: 1, ease: 'snap' },
+      { at: 180, crouch: 2, lean: 4, x: RUSH_PX * 0.65, frame: 'swing', rush: 1 },
       { at: 205, crouch: 2, lean: 5, x: RUSH_PX - 6, rush: 1 },
       { at: REACH_MS, crouch: 3, lean: 6, x: RUSH_PX, frame: 'strike', ease: 'snap' },
       { at: 330, crouch: 4, lean: 5, x: RUSH_PX + 3, ease: 'out' },
@@ -84,6 +85,7 @@ const ACTS: Readonly<Record<ActName, Act>> = {
       { at: 70, crouch: 2, lean: -2, x: -4, frame: 'windup' },
       { at: 135, crouch: 4, lean: -4, x: -8 },
       { at: 140, crouch: 4, lean: 2, x: -4, frame: 'dash', rush: 1, ease: 'snap' },
+      { at: 180, crouch: 2, lean: 4, x: RUSH_PX * 0.62, frame: 'swing', rush: 1 },
       { at: 205, crouch: 2, lean: 5, x: RUSH_PX - 8, rush: 1 },
       { at: REACH_MS, crouch: 3, lean: 6, x: RUSH_PX - 2, frame: 'strike', ease: 'snap' },
       // The guard throws him back faster than he came, off balance.
@@ -98,13 +100,16 @@ const ACTS: Readonly<Record<ActName, Act>> = {
     contact: STRIKE_MS,
     keys: [
       { at: 0 },
-      { at: 90, crouch: 3, lean: -3, x: -5, reach: -2 },
+      { at: 60, crouch: 3, lean: -2, x: -3, reach: -2, frame: 'windup' },
       { at: 150, crouch: 4, lean: -4, x: -8, reach: -3 },
       { at: 205, crouch: 2, lean: 4, x: RUSH_PX - 6, reach: 1, rush: 1 },
-      { at: REACH_MS, crouch: 3, lean: 5, x: RUSH_PX, reach: 4, ease: 'snap' },
-      { at: 400, crouch: 4, lean: 4, x: RUSH_PX, reach: 4 },
-      { at: 620, crouch: 3, lean: 3, x: RUSH_PX, reach: 2 },
-      { at: 760, lean: -2, x: RUSH_PX * 0.4, y: -7 },
+      { at: REACH_MS, crouch: 3, lean: 5, x: RUSH_PX, reach: 4, frame: 'swing', ease: 'snap' },
+      // The marks tear open one after another: the arm comes down with them.
+      { at: STRIKE_MS + 35, crouch: 4, lean: 6, x: RUSH_PX, reach: 4, frame: 'strike', ease: 'snap' },
+      { at: 420, crouch: 5, lean: 5, x: RUSH_PX, reach: 4, ease: 'out' },
+      { at: 620, crouch: 4, lean: 3, x: RUSH_PX, reach: 2 },
+      { at: 680, crouch: 3, lean: 1, x: RUSH_PX, frame: 'stand' },
+      { at: 780, lean: -2, x: RUSH_PX * 0.4, y: -7 },
       { at: 900, crouch: 3, lean: 1, x: 0 },
       { at: 1050 },
     ],
@@ -137,6 +142,7 @@ const ACTS: Readonly<Record<ActName, Act>> = {
       { at: 0, crouch: 0, frame: 'windup', ease: 'snap' },
       { at: 220, crouch: -1, lean: -2, y: -3 },
       { at: 400, crouch: -1, lean: -3, y: -5 },
+      { at: 405, crouch: 1, lean: 2, x: 2, y: -2, frame: 'swing', ease: 'snap' },
       { at: 435, crouch: 4, lean: 5, x: 5, frame: 'strike', ease: 'snap' },
       { at: 560, crouch: 5, lean: 5, x: 7, ease: 'out' },
       { at: 950, crouch: 4, lean: 3, x: 6 },
@@ -182,11 +188,15 @@ const ACTS: Readonly<Record<ActName, Act>> = {
     keys: [
       { at: 0, crouch: 1, lean: -3, x: -4 },
       { at: 180, crouch: 3, lean: 2, x: -3 },
+      { at: 320, crouch: 6.5, lean: 4, x: -3, frame: 'kneel' },
       { at: 420, crouch: 9, lean: 5, x: -3 },
       { at: 520, crouch: 8, lean: 6, x: -3 },
     ],
   },
 };
+
+/** With reduced motion a drawing on its way somewhere gives place to the one it comes from or goes to. */
+const STILL_FRAME: Partial<Record<FrameName, FrameName>> = { dash: 'windup', swing: 'strike' };
 
 const CHANNELS = ['x', 'y', 'crouch', 'lean', 'reach', 'rush'] as const;
 
@@ -260,7 +270,7 @@ export function postureOf(doing: Doing, now: number, opts: { reducedMotion: bool
     if (reducedMotion) {
       const x = Math.max(-STEP_PX, Math.min(STEP_PX, Math.round((held.x / RUSH_PX) * STEP_PX)));
       const down = doing.act === 'kneel' ? { crouch: held.crouch, lean: held.lean } : {};
-      return { ...STILL, ...down, x, frame: held.frame === 'dash' ? 'windup' : held.frame, rush: 0 };
+      return { ...STILL, ...down, x, frame: STILL_FRAME[held.frame] ?? held.frame, rush: 0 };
     }
     const fast = Math.min(1, Math.abs(held.lean) / 4);
     return { ...held, sway: 1 + fast, phase: Math.floor(now * FPS) * 0.9, blink: false };

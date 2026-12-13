@@ -203,7 +203,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       for (const { handle } of s.casting) handle.stop();
       s.casting = [];
     }
-    const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor, faction });
+    const plan = cuesFor(lastEvents, { reducedMotion: motion.current, bossActor, faction, bossId: boss.id });
     const act = (m: Move): void => {
       const body = s[m.who];
       body.doing = { ...body.doing, act: m.act, since: stage.now };
@@ -243,13 +243,13 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       if (o.atMs === 0) show();
       else later(o.atMs, show);
     }
-  }, [lastEvents, stage, bossActor, faction, later]);
+  }, [lastEvents, stage, bossActor, faction, boss.id, later]);
 
   // The actions wait while the effects play; the result comes after them.
   const { lockMs, lands } = useMemo(() => {
-    const plan = cuesFor(lastEvents, { reducedMotion, bossActor, faction });
+    const plan = cuesFor(lastEvents, { reducedMotion, bossActor, faction, bossId: boss.id });
     return { lockMs: plan.lockMs, lands: landsAt(plan.cues) };
-  }, [lastEvents, reducedMotion, bossActor, faction]);
+  }, [lastEvents, reducedMotion, bossActor, faction, boss.id]);
   // The gauges drop as the damage number rises, not when the answer is given.
   const heroLife = useLanded(state.playerHp, lastEvents, lands.hero);
   const bossLife = useLanded(state.bossHp, lastEvents, lands.boss);

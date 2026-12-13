@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -73,4 +75,104 @@ export const PAL: Readonly<Record<string, string>> = {
   d: '#4A4652', // beard
   y: '#77727F', // beard, lit
   j: '#34303C', // hair
+};
+
+/**
+ * His blow: the hand he keeps in his sleeve comes out, a black gauntlet with three steel claws, one for each mark it
+ * leaves. Up over the shoulder, out at the hero, then down.
+ */
+export const BLOW: Blow = {
+  windup: { cut: [], draw: [{
+      x: -4,
+      y: -8,
+      rows: [
+        't...t...t.....',
+        'tt..tt..tt....',
+        '.tT..tT..tT...',
+        '.tT..tT..tT...',
+        '..tT.tT..tT...',
+        '..KKKtKKKtKK..',
+        '...KKKKKKKKK..',
+        '...KKDKKDKKK..',
+        '....KKKKKKKK..',
+        '.....tTTTTD...',
+        '.....tTTTDD...',
+        '...gvvvvvvvvw.',
+        '..HvwwwwwwwwvH',
+        '..HHvvwwwwvvhi',
+        '..HHhhhhhhhhii',
+        '...HHhhhhhhhii',
+        '...HHhhhhhhhii',
+        '....HHhhhhhhii',
+        '....HHhhhhhhhi',
+        '.....HHhhhhhii',
+        '.....HHhhhhhii',
+        '......HHhhhhii',
+        '......HHhhhhhi',
+      ],
+    }] },
+  swing: { cut: [], draw: [{
+      x: -14,
+      y: 9,
+      rows: [
+        '....tt.....................',
+        '..tttTTKK..................',
+        'ttt..TTKKKK..gv............',
+        't......KKKKtTvwHHHh........',
+        '...tttTKKDKTTvwHHhhhhhh....',
+        '.ttt.TTKKKKTTvwwHhhhhhhhhh.',
+        'tt.....KKDKTTvwwhhhhhhhhhhh',
+        't..tttTTKKKTDvwwhhhhhhhhhhh',
+        '.ttt..TTKK.DDvwwhhhhhhhhhhh',
+        'tt...........vwwhhhhhhhhhii',
+        't............vwhhhhhhhhiii.',
+        '..............whhhhhhiii...',
+        '................hiiiii.....',
+      ],
+    }, {
+      x: 3,
+      y: 12,
+      rows: [
+        '...tttTT..',
+        '.ttttTTTT.',
+        'tttTTTTTTT',
+        'tTTTTTTDDD',
+        '.TTTTDDDD.',
+        '..DDDDD...',
+      ],
+    }] },
+  strike: { cut: [], draw: [{
+      x: -12,
+      y: 15,
+      rows: [
+        '..............HHHHhhh...',
+        '............HHHHhhhhhhh.',
+        '..........gHHHhhhhhhhhhh',
+        '.........gvHHhhhhhhhhhhh',
+        '........tgvwhhhhhhhhhhhi',
+        '.......ttTvwwhhhhhhhhhii',
+        '.....KKtTTTvwwhhhhhhhii.',
+        '....KKKKTTDDvwwhhhhhii..',
+        '...KKDKKKTDD.vwwhhiii...',
+        '..tTKKKDKKD...vwwiii....',
+        '.tTT.KKKKKK....vwi......',
+        '.tT..tTKKDK.............',
+        'tT...tT.KKK.............',
+        'tT...tT..tT.............',
+        't....tT..tT.............',
+        '.....t..tT..............',
+        '........t...............',
+      ],
+    }, {
+      x: 2,
+      y: 13,
+      rows: [
+        '....tttTT..',
+        '..ttttTTTT.',
+        '.tttTTTTTTT',
+        '.tTTTTTTDDD',
+        '..TTTTDDDD.',
+        '...DDDDD...',
+      ],
+    }] },
 };

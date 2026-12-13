@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -74,4 +76,101 @@ export const PAL: Readonly<Record<string, string>> = {
   x: '#15151F', // behind the beads
   c: '#23242F', // the cables
   C: '#454552', // the cables, lit
+};
+
+/** The standing arm, cleared for the one that strikes. */
+const CUT = [[0, 3, 13, 17]] as const;
+
+/**
+ * The blow: the abacus, still upside down, heaved over the head, swung out on end and slammed flat.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: 1,
+      y: -9,
+      rows: [
+        'GGGGGGGGGGGGb...',
+        'GxTxxTxxTxxTb...',
+        'GnnxBBxBBxnnb...',
+        'GBBxnnxBBxnnb...',
+        'GBBxBBxnnxBBb...',
+        'GxTxxTxxTxxTb...',
+        'bbbbbbbbbbbbb...',
+        'GnnxxTxnnxBBb...',
+        'GxTxBBxxTxBBb...',
+        'bbbbbaaasbbbb...',
+        '.....asss.......',
+        '......ssS.......',
+        '......aas.......',
+        '.....asssS......',
+        '.....asssS......',
+        '......ssss......',
+        '......ssss......',
+        '......ssss......',
+        '......ssssS.....',
+        '......ssssS.....',
+        '......sssss.....',
+        '......asssss....',
+        '......sssssss...',
+        '.......sssssss..',
+        '........sssssss.',
+        '.........sssssss',
+        '..........sssssS',
+        '...........sssSS',
+        '............sSS.',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -10,
+      y: 7,
+      rows: [
+        'bGGbGGGGGG.................',
+        'bxnbxBBnxG.................',
+        'bTnbTBBnTG.................',
+        'bxxbxxxxxG.................',
+        'bBxbxBnBxG.................',
+        'bBTbTBnBaasa...............',
+        'bxxbxxxxassasaaa...........',
+        'bxnbxnBBssSssssssaaaaa.....',
+        'bTnbTnBBsSSsssssssssaaaaaa.',
+        'bxxbxxxxxG.Ssssssssssssssss',
+        'bBBbxBnnxG...SSsssssssssssS',
+        'bBBbTBnnTG......SSSSSssssSS',
+        'bbbbbbbbbb..........SSSSSS.',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -11,
+      y: 15,
+      rows: [
+        '........................aaa.',
+        '......................aaasss',
+        '....................aaassssS',
+        '..................aaasssssSS',
+        '.................aasssssSSS.',
+        '...............aaassssSSS...',
+        '..............aassssSSS.....',
+        '.............aasssSSS.......',
+        '...........aasssSSS.........',
+        'GGGGGGGGGGGasssSS...........',
+        'GxTxxTxxTxxTssS.............',
+        'GnnxBBxBBxnnb...............',
+        'GBBxnnxBBxnnb...............',
+        'GBBxBBxnnxBBb...............',
+        'GxTxxTxxTxxTb...............',
+        'bbbbbbbbbbbbb...............',
+        'GnnxxTxnnxBBb...............',
+        'GxTxBBxxTxBBb...............',
+        'bbbbbbbbbbbbb...............',
+      ],
+    }],
+  },
 };

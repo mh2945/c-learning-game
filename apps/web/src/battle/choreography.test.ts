@@ -1,4 +1,4 @@
-import { FACTION_IDS, type BattleEvent, type FactionId } from '@clg/core';
+import { FACTION_IDS, type BattleEvent, type BossId, type FactionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossSprite } from '../art/sprites.ts';
 import { actorFromSprite } from '../fx/actor.ts';
@@ -87,6 +87,21 @@ describe('cuesFor', () => {
     expect(cues[0]?.opts.flip).toBe(true);
     expect(cues[1]?.opts.text).toBe('-50');
     expect(lockMs).toBe(1150);
+  });
+
+  it('bossAttack: the mark on the hero is the weapon\'s own: claws rake, a blade, the abacus and the spilt water cut', () => {
+    const markOf = (bossId?: BossId): Cue | undefined => cuesFor([{ type: 'bossAttack', damage: 20 }], { reducedMotion: false, bossActor, bossId }).cues[0];
+    const slashers = ['c01-boss', 'c03-boss', 'c04-boss', 'c05-boss'] as BossId[];
+    for (const id of slashers) {
+      const mark = markOf(id);
+      // The same place and moment as the claw, toward the hero, in the weapon's own colours and sparks.
+      expect([mark?.atMs, mark?.fx, mark?.opts.x, mark?.opts.y, mark?.opts.flip], id).toEqual([STRIKE_MS, 'sword-slash', heroX + 58, groundY, true]);
+      expect(mark?.opts.sparks, id).toEqual(mark?.opts.palette?.slice(2));
+    }
+    expect(new Set(slashers.map((id) => markOf(id)?.opts.palette?.join())).size).toBe(slashers.length);
+    // A hero's light is never a boss's.
+    for (const id of slashers) for (const who of FACTION_IDS) expect(markOf(id)?.opts.palette, `${id} ${who}`).not.toEqual(FACTION_RAMPS[who]);
+    for (const id of ['c02-boss', 'c06-boss', 'c07-boss', 'constructor', undefined] as (BossId | undefined)[]) expect(markOf(id)?.fx, id).toBe('claw-swipe');
   });
 
   it('runs a miss and the counter-attack one after the other', () => {

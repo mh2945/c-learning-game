@@ -38,8 +38,11 @@ describe('an act', () => {
     const windup = over('attack', 130);
     expect(Math.min(...windup.map((p) => p.x))).toBeLessThan(0);
     expect(at('attack', 120).frame).toBe('windup');
-    expect(at('attack', 180)).toMatchObject({ frame: 'dash' });
-    expect(at('attack', 180).rush).toBeGreaterThan(0);
+    expect(at('attack', 160)).toMatchObject({ frame: 'dash' });
+    expect(at('attack', 160).rush).toBeGreaterThan(0);
+    // A swing is two 60 Hz frames on its way, still rushing.
+    expect(at('attack', 190)).toMatchObject({ frame: 'swing' });
+    expect(at('attack', 190).rush).toBeGreaterThan(0);
     // Two 60 Hz frames early: a hit-stop on the effect's first frame must catch the strike, not the rush.
     expect(at('attack', STRIKE_MS - 34)).toMatchObject({ frame: 'strike' });
     expect(at('attack', STRIKE_MS).x).toBeGreaterThanOrEqual(60);
@@ -50,6 +53,18 @@ describe('an act', () => {
     expect(Math.min(...over('claw', 160).map((p) => p.x))).toBeLessThan(0);
     expect(at('claw', STRIKE_MS - 34).x).toBe(60);
     expect(at('claw', STRIKE_MS).reach).toBeGreaterThan(0);
+  });
+
+  it('claw: the arm is up before the pounce, over the hero as the first mark opens, and down with the last', () => {
+    expect(at('claw', 100).frame).toBe('windup');
+    expect(at('claw', STRIKE_MS).frame).toBe('swing');
+    // melee/claw-swipe opens its three marks 40, 80 and 120 ms in.
+    for (const ms of [40, 80, 120, 300]) expect(at('claw', STRIKE_MS + ms).frame, `${ms} ms in`).toBe('strike');
+    expect(at('claw', 800).frame).toBe('stand');
+  });
+
+  it('smite: swings the weapon down into its blow', () => {
+    expect([at('smite', 390).frame, at('smite', 420).frame, at('smite', 440).frame]).toEqual(['windup', 'swing', 'strike']);
   });
 
   it('hurt and smitten: knocked away from the first frame', () => {
@@ -93,6 +108,9 @@ describe('an act', () => {
 
   it('with reduced motion starts at its blow and steps 16 px at most, without hops, waves or afterimages', () => {
     expect(at('attack', 0, { reducedMotion: true })).toMatchObject({ frame: 'strike', x: 16 });
+    // A swing is on its way to the blow: with reduced motion the blow itself is shown.
+    expect(at('claw', 0, { reducedMotion: true }).frame).toBe('strike');
+    expect(at('smite', 0, { reducedMotion: true }).frame).toBe('strike');
     expect(at('claw', 0, { reducedMotion: true }).x).toBe(16);
     expect(at('kneel', 0, { reducedMotion: true }).crouch).toBe(9);
     for (const act of ACTS) {

@@ -55,6 +55,36 @@ describe('poseActor', () => {
     expect(rows.slice(8)).toEqual(ROWS.slice(8));
   });
 
+  describe('with a weapon that crosses the waist', () => {
+    /** The same body with a blade of `e` from the hand at row 4 down past the waist, marked rigid. */
+    const blade = ['', '', '', '', '', '........e...', '.........e..', '..........e.', '', ''];
+    const rows = ROWS.map((row, y) => [...row.padEnd(12, '.')].map((k, x) => (blade[y]?.[x] === 'e' ? 'e' : k)).join(''));
+    const held = {
+      ...actorFromSprite(rows, PAL),
+      x: -RIG.w / 2,
+      rigid: Uint8Array.from(rows.join(''), (_, i) => (blade[Math.floor(i / 12)]?.[i % 12] === 'e' ? 1 : 0)),
+    };
+    const bladeOf = (crouch: number): string[] => {
+      const seen = read(poseActor(held, RIG, { ...STILL, crouch }), 8, 0, 4, 10).map((row) => row.replace(/[^e]/g, '.'));
+      const first = seen.findIndex((row) => row.includes('e'));
+      return [`row ${first}`, ...seen.filter((row) => row.includes('e'))];
+    };
+
+    it('sinks it with the body, whole', () => {
+      expect(bladeOf(0)).toEqual(['row 5', 'e...', '.e..', '..e.']);
+      expect(bladeOf(1)).toEqual(['row 6', 'e...', '.e..', '..e.']);
+      expect(bladeOf(2)).toEqual(['row 7', 'e...', '.e..', '..e.']);
+    });
+
+    it('leaves the arm where the drawing has it: what is held is already reaching', () => {
+      expect(read(poseActor(held, RIG, { ...STILL, reach: 2 }), 0, 0, 12, 10)).toEqual(rows);
+    });
+
+    it('stops it at the floor instead of cutting off its point', () => {
+      expect(bladeOf(4)).toEqual(['row 7', 'e...', '.e..', '..e.']);
+    });
+  });
+
   it('stretches by repeating the waist, so no row is left empty', () => {
     const rows = read(poseActor(actor, RIG, { ...STILL, crouch: -1 }), 0, -1, 8, 11);
     expect(rows.slice(0, 6)).toEqual(ROWS.slice(0, 6));
