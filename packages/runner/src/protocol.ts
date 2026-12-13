@@ -3,7 +3,8 @@ import type { CompileOutput } from './compile.ts';
 import type { ExecResult } from './execute.ts';
 
 // Messages between WasmCodeRunner (main thread) and its two workers. `id` pairs a reply with its request.
-// `progress` has none: it is news of the compiler's own download, for everyone who waits on that worker.
+// `progress` has none: it is news of the compiler's own download, for everyone who waits on that worker; `alive` is the
+// same for a file that only some programs need, which nobody is shown.
 // The host checks every reply's shape before using it. An `error` reply's message is a detail for the
 // console only (it can hold host paths); learners see fixed text instead.
 
@@ -15,6 +16,7 @@ export type FromCompiler =
   | { type: 'compiled'; id: number; output: CompileOutput }
   | { type: 'version'; id: number; version: string }
   | { type: 'progress'; done: number; total: number }
+  | { type: 'alive' }
   | { type: 'error'; id: number; message: string };
 
 /** What a program is started with. */

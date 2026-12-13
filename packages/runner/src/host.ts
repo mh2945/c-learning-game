@@ -98,8 +98,8 @@ function progressOf(msg: unknown): number | null {
 
 interface Waiter {
   finish(outcome: Outcome): void;
-  /** The worker is still downloading what the request needs. */
-  progress(fraction: number): void;
+  /** The worker is still downloading what the request needs; `fraction`, how much of the compiler there is. */
+  progress(fraction?: number): void;
 }
 
 // A lazily spawned worker and the requests waiting on it. Every request settles exactly once:
@@ -159,10 +159,10 @@ class WorkerSlot<Req extends { id: number }> {
       };
       const limit = (): ReturnType<typeof setTimeout> => setTimeout(() => finish({ kind: 'timeout' }), timeoutMs);
       let timer = limit();
-      const progress = (fraction: number): void => {
+      const progress = (fraction?: number): void => {
         clearTimeout(timer);
         timer = limit();
-        onProgress?.(fraction);
+        if (fraction !== undefined) onProgress?.(fraction);
       };
       this.#pending.set(msg.id, { finish, progress });
       signal?.addEventListener('abort', onAbort);
@@ -197,8 +197,8 @@ class WorkerSlot<Req extends { id: number }> {
     port.onMessage((raw) => {
       if (this.#port !== port) return;
       const fraction = progressOf(raw);
-      if (fraction !== null) {
-        for (const { progress } of [...this.#pending.values()]) progress(fraction);
+      if (fraction !== null || (isRecord(raw) && raw.type === 'alive')) {
+        for (const { progress } of [...this.#pending.values()]) progress(fraction ?? undefined);
         return;
       }
       const id = isRecord(raw) ? raw.id : undefined;

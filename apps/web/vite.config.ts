@@ -21,6 +21,6 @@ export default defineConfig({
     license: { fileName: 'licenses/packages.txt' },
     // Never inline these: the compile worker matches clang assets by file name for its integrity
     // check, and a small file such as llvm.core4.wasm would otherwise become a data URL.
-    assetsInlineLimit: (file) => (/\.(wasm|tar|woff2)$/.test(file) ? false : undefined),
+    assetsInlineLimit: (file) => (/\.(wasm|tar|woff2|pch|o)$/.test(file) ? false : undefined),
   },
 });

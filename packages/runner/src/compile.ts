@@ -118,13 +118,18 @@ export async function compileCppPart(part: CppPart): Promise<Uint8Array> {
 export const cppPartsRecipe = (): string =>
   JSON.stringify([CLANG_PACKAGE_VERSION, RUNTIME_ARGS, CPP_RUNTIME, AHEAD, QUIET_FILE, OPT_LEVELS.map(aheadArgs)]);
 
-/** Where the parts come from, null for one that is not there: a C++ compile is then only slower. */
+/**
+ * Where the parts come from: null for one that is not there. Without one, or when it does not arrive this time, a C++
+ * compile is only slower.
+ */
 let loadCppPart: (part: CppPart) => Promise<Uint8Array | null> = () => Promise.resolve(null);
 export function provideCppParts(load: (part: CppPart) => Promise<Uint8Array | null>): void {
   loadCppPart = load;
 }
 
-const loadCppObject = cacheUntilRejected(async () => (await loadCppPart(CPP_OBJECT)) ?? compileCppPart(CPP_OBJECT));
+const loadCppObject = cacheUntilRejected(
+  async () => (await loadCppPart(CPP_OBJECT).catch(() => null)) ?? compileCppPart(CPP_OBJECT),
+);
 const loadedAhead = new Map<OptLevel, () => Promise<Uint8Array | null>>(
   OPT_LEVELS.map((opt) => [opt, cacheUntilRejected(() => loadCppPart(`${opt}.pch`))]),
 );
@@ -146,7 +151,7 @@ export async function compileProgram(code: string, opt: OptLevel = 'O0', languag
     files[QUIET_FILE.name] = QUIET_FILE.text;
   }
   // clang reads it into every file it compiles, so each of them must ask for the header itself.
-  const ahead = language === 'cpp' && compiled.every(({ text }) => INCLUDES_AHEAD.test(text)) ? ((await loadedAhead.get(opt)?.()) ?? null) : null;
+  const ahead = language === 'cpp' && compiled.every(({ text }) => INCLUDES_AHEAD.test(text)) ? ((await loadedAhead.get(opt)?.().catch(() => null)) ?? null) : null;
   if (ahead !== null) {
     files[AHEAD.file] = ahead;
     files[AHEAD.source] = AHEAD.text;

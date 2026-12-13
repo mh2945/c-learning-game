@@ -41,7 +41,9 @@ test('compiles and runs C in a browser worker', async ({ page, context, baseURL 
 
   // Only the downloads count: the dev server also serves each asset's URL as a small `?import&url` module.
   const assetUrls: string[] = [];
+  const assetLike: string[] = [];
   context.on('request', (request) => {
+    if (request.resourceType() === 'fetch') assetLike.push(request.url());
     if (request.resourceType() === 'fetch' && CLANG_ASSET.test(request.url())) assetUrls.push(request.url());
   });
   const workerUrls: string[] = [];
@@ -60,6 +62,20 @@ test('compiles and runs C in a browser worker', async ({ page, context, baseURL 
   );
   expect(hello.compile.ok).toBe(true);
   expect(hello.results[0]).toMatchObject({ outcome: 'ok', stdout: '안녕 3\n' });
+
+  // C++ brings two files of its own, which the runs in C above did without.
+  const ownFiles = (): string[] => assetLike.filter((url) => /\/(cpp|O0)(?:-[\w-]+)?\.(o|pch)(?:[?#]|$)/.test(url));
+  expect(ownFiles()).toEqual([]);
+  const cpp = await page.evaluate(() =>
+    (window as unknown as DebugWindow).__clg.runner.run({
+      language: 'cpp',
+      code: '#include <iostream>\n#include <stdexcept>\nint main() {\n  try { throw std::runtime_error("독"); }\n  catch (const std::exception& e) { std::cout << "잡음 " << e.what() << "\\n"; }\n  throw 1;\n}\n',
+    }),
+  );
+  expect(cpp.compile).toMatchObject({ ok: true, diagnostics: [] });
+  expect(cpp.results[0]).toMatchObject({ outcome: 'crash', stdout: '잡음 독\n' });
+  expect(cpp.results[0]?.crashReason).toMatch(/^잡지 않은 예외: 6번째 줄에서 .* int입니다\./);
+  expect(ownFiles()).toHaveLength(2);
 
   const spin = await page.evaluate(() =>
     (window as unknown as DebugWindow).__clg.runner.run({ code: 'int main(void){for(;;){}}' }),

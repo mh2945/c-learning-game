@@ -768,6 +768,25 @@ describe('environment failures stay out of learner-visible text', () => {
       await expect(pending).resolves.toMatchObject({ compile: { ok: true } });
     });
 
+    it('nor one that waits for a file of its own, of which nobody is told', async () => {
+      f.onCompile = () => undefined;
+      const heard: number[] = [];
+      const health = runner.health({ onProgress: (fraction) => heard.push(fraction) });
+      const pending = runner.run({ code: CODE, language: 'cpp' });
+      await flush();
+      for (let i = 0; i < 3; i++) {
+        await vi.advanceTimersByTimeAsync(14_000);
+        f.compilers[0]?.emit({ type: 'alive' });
+      }
+      expect(f.compilers[0]?.terminateCalls).toBe(0);
+      expect(f.compileMessages()[0]?.language).toBe('cpp');
+      f.compilers[0]?.emit(compiledOk(f.compileMessages()[0]?.id ?? -1));
+      await expect(pending).resolves.toMatchObject({ compile: { ok: true } });
+      expect(heard).toEqual([]);
+      runner.dispose();
+      await health;
+    });
+
     it.each([
       ['no numbers', { type: 'progress', done: '1', total: 2 }],
       ['not a number', { type: 'progress', done: Number.NaN, total: 2 }],

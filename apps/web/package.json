@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "npm run build:cpp && vite",
+    "build": "npm run build:cpp && vite build",
+    "build:cpp": "node ../../packages/runner/src/node/build-cpp.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json",
