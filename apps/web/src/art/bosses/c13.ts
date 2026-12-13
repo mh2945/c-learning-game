@@ -76,8 +76,29 @@ export const PAL: Readonly<Record<string, string>> = {
   e: '#E8F6F4', // the eyes' glint
 };
 
-/** The hand with the bowl, the stream that fills it and the pool: the water goes into the blow. */
-const CUT = [[0, 16, 8, 37], [9, 37, 9, 37]] as const;
+/** The hand with the bowl, the stream that fills it and the pool (the water goes into the blow), and the sleeve. */
+const CUT = [
+  [0, 16, 8, 37], [9, 37, 9, 37],
+  [9, 19, 19, 20], [9, 21, 18, 21], [9, 22, 17, 22], [9, 23, 16, 24], [9, 25, 15, 25], [9, 26, 14, 26], [9, 27, 13, 27], [9, 28, 11, 28],
+] as const;
+
+/** The coat, the belt and the trousers that the sleeve hung over. */
+const UNDER = [{
+  x: 10,
+  y: 19,
+  rows: [
+    'gvvvvvvvvv',
+    'gvvvvvvvvv',
+    'gvvvvvvvv.',
+    'gvvvvvvv..',
+    'gvvvvvv...',
+    'ttttttt...',
+    'TTTTTT....',
+    'TTTTT.....',
+    '.HHh......',
+    '.H........',
+  ],
+}] as const;
 
 /**
  * The blow: the bowl goes up, and far more comes out of it than a bowl can hold.
@@ -85,6 +106,7 @@ const CUT = [[0, 16, 8, 37], [9, 37, 9, 37]] as const;
 export const BLOW: Blow = {
   windup: {
     cut: CUT,
+    under: UNDER,
     draw: [{
       x: -5,
       y: -9,
@@ -127,6 +149,7 @@ export const BLOW: Blow = {
   },
   swing: {
     cut: CUT,
+    under: UNDER,
     draw: [{
       x: -14,
       y: 3,
@@ -157,6 +180,7 @@ export const BLOW: Blow = {
   },
   strike: {
     cut: CUT,
+    under: UNDER,
     draw: [{
       x: -13,
       y: 17,

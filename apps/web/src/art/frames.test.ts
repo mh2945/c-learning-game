@@ -28,6 +28,17 @@ function cells(d: Drawing): [number, number][] {
 const reachOf = (d: Drawing): number => Math.max(...cells(d).map(([x]) => x));
 const feet = (d: Drawing): number => Math.max(...cells(d).map(([, y]) => y));
 
+/** Under a moved arm the drawing has the same body without it, for when the two bend apart. */
+function bodyBehind(d: Drawing, name: string): void {
+  const under = d.under ?? new Uint32Array();
+  expect(under.length, name).toBe(d.pixels.length);
+  const arm = [...under.keys()].filter((i) => d.rigid?.[i] === 1);
+  // Beside the arm it is the drawing itself. Under it there is the body, and nothing where the arm is off the body.
+  expect([...under.keys()].filter((i) => d.rigid?.[i] !== 1 && under[i] !== d.pixels[i]), name).toEqual([]);
+  expect(arm.filter((i) => under[i] !== 0).length, name).toBeGreaterThan(0);
+  expect(arm.filter((i) => under[i] === 0).length, name).toBeGreaterThan(0);
+}
+
 describe('heroFigure', () => {
   it('stands exactly as the hero is drawn everywhere else, cape and all', () => {
     for (const who of FACTION_IDS) {
@@ -157,6 +168,15 @@ describe('heroFigure', () => {
     }
   });
 
+  it('knows the whole fighter behind a moved weapon: the legs as thrown apart, and the cape', () => {
+    for (const who of FACTION_IDS) {
+      for (const worn of [[], ['cape-red']]) {
+        const { frames } = heroFigure(who, worn);
+        for (const f of ['windup', 'dash', 'swing', 'strike'] as const) bodyBehind(frames[f], `${who} ${worn.join()} ${f}`);
+      }
+    }
+  });
+
   it('falls back to 무당 without a faction, and waves the cape in place of the scarf it hides', () => {
     expect(heroFigure(null, []).frames.stand.pixels).toEqual(heroFigure('mudang', []).frames.stand.pixels);
     expect(heroFigure('sorim', []).rig.cloth[0]?.bottom).toBe(25);
@@ -221,17 +241,26 @@ describe('bossFigure', () => {
       const lit = (d: Drawing): number => d.pixels.filter((c) => neon.includes(c)).length;
       for (const f of ['windup', 'swing', 'strike'] as const) {
         const d = frames[f];
-        // What the arm lies on is still there under it, for when they bend apart.
-        const beneath = [...(d.under ?? [])].flatMap((c, i): string[] => (c === 0 || d.rigid?.[i] !== 1 ? [] : [`${d.x + (i % d.w)},${d.y + Math.floor(i / d.w)},${c}`]));
-        expect(beneath.length, `${id} ${f}`).toBeGreaterThan(0);
-        const standing = new Set(cells(frames.stand).map(([x, y]) => `${x},${y},${colourAt(frames.stand, x, y)}`));
-        expect(beneath.filter((cell) => !standing.has(cell)), `${id} ${f}`).toEqual([]);
+        bodyBehind(d, `${id} ${f}`);
         // The feet and both eyes stay, and no neon is added: the art rules allow a boss 40 cells of it.
         expect(feet(d), `${id} ${f}`).toBe(-1);
         rows.forEach((row, y) => [...row].forEach((key, x) => {
           if (key === 'e') expect(colourAt(d, x - rig.w / 2, y - rig.h), `${id} ${f} eye at (${x}, ${y})`).toBe(packColor(pal['e'] ?? ''));
         }));
         expect(lit(d), `${id} ${f}`).toBeLessThanOrEqual(Math.max(40, lit(frames.stand)));
+      }
+    }
+  });
+
+  it('takes the whole standing arm away in a blow, the sleeve that lay on the coat too', () => {
+    // Cells of the sleeve, right of where the rig ends the arm.
+    const SLEEVES = { 'c13-boss': [[9, 22], [11, 23], [12, 24], [10, 27]], 'c16-boss': [[9, 23], [9, 25]] } as const;
+    for (const [id, sleeve] of Object.entries(SLEEVES)) {
+      const { frames, rig } = bossFigure(id as BossId);
+      const at = (d: Drawing, pixels: Uint32Array, x: number, y: number): number => pixels[(y - rig.h - d.y) * d.w + x - rig.w / 2 - d.x] ?? 0;
+      for (const f of ['windup', 'swing', 'strike'] as const) {
+        const d = frames[f];
+        for (const [x, y] of sleeve) expect(at(d, d.under ?? d.pixels, x, y), `${id} ${f} (${x}, ${y})`).not.toBe(at(frames.stand, frames.stand.pixels, x, y));
       }
     }
   });

@@ -76,7 +76,7 @@ export const PAL: Readonly<Record<string, string>> = {
 };
 
 /** The standing arm, cleared for the one that strikes. */
-const CUT = [[0, 17, 8, 27], [0, 28, 7, 28]] as const;
+const CUT = [[0, 17, 8, 27], [9, 19, 9, 26], [0, 28, 7, 28]] as const;
 
 /**
  * The blow: the living hand goes up, and the machine's hand comes down out of the same sleeve.

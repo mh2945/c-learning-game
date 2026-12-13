@@ -167,6 +167,23 @@ describe('drawFighter', () => {
     }
   });
 
+  it("never runs 봉합사's needles into the pins on the head, however far it leans into the rush", () => {
+    const { frames, rig } = bossFigure('c15-boss' as BossId);
+    for (let t = 0; t < 1.1; t += 1 / 120) {
+      const held = { ...postureOf({ stance: 'idle', act: 'claw', since: 0 }, t, { reducedMotion: false }), sway: 0 };
+      const { under, ...drawing } = frames[held.frame];
+      if (under === undefined) continue;
+      const whole = poseActor(frames[held.frame], rig, held);
+      const body = poseActor({ ...drawing, pixels: under, rigid: new Uint8Array(under.length) }, rig, held);
+      // The face's lowest row is 15 of 38: what is over it is the head with its pins.
+      const covered = [...body.pixels.keys()].filter((i) => {
+        const [x, y] = [body.x + (i % body.w), body.y + Math.floor(i / body.w)];
+        return y < 15 - rig.h && body.pixels[i] !== 0 && whole.pixels[(y - whole.y) * whole.w + x - whole.x] !== body.pixels[i];
+      });
+      expect(covered, `${held.frame} at ${t.toFixed(3)} s`).toEqual([]);
+    }
+  });
+
   it('keeps every act of every fighter on the stage', () => {
     const heroActs: ActName[] = ['attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
     const bossActs: ActName[] = ['claw', 'hurt', 'guard', 'smitten'];
