@@ -1,6 +1,5 @@
 id: c19
 order: 19
-draft: true
 title: 연결 리스트
 concepts:
   - id: c19.node

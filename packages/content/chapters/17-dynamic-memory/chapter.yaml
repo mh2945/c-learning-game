@@ -1,6 +1,5 @@
 id: c17
 order: 17
-draft: true
 title: 동적 메모리
 concepts:
   - id: c17.malloc

@@ -1,6 +1,5 @@
 id: c18
 order: 18
-draft: true
 title: 함수 포인터
 concepts:
   - id: c18.declare
