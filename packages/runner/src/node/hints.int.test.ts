@@ -61,6 +61,8 @@ const statements: Array<[string, ...RegExp[]]> = [
   // Pointers
   ['int a = 1; add(*a, 1);', /포인터/],
   ['int a = 1; int *p = &(a + 1); add(*p, 1);', /&/],
+  ['int a = 1; int *p = a; add(*p, 1);', /&/],
+  ['int a = 1, *p = &a; int **q = p; add(**q, 1);', /&/],
   ['int a = 1; double *p = &a; add(*p > 1, 1);', /같은 형/],
   ['int a = 1; int *p = &a; if (p == 1) puts("x");', /별표/],
   ['int a = 1; double d = 2; if (&a == &d) puts("x");', /같은 형/],
@@ -71,6 +73,9 @@ const statements: Array<[string, ...RegExp[]]> = [
   ['int a = 1; free(&a);', /malloc/],
   ['int (*f)(int) = add; add(f(1), 1);', /함수 포인터/],
   ['int (*f)(int) = (int (*)(int))add; add(f(1), 1);', /함수 포인터/],
+  ['int *f(int, int) = add; add(*f(1, 2), 1);', /괄호/],
+  ['int (*f)(int, int) = add; *f = add; add(f(1, 2), 1);', /별표/],
+  ['int a = 1; const void *p = &a; int b = *p; add(b, 1);', /void/, /형/],
   ['int n = 3; static int a = n; add(a, 1);', /정해지는/],
   // Structures, enumerations and unions
   ['struct D d = {"a", 1}; add(d.aeg, 1);', /멤버/],
@@ -80,6 +85,7 @@ const statements: Array<[string, ...RegExp[]]> = [
   ['struct D d = {.agee = 1}; add(d.age, 1);', /멤버/],
   ['struct D d = {"a", 1}, e = d; if (d == e) puts("x");', /멤버/],
   ['struct D d = {"a", 1}; if (d) puts("x");', /멤버/],
+  ['struct D d = {"a", 1}; struct D *p = d; add(p->age, 1);', /&/],
   ['D d = {"a", 1}; add(d.age, 1);', /struct/],
   ['struct D d = {"a", 1}; int a = d; a = d; add(d, a);', /멤버/, /멤버/, /멤버/],
   ['struct Q q; add(sizeof q, 1);', /구조체/],

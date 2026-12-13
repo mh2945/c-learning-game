@@ -86,6 +86,16 @@ describe("a learner's run", () => {
       main('char c[8]={0}; int *p=(int*)(void*)(c+1);', 'printf("%d\\n",*p);'),
       '잘못된 포인터: 6번째 줄에서 포인터가 int 값이 놓일 수 없는 주소를 가리킵니다.',
     ],
+    [
+      'a member pointer that was never set',
+      'struct N{int v; struct N *next;};' + main('struct N *p=malloc(sizeof *p); p->v=1;', 'printf("%d\\n",p->next->v);'),
+      '값을 넣지 않은 포인터: 6번째 줄에서 할당받은 뒤 값을 넣지 않은 포인터로 멤버에 접근하려 했습니다. 가리킬 주소나 NULL을 먼저 넣으십시오.',
+    ],
+    [
+      'an index on a pointer that was never set',
+      main('int **p=malloc(sizeof *p);', 'p[0][2]=3; puts("x");'),
+      '값을 넣지 않은 포인터: 6번째 줄에서 할당받은 뒤 값을 넣지 않은 포인터로 값을 쓰려 했습니다. 가리킬 주소나 NULL을 먼저 넣으십시오.',
+    ],
     ['a signed overflow', main('int a=INT_MAX;', 'a=a+1; printf("%d\\n",a);'), '정수 오버플로: 6번째 줄에서 덧셈 결과가 int의 범위를 넘었습니다.'],
     ['an overflow of ++', main('int a=INT_MAX;', 'a++; printf("%d\\n",a);'), '정수 오버플로: 6번째 줄에서 덧셈 결과가 int의 범위를 넘었습니다.'],
     ['an overflow of --', main('int a=INT_MIN;', 'a--; printf("%d\\n",a);'), '정수 오버플로: 6번째 줄에서 뺄셈 결과가 int의 범위를 넘었습니다.'],

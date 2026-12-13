@@ -29,6 +29,9 @@ const RECOVERABLE = [
   'implicit_conversion',
 ] as const;
 
+/** A pointer read from memory that malloc gave and nothing was put into: memory-runtime fills it with 0xbe. */
+const NEVER_SET = 0xbebe_bebe;
+
 const PREFIX = '__ubsan_handle_';
 const SUFFIX = '_abort'; // -fno-sanitize-recover=all
 
@@ -187,6 +190,9 @@ export function describeUndefined({ handler, args }: UndefinedBehaviour, memory:
       const address = second >>> 0;
       const what = ACCESS[guest.u8(data + 17)] ?? '접근하려';
       if (address === 0) return `NULL 포인터 접근: ${line}NULL 포인터로 ${what} 했습니다. ${NULL_CHECK}`;
+      if (address >= NEVER_SET && address < NEVER_SET + 4096) {
+        return `값을 넣지 않은 포인터: ${line}할당받은 뒤 값을 넣지 않은 포인터로 ${what} 했습니다. 가리킬 주소나 NULL을 먼저 넣으십시오.`;
+      }
       const align = 2 ** (guest.u8(data + 16) & 0x1f);
       return address % align === 0
         ? `메모리 접근 위반: ${line}배열이나 할당받은 공간의 범위를 벗어났습니다.`
