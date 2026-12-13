@@ -5,7 +5,7 @@ import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
 import { hasSeveralSources, placeOf, placeText } from './lines.ts';
 import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
 import type { Given } from './protocol.ts';
-import { describeTrap, type StackState } from './trap.ts';
+import { describeAssert, describeTrap, isAbort, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
 export interface ExecResult {
@@ -133,12 +133,14 @@ export function executeWasm(
     if (err instanceof ProcExit) return finish('ok', err.code);
     if (err instanceof OutputLimitExceeded) return finish('output-limit', null);
     // Read before the flush, which runs more of the program.
+    const several = hasSeveralSources(opts.file);
     const reason =
       err instanceof UndefinedBehaviour
-        ? describeUndefined(err, memoryOf(instance), hasSeveralSources(opts.file))
+        ? describeUndefined(err, memoryOf(instance), several)
         : err instanceof MemoryError
           ? describeMemory(err.report, placeOf(err.stack, opts.file))
-          : describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : '');
+          : ((isAbort(err) ? describeAssert(new TextDecoder().decode(wasi.stderrBytes()), several) : undefined) ??
+            describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : ''));
     // What was only on its way to a file is lost, as it would be on a real computer.
     const left = disk.left();
     flushStdio(instance);

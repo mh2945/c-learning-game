@@ -31,6 +31,8 @@ export const sourceRuleSchema = z
   .strictObject({
     /** Shown to the learner; `code` between backticks is drawn as code. */
     text: z.string().min(1),
+    /** The file the other checks read, in a program of several files; left out, they read all of its C. */
+    in: z.string().min(1).optional(),
     uses: usesSchema.optional(),
     /** Conversions a string must hold, such as `%x` or `%.2f`. */
     format: z.array(z.string().regex(/^%(?:\.\d+)?[a-zA-Z]$/, { error: "format은 '%x'나 '%.2f' 꼴이어야 합니다" })).min(1).optional(),
@@ -41,7 +43,7 @@ export const sourceRuleSchema = z
     /** Every test's run gives back all the memory it was given. Read off the runs, not the code (`judgeMission`). */
     freesAll: z.literal(true).optional(),
   })
-  .refine((r) => Object.entries(r).some(([key, check]) => key !== 'text' && check !== undefined), {
+  .refine((r) => Object.entries(r).some(([key, check]) => key !== 'text' && key !== 'in' && check !== undefined), {
     error: '조건에는 uses, format, notInText, notAsNumber, freesAll 가운데 하나 이상이 필요합니다',
   });
 export type SourceRule = z.infer<typeof sourceRuleSchema>;

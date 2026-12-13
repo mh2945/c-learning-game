@@ -52,6 +52,14 @@ describe('executeWasm (real clang)', () => {
     expect(r.crashReason?.startsWith('메모리 접근 위반')).toBe(true);
   });
 
+  it('says which assert stopped the program', async () => {
+    const r = await run(`#include <assert.h>\nint average(int sum, int count) {\n  assert(count > 0);\n  return sum / count;\n}\nint main(void){ return average(3, 0); }\n`);
+    expect(r).toMatchObject({ outcome: 'crash', stderr: 'Assertion failed: count > 0 (main.c: average: 3)\n' });
+    expect(r.crashReason).toBe(
+      'assert 실패: 3번째 줄에 적은 조건이 거짓입니다. 그 조건은 count > 0입니다. 어느 값이 잘못되었는지 여기에서부터 거슬러 올라가 보십시오.',
+    );
+  });
+
   it('explains abort()', async () => {
     const r = await run('#include <stdlib.h>\nint main(void){ abort(); }\n');
     expect(r.crashReason?.startsWith('비정상 종료')).toBe(true);

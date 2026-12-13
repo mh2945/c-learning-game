@@ -157,6 +157,8 @@ export const missionSourceSchema = z
     prompt: z.string(),
     // Blank code would be empty once load.ts strips its trailing newlines, and the runner rejects empty code.
     starter: code.regex(/\S/, { error: '시작 코드가 비어 있습니다' }),
+    /** The starter is meant not to compile: mending it is the mission. */
+    starterBroken: z.literal(true).optional(),
     solution: code.regex(/\S/, { error: '모범답안이 비어 있습니다' }),
     hints: z
       .array(z.string())

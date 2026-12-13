@@ -390,6 +390,23 @@ describe('missions', () => {
     expect(msgs(e)).toEqual(['시작 코드가 컴파일되지 않습니다']);
   });
 
+  it('takes a starter that is meant not to compile, and only such a one', () => {
+    const source = mission();
+    for (const { value } of Object.values(source.missions)) value.starterBroken = true;
+    const e = run(source, {}, (id) => (id.includes('/starter') ? cfail('x') : good(id)));
+    expect(e.issues).toEqual([]);
+    expect('starterBroken' in (e.missions['c01-m-a' as MissionId] as object)).toBe(false);
+    expect(msgs(run(source, {}, good))).toEqual(['시작 코드가 컴파일됩니다(고칠 오류가 없다면 starterBroken을 지우십시오)']);
+  });
+
+  it('flags a rule about a file the starter does not have', () => {
+    const rules: SourceRule[] = [{ text: 'x', in: 'gate.c', uses: ['sol'] }];
+    expect(msgs(run(mission('sol', undefined, rules), {}, good))).toEqual([
+      '조건이 보는 파일 gate.c: 시작 코드에 없습니다',
+      '모범답안이 조건을 지키지 않습니다: x',
+    ]);
+  });
+
   it('flags a solution failing a test, naming the first failing test', () => {
     const t = (stdin: string) => ({ stdin, expected: '1', visible: true, mode: 'lenient' as const });
     const e = run(mission('sol', [t('1'), t('2')]), {}, (id) =>

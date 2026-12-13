@@ -27,6 +27,19 @@ export interface StackState {
 // when the engine's own stack runs out first.
 const isExhausted = ({ pointer, high }: StackState): boolean => pointer > high || pointer < high - LIMITS.stackSizeBytes;
 
+/** Whether the program gave up itself: what abort() and a failed assert end in. */
+export const isAbort = (err: unknown): boolean => err instanceof WebAssembly.RuntimeError && /unreachable/.test(err.message);
+
+const ASSERT_FAILED = /^Assertion failed: (.*) \(([^:\n]+): [^:\n]+: (\d+)\)$/;
+
+/** Why a program stopped by its own assert did, from the line the C library wrote as its last words. */
+export function describeAssert(stderr: string, several: boolean): string | undefined {
+  const [, condition = '', file = '', line = ''] = ASSERT_FAILED.exec(stderr.trimEnd().split('\n').at(-1) ?? '') ?? [];
+  if (condition === '') return undefined;
+  const shown = condition.length > 60 ? `${condition.slice(0, 60)}…` : condition;
+  return `assert 실패: ${several ? `${file}의 ` : ''}${line}번째 줄에 적은 조건이 거짓입니다. 그 조건은 ${shown}입니다. 어느 값이 잘못되었는지 여기에서부터 거슬러 올라가 보십시오.`;
+}
+
 /** `where` says where it stopped, empty when unknown (placeText). */
 export function describeTrap(err: unknown, stack?: StackState, where = ''): string {
   const message = err instanceof Error ? err.message : String(err);

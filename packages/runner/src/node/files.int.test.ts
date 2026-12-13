@@ -113,4 +113,11 @@ describe('a program of several files', () => {
     expect(r.compile.diagnostics.length).toBeGreaterThan(0);
     for (const d of r.compile.diagnostics) expect(d).not.toHaveProperty('file');
   });
+
+  it('names the file of an assert that failed', async () => {
+    const gate = '#include <assert.h>\nint unlock(int n) {\n    assert(n > 0);\n    return n;\n}\n';
+    const main = 'int unlock(int n);\nint main(void) {\n    return unlock(0);\n}\n';
+    const r = await run({ 'gate.c': gate, 'main.c': main });
+    expect(r.results[0]?.crashReason).toMatch(/^assert 실패: gate\.c의 3번째 줄에 적은 조건이 거짓입니다\. 그 조건은 n > 0입니다\./);
+  });
 });

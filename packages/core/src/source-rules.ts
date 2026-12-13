@@ -1,4 +1,4 @@
-import { sourceText } from './files.ts';
+import { filesOf, sourceText } from './files.ts';
 import { numberValue, tokenize, type Token } from './c-text.ts';
 import type { SourceRule } from './schema/content.ts';
 
@@ -72,8 +72,13 @@ function writesOut(text: string, value: string): boolean {
  * off the runs.
  */
 export function unmetRules(rules: readonly SourceRule[], code: string): SourceRule[] {
-  if (rules.length === 0) return [];
-  const tokens = tokenize(sourceText(code));
+  return rules.filter((rule) => !keeps(rule, rule.in === undefined ? sourceText(code) : fileText(code, rule.in)));
+}
+
+const fileText = (code: string, name: string): string => filesOf(code).find((f) => f.name === name)?.text ?? '';
+
+function keeps(rule: SourceRule, code: string): boolean {
+  const tokens = tokenize(code);
   const strings = stringsOf(tokens).map(readFormat);
   const numbers = tokens.flatMap((t) => (t.kind === 'number' ? [numberValue(t.text)] : []));
 
@@ -84,13 +89,10 @@ export function unmetRules(rules: readonly SourceRule[], code: string): SourceRu
       s.conversions.some((c) => c.letter === letter && (precision === undefined || samePrecision(c.precision, precision))),
     );
   };
-  return rules.filter(
-    (rule) =>
-      !(
-        (rule.uses ?? []).every(uses) &&
-        (rule.format ?? []).every(formats) &&
-        !(rule.notInText ?? []).some((value) => strings.some((s) => writesOut(s.plain, value))) &&
-        !(rule.notAsNumber ?? []).some((value) => numbers.includes(numberValue(value)))
-      ),
+  return (
+    (rule.uses ?? []).every(uses) &&
+    (rule.format ?? []).every(formats) &&
+    !(rule.notInText ?? []).some((value) => strings.some((s) => writesOut(s.plain, value))) &&
+    !(rule.notAsNumber ?? []).some((value) => numbers.includes(numberValue(value)))
   );
 }

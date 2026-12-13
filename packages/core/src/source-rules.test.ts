@@ -125,6 +125,15 @@ describe('unmetRules', () => {
     expect(keeps({ uses: ['int'] }, '"open\nint a;')).toBe(true);
   });
 
+  it('looks at one file of several when the rule names it', () => {
+    const code = '// === bell.c ===\nint ring(int n) { return n; }\n// === main.c ===\nint main(void) { return 3; }\n';
+    expect(keeps({ in: 'bell.c', uses: ['int ring('] }, code)).toBe(true);
+    expect(keeps({ in: 'main.c', uses: ['int ring('] }, code)).toBe(false);
+    expect(keeps({ in: 'bell.c', notAsNumber: ['3'] }, code)).toBe(true);
+    expect(keeps({ in: 'main.c', notAsNumber: ['3'] }, code)).toBe(false);
+    expect(keeps({ in: 'none.c', uses: ['int'] }, code)).toBe(false);
+  });
+
   it('stays quick on a long file', () => {
     const rule = { text: 't', uses: ['='], format: ['%d'], notInText: ['1'], notAsNumber: ['1'] };
     for (const code of [`${'/*'.repeat(8_000)}\n${'"a'.repeat(8_000)}`, `"%${'0'.repeat(200_000)}"`]) {

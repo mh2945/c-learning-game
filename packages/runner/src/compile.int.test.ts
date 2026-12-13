@@ -60,7 +60,7 @@ describe('compileC (real clang)', () => {
     expect(r.diagnostics.every((d) => d.message.length <= 500)).toBe(true);
   });
 
-  const MAIN_HINT = 'main 함수가 없습니다. int main(void) 함수를 작성하십시오.';
+  const MAIN_HINT = 'main 함수가 없으므로, int main(void)나 int main(int argc, char *argv[]) 꼴로 작성하십시오.';
   it.each([
     ['a misspelled main', '#include <stdio.h>\nint mian(void){ printf("Hello\\n"); return 0; }\n'],
     ['a capitalized Main', '#include <stdio.h>\nint Main(void){ printf("Hello\\n"); return 0; }\n'],
