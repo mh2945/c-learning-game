@@ -34,7 +34,7 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^incompatible (integer|pointer) to (integer|pointer) conversion/, '정수와 포인터 사이의 변환이 맞지 않습니다. 자료형을 확인하십시오.'],
   [/^using the result of an assignment as a condition/, '조건식에서 대입(=)을 사용했습니다. 비교하려면 ==를 쓰십시오.'],
   [/^missing terminating/, '문자열이나 문자 상수를 닫는 따옴표가 빠졌습니다.'],
-  [/^duplicate symbol:/, '같은 이름을 두 파일에서 정의했으므로, 한 파일에만 정의를 두고 헤더에는 선언(변수는 extern)만 남기십시오.'],
+  [/^duplicate symbol:/, '같은 이름을 두 파일에서 정의했으므로, 한 파일에만 정의를 두고 헤더에는 선언(변수는 extern)만 남기거나, 하는 일이 다른 함수라면 앞에 static을 붙여 파일 안에 감추십시오.'],
   [/^function signature mismatch:/, '다른 파일에 있는 함수의 선언과 정의가 다르므로, 반환형과 매개변수를 똑같이 맞추고 선언은 헤더에 한 번만 두십시오.'],
   [/included multiple times, additional include site here$/, '같은 헤더를 여기에서도 포함했습니다.'],
   [/^unguarded header/, '헤더를 거듭 포함해도 되도록 #ifndef, #define, #endif로 감싸십시오.'],

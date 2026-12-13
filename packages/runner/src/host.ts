@@ -334,7 +334,7 @@ export class WasmCodeRunner implements CodeRunner {
       const passed =
         result.outcome === 'ok' &&
         compareOutput(result.stdout, test.expected, test.mode) &&
-        wrongFiles(test.leaves, result.files, test.mode).length === 0;
+        wrongFiles(test, result.files).length === 0;
       results.push({ passed, ...result });
     }
     return { compile, results };
