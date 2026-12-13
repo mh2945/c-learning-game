@@ -1,6 +1,6 @@
 import { RUN_LIMITS, type Diagnostic, type OptLevel } from '@clg/core';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
-import { LIMITS, MEMORY_OBJECT, clangArgs } from './limits.ts';
+import { LIMITS, MEMORY_OBJECT, NAMES_FILE, clangArgs } from './limits.ts';
 import { MEMORY_RUNTIME } from './memory-runtime.ts';
 import { UB_SYMBOLS_FILE } from './undefined.ts';
 import { functionNames } from './wasm-names.ts';
@@ -83,7 +83,7 @@ const loadMemoryObject = cacheUntilRejected(async (): Promise<Uint8Array> => {
 
 export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
   const clang = await loadCompiler();
-  const files: Record<string, string | Uint8Array> = { 'main.c': code };
+  const files: Record<string, string | Uint8Array> = { 'main.c': code, [NAMES_FILE.name]: NAMES_FILE.text };
   if (opt !== 'O2') {
     files[UB_SYMBOLS_FILE.name] = UB_SYMBOLS_FILE.text;
     files[MEMORY_OBJECT] = await loadMemoryObject();

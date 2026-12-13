@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { compareOutput, runResponseSchema, type OptLevel, type RunRequest, type RunResponse } from '@clg/core';
-import { CLANG_PACKAGE_VERSION, LIMITS, MEMORY_RUNTIME, clangArgs, isExecutorFailure } from '@clg/runner';
+import { CLANG_PACKAGE_VERSION, LIMITS, MEMORY_RUNTIME, NAMES_FILE, clangArgs, isExecutorFailure } from '@clg/runner';
 import { stableStringify } from '../util/stable-json.ts';
 import { HEADROOM_MS } from './jobs.ts';
 
@@ -25,6 +25,8 @@ export interface RunnerFingerprint {
   args: Record<OptLevel, string[]>;
   /** The source of the memory checker linked into every checked program. */
   memoryRuntime: string;
+  /** The file included before every program. */
+  names: string;
 }
 
 export function runnerFingerprint(): RunnerFingerprint {
@@ -34,6 +36,7 @@ export function runnerFingerprint(): RunnerFingerprint {
     outputLimitBytes: LIMITS.outputLimitBytes,
     args: { O0: clangArgs('O0'), O2: clangArgs('O2'), trap: clangArgs('trap') },
     memoryRuntime: MEMORY_RUNTIME,
+    names: NAMES_FILE.text,
   };
 }
 

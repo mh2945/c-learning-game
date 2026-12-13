@@ -99,13 +99,14 @@ export function watchLeaks(): LeakWatch {
 const POINTER_CHECK = '포인터에 올바른 주소를 넣었는지 확인하십시오.';
 const NULL_CHECK = '포인터가 NULL인지 먼저 확인하십시오.';
 const SCANF = new Set(['scanf', 'fscanf', 'sscanf', 'vscanf', 'vfscanf', 'vsscanf']);
-/** Functions that write a text with its NUL: the byte learners forget. */
-const WRITES_TEXT = new Set([...SCANF, 'strcpy', 'strcat', 'strncat', 'sprintf', 'snprintf', 'vsprintf', 'vsnprintf']);
+/** Functions that always write a text with its NUL: the byte learners forget. scanf says so itself ('word'). */
+const WRITES_TEXT = new Set(['strcpy', 'strcat', 'strncat', 'sprintf', 'snprintf', 'vsprintf', 'vsnprintf']);
 
 // The names a reason may repeat: the function name comes from the program's file, which a learner's code can shape.
 const LIBRARY_FUNCTIONS = new Set([
   ...WRAPPED_FUNCTIONS,
   ...WRITES_TEXT,
+  ...SCANF,
   ...['printf', 'fprintf', 'vprintf', 'vfprintf', 'puts', 'fputs', 'strdup', 'qsort', 'memcpy', 'memmove', 'memset'],
 ]);
 
@@ -115,7 +116,7 @@ export function describeMemory(report: MemoryReport, place: Place): string {
   const callee = place.callee !== undefined && LIBRARY_FUNCTIONS.has(place.callee) ? place.callee : undefined;
   const line = place.line > 0 ? `${place.line}번째 줄에서 ` : '';
   const who = `${line}${callee === undefined ? '' : `${callee} 함수가 `}`;
-  const writes = kind === 'write' || kind === 'size';
+  const writes = kind === 'write' || kind === 'size' || kind === 'word';
   const use = writes ? '에 값을 쓰려 했습니다.' : '의 값을 읽으려 했습니다.';
 
   if (kind === 'stack') return STACK_OVERFLOW_REASON;
@@ -128,7 +129,7 @@ export function describeMemory(report: MemoryReport, place: Place): string {
 
   switch (shadow) {
     case SHADOW.freed:
-      return `해제한 메모리 접근: ${who}free로 돌려준 메모리${use} 돌려준 뒤에는 그 포인터를 쓰지 마십시오.`;
+      return `해제한 메모리 접근: ${who}이미 돌려준 메모리${use} free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.`;
     case SHADOW.returned:
       return `사라진 변수 접근: ${who}이미 끝난 함수의 지역 변수${writes ? '에 값을 쓰려' : '를 읽으려'} 했습니다. 지역 변수는 함수가 끝나면 사라집니다.`;
     case SHADOW.scope:
@@ -157,7 +158,7 @@ export function describeMemory(report: MemoryReport, place: Place): string {
     }
     if (callee !== undefined) {
       const verb = writes ? '쓰려 했는데, 쓸' : '읽으려 했는데, 읽을';
-      const nul = writes && WRITES_TEXT.has(callee) ? ' 글자 뒤의 널 문자도 한 칸을 씁니다.' : '';
+      const nul = kind === 'word' || (writes && WRITES_TEXT.has(callee)) ? ' 글자 뒤의 널 문자도 한 칸을 씁니다.' : '';
       return `${title}: ${who}${size}바이트를 ${verb} 수 있는 자리는 ${room}바이트입니다.${nul}`;
     }
   }

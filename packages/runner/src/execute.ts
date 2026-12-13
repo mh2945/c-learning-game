@@ -118,7 +118,7 @@ export function executeWasm(
         ? describeUndefined(err, memoryOf(instance))
         : err instanceof MemoryError
           ? describeMemory(err.report, placeOf(err.stack, opts.file))
-          : describeTrap(err, stackOf(instance));
+          : describeTrap(err, stackOf(instance), err instanceof Error ? placeOf(err.stack, opts.file).line : 0);
     flushStdio(instance);
     return finish('crash', null, reason);
   }
