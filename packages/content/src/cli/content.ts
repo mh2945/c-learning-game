@@ -38,7 +38,7 @@ async function main(): Promise<number> {
 
   const cache = values['no-cache'] ? undefined : openRunCache(rootPath('.cache/content-runs.json'));
   const result = await buildContent({
-    chaptersDir: values.chapters ?? rootPath('packages/content/chapters'),
+    chaptersDir: values.chapters ?? rootPath('books/c/chapters'),
     createRunner: createNodeRunner,
     concurrency,
     beforeCpp: buildCppParts,

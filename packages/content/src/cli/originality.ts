@@ -21,7 +21,7 @@ function main(): number {
       'cache-dir': { type: 'string' },
     },
   });
-  const { content, issues } = loadContent(values.chapters ?? rootPath('packages/content/chapters'));
+  const { content, issues } = loadContent(values.chapters ?? rootPath('books/c/chapters'));
   const errors = issues.filter((i) => i.level === 'error');
   if (errors.length > 0) {
     console.log(formatIssues(issues));

@@ -36,7 +36,8 @@ npm run dev
 | 폴더 | 내용 |
 |---|---|
 | `packages/core` | 성장, 전투, 채점, 복습, 저장 규칙입니다. 화면과 실행기를 모릅니다 |
-| `packages/content` | 장마다의 레슨, 퀴즈, 미션, 보스, 서막(`chapters/`)과 이를 검사하고 묶는 도구입니다 |
+| `books/c` | 제1권 C언어 비급서입니다. 장마다의 레슨, 퀴즈, 미션, 보스, 서막이 `chapters/`에 있습니다. 언어마다 폴더를 하나씩 둡니다 |
+| `packages/content` | 장을 검사하고 게임이 읽을 파일 하나로 묶는 도구입니다 |
 | `packages/runner` | C 코드를 컴파일하고 실행하는 WebAssembly 실행기입니다 |
 | `apps/web` | React 화면과 픽셀 전투 무대입니다. `src/vendor/pixelfx`는 외부 코드라서 고치지 않습니다 |
 

@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: .cache/content-runs.json
-          key: content-runs-${{ hashFiles('packages/content/chapters/**', 'packages/runner/src/**', 'package-lock.json') }}
+          key: content-runs-${{ hashFiles('books/**', 'packages/runner/src/**', 'package-lock.json') }}
           restore-keys: content-runs-
 
       # The originality check needs reference PDFs that are never in the repository: it warns and skips here.
