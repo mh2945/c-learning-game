@@ -10,7 +10,7 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'knee
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 /** 만상공방's bosses, who wear its owner's plate. */
-const WORKS = ['cpp01-boss', 'cpp02-boss', 'cpp03-boss'] as BossId[];
+const WORKS = ['cpp01-boss', 'cpp02-boss', 'cpp03-boss', 'cpp04-boss'] as BossId[];
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY, ...WORKS];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
 const DRAWN_BLOWS = [...BOSSES.slice(0, 16), ...WORKS];
@@ -367,6 +367,23 @@ describe('bossFigure', () => {
       expect(apart(d)).toEqual(standing);
       for (const pose of [...BLOW_POSES, STRUCK_DOWN]) expect(apart(poseActor(d, rig, { ...STILL, ...pose }))).toEqual(standing);
     }
+  });
+
+  it("keeps 개복사's chest open on its hinges whatever he does, and turns the needle in it with his blow", () => {
+    const { frames, rig } = bossFigure('cpp04-boss' as BossId);
+    const colours = { x: ['#100C0B'], Y: ['#F8DC8C'], d: ['#5E3D1C'], m: ['#94662A'] };
+    /** From the hub of the gear in the case to the lock on the open door, in columns and rows. */
+    const open = (d: Drawing): number[][] =>
+      found(d, ['xYx'], colours).flatMap(([x, y]) => found(d, ['dddd', 'dmmd', 'dmmd', 'dddd'], colours).map(([i, j]) => [i - x, j - y]));
+    const standing = open(frames.stand);
+    expect(standing).toHaveLength(1);
+    expect(standing[0]?.[0]).toBeGreaterThan(12);
+    const drawings = [frames.stand, frames.windup, frames.swing, frames.strike];
+    for (const d of drawings) for (const pose of [STILL, ...BLOW_POSES, STRUCK_DOWN]) expect(open(poseActor(d, rig, { ...STILL, ...pose }))).toEqual(standing);
+    // The dial is the one ivory face on his chest: where its needle lies, cell by cell.
+    const needle = (d: Drawing): string =>
+      cells(d).filter(([x, y]) => x >= 0 && x < 7 && y >= -24 && y < -17 && d.pixels[(y - d.y) * d.w + x - d.x] === packColor('#1D1615')).join(' ');
+    expect(new Set(drawings.map(needle)).size).toBe(drawings.length);
   });
 
   it("moves a boss not drawn yet like the first chapter's (R11b)", () => {

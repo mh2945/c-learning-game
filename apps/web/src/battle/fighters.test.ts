@@ -13,7 +13,7 @@ const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
 const TRAIL = packColor('#2B8CE3');
 /** The bosses whose blow is drawn (art/frames.ts). */
-const DRAWN = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss`), 'cpp01-boss', 'cpp02-boss', 'cpp03-boss'] as BossId[];
+const DRAWN = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss`), 'cpp01-boss', 'cpp02-boss', 'cpp03-boss', 'cpp04-boss'] as BossId[];
 
 const hero = (act: ActName | null = null, over: Partial<Fighter> = {}): Fighter => ({
   figure: heroFigure('mudang', []),
