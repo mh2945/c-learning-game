@@ -8,6 +8,11 @@ import type { Text } from '@codemirror/state';
  */
 export const NO_DIAGNOSTICS: readonly Diagnostic[] = [];
 
+/** Where a diagnostic is: "3행 4열", after the file's name in a program of several; empty when it has no place. */
+export function placeLabel(d: Diagnostic): string {
+  return [d.file, d.line > 0 ? `${d.line}행 ${d.column}열` : undefined].filter((part) => part !== undefined).join(' ');
+}
+
 const SEVERITY = {
   error: 'error',
   warning: 'warning',

@@ -88,6 +88,23 @@ describe('parseDiagnostics', () => {
   });
 });
 
+describe('parseDiagnostics for several files', () => {
+  it('names the files, and says the same thing once', () => {
+    const twice = './gate.h:3:5: warning: unused function \'spare\' [-Wunused-function]\n';
+    const out = parseDiagnostics(`In file included from gate.c:1:\n${twice}gate.c:4:1: error: odd\nIn file included from main.c:1:\n${twice}`, false, true);
+    expect(out.map((d) => [d.file, d.line, d.severity])).toEqual([['gate.h', 3, 'warning'], ['gate.c', 4, 'error']]);
+  });
+
+  it('leaves out the symbols the checks put in', () => {
+    const stderr = 'wasm-ld: error: duplicate symbol: __odr_asan_gen_count\n>>> defined in /tmp/gate-62bf3f.o\n>>> defined in /tmp/main-a6b4e4.o\nwasm-ld: error: duplicate symbol: count\n>>> defined in /tmp/gate-62bf3f.o\n>>> defined in /tmp/main-a6b4e4.o\n';
+    expect(parseDiagnostics(stderr, false, true).map((d) => d.message)).toEqual(['duplicate symbol: count (gate.c, main.c)']);
+  });
+
+  it('keeps quiet about other files in a program of one file', () => {
+    expect(parseDiagnostics('./clg-names.h:1:1: warning: odd\nmain.c:2:1: warning: even\n', true).map((d) => d.message)).toEqual(['even']);
+  });
+});
+
 describe('diagnostic', () => {
   it('builds a diagnostic with its hint', () => {
     expect(diagnostic(0, 0, 'error', 'undefined symbol: main')).toEqual({

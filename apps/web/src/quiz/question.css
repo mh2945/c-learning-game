@@ -341,3 +341,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Between the line buttons a file's name keeps to the column of the code. */
+.question__file {
+  margin-left: var(--s-3);
+}

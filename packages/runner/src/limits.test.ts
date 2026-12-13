@@ -11,7 +11,7 @@ describe('clangArgs', () => {
       '-Wextra',
       '-fno-color-diagnostics',
       '-include',
-      'names.h',
+      'clg-names.h',
       '-Wno-pragmas',
       '-O0',
       '-fsanitize=undefined,address',
@@ -32,6 +32,10 @@ describe('clangArgs', () => {
       '-o',
       'main.wasm',
     ]);
+  });
+
+  it('passes every source file on, in place of main.c alone', () => {
+    expect(clangArgs('O2', ['gate.c', 'main.c']).slice(-4)).toEqual(['gate.c', 'main.c', '-o', 'main.wasm']);
   });
 
   it('adds -O2 and -Werror for O2 without -O0', () => {

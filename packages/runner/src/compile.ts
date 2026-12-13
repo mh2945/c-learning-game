@@ -1,4 +1,4 @@
-import { RUN_LIMITS, type Diagnostic, type OptLevel } from '@clg/core';
+import { RUN_LIMITS, filesOf, type Diagnostic, type OptLevel } from '@clg/core';
 import { diagnostic, parseDiagnostics } from './diagnostics.ts';
 import { LIMITS, MEMORY_OBJECT, NAMES_FILE, clangArgs } from './limits.ts';
 import { MEMORY_RUNTIME } from './memory-runtime.ts';
@@ -81,9 +81,13 @@ const loadMemoryObject = cacheUntilRejected(async (): Promise<Uint8Array> => {
   throw new Error(`the memory checker does not compile: ${stderr.text()}`);
 });
 
+/** `code` is a program of one file or of several (files.ts in core). */
 export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<CompileOutput> {
   const clang = await loadCompiler();
-  const files: Record<string, string | Uint8Array> = { 'main.c': code, [NAMES_FILE.name]: NAMES_FILE.text };
+  const sources = filesOf(code);
+  const several = sources.length > 1;
+  const files: Record<string, string | Uint8Array> = { [NAMES_FILE.name]: NAMES_FILE.text };
+  for (const { name, text } of sources) files[name] = text;
   if (opt !== 'O2') {
     files[UB_SYMBOLS_FILE.name] = UB_SYMBOLS_FILE.text;
     files[MEMORY_OBJECT] = await loadMemoryObject();
@@ -93,7 +97,7 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
   const stderr = textCollector(LIMITS.compileStderrMaxChars);
   let wasm: Uint8Array | null = null;
   try {
-    const tree = await clang.commands.clang(clangArgs(opt), files, {
+    const tree = await clang.commands.clang(clangArgs(opt, sources.map((f) => f.name).filter((name) => name.endsWith('.c'))), files, {
       stdout: null,
       stderr: (bytes: Uint8Array | null) => stderr.write(bytes),
     });
@@ -104,12 +108,12 @@ export async function compileC(code: string, opt: OptLevel = 'O0'): Promise<Comp
   }
   const text = stderr.text();
   if (wasm !== null && [...functionNames(wasm).values()].includes(MISSING_MAIN_STUB)) {
-    const diagnostics = parseDiagnostics(text, true).slice(0, RUN_LIMITS.maxDiagnostics - 1);
+    const diagnostics = parseDiagnostics(text, true, several).slice(0, RUN_LIMITS.maxDiagnostics - 1);
     diagnostics.push(diagnostic(0, 0, 'error', 'undefined symbol: main'));
     return { ok: false, wasm: null, diagnostics, durationMs: performance.now() - start };
   }
   const ok = wasm !== null;
-  return { ok, wasm, diagnostics: parseDiagnostics(text, ok), durationMs: performance.now() - start };
+  return { ok, wasm, diagnostics: parseDiagnostics(text, ok, several), durationMs: performance.now() - start };
 }
 
 // Waits for everything a first run needs, so that health() also warms it up.

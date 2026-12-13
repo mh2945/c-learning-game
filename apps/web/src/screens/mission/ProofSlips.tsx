@@ -1,5 +1,6 @@
 import type { Diagnostic } from '@clg/core';
 import { useId } from 'react';
+import { placeLabel } from '../../editor/diagnostics.ts';
 import './mission.css';
 
 const SEVERITY_NAMES = {
@@ -34,7 +35,7 @@ export function ProofSlips({ diagnostics }: { diagnostics: readonly Diagnostic[]
             <li key={i} className="proof-slip" data-severity={d.severity}>
               <p className="proof-slip__where">
                 {SEVERITY_NAMES[d.severity]}
-                {d.line > 0 && <span className="proof-slip__line">{`${d.line}행 ${d.column}열`}</span>}
+                {placeLabel(d) !== '' && <span className="proof-slip__line">{placeLabel(d)}</span>}
               </p>
               {d.hint !== undefined && <p className="proof-slip__hint">{d.hint}</p>}
               <p className="proof-slip__message">

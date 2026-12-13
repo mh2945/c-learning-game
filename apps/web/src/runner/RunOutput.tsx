@@ -1,5 +1,6 @@
 import type { Diagnostic, RunResponse, TestRunResult } from '@clg/core';
 import { useId } from 'react';
+import { placeLabel } from '../editor/diagnostics.ts';
 import { isSkipped, outcomeText, TIMEOUT_OUTPUT_NOTE } from './results.ts';
 import './run-output.css';
 
@@ -39,7 +40,7 @@ function Diagnostics({ diagnostics }: { diagnostics: readonly Diagnostic[] }) {
         <li key={i} className="run-output__diag" data-severity={d.severity}>
           <p className="run-output__where">
             {SEVERITY_NAMES[d.severity]}
-            {d.line > 0 && <span className="run-output__line">{`${d.line}행 ${d.column}열`}</span>}
+            {placeLabel(d) !== '' && <span className="run-output__line">{placeLabel(d)}</span>}
           </p>
           {d.hint !== undefined && <p className="run-output__hint">{d.hint}</p>}
           <p className="run-output__message">

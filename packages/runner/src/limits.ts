@@ -18,12 +18,12 @@ export const CLANG_PACKAGE_VERSION = '22.0.0-git20695-13';
 export const MEMORY_OBJECT = 'memory.o';
 
 /**
- * Included before main.c. The C library reads and writes through functions named read and writev, so a program with
+ * Included before every source file. The C library reads and writes through functions named read and writev, so a program with
  * its own function of that name would break scanf and printf. The pragma gives the program's another name in the object
  * file only: messages still show what the learner wrote.
  */
 export const NAMES_FILE = {
-  name: 'names.h',
+  name: 'clg-names.h', // no learner's file can have this name (files.ts)
   text: ['read', 'writev'].map((name) => `#pragma redefine_extname ${name} clg_own_${name}\n`).join(''),
 } as const;
 
@@ -54,7 +54,8 @@ const LEVEL_ARGS: Readonly<Record<OptLevel, readonly string[]>> = {
   trap: ['-O2', '-fsanitize=undefined,address,local-bounds', '-ftrivial-auto-var-init=pattern', ...CHECK_ARGS],
 };
 
-export function clangArgs(opt: OptLevel): string[] {
+/** `sources` are the C files to compile and link together. */
+export function clangArgs(opt: OptLevel, sources: readonly string[] = ['main.c']): string[] {
   return [
     '--target=wasm32-wasip1',
     '-std=c11',
@@ -74,7 +75,7 @@ export function clangArgs(opt: OptLevel): string[] {
     '-Wl,--export=__stack_high',
     // Lets the executor write out what the program printed but stdio still held when it stopped.
     '-Wl,--export-if-defined=__stdio_exit',
-    'main.c',
+    ...sources,
     '-o',
     'main.wasm',
   ];
