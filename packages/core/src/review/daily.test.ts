@@ -11,6 +11,17 @@ it('caps at 10 due cards, earliest due first', () => {
   expect(q).toHaveLength(10);
   expect(q[0]).toBe('c01-q-t0');
 });
+it('asks what was answered wrong first, then what is latest for its gap', () => {
+  const boxed = (n: number, box: ReviewCard['box'], due: string): ReviewCard => ({ ...card(n, due), box });
+  const cards = [
+    boxed(1, 5, '2026-11-26'), // ten days late for a gap of sixty
+    boxed(2, 2, '2026-12-03'), // three days late for a gap of three
+    boxed(3, 4, '2026-11-29'), // seven days late for a gap of twenty-one
+    boxed(4, 1, T), // answered wrong yesterday
+  ];
+  const q = buildDailyQuest({ today: T, cards, eligible: [1, 2, 3, 4].map((n) => elig(n, 'c01.a')), mastery: {}, max: 4 });
+  expect(q).toEqual(['c01-q-t4', 'c01-q-t2', 'c01-q-t3', 'c01-q-t1']);
+});
 it('skips cards whose template is not eligible (stale save)', () => {
   const q = buildDailyQuest({ today: T, cards: [card(99, T)], eligible: [elig(1, 'c01.a')], mastery: {} });
   expect(q).toEqual(['c01-q-t1']);

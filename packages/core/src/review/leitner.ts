@@ -1,7 +1,11 @@
 import type { TemplateId } from '../schema/ids.ts';
 import { addDays, type LocalDate } from './dates.ts';
 
-export const LEITNER_INTERVALS = [1, 2, 4, 7, 14] as const;
+/**
+ * Days until a card comes back, per box. The gaps are long because all 22 chapters leave about 230 cards:
+ * with a last gap of 14 days they asked for far more than one daily quest holds (see pace.test.ts).
+ */
+export const LEITNER_INTERVALS = [1, 3, 7, 21, 60] as const;
 export type Box = 1 | 2 | 3 | 4 | 5;
 
 export interface ReviewCard {
