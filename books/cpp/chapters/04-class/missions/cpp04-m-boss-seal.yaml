@@ -1,0 +1,184 @@
+id: cpp04-m-boss-seal
+concepts: [cpp04.promise, cpp04.access, cpp04.const-member]
+title: 열린 가슴을 닫다
+prompt: |
+  개복사는 남의 가슴판을 열고 동력로의 기운을 제 마음대로 고칩니다. 지금의 동력로 `Core`는 속이 모두 열려 있어 막을 길이 없습니다. 속을 닫고, 봉인과 약속으로 지키십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  charge 30
+  pry 10
+  seal
+  charge 95
+  pry -50
+  strike 40
+  strike 90
+  pry 500
+  ```
+
+  다음 아홉 줄을 출력합니다.
+
+  ```text
+  기운 80
+  빼앗김, 기운 10
+  봉인 1
+  기운 100
+  막음, 봉인 0
+  타격 40, 기운 60
+  기운 부족
+  헛손질
+  남은 기운 60, 막은 횟수 1
+  ```
+
+  - 명령은 입력이 끝날 때까지 한 줄에 하나씩, 1000개 이하로 들어옵니다.
+  - 기운은 50에서 시작하고, 언제나 **0에서 100 사이**입니다.
+  - `charge` 다음의 수(1 이상 100 이하)만큼 기운을 채웁니다. 100을 넘는 만큼은 채우지 않습니다.
+  - `strike` 다음의 수(1 이상 100 이하)만큼 기운을 써서 칩니다. 기운이 모자라면 `기운 부족`을 출력하고 **아무것도 바꾸지 않습니다**.
+  - `seal`은 봉인을 하나 더합니다.
+  - `pry` 다음의 수(-1000 이상 1000 이하)로 개복사가 기운을 바꾸려 합니다. 봉인이 있으면 하나를 써서 막습니다. 봉인이 없으면 기운이 그 수가 되는데, 0에서 100 사이가 아니면 `헛손질`을 출력하고 아무것도 바꾸지 않습니다.
+  - 입력이 끝나면 남은 기운과 **봉인으로** 막은 횟수를 출력합니다.
+starter: |
+  #include <iostream>
+  #include <string>
+
+  struct Core {
+      int power = 50;
+      int seals = 0;
+  };
+
+  int main() {
+      Core core;
+      std::string order;
+      while (std::cin >> order) {
+          int n = 0;
+          if (order != "seal") {
+              std::cin >> n;
+          }
+          if (order == "charge") {
+              core.power += n;
+              std::cout << "기운 " << core.power << '\n';
+          } else if (order == "strike") {
+              core.power -= n;
+              std::cout << "타격 " << n << ", 기운 ";
+              std::cout << core.power << '\n';
+          } else if (order == "seal") {
+              core.seals++;
+              std::cout << "봉인 " << core.seals << '\n';
+          } else {
+              core.power = n;  // 개복사: 열려 있군
+              std::cout << "빼앗김, 기운 ";
+              std::cout << core.power << '\n';
+          }
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+  #include <string>
+
+  class Core {
+  public:
+      void charge(int n) {
+          power_ += n;
+          if (power_ > 100) {
+              power_ = 100;
+          }
+      }
+      bool strike(int n) {
+          if (n > power_) {
+              return false;
+          }
+          power_ -= n;
+          return true;
+      }
+      void seal() {
+          seals_++;
+      }
+      // 봉인이 있으면 하나를 써서 막는다
+      bool block() {
+          if (seals_ == 0) {
+              return false;
+          }
+          seals_--;
+          blocked_++;
+          return true;
+      }
+      // 약속을 어기는 수로는 바꾸지 못한다
+      bool change(int n) {
+          if (n < 0 || n > 100) {
+              return false;
+          }
+          power_ = n;
+          return true;
+      }
+      int power() const {
+          return power_;
+      }
+      int seals() const {
+          return seals_;
+      }
+      int blocked() const {
+          return blocked_;
+      }
+
+  private:
+      int power_ = 50;
+      int seals_ = 0;
+      int blocked_ = 0;
+  };
+
+  void report(const Core &core) {
+      std::cout << "남은 기운 " << core.power();
+      std::cout << ", 막은 횟수 " << core.blocked() << '\n';
+  }
+
+  int main() {
+      Core core;
+      std::string order;
+      while (std::cin >> order) {
+          int n = 0;
+          if (order != "seal") {
+              std::cin >> n;
+          }
+          if (order == "charge") {
+              core.charge(n);
+              std::cout << "기운 " << core.power() << '\n';
+          } else if (order == "strike") {
+              if (core.strike(n)) {
+                  std::cout << "타격 " << n << ", 기운 ";
+                  std::cout << core.power() << '\n';
+              } else {
+                  std::cout << "기운 부족\n";
+              }
+          } else if (order == "seal") {
+              core.seal();
+              std::cout << "봉인 " << core.seals() << '\n';
+          } else if (core.block()) {
+              std::cout << "막음, 봉인 " << core.seals();
+              std::cout << '\n';
+          } else if (core.change(n)) {
+              std::cout << "빼앗김, 기운 ";
+              std::cout << core.power() << '\n';
+          } else {
+              std::cout << "헛손질\n";
+          }
+      }
+      report(core);
+      return 0;
+  }
+hints:
+  - '먼저 `Core`를 `class`로 바꾸고 `power_`와 `seals_`를 `private:` 아래에 두십시오. 컴파일 오류가 난 줄이 모두 멤버 함수로 바꿀 곳입니다.'
+  - '`strike`는 `bool`을 돌려주게 하십시오. 모자라면 아무것도 바꾸지 않고 `false`입니다. `main`은 그 답을 보고 무엇을 찍을지 정합니다.'
+  - '`pry`는 두 번 살핍니다. 먼저 봉인이 있는지, 다음으로 그 수가 0에서 100 사이인지입니다. 봉인이 있으면 이상한 수라도 봉인을 하나 씁니다. 막은 횟수는 `Core`가 스스로 세게 하십시오.'
+rules:
+  - text: '`Core`의 속은 `private`입니다.'
+    uses: [['private:', 'class Core { int', 'class Core { const', 'class Core { bool', 'class Core { std']]
+tests:
+  - stdin: "charge 30\npry 10\nseal\ncharge 95\npry -50\nstrike 40\nstrike 90\npry 500\n"
+    expected: "기운 80\n빼앗김, 기운 10\n봉인 1\n기운 100\n막음, 봉인 0\n타격 40, 기운 60\n기운 부족\n헛손질\n남은 기운 60, 막은 횟수 1\n"
+    visible: true
+  - stdin: "strike 50\nstrike 1\npry 0\npry 100\npry 101\npry -1\ncharge 1\n"
+    expected: "타격 50, 기운 0\n기운 부족\n빼앗김, 기운 0\n빼앗김, 기운 100\n헛손질\n헛손질\n기운 100\n남은 기운 100, 막은 횟수 0\n"
+  - stdin: "seal\nseal\npry 5\npry 1000\npry 5\nseal\nstrike 5\npry 70\n"
+    expected: "봉인 1\n봉인 2\n막음, 봉인 1\n막음, 봉인 0\n빼앗김, 기운 5\n봉인 1\n타격 5, 기운 0\n막음, 봉인 0\n남은 기운 0, 막은 횟수 3\n"
+  - stdin: "seal\n"
+    expected: "봉인 1\n남은 기운 50, 막은 횟수 0\n"

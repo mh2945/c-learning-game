@@ -1,0 +1,78 @@
+id: cpp04
+order: 4
+title: 클래스
+concepts:
+  - id: cpp04.member
+    name: 멤버 함수
+  - id: cpp04.access
+    name: public과 private
+  - id: cpp04.promise
+    name: 클래스가 지키는 약속
+  - id: cpp04.const-member
+    name: const 멤버 함수
+  - id: cpp04.this
+    name: this
+syntax: ['class', 'public', 'private', 'this']
+nodes:
+  - id: cpp04-lesson-member
+    kind: lesson
+    title: 제 일을 아는 구조체
+    requires: [cpp03-boss-node]
+    file: lessons/01-member.md
+  - id: cpp04-lesson-door
+    kind: lesson
+    title: 열린 문과 닫힌 문
+    requires: [cpp04-lesson-member]
+    file: lessons/02-door.md
+  - id: cpp04-quiz-door
+    kind: quiz
+    title: 누가 열 수 있는가
+    requires: [cpp04-lesson-door]
+    templateIds:
+      - cpp04-q-member-rule
+      - cpp04-q-member-trace
+      - cpp04-q-member-fill
+      - cpp04-q-member-bug
+      - cpp04-q-access-rule
+      - cpp04-q-access-trace
+      - cpp04-q-access-fill
+      - cpp04-q-access-bug
+      - cpp04-q-promise-rule
+      - cpp04-q-promise-trace
+      - cpp04-q-promise-fill
+      - cpp04-q-promise-bug
+    setSize: 5
+  - id: cpp04-mission-tank
+    kind: mission
+    title: 새지 않는 기름통
+    requires: [cpp04-quiz-door]
+    missionId: cpp04-m-tank
+  - id: cpp04-lesson-this
+    kind: lesson
+    title: 읽기만 하는 함수와 나
+    requires: [cpp04-quiz-door]
+    file: lessons/03-this.md
+  - id: cpp04-quiz-this
+    kind: quiz
+    title: 바꾸는가, 누가 하는가
+    requires: [cpp04-lesson-this]
+    templateIds:
+      - cpp04-q-const-rule
+      - cpp04-q-const-trace
+      - cpp04-q-const-fill
+      - cpp04-q-const-bug
+      - cpp04-q-this-rule
+      - cpp04-q-this-trace
+      - cpp04-q-this-fill
+      - cpp04-q-this-bug
+    setSize: 5
+  - id: cpp04-mission-chain
+    kind: mission
+    title: 이어지는 초식
+    requires: [cpp04-quiz-this]
+    missionId: cpp04-m-chain
+  - id: cpp04-boss-node
+    kind: boss
+    title: 개복사
+    requires: [cpp04-mission-tank, cpp04-mission-chain]
+    bossId: cpp04-boss

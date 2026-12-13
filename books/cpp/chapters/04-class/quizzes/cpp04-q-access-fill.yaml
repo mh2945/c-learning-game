@@ -1,0 +1,39 @@
+id: cpp04-q-access-fill
+type: fill-blank
+concepts: [cpp04.access]
+prompt: |
+  전대에 든 돈을 `main`에서 찍으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `coins_`는 `private`이라 `main`에서는 읽기만 해도 컴파일 오류입니다. 열려 있는 멤버 함수 `coins()`에게 물어야 합니다. 함수이므로 빈 괄호를 빠뜨려도 컴파일 오류입니다.
+template: |
+  #include <iostream>
+
+  class Purse {
+  public:
+      void earn(int n) {
+          coins_ += n;
+      }
+      int coins() {
+          return coins_;
+      }
+
+  private:
+      int coins_ = {{a}};
+  };
+
+  int main() {
+      Purse purse;
+      purse.earn({{n}});
+      std::cout << "돈 " << purse.____ << '\n';
+      return 0;
+  }
+params:
+  a: { int: [10, 50] }
+  n: { int: [5, 40] }
+options: ['coins()', 'coins_', 'coins', 'coins_()']
+answer: 0
+variants: 8

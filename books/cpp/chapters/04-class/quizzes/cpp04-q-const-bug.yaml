@@ -1,0 +1,78 @@
+id: cpp04-q-const-bug
+type: find-bug
+concepts: [cpp04.const-member]
+prompt: |
+  전해 오는 칼은 벼리지 않으므로 `const`로 만들었습니다. 그런데 컴파일되지 않습니다. 칼은 `const`로 둔 채 아래와 같이 출력해야 합니다. 고쳐야 할 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  오류는 칼을 쓰는 줄에 나오지만, 원인은 클래스에 있습니다. `const` 객체에는 `const` 멤버 함수만 부를 수 있는데 `power`의 괄호 뒤에 `const`가 없습니다. `int power() const {`로 고치면 다음과 같이 출력됩니다. `forge`는 칼을 바꾸므로 `const`가 없어야 맞습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Blade {
+  public:
+      void forge(int n) {
+          power_ += n;
+      }
+      int power() {
+          return power_;
+      }
+      int weight() const {
+          return weight_;
+      }
+
+  private:
+      int power_ = {{s}};
+      int weight_ = {{w}};
+  };
+
+  int main() {
+      Blade neon;
+      const Blade relic;
+      neon.forge({{n}});
+      std::cout << neon.power() << ' ';
+      std::cout << relic.power() << ' ';
+      std::cout << relic.weight() << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  class Blade {
+  public:
+      void forge(int n) {
+          power_ += n;
+      }
+      int power() const {
+          return power_;
+      }
+      int weight() const {
+          return weight_;
+      }
+
+  private:
+      int power_ = {{s}};
+      int weight_ = {{w}};
+  };
+
+  int main() {
+      Blade neon;
+      const Blade relic;
+      neon.forge({{n}});
+      std::cout << neon.power() << ' ';
+      std::cout << relic.power() << ' ';
+      std::cout << relic.weight() << '\n';
+      return 0;
+  }
+params:
+  s: { int: [20, 50] }
+  w: { int: [3, 9] }
+  n: { int: [2, 15] }
+variants: 8

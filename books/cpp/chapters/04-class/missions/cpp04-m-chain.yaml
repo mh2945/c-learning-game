@@ -1,0 +1,139 @@
+id: cpp04-m-chain
+concepts: [cpp04.this, cpp04.const-member]
+title: 이어지는 초식
+prompt: |
+  세 타격을 이어 치는 연격을 적으려 합니다. 그런데 지금은 컴파일되지 않고, 오류만 고치면 타격이 하나씩만 남습니다. 클래스 `Combo`를 바르게 고치고 빠진 일을 채우십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3 4 5
+  9 2 6
+  1 10 6
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  1번째 연격 12, 가장 센 타격 5
+  2번째 연격 17, 가장 센 타격 9
+  3번째 연격 17, 가장 센 타격 10
+  으뜸은 2번째 연격
+  ```
+
+  - 입력이 끝날 때까지 한 줄에 세 수씩, 한 줄 이상 들어옵니다. 수는 모두 1 이상 1000 이하입니다.
+  - 줄마다 세 타격의 합과 그 가운데 가장 센 타격을 출력합니다.
+  - 마지막 줄에는 합이 가장 큰 연격이 몇 번째인지 출력합니다. 합이 같으면 먼저 온 것입니다.
+  - `report`는 지금처럼 연격을 `const` 참조로 받습니다.
+  - `hit`은 자기 자신의 참조를 돌려주고, 타격은 `hit(a).hit(b).hit(c)`로 이어 부릅니다.
+starterBroken: true
+starter: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo hit(int n) {
+          total_ += n;
+          return *this;
+      }
+      int total() {
+          return total_;
+      }
+      int best() {
+          return best_;
+      }
+
+  private:
+      int total_ = 0;
+      int best_ = 0;
+  };
+
+  void report(int no, const Combo &combo) {
+      std::cout << no << "번째 연격 " << combo.total();
+      std::cout << ", 가장 센 타격 " << combo.best();
+      std::cout << '\n';
+  }
+
+  int main() {
+      int a;
+      int b;
+      int c;
+      int no = 0;
+      while (std::cin >> a >> b >> c) {
+          Combo combo;
+          combo.hit(a).hit(b).hit(c);
+          no++;
+          report(no, combo);
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo &hit(int n) {
+          total_ += n;
+          if (n > best_) {
+              best_ = n;
+          }
+          return *this;
+      }
+      int total() const {
+          return total_;
+      }
+      int best() const {
+          return best_;
+      }
+      bool beats(const Combo &other) const {
+          return total_ > other.total_;
+      }
+
+  private:
+      int total_ = 0;
+      int best_ = 0;
+  };
+
+  void report(int no, const Combo &combo) {
+      std::cout << no << "번째 연격 " << combo.total();
+      std::cout << ", 가장 센 타격 " << combo.best();
+      std::cout << '\n';
+  }
+
+  int main() {
+      int a;
+      int b;
+      int c;
+      int no = 0;
+      Combo top;
+      int topNo = 0;
+      while (std::cin >> a >> b >> c) {
+          Combo combo;
+          combo.hit(a).hit(b).hit(c);
+          no++;
+          report(no, combo);
+          if (combo.beats(top)) {
+              top = combo;
+              topNo = no;
+          }
+      }
+      std::cout << "으뜸은 " << topNo << "번째 연격\n";
+      return 0;
+  }
+hints:
+  - '`report`는 연격을 `const` 참조로 받으므로 `const` 멤버 함수만 부를 수 있습니다. 읽기만 하는 `total`과 `best`의 괄호 뒤에 `const`를 붙이십시오.'
+  - '`hit`이 `Combo`를 값으로 돌려주면 둘째 타격부터는 사본에 더해집니다. 돌려주는 형을 `Combo &`로 고치십시오. `best_`를 바꾸는 일도 `hit`이 할 일입니다.'
+  - '지금까지의 으뜸을 `Combo top;`에, 그 차례를 `int topNo`에 담아 두십시오. `bool beats(const Combo &other) const`를 만들어 `combo.beats(top)`일 때만 바꾸면 됩니다. 새로 만든 `top`의 합은 0이라 첫 연격은 언제나 이깁니다.'
+rules:
+  - text: '`report`는 연격을 `const` 참조로 받습니다.'
+    uses: [[', const Combo &', ', Combo const &']]
+  - text: '`hit`은 `Combo`의 참조를 돌려줍니다.'
+    uses: ['Combo &hit']
+  - text: '세 타격을 `hit(a).hit(b).hit(c)`로 이어 부릅니다.'
+    uses: ['.hit(a).hit(b).hit(c)']
+tests:
+  - stdin: "3 4 5\n9 2 6\n1 10 6\n"
+    expected: "1번째 연격 12, 가장 센 타격 5\n2번째 연격 17, 가장 센 타격 9\n3번째 연격 17, 가장 센 타격 10\n으뜸은 2번째 연격\n"
+    visible: true
+  - stdin: "1000 1 1\n"
+    expected: "1번째 연격 1002, 가장 센 타격 1000\n으뜸은 1번째 연격\n"
+  - stdin: "1 1 1\n2 2 2\n3 3 3\n2 2 2\n"
+    expected: "1번째 연격 3, 가장 센 타격 1\n2번째 연격 6, 가장 센 타격 2\n3번째 연격 9, 가장 센 타격 3\n4번째 연격 6, 가장 센 타격 2\n으뜸은 3번째 연격\n"

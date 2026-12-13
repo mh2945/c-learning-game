@@ -1,0 +1,38 @@
+id: cpp04-q-const-fill
+type: fill-blank
+concepts: [cpp04.const-member]
+prompt: |
+  `const` 참조로 받은 칼의 힘을 읽으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  객체를 바꾸지 않겠다는 약속은 **괄호 뒤**의 `const`입니다. 앞에 적은 `const int`나 `int const`는 돌려주는 값에 붙은 것이라 약속이 되지 않고, `show`에서 부를 때 컴파일 오류가 납니다. 돌려주는 값은 어차피 사본입니다.
+template: |
+  #include <iostream>
+
+  class Blade {
+  public:
+      ____ {
+          return power_;
+      }
+
+  private:
+      int power_ = {{s}};
+  };
+
+  void show(const Blade &blade) {
+      std::cout << "힘 " << blade.power() << '\n';
+  }
+
+  int main() {
+      Blade neon;
+      show(neon);
+      return 0;
+  }
+params:
+  s: { int: [10, 99] }
+options: ['int power() const', 'const int power()', 'int const power()', 'int power()']
+answer: 0
+variants: 8

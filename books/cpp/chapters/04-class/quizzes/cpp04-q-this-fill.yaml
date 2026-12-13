@@ -1,0 +1,40 @@
+id: cpp04-q-this-fill
+type: fill-blank
+concepts: [cpp04.this]
+prompt: |
+  `hit`을 이어 부를 수 있게 자기 자신을 돌려주려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `this`는 주소이고 `*this`가 객체입니다. 돌려주는 형이 객체의 별명인 `Combo &`이므로 `*this`를 돌려줍니다. `this`와 `&this`는 주소 쪽이라 맞지 않고, `total_`은 정수라 맞지 않습니다. 셋 다 컴파일 오류입니다.
+template: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo &hit(int n) {
+          total_ += n;
+          return ____;
+      }
+      int total() const {
+          return total_;
+      }
+
+  private:
+      int total_ = 0;
+  };
+
+  int main() {
+      Combo combo;
+      combo.hit({{a}}).hit({{b}});
+      std::cout << "합 " << combo.total() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 30] }
+  b: { int: [3, 40] }
+options: ['*this', 'this', '&this', 'total_']
+answer: 0
+variants: 8
