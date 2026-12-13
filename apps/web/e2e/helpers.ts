@@ -154,12 +154,12 @@ export async function answerCurrentQuestion(page: Page, bundle: ContentBundle): 
 /** What the e2e build puts on `window` (debug-handle.ts), as far as the tests use it. */
 export type DebugWindow = { __clg: { store: { openNode(nodeId: string): boolean; go(screen: { name: 'map' }): void } } };
 
-const SAVE_KEY = 'clg:save';
+export const SAVE_KEY = 'clg:save';
 /** As long as a name may be, every letter a wide one. */
 const LONGEST_NAME = '가나다라마바사아자차카타파하거너더러머버';
 
 /** A save that has done everything, so any boss can be fought. */
-function doneSave(bundle: ContentBundle): SaveData {
+export function doneSave(bundle: ContentBundle): SaveData {
   const save = newSave(LONGEST_NAME, 'mudang', fixedClock('2026-12-07T09:00:00'));
   return {
     ...save,
