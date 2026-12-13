@@ -138,7 +138,7 @@ describe('WasmCodeRunner', () => {
       { passed: true, outcome: 'ok', stdout: 'hello \n', stderr: '', exitCode: 0, durationMs: expect.any(Number) },
       { passed: false, outcome: 'ok', stdout: 'hello \n', stderr: '', exitCode: 0, durationMs: expect.any(Number) },
     ]);
-    expect(f.compileMessages()).toEqual([{ type: 'compile', id: expect.any(Number), code: CODE, opt: 'O0' }]);
+    expect(f.compileMessages()).toEqual([{ type: 'compile', id: expect.any(Number), code: CODE, opt: 'O0', language: 'c' }]);
     expect(f.execMessages().map((m) => m.wasm)).toEqual([WASM, WASM]);
   });
 
@@ -501,7 +501,7 @@ describe('WasmCodeRunner', () => {
   it('warmup() compiles a trivial program once', async () => {
     await runner.warmup();
     expect(f.compileMessages()).toEqual([
-      { type: 'compile', id: expect.any(Number), code: 'int main(void){return 0;}', opt: 'O0' },
+      { type: 'compile', id: expect.any(Number), code: 'int main(void){return 0;}', opt: 'O0', language: 'c' },
     ]);
     expect(f.executors).toHaveLength(0);
   });

@@ -41,7 +41,7 @@ describe('handleCompilerMessage with compiler resources that fail to load', () =
     const { module } = fakeClang({ failing: true });
     vi.doMock('@yowasp/clang', () => module);
     const { handleCompilerMessage } = await import('./compile-handler.ts');
-    await expect(handleCompilerMessage({ type: 'compile', id: 7, code: 'int main(void){}', opt: 'O0' })).resolves.toMatchObject(
+    await expect(handleCompilerMessage({ type: 'compile', id: 7, code: 'int main(void){}', opt: 'O0', language: 'c' })).resolves.toMatchObject(
       { type: 'error', id: 7 },
     );
   });

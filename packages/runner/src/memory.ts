@@ -1,7 +1,7 @@
 // What the memory checker (memory-runtime.ts) found, in words. The numbers come from the program, which can also call
 // the import itself with anything, so nothing here trusts them beyond printing them.
 
-import { placeOf, placeText, type Place } from './lines.ts';
+import { isCpp, placeOf, placeText, type Place } from './lines.ts';
 import {
   LEAK_IMPORT,
   MEMORY_IMPORT,
@@ -40,7 +40,7 @@ export class MemoryError extends Error {
 // The learner's frame can lie below more library frames than an engine keeps by default (10 in Chromium).
 const TRACE_FRAMES = 40;
 
-function withLongTrace<T>(make: () => T): T {
+export function withLongTrace<T>(make: () => T): T {
   const traced = Error as unknown as { stackTraceLimit?: number };
   const before = traced.stackTraceLimit;
   traced.stackTraceLimit = TRACE_FRAMES;
@@ -90,13 +90,29 @@ export function watchLeaks(): LeakWatch {
         blocks === 1
           ? `${from}할당받은 ${bytes}바이트를 끝까지 돌려주지 않았습니다.`
           : `끝까지 돌려주지 않은 것이 ${blocks}개, 모두 ${bytes}바이트입니다.${from === '' ? '' : ` 처음 것은 ${from}할당받았습니다.`}`;
-      return `돌려주지 않은 메모리: ${what} 다 쓴 메모리는 free 함수로 돌려주십시오.`;
+      return `돌려주지 않은 메모리: ${what} ${isCpp(file) ? CPP_WORDS.giveBack : C_WORDS.giveBack}`;
     },
   };
 }
 
+/** What to do about it, in each language's own words. */
+const C_WORDS = {
+  giveBack: '다 쓴 메모리는 free 함수로 돌려주십시오.',
+  onlyOnce: 'free 함수는 할당 한 번에 한 번만 부르십시오.',
+  sameAddress: 'malloc 함수가 준 주소를 그대로 넘기십시오.',
+  notAfter: 'free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.',
+  nullCheck: '포인터가 NULL인지 먼저 확인하십시오.',
+} as const;
+const CPP_WORDS: Readonly<Record<keyof typeof C_WORDS, string>> = {
+  giveBack: 'new로 받은 것은 delete로, new[]로 받은 것은 delete[]로 돌려주십시오.',
+  onlyOnce: 'delete는 new 한 번에 한 번만 쓰십시오. 객체를 복사했다면 두 객체가 같은 포인터를 지녔는지 확인하십시오.',
+  sameAddress: 'new가 준 주소를 그대로 delete하십시오.',
+  notAfter:
+    'delete한 뒤에는 그 포인터를 쓰지 마십시오. 벡터나 문자열의 값을 가리키던 참조라면, 그 컨테이너가 자라면서 자리를 옮긴 것입니다.',
+  nullCheck: '포인터가 nullptr인지 먼저 확인하십시오.',
+};
+
 const POINTER_CHECK = '포인터에 올바른 주소를 넣었는지 확인하십시오.';
-const NULL_CHECK = '포인터가 NULL인지 먼저 확인하십시오.';
 const SCANF = new Set(['scanf', 'fscanf', 'sscanf', 'vscanf', 'vfscanf', 'vsscanf']);
 /** Functions that always write a text with its NUL: the byte learners forget. scanf says so itself ('word'). */
 const WRITES_TEXT = new Set(['strcpy', 'strcat', 'strncat', 'sprintf', 'snprintf', 'vsprintf', 'vsnprintf']);
@@ -109,8 +125,9 @@ const LIBRARY_FUNCTIONS = new Set([
   ...['printf', 'fprintf', 'vprintf', 'puts', 'strdup', 'qsort', 'memcpy', 'memmove', 'memset'],
 ]);
 
-/** Why the program stopped, in Korean. */
-export function describeMemory(report: MemoryReport, place: Place): string {
+/** Why the program stopped, in Korean; `cpp`, whether it is a program in C++. */
+export function describeMemory(report: MemoryReport, place: Place, cpp = false): string {
+  const words = cpp ? CPP_WORDS : C_WORDS;
   const { kind, at, start, size, object, objectSize, shadow } = report;
   const callee = place.callee !== undefined && LIBRARY_FUNCTIONS.has(place.callee) ? place.callee : undefined;
   const line = placeText(place);
@@ -129,15 +146,15 @@ export function describeMemory(report: MemoryReport, place: Place): string {
       : `잘못된 파일: ${to} 연 파일이 아닌 것을 넘겼습니다. fopen 함수가 준 포인터를 그대로 넘기십시오.`;
   }
   if (kind === 'free-twice') {
-    return `두 번 해제: ${line}이미 돌려준 메모리를 다시 돌려주려 했습니다. free 함수는 할당 한 번에 한 번만 부르십시오.`;
+    return `두 번 해제: ${line}이미 돌려준 메모리를 다시 돌려주려 했습니다. ${words.onlyOnce}`;
   }
   if (kind === 'free-other') {
-    return `잘못된 해제: ${line}할당받은 메모리의 시작 주소가 아닌 포인터를 돌려주려 했습니다. malloc 함수가 준 주소를 그대로 넘기십시오.`;
+    return `잘못된 해제: ${line}할당받은 메모리의 시작 주소가 아닌 포인터를 돌려주려 했습니다. ${words.sameAddress}`;
   }
 
   switch (shadow) {
     case SHADOW.freed:
-      return `해제한 메모리 접근: ${who}이미 돌려준 메모리${use} free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.`;
+      return `해제한 메모리 접근: ${who}이미 돌려준 메모리${use} ${words.notAfter}`;
     case SHADOW.returned:
       return `사라진 변수 접근: ${who}이미 끝난 함수의 지역 변수${writes ? '에 값을 쓰려' : '를 읽으려'} 했습니다. 지역 변수는 함수가 끝나면 사라집니다.`;
     case SHADOW.scope:
@@ -150,7 +167,7 @@ export function describeMemory(report: MemoryReport, place: Place): string {
     if (callee !== undefined && SCANF.has(callee) && writes) {
       return `잘못된 포인터: ${who}변수가 없는 주소에 값을 쓰려 했습니다. 변수 앞에 &를 붙였는지 확인하십시오.`;
     }
-    if (at === 0) return `NULL 포인터 접근: ${who}NULL 포인터${writes ? '로 값을 쓰려' : '로 값을 읽으려'} 했습니다. ${NULL_CHECK}`;
+    if (at === 0) return `NULL 포인터 접근: ${who}NULL 포인터${writes ? '로 값을 쓰려' : '로 값을 읽으려'} 했습니다. ${words.nullCheck}`;
     return `잘못된 포인터: ${who}변수도 할당받은 메모리도 없는 주소${use} ${POINTER_CHECK}`;
   }
 

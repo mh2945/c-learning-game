@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clangArgs } from './limits.ts';
+import { aheadArgs, clangArgs } from './limits.ts';
 import { WRAPPED_FUNCTIONS } from './memory-runtime.ts';
 
 describe('clangArgs', () => {
@@ -32,6 +32,22 @@ describe('clangArgs', () => {
       '-o',
       'main.wasm',
     ]);
+  });
+
+  it('compiles C++ with exceptions, the same checks and our runtime, and keeps C as it is', () => {
+    const args = clangArgs('O0', undefined, 'cpp');
+    expect(args).toEqual(expect.arrayContaining(['-std=c++17', '-fwasm-exceptions', '-fsanitize=undefined,address', 'memory.o', 'cpp.o', 'main.cpp']));
+    expect(args).not.toContain('clg-names.h');
+    expect(clangArgs('O2', undefined, 'cpp').join(' ')).not.toMatch(/sanitize|HARDENING|memory\.o/);
+    expect(clangArgs('O0').join(' ')).not.toMatch(/c\+\+|exceptions|cpp/);
+  });
+
+  it('compiles the header ahead as the programs that use it', () => {
+    // What clang compares when it loads one: the language, the checks and the macros.
+    const matters = (args: readonly string[]): string[] => args.filter((a) => /^-(std|f|O|D|g)/.test(a) && !/pch/.test(a));
+    for (const opt of ['O0', 'O2', 'trap'] as const) {
+      expect(matters(aheadArgs(opt)), opt).toEqual(matters(clangArgs(opt, undefined, 'cpp', true)));
+    }
   });
 
   it('passes every source file on, in place of main.c alone', () => {

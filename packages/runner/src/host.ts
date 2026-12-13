@@ -3,6 +3,7 @@ import type {
   AbortSignalLike,
   CodeRunner,
   HealthOptions,
+  Language,
   OptLevel,
   RunOptions,
   RunRequest,
@@ -324,7 +325,7 @@ export class WasmCodeRunner implements CodeRunner {
 
   // Loads the compiler ahead of the first run. Failures are left for run() and health() to report.
   async warmup(): Promise<void> {
-    await this.#enqueue(() => this.#compile(WARMUP_CODE, 'O0'));
+    await this.#enqueue(() => this.#compile(WARMUP_CODE, 'O0', 'c'));
   }
 
   dispose(): void {
@@ -345,7 +346,7 @@ export class WasmCodeRunner implements CodeRunner {
   }
 
   async #runNow(req: RunRequest, signal?: AbortSignalLike): Promise<RunResponse> {
-    const { compile, wasm } = await this.#compile(req.code, req.optLevel ?? 'O0', signal);
+    const { compile, wasm } = await this.#compile(req.code, req.optLevel ?? 'O0', req.language ?? 'c', signal);
     this.#assertLive();
     if (wasm === null) return { compile, results: [] };
     if (req.tests === undefined) {
@@ -383,10 +384,10 @@ export class WasmCodeRunner implements CodeRunner {
     if (this.#disposed) throw disposedError();
   }
 
-  async #compile(code: string, opt: OptLevel, signal?: AbortSignalLike): Promise<CompileResult> {
+  async #compile(code: string, opt: OptLevel, language: Language, signal?: AbortSignalLike): Promise<CompileResult> {
     const started = performance.now();
     const outcome = await this.#compiler.request(
-      { type: 'compile', id: this.#id(), code, opt },
+      { type: 'compile', id: this.#id(), code, opt, language },
       this.#compileTimeoutMs,
       signal,
     );

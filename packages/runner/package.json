@@ -9,7 +9,8 @@
     "./browser": "./src/browser/index.ts"
   },
   "scripts": {
-    "test": "vitest run",
+    "build:cpp": "node src/node/build-cpp.ts",
+    "test": "npm run build:cpp && vitest run",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

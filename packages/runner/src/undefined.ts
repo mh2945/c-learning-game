@@ -5,7 +5,7 @@
 // The first argument points to data the compiler wrote into the program's memory (layouts in compiler-rt's
 // ubsan_handlers.h). A program can also call a handler itself with anything, so nothing read is trusted.
 
-import { placeText, plainFile } from './lines.ts';
+import { isMain, placeText, plainFile } from './lines.ts';
 
 const RECOVERABLE = [
   'add_overflow',
@@ -172,7 +172,7 @@ export function describeUndefined({ handler, args }: UndefinedBehaviour, memory:
   // Every data block but the bounds pass's starts with a location { file, line, column }, mostly followed by a type.
   const data = (args[0] ?? 0) >>> 0;
   const source = name === 'local_out_of_bounds' ? undefined : plainFile(guest.text(guest.u32(data)));
-  const line = source === undefined ? '' : placeText({ line: guest.u32(data + 4), ...(several || source !== 'main.c' ? { file: source } : {}) });
+  const line = source === undefined ? '' : placeText({ line: guest.u32(data + 4), ...(several || !isMain(source) ? { file: source } : {}) });
   const type = guest.type(guest.u32(data + 12));
   const second = args[1] ?? 0;
   const third = args[2] ?? 0;

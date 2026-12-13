@@ -44,7 +44,7 @@
 
 - C의 검사(`-fsanitize=undefined,address`와 직접 만든 메모리 검사)를 그대로 쓴다. `new`와 `delete`는 `malloc`과 `free`를 부르므로 함께 잡힌다.
 - libc++ 헤더 안의 코드에는 검사를 넣지 않는다(`-fsanitize-ignorelist`). 시간이 절반 넘게 줄고, 시험한 실수는 모두 그대로 잡힌다. 라이브러리가 돌려준 참조를 쓰는 곳은 학습자의 코드라서 검사를 받는다.
-- 대신 libc++이 가진 검사를 켠다(`_LIBCPP_HARDENING_MODE_EXTENSIVE`, `ENFORCE`). `v[3]`이나 빈 벡터의 `front()`에서 멈추고 까닭을 넘겨준다.
+- 대신 libc++이 가진 검사를 켠다(`_LIBCPP_HARDENING_MODE_DEBUG`). `v[3]`, 빈 벡터의 `front()`, `sort`에 준 잘못된 비교 함수에서 멈추고 까닭을 넘겨준다. 다른 모드는 멈추기만 하고 까닭을 넘겨주지 않는다.
 
 ### 4. 예외
 
