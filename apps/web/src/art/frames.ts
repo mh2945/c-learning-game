@@ -1,6 +1,11 @@
 import type { BossId, FactionId } from '@clg/core';
 import { actorFromSprite } from '../fx/actor.ts';
 import type { Drawing, Rig } from '../fx/pose.ts';
+import { BLOW as C01_BLOW } from './bosses/c01.ts';
+import { BLOW as C02_BLOW } from './bosses/c02.ts';
+import { BLOW as C03_BLOW } from './bosses/c03.ts';
+import { BLOW as C04_BLOW } from './bosses/c04.ts';
+import { BLOW as C05_BLOW } from './bosses/c05.ts';
 import { BLOW as C06_BLOW } from './bosses/c06.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Block, type Blow, type Patch } from './patch.ts';
@@ -460,6 +465,11 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
 
 /** The blows drawn so far. The other bosses strike with the drawing they stand in, bent by their rig. */
 const BLOWS: Readonly<Record<BossId, Blow>> = {
+  'c01-boss': C01_BLOW,
+  'c02-boss': C02_BLOW,
+  'c03-boss': C03_BLOW,
+  'c04-boss': C04_BLOW,
+  'c05-boss': C05_BLOW,
   'c06-boss': C06_BLOW,
 };
 

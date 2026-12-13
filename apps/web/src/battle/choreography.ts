@@ -1,4 +1,4 @@
-import type { BattleEvent, FactionId } from '@clg/core';
+import type { BattleEvent, BossId, FactionId } from '@clg/core';
 import type { PixelActor } from '../fx/actor.ts';
 import { PAL } from '../fx/pixelfx.ts';
 import type { FxId } from '../fx/registry.ts';
@@ -24,6 +24,17 @@ export const FACTION_RAMPS: Readonly<Record<FactionId, readonly string[]>> = {
 
 /** The blow's own effect per faction; 무당 when the player has none yet. */
 const ATTACK_FX: Readonly<Record<FactionId, FxId>> = { mudang: 'sword-slash', sorim: 'hit-spark', magyo: 'claw-strike' };
+
+/**
+ * The bosses whose weapon is swung, and the light of its cut, dark to bright (art/bosses: each one's `BLOW`). The
+ * others rake with a claw, in the claw's own fire.
+ */
+const BOSS_CUTS: Readonly<Record<BossId, readonly string[]>> = {
+  'c01-boss': ['#18473A', '#256A52', '#41E0A8', '#B8F5DC', '#FFFFFF'], // the short blade's verdigris edge
+  'c03-boss': ['#6E5530', '#A87F3E', '#E0B04E', '#FFE9A8', '#FFFFFF'], // the abacus's brass
+  'c04-boss': ['#256A52', '#3E8C6E', '#9FD8C4', '#F6F0E2', '#FFFFFF'], // what was left in the capsule
+  'c05-boss': ['#6A1F23', '#9A2C2A', '#FF4A5C', '#FFC2C4', '#FFFFFF'], // the near light-sword's seal neon
+};
 
 /** One effect to play, `atMs` after the events arrive. `role: 'casting'` marks the cast's looping effects. */
 export interface Cue {
@@ -85,7 +96,7 @@ const cue = (atMs: number, fx: FxId, opts: PlayOptions, role?: 'casting'): Cue =
  * One event's moves, effects, words and lock, timed from the event's own start (design §8 table). A blow's
  * effects wait for the body to wind up and reach the other one (`STRIKE_MS`).
  */
-function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId): Beat {
+function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId, bossCut: readonly string[] | undefined): Beat {
   const ramp = FACTION_RAMPS[faction];
   const attackFx = ATTACK_FX[faction];
   switch (event.type) {
@@ -135,7 +146,9 @@ function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId): 
       return {
         moves: [move(0, 'boss', 'claw'), move(CUT_MS, 'hero', 'hurt')],
         cues: [
-          cue(STRIKE_MS, 'claw-swipe', { x: heroX + CLAW_REACH, y: groundY, flip: true }),
+          bossCut === undefined
+            ? cue(STRIKE_MS, 'claw-swipe', { x: heroX + CLAW_REACH, y: groundY, flip: true })
+            : cue(STRIKE_MS, 'sword-slash', { x: heroX + CLAW_REACH, y: groundY, flip: true, palette: bossCut, sparks: bossCut.slice(2) }),
           cue(STRIKE_MS + 50, 'damage-number', { x: heroX, y: NUMBER_Y, text: `-${event.damage}` }),
         ],
         overlays: [],
@@ -195,14 +208,15 @@ function beatOf(event: BattleEvent, bossActor: PixelActor, faction: FactionId): 
  */
 export function cuesFor(
   events: readonly BattleEvent[],
-  opts: { reducedMotion: boolean; bossActor: PixelActor; faction?: FactionId | null },
+  opts: { reducedMotion: boolean; bossActor: PixelActor; faction?: FactionId | null; bossId?: BossId | undefined },
 ): { moves: Move[]; cues: Cue[]; overlays: Overlay[]; lockMs: number } {
   const moves: Move[] = [];
   const cues: Cue[] = [];
   const overlays: Overlay[] = [];
+  const bossCut = opts.bossId !== undefined && Object.hasOwn(BOSS_CUTS, opts.bossId) ? BOSS_CUTS[opts.bossId] : undefined;
   let start = 0;
   for (const event of events) {
-    const beat = beatOf(event, opts.bossActor, opts.faction ?? 'mudang');
+    const beat = beatOf(event, opts.bossActor, opts.faction ?? 'mudang', bossCut);
     const at = (ms: number): number => (opts.reducedMotion ? 0 : start + ms);
     for (const m of beat.moves) {
       if (opts.reducedMotion && m.act === 'cheer' && moves.some((x) => x.who === m.who)) continue;

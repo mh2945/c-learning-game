@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -70,4 +72,84 @@ export const PAL: Readonly<Record<string, string>> = {
   p: '#F6F0E2', // the drop as it leaves the capsule (한지빛)
   K: '#16171F', // soles and gloves
   f: '#8A7A5C', // straw sandals
+};
+
+/** The standing arm, cleared for the one that strikes. */
+const CUT = [[4, 22, 8, 28], [5, 30, 5, 34]] as const;
+
+/**
+ * The blow: the capsule swung over and down, so what was left in it flies out.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: -4,
+      y: 4,
+      rows: [
+        '.tT...............',
+        'ttTT..............',
+        'ttTT..............',
+        'ttTT..............',
+        'ttTT..............',
+        'ssss..............',
+        'ssSS..............',
+        '.sS...............',
+        '....H.............',
+        '...Hhhh...........',
+        '..Hhhhh...........',
+        '...hhhhh..........',
+        '...hhhhhh.........',
+        '....hhhhhhHHHH....',
+        '.....hhhhhhhHHHHh.',
+        '.....hhhhhhhhhhhhh',
+        '......hhhhhhhhhhhi',
+        '.......hiiihhhhhii',
+        '...........iiiiii.',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -13,
+      y: 13,
+      rows: [
+        'p..........................',
+        '..p........................',
+        'n....ttttss................',
+        '....tttttsssH..............',
+        '....TTTTTsSShhhHH..........',
+        '.....TTTTSShhhhhhhHHHHHHHh.',
+        '...........hhhhhhhhhhhhhhhh',
+        '............ihhhhhhhhhhhhhi',
+        '..............ihhhhhhhhhhii',
+        '................hiiiiiiiii.',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -11,
+      y: 18,
+      rows: [
+        '....................HHHh.',
+        '..................HHHHhhh',
+        '................HHHHhhhhi',
+        '...............HHhhhhhhii',
+        '..............HHhhhhhiii.',
+        '............HHHhhhiiii...',
+        '............Hhhhhiii.....',
+        '..........sshhhiii.......',
+        '........tssshhii.........',
+        '.......ttTsS.i...........',
+        '......ttTTS..............',
+        '...p.ttTT................',
+        '.n...tTT.................',
+        '.n..p....................',
+        'p...n....................',
+      ],
+    }],
+  },
 };

@@ -405,7 +405,7 @@ pixelfx(MIT)의 효과 이름과 길이는 0.3.1 기준입니다. 효과를 그�
 | `hit` | `impacts/hit-spark` + `ui/damage-number` (`text: "-10"`) | 0.5s, 1.05s | 0.07s / 0.14s, 진폭 2 | 보스 체력 칸이 번쩍이며 꺼짐(400ms) | 흔들림과 흰 번쩍임을 끄고 칸은 바로 꺼짐 |
 | `crit` | `impacts/crit-hit` + `ui/crit-number` (`text: "-20"`, `label: ""`) | 0.9s, 1.5s | 0.12s / 0.2s, 진폭 3. 주인공 흰 번쩍임 1프레임 | "치명타!" 글자 | 흔들림, 번쩍임 끔. 글자는 남김 |
 | `miss` | `impacts/shield-block` (보스 앞) | 1.1s | 0.09s / 0.12s, 진폭 1 | "막혔습니다" | 흔들림 끔 |
-| `bossAttack` | 보스가 앞으로 덮치고 `melee/claw-swipe` + `ui/damage-number` (`text: "-20"`) | 0.9s, 1.05s | 0.07s / 0.14s, 진폭 2 | 주인공 체력 칸 꺼짐 | 덮치는 이동 거리를 줄이고 흔들림 끔 |
+| `bossAttack` | 보스가 앞으로 덮치고 `melee/claw-swipe`(휘두르는 무기는 그 색의 `melee/sword-slash`) + `ui/damage-number` (`text: "-20"`) | 0.9s, 1.05s | 0.07s / 0.14s, 진폭 2 | 주인공 체력 칸 꺼짐 | 덮치는 이동 거리를 줄이고 흔들림 끔 |
 | `castStart` (코드 쓰는 동안) | `arcane/spell-charge` 반복, 세기 0.4. 발밑에 `arcane/rune-circle` | 반복 | - | 행동 패널이 필살기 단계로 바뀝니다 | 입자 수를 줄이고 맥동을 멈춤 |
 | `castStart` (제출 뒤 컴파일 중) | 같은 효과를 세기 1로 올림. `lightning/charge-up`의 모으기 구간을 참고 | 약 1.1s | - | "조판 중: 코드를 컴파일하고 있습니다" | 같음, 맥동만 멈춤 |
 | `finisherHit` | 인장 낙하(구조는 `moves/holy-smite`: 내리꽂는 순간 0.47s) + `impacts/impact-frame` + 충격 고리 + `spawn/poof` 먼지 + `ui/damage-number` (`text: "-40"`, 크게) | 1.1s 안팎, 0.3s | 0.14s / 0.32s, 진폭 3 | "필살기 적중!" | 전체 화면 번쩍임과 흔들림 끔. 인장은 떨어지지 않고 그 자리에 나타남 |

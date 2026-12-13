@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -64,4 +66,92 @@ export const PAL: Readonly<Record<string, string>> = {
   D: '#3A404F', // steel, shaded
   K: '#16171F', // soles and gloves
   e: '#FFE07A', // the optical lenses (금박 눈빛)
+};
+
+/** The standing arm, cleared for the one that strikes. */
+const CUT = [[1, 18, 7, 28]] as const;
+
+/**
+ * The blow: the reversed blade goes up over the shoulder, across and down, without a sound.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: 1,
+      y: -5,
+      rows: [
+        '......t.....',
+        '.....n......',
+        '....nt......',
+        '....nt......',
+        '...ntt......',
+        '...nt.......',
+        '...nt.......',
+        '..nt........',
+        '..nt........',
+        '.KKK........',
+        '.KKK........',
+        '.KKK........',
+        'vvvvw.......',
+        '..H.........',
+        '.HHh........',
+        'Hhhhh.......',
+        '.hhhh.......',
+        '.hhhhh......',
+        '.hhhhh......',
+        '..hhhhhh....',
+        '..hhhhhhhh..',
+        '..hhhhhhhhh.',
+        '...hhhhhhhhh',
+        '....hhhhhhhi',
+        '......hhhhii',
+        '.......hhii.',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -12,
+      y: 10,
+      rows: [
+        'nn........................',
+        '.nntt.....................',
+        '..nnntt...................',
+        '....nnntt.................',
+        '......nnn..v.H............',
+        '........KKKvHHhHHHHHHH....',
+        '........KKKvhhhhhhhhHHHHh.',
+        '........KKKvhhhhhhhhhhhhhh',
+        '...........w.iihhhhhhhhhhi',
+        '................iiiihhhhii',
+        '....................iiiii.',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -11,
+      y: 16,
+      rows: [
+        '....................HHHh.',
+        '..................HHHHhhh',
+        '................HHHHhhhhi',
+        '...............HHhhhhhhii',
+        '..............HHhhhhhiii.',
+        '.............HHhhhiiii...',
+        '............vhhhhiii.....',
+        '...........vvhhiii.......',
+        '........KKKvvhii.........',
+        '........KKKwwi...........',
+        '......tnKKK..............',
+        '....ttnn.................',
+        '..ttnn...................',
+        '.tnn.....................',
+        'nnn......................',
+      ],
+    }],
+  },
 };

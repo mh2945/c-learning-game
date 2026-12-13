@@ -11,7 +11,7 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike'];
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
-const DRAWN_BLOWS = [6].map((n) => `c0${n}-boss` as BossId);
+const DRAWN_BLOWS = [1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId);
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
