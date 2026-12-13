@@ -142,17 +142,18 @@ export function executeWasm(
     if (err instanceof OutputLimitExceeded) return finish('output-limit', null);
     // Read before the flush, which runs more of the program.
     const several = hasSeveralSources(opts.file);
+    const cpp = isCpp(opts.file);
     const reason =
       err instanceof UndefinedBehaviour
-        ? describeUndefined(err, memoryOf(instance), several)
+        ? describeUndefined(err, memoryOf(instance), { several, cpp })
         : err instanceof MemoryError
-          ? describeMemory(err.report, placeOf(err.stack, opts.file), isCpp(opts.file))
+          ? describeMemory(err.report, placeOf(err.stack, opts.file), cpp)
           : err instanceof LibraryStop
           ? describeLibrary(err, memoryOf(instance), opts.file)
           : isThrown(err)
           ? throws.describe(instance, memoryOf(instance), opts.file)
           : ((isAbort(err) ? describeAssert(new TextDecoder().decode(wasi.stderrBytes()), several) : undefined) ??
-            describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : ''));
+            describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : '', cpp));
     // What was only on its way to a file is lost, as it would be on a real computer.
     const left = disk.left();
     flushStdio(instance);

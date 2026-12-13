@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { CPP_HINTS } from '../cpp-hints.ts';
+import { CPP_HINTS, CPP_HINTS_AT } from '../cpp-hints.ts';
 import { createNodeRunner } from './index.ts';
 
 // The mistakes a learner makes in C++, compiled for real (see hints.int.test.ts): the line each is told on, and a word
@@ -15,7 +15,27 @@ const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
   ['a header left out', `${IO}int main() { int a[2] = {1, 2}; std::cout << std::accumulate(a, a + 2, 0); }`, [2, /헤더/]],
   ['one name in two places', `${IO}using namespace std;\nint count = 1;\nint main() { cout << count; }`, [4, /이름 공간/]],
   ['cin the wrong way round', `${IO}int main() { int a = 0; std::cin << a; }`, [2, />>/]],
-  ['an own type printed', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << p; }`, [3, /연산자/]],
+  ['an own type printed', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << p; }`, [3, /operator<</]],
+  ['an own type printed after a comparison', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << (p.x > 1) << p; }`, [3, /operator<</]],
+  ['an own type read', `${IO}struct P { int x; };\nint main() { P p{1}; std::cin >> p; }`, [3, /멤버를 하나씩/]],
+  // What << and >> take before the rest of the line does
+  ['a comparison printed bare', `${IO}int main() { int a = 3, b = 5; std::cout << a > b; }`, [2, /괄호/], [2, /괄호/]],
+  ['a comparison and a line end', `${IO}int main() { int a = 3, b = 5; std::cout << a > b << '\\n'; }`, [2, /괄호/], [2, /괄호/]],
+  ['a comparison and a text', `${IO}int main() { int a = 3, b = 5; std::cout << a == b << "\\n"; }`, [2, /괄호/], [2, /괄호/]],
+  ['a comparison and endl', `${IO}int main() { int a = 3, b = 5; std::cout << a != b << std::endl; }`, [2, /괄호/], [2, /괄호/]],
+  ['two texts compared', `${IO}#include <string>\nint main() { std::string s = "a"; std::cout << s > "b" << "\\n"; }`, [3, /괄호/], [3, /괄호/]],
+  ['a comparison after Korean', `${IO}int main() { int a = 3, b = 5; std::cout << "비교: " << a > b << '\\n'; }`, [2, /괄호/], [2, /괄호/]],
+  ['a comparison over two lines', `${IO}int main() {\nint a = 3, b = 5;\nstd::cout << a > b\n  << "\\n";\n}`, [5, /괄호/], [4, /괄호/]],
+  ['cout left out of the next statement', `${IO}int main() { std::cout << 1; "a" << "b"; }`, [2, /맨 앞에 std::cout/]],
+  ['bits printed bare', `${IO}int main() { int a = 3; std::cout << a & 2; }`, [2, /괄호/]],
+  ['two conditions printed bare', `${IO}int main() { int a = 3, b = 5; std::cout << a && b << "\\n"; }`, [2, /괄호/]],
+  ['a choice printed bare', `${IO}int main() { int a = 3; std::cout << a > 3 ? 1 : 2; }`, [2, /괄호/], [2, /괄호/]],
+  ['cout the wrong way round', `${IO}int main() { int a = 3; std::cout >> a; }`, [2, /^std::cout에 찍을 때는 <</]],
+  ['cout with one arrow', `${IO}int main() { int a = 3; std::cout < a; }`, [2, /^std::cout에 찍을 때는 <</]],
+  ['cout left out', `${IO}int main() { "a" << "b"; }`, [2, /맨 앞에 std::cout/]],
+  ['a value compared while it is read', `${IO}int main() { int a = 0; if (std::cin >> a == 3) return 1; }`, [2, /먼저 읽은 다음/], [2, /먼저 읽은 다음/]],
+  ['a number added to a text', `${IO}int main() { std::cout << "점수" + 1; }`, [2, /std::to_string/]],
+  ['reading into a number', `${IO}int main() { std::cin >> 5; }`, [2, /변수/]],
   // Types
   ['auto alone', 'int main() { auto x; }', [1, /처음 넣는 값/]],
   ['nullptr in a number', 'int main() { int n = nullptr; return n; }', [1, /포인터에만/]],
@@ -59,6 +79,13 @@ const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
 ];
 
 describe('hints for real mistakes in C++', () => {
+  it('find the place in the file they are about', async () => {
+    const code =
+      '// === hero.cpp ===\n#include <iostream>\nvoid tell(int a, int b) { std::cout << a > b; }\n// === main.cpp ===\nvoid tell(int a, int b);\nint main() { tell(1, 2); }\n';
+    const { compile } = await runner.run({ code, language: 'cpp', stdin: '' });
+    expect(compile.diagnostics.find((d) => d.severity === 'error')).toMatchObject({ file: 'hero.cpp', line: 2, hint: expect.stringMatching(/괄호/) });
+  });
+
   it.each(programs)('%s', async (_name, code, ...wanted) => {
     const { compile } = await runner.run({ code: `${code}\n`, language: 'cpp', stdin: '' });
     const shown = compile.diagnostics.filter((d) => d.severity !== 'note');
@@ -66,7 +93,7 @@ describe('hints for real mistakes in C++', () => {
   });
 
   it('are one whole sentence each', () => {
-    for (const [, hint] of CPP_HINTS) {
+    for (const hint of [...CPP_HINTS.map(([, hint]) => hint), ...CPP_HINTS_AT.map(([, , hint]) => hint)]) {
       expect(hint).toMatch(/(니다|십시오)\.$/);
       expect(hint.match(/\.(\s|$)/g), hint).toHaveLength(1);
     }

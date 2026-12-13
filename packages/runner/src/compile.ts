@@ -168,12 +168,12 @@ export async function compileProgram(code: string, opt: OptLevel = 'O0', languag
   // clang refuses a precompiled header that does not fit (another build of the compiler, half a file).
   if (wasm === null && ahead !== null && REFUSED.test(text)) ({ made: wasm, text } = await compile(false));
   if (wasm !== null && [...functionNames(wasm).values()].includes(MISSING_MAIN_STUB)) {
-    const diagnostics = parseDiagnostics(text, true, { language, several }).slice(0, RUN_LIMITS.maxDiagnostics - 1);
+    const diagnostics = parseDiagnostics(text, true, { language, several, sources }).slice(0, RUN_LIMITS.maxDiagnostics - 1);
     diagnostics.push(diagnostic(0, 0, 'error', 'undefined symbol: main'));
     return { ok: false, wasm: null, diagnostics, durationMs: performance.now() - start };
   }
   const ok = wasm !== null;
-  return { ok, wasm, diagnostics: parseDiagnostics(text, ok, { language, several }), durationMs: performance.now() - start };
+  return { ok, wasm, diagnostics: parseDiagnostics(text, ok, { language, several, sources }), durationMs: performance.now() - start };
 }
 
 /** A program in C. */
