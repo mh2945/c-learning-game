@@ -1,6 +1,6 @@
 # 커리큘럼
 
-C 1~16장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
+C 1~19장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
@@ -24,6 +24,9 @@ C 1~16장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [�
 | 14 | 변수의 수명과 재귀 | 저장 기간, `static` 변수, 전역 변수, 재귀, 호출 스택 | M14 완성 |
 | 15 | 구조체 | 정의와 멤버, `->`, 대입과 넘기기, 구조체 배열, `typedef` | M14 완성 |
 | 16 | 열거형과 공용체 | `enum`, `union`, 정렬과 빈칸, 비트 필드 | M14 완성 |
+| 17 | 동적 메모리 | `malloc`과 할당 실패, `free`와 누수, `realloc`, 해제한 뒤의 포인터 | M15 완성 |
+| 18 | 함수 포인터 | 함수 포인터, 콜백과 함수표, `void *`, `qsort`와 비교 함수 | M15 완성 |
+| 19 | 연결 리스트 | 노드와 머리, 따라가기, 넣기와 빼기, 스택과 큐 | M15 완성 |
 
 장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 글에는 HTML과 마크다운 표를 쓸 수 없고(게임이 그리지 않는다), 미션 문제의 예시는 한 줄에 32칸까지다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
 
@@ -1016,3 +1019,193 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
 - 필살기 미션 `c16-m-boss-souls`(보스 전용): 정수, 실수, 글을 한 배열에 담고 꼬리표를 보고 바르게 읽는다. 시작 코드는 꼬리표 없이 모두 정수로 읽는다. 조건: `enum`과 `union`을 쓴다
 - 보상: 칭호 "두 혼을 가른 자" (외형 없음)
+
+## 17장 동적 메모리 (`c17`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c17.malloc` | 할당과 크기 |
+| `c17.failure` | 할당 실패 |
+| `c17.free` | 해제와 누수 |
+| `c17.realloc` | 크기 바꾸기 |
+| `c17.dangling` | 해제한 뒤의 포인터 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c16-boss-node<br/>16장 보스"]
+  N1["c17-lesson-malloc<br/>레슨: 빌려 쓰는 메모리"]
+  N2["c17-lesson-free<br/>레슨: 돌려주기"]
+  N3["c17-quiz-free<br/>퀴즈: 빌리고 돌려주기"]
+  N4["c17-mission-fit<br/>미션: 꼭 맞는 칸"]
+  N5["c17-lesson-realloc<br/>레슨: 자라는 배열"]
+  N6["c17-quiz-realloc<br/>퀴즈: 자라는 배열 연습"]
+  N7["c17-mission-grow<br/>미션: 끝을 모르는 장부"]
+  N8["c17-boss-node<br/>보스: 차용귀"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c17-lesson-malloc` | 레슨 | `c16-boss-node` | `lessons/01-malloc.md`: 개수를 실행해야 알 때 빌리는 까닭, `malloc`과 바이트 수, `NULL` 확인, 초기화되지 않은 메모리와 `calloc` |
+| `c17-lesson-free` | 레슨 | `c17-lesson-malloc` | `lessons/02-free.md`: `free`와 누수, 돌려준 뒤의 포인터와 `NULL`, 두 번 해제, 빌린 주소를 잃는 경우, 함수가 빌려 돌려줄 때 누가 돌려주는지 |
+| `c17-quiz-free` | 퀴즈 (5문항 세트) | `c17-lesson-free` | 템플릿 10개: `c17-q-malloc-rule`, `c17-q-size-trace`, `c17-q-size-fill`, `c17-q-fill-trace`, `c17-q-fail-rule`, `c17-q-fail-trace`, `c17-q-fail-fill`, `c17-q-free-rule`, `c17-q-leak-bug`, `c17-q-dangling-rule` |
+| `c17-mission-fit` | 미션 | `c17-quiz-free` | `c17-m-fit`: 개수를 읽어 꼭 그만큼 빌리고 평균보다 큰 수 세기. 조건: `malloc`이나 `calloc`을 쓰고 모두 돌려준다. 시작 코드는 빈 배열에 담는다 |
+| `c17-lesson-realloc` | 레슨 | `c17-quiz-free` | `lessons/03-realloc.md`: 두 배로 늘리기, `realloc`을 새 변수로 받는 까닭, 글을 꼭 맞게 담기(`copyText`), 구조체 안의 포인터와 돌려주는 차례 |
+| `c17-quiz-realloc` | 퀴즈 (5문항 세트) | `c17-lesson-realloc` | 템플릿 8개: `c17-q-realloc-rule`, `c17-q-grow-trace`, `c17-q-grow-fill`, `c17-q-grow-bug`, `c17-q-old-bug`, `c17-q-text-trace`, `c17-q-text-bug`, `c17-q-order-fill` |
+| `c17-mission-grow` | 미션 | `c17-quiz-realloc` | `c17-m-grow`: 끝을 모르는 입력을 두 배씩 늘리며 담기. 조건: `int *grow(int *cells, int cap)`과 `realloc`을 쓰고 모두 돌려준다. 시작 코드는 옛 배열을 잃는다 |
+| `c17-boss-node` | 보스 | `c17-mission-fit`, `c17-mission-grow` | `c17-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c17.malloc` | `c17-q-fill-trace` (출력 예측), `c17-q-malloc-rule` (객관식), `c17-q-size-fill` (빈칸 채우기), `c17-q-size-trace` (출력 예측), `c17-q-text-bug` (버그 찾기), `c17-q-text-trace` (출력 예측) | 6 | `c17-m-boss-debt`, `c17-m-fit` |
+| `c17.failure` | `c17-q-fail-fill` (빈칸 채우기), `c17-q-fail-rule` (객관식), `c17-q-fail-trace` (출력 예측) | 3 | `c17-m-fit` |
+| `c17.free` | `c17-q-fail-trace` (출력 예측), `c17-q-fill-trace` (출력 예측), `c17-q-free-rule` (객관식), `c17-q-leak-bug` (버그 찾기), `c17-q-order-fill` (빈칸 채우기) | 5 | `c17-m-boss-debt`, `c17-m-fit`, `c17-m-grow` |
+| `c17.realloc` | `c17-q-grow-bug` (버그 찾기), `c17-q-grow-fill` (빈칸 채우기), `c17-q-grow-trace` (출력 예측), `c17-q-old-bug` (버그 찾기), `c17-q-realloc-rule` (객관식) | 5 | `c17-m-grow` |
+| `c17.dangling` | `c17-q-dangling-rule` (객관식), `c17-q-old-bug` (버그 찾기), `c17-q-order-fill` (빈칸 채우기) | 3 | `c17-m-boss-debt` |
+
+### 보스
+
+- `c17-boss` 차용귀(借用鬼): hp 240, attack 40
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c17-m-boss-debt`(보스 전용): 빌린 이름을 장부에 적고 갚으면 지운다. 시작 코드는 입력 배열의 주소만 적어 모든 이름이 마지막 이름으로 바뀐다. 조건: `char *copyText(const char *text)`로 사본을 만들고 모두 돌려준다
+- 보상: 칭호 "빌린 것을 갚은 자" (외형 없음)
+
+## 18장 함수 포인터 (`c18`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c18.declare` | 함수 포인터 |
+| `c18.callback` | 함수 넘기기와 함수표 |
+| `c18.void-ptr` | void 포인터 |
+| `c18.qsort` | qsort와 비교 함수 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c17-boss-node<br/>17장 보스"]
+  N1["c18-lesson-declare<br/>레슨: 함수를 가리키기"]
+  N2["c18-lesson-callback<br/>레슨: 함수를 넘기고 고르기"]
+  N3["c18-quiz-callback<br/>퀴즈: 함수 포인터 연습"]
+  N4["c18-mission-moves<br/>미션: 초식표"]
+  N5["c18-lesson-qsort<br/>레슨: qsort로 줄 세우기"]
+  N6["c18-quiz-qsort<br/>퀴즈: 비교 함수 연습"]
+  N7["c18-mission-ranks<br/>미션: 두 기준으로 세우기"]
+  N8["c18-boss-node<br/>보스: 괴뢰사"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c18-lesson-declare` | 레슨 | `c17-boss-node` | `lessons/01-declare.md`: 함수의 주소, 선언을 읽는 법과 괄호, 담을 때와 부를 때, 형이 같은 함수만 담는 것, `NULL`, `typedef` |
+| `c18-lesson-callback` | 레슨 | `c18-lesson-declare` | `lessons/02-callback.md`: 함수를 매개변수로 받기(콜백), 글자와 함수를 묶은 함수표, 함수 포인터의 배열과 열거형의 차례 |
+| `c18-quiz-callback` | 퀴즈 (5문항 세트) | `c18-lesson-callback` | 템플릿 10개: `c18-q-declare-rule`, `c18-q-call-trace`, `c18-q-declare-fill`, `c18-q-null-rule`, `c18-q-total-trace`, `c18-q-pass-fill`, `c18-q-table-trace`, `c18-q-table-bug`, `c18-q-callback-bug`, `c18-q-member-fill` |
+| `c18-mission-moves` | 미션 | `c18-quiz-callback` | `c18-m-moves`: 글자마다 다른 초식을 표에서 찾아 부르기. 조건: 함수 포인터로 부른다. 시작 코드는 첫 줄의 함수만 부른다 |
+| `c18-lesson-qsort` | 레슨 | `c18-quiz-callback` | `lessons/03-qsort.md`: `qsort`의 인자 넷, `void` 포인터, 비교 함수의 약속과 빼기의 오버플로, 같은 원소의 차례, 두 기준으로 정렬하기 |
+| `c18-quiz-qsort` | 퀴즈 (5문항 세트) | `c18-lesson-qsort` | 템플릿 8개: `c18-q-void-rule`, `c18-q-void-trace`, `c18-q-void-fill`, `c18-q-cmp-rule`, `c18-q-cmp-fill`, `c18-q-sort-trace`, `c18-q-size-bug`, `c18-q-key-bug` |
+| `c18-mission-ranks` | 미션 | `c18-quiz-qsort` | `c18-m-ranks`: 공은 큰 순, 이름은 사전 순으로 명단 세우기. 조건: `qsort`를 쓴다. 시작 코드는 빼기로만 견주어 오버플로가 난다 |
+| `c18-boss-node` | 보스 | `c18-mission-moves`, `c18-mission-ranks` | `c18-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c18.declare` | `c18-q-call-trace` (출력 예측), `c18-q-declare-fill` (빈칸 채우기), `c18-q-declare-rule` (객관식), `c18-q-null-rule` (객관식) | 4 | `c18-m-moves` |
+| `c18.callback` | `c18-q-callback-bug` (버그 찾기), `c18-q-member-fill` (빈칸 채우기), `c18-q-pass-fill` (빈칸 채우기), `c18-q-table-bug` (버그 찾기), `c18-q-table-trace` (출력 예측), `c18-q-total-trace` (출력 예측) | 6 | `c18-m-boss-puppet`, `c18-m-moves` |
+| `c18.void-ptr` | `c18-q-size-bug` (버그 찾기), `c18-q-void-fill` (빈칸 채우기), `c18-q-void-rule` (객관식), `c18-q-void-trace` (출력 예측) | 4 | `c18-m-ranks` |
+| `c18.qsort` | `c18-q-cmp-fill` (빈칸 채우기), `c18-q-cmp-rule` (객관식), `c18-q-key-bug` (버그 찾기), `c18-q-size-bug` (버그 찾기), `c18-q-sort-trace` (출력 예측), `c18-q-void-fill` (빈칸 채우기) | 6 | `c18-m-boss-puppet`, `c18-m-ranks` |
+
+### 보스
+
+- `c18-boss` 괴뢰사(傀儡師): hp 250, attack 45
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c18-m-boss-puppet`(보스 전용): 명령의 이름으로 함수를 찾아 배열을 정렬하고 바꾼다. 시작 코드는 이름과 함수의 차례가 어긋나 있고 명령 두 개가 빠져 있다. 조건: 함수 포인터와 `qsort`를 쓴다
+- 보상: 칭호 "남의 손을 거둔 자" (외형 없음)
+
+## 19장 연결 리스트 (`c19`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c19.node` | 노드와 머리 |
+| `c19.traverse` | 따라가기 |
+| `c19.insert` | 노드 넣기 |
+| `c19.remove` | 노드 빼기와 해제 |
+| `c19.stack-queue` | 스택과 큐 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c18-boss-node<br/>18장 보스"]
+  N1["c19-lesson-node<br/>레슨: 다음을 가리키기"]
+  N2["c19-lesson-insert<br/>레슨: 노드를 빌려 잇기"]
+  N3["c19-quiz-insert<br/>퀴즈: 잇고 따라가기"]
+  N4["c19-mission-line<br/>미션: 층별로 줄 세우기"]
+  N5["c19-lesson-remove<br/>레슨: 빼기, 스택과 큐"]
+  N6["c19-quiz-remove<br/>퀴즈: 빼고 돌려주기"]
+  N7["c19-mission-undo<br/>미션: 되돌리는 기록"]
+  N8["c19-boss-node<br/>보스: 등롱행자"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c19-lesson-node` | 레슨 | `c18-boss-node` | `lessons/01-node.md`: 자기와 같은 형을 가리키는 멤버, 머리와 끝, 따라가기와 반복 조건, 배열과의 차이 |
+| `c19-lesson-insert` | 레슨 | `c19-lesson-node` | `lessons/02-insert.md`: 노드를 빌려 맨 앞에 넣기, 새 머리를 돌려주는 방법과 `struct Node **`, 맨 뒤와 가운데, 모두 돌려주기 |
+| `c19-quiz-insert` | 퀴즈 (5문항 세트) | `c19-lesson-insert` | 템플릿 10개: `c19-q-node-rule`, `c19-q-link-trace`, `c19-q-next-fill`, `c19-q-walk-fill`, `c19-q-until-trace`, `c19-q-walk-bug`, `c19-q-insert-rule`, `c19-q-push-trace`, `c19-q-push-fill`, `c19-q-append-bug` |
+| `c19-mission-line` | 미션 | `c19-quiz-insert` | `c19-m-line`: 층이 낮은 순으로 끼워 넣기, 같은 층은 온 차례. 조건: 노드를 빌려 `next`로 잇고 모두 돌려준다. 시작 코드는 무조건 맨 앞에 넣는다 |
+| `c19-lesson-remove` | 레슨 | `c19-quiz-insert` | `lessons/03-remove.md`: 앞 노드를 기억하며 빼기(없을 때, 첫 노드, 그 밖), 스택, 꼬리를 둔 큐 |
+| `c19-quiz-remove` | 퀴즈 (5문항 세트) | `c19-lesson-remove` | 템플릿 8개: `c19-q-free-rule`, `c19-q-remove-trace`, `c19-q-remove-fill`, `c19-q-remove-bug`, `c19-q-stack-rule`, `c19-q-stack-trace`, `c19-q-queue-trace`, `c19-q-queue-bug` |
+| `c19-mission-undo` | 미션 | `c19-quiz-remove` | `c19-m-undo`: 움직이기 전의 층을 스택에 쌓아 몇 번이든 되돌리기. 조건: 노드를 빌려 잇고 모두 돌려준다. 시작 코드는 한 번만 되돌린다 |
+| `c19-boss-node` | 보스 | `c19-mission-line`, `c19-mission-undo` | `c19-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c19.node` | `c19-q-link-trace` (출력 예측), `c19-q-next-fill` (빈칸 채우기), `c19-q-node-rule` (객관식) | 3 | `c19-m-line` |
+| `c19.traverse` | `c19-q-append-bug` (버그 찾기), `c19-q-until-trace` (출력 예측), `c19-q-walk-bug` (버그 찾기), `c19-q-walk-fill` (빈칸 채우기) | 4 | `c19-m-boss-lanterns`, `c19-m-line` |
+| `c19.insert` | `c19-q-append-bug` (버그 찾기), `c19-q-insert-rule` (객관식), `c19-q-push-fill` (빈칸 채우기), `c19-q-push-trace` (출력 예측) | 4 | `c19-m-boss-lanterns`, `c19-m-line`, `c19-m-undo` |
+| `c19.remove` | `c19-q-free-rule` (객관식), `c19-q-remove-bug` (버그 찾기), `c19-q-remove-fill` (빈칸 채우기), `c19-q-remove-trace` (출력 예측) | 4 | `c19-m-boss-lanterns`, `c19-m-undo` |
+| `c19.stack-queue` | `c19-q-queue-bug` (버그 찾기), `c19-q-queue-trace` (출력 예측), `c19-q-stack-rule` (객관식), `c19-q-stack-trace` (출력 예측) | 4 | `c19-m-undo` |
+
+### 보스
+
+- `c19-boss` 등롱행자(燈籠行者): hp 260, attack 45
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c19-m-boss-lanterns`(보스 전용): 등불을 앞뒤로 더하고, 빼고, 행렬을 뒤집는다. 시작 코드는 하나를 빼면서 그 뒤를 모두 잃는다. 조건: 노드를 빌려 `next`로 잇고 모두 돌려준다
+- 보상: 칭호 "등불을 이은 자" (외형 없음)

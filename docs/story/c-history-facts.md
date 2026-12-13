@@ -20,6 +20,11 @@
 | 위키백과, B (영어판) | https://en.wikipedia.org/wiki/B_(programming_language) | 목록에는 쓰지 않았습니다. 아래 "뺀 사실" 절을 보십시오. |
 | cppreference, printf | https://en.cppreference.com/w/c/io/fprintf | snprintf 함수가 들어온 판과 설명을 봤습니다. |
 | 데니스 리치, 「The Development of the C Language」 | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 저자가 공개한 전자 사본입니다(1993년 HOPL-II 발표). `https://www.bell-labs.com/usr/dmr/www/chist.html` 주소는 이 주소로 넘어갑니다. 일부 자동 수집 도구에는 403 오류를 돌려주지만, 브라우저와 curl로는 대개 열립니다(2026-12-11에 curl로 다시 열었습니다). 막히면 웨이백 머신의 사본을 봅니다. 사본 주소는 https://web.archive.org/web/20151231162516/http://www.bell-labs.com/usr/dmr/www/chist.html 입니다. 이 목록이 인용한 대목은 사본에도 똑같이 있습니다. |
+| 위키백과, C dynamic memory allocation (영어판) | https://en.wikipedia.org/wiki/C_dynamic_memory_allocation | Rationale 절을 봤습니다. |
+| 위키백과, qsort (영어판) | https://en.wikipedia.org/wiki/Qsort | History 절을 봤습니다. |
+| 위키백과, Quicksort (영어판) | https://en.wikipedia.org/wiki/Quicksort | History 절을 봤습니다. |
+| 위키백과, Linked list (영어판) | https://en.wikipedia.org/wiki/Linked_list | History 절을 봤습니다. |
+| 위키백과, Version 7 Unix (영어판) | https://en.wikipedia.org/wiki/Version_7_Unix | 첫 배포 연도만 봤습니다. |
 
 ## 1장 — C의 세계로
 
@@ -243,6 +248,43 @@ f-anon-2011 | 2011 | 이름 없는 구조체와 공용체를 멤버로 두고, �
 - f-kr-no-enum: 같은 논문의 "Standardization" 절입니다. 원문은 "By 1982 it was clear that C needed formal standardization. The best approximation to a standard, the first edition of K&R, no longer described the language in actual use; in particular, it mentioned neither the void or enum types"입니다.
 - f-enum-1989, f-anon-2011: cppreference 연표의 1989년 항목에 있는 "new features: volatile, enum, signed, void, locales"와 2011년 항목에 있는 "anonymous structures and unions"입니다.
 
+## 17장 — 동적 메모리
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-kr-calloc | 1978 | C 언어를 처음 설명한 1978년의 책은 표준 라이브러리에 calloc 함수와 cfree 함수가 있다고 적었고, malloc 함수는 다루지 않았습니다. 그 대신 alloc과 free라는 이름으로 메모리 관리 함수를 만드는 간단한 예를 실었습니다. | https://en.wikipedia.org/wiki/C_dynamic_memory_allocation | 2026-12-13
+f-malloc-v7 | 1979 | 6판 유닉스의 문서에는 메모리를 빌리고 돌려주는 기본 함수로 alloc과 free가 나옵니다. 지금과 같은 꼴의 malloc과 free는 1979년에 나온 7판 유닉스의 설명서에 온전히 적혔습니다. | https://en.wikipedia.org/wiki/C_dynamic_memory_allocation | 2026-12-13
+f-malloc-burden | 1993 | 1993년에 발표한 논문에서 데니스 리치는, 스택 바깥에서 그때그때 빌리는 저장 공간은 라이브러리 함수로만 얻을 수 있고 관리하는 부담은 프로그래머에게 있다고 적었습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+f-no-gc | 1993 | 같은 논문에서 리치는 C 언어가 자동 쓰레기 수집과는 맞지 않는다고 적었습니다. 자동 쓰레기 수집은 더 쓰지 않는 메모리를 프로그램이 직접 돌려주지 않아도 찾아서 거두는 방식입니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+
+- f-kr-calloc, f-malloc-v7: 영어판 위키백과 "C dynamic memory allocation" 문서의 "Rationale" 절입니다. 원문은 "The original description of C indicated that calloc() and cfree() were in the standard library, but not malloc(). Code for a simple model implementation of a storage manager for Unix was given with alloc() and free() as the user interface functions"와 "The 6th Edition Unix documentation gives alloc() and free() as the low-level memory allocation functions. The malloc() and free() routines in their modern form are completely described in the 7th Edition Unix manual"입니다. 1979년은 같은 위키백과의 "Version 7 Unix" 문서가 적은 첫 배포 연도입니다.
+- f-malloc-burden, f-no-gc: 리치의 논문 "Critique" 절입니다. 원문은 "Off-stack, dynamically-allocated storage is provided only by a library routine and the burden of managing it is placed on the programmer: C is hostile to automatic garbage collection"입니다. 앞의 것은 14장의 f-off-stack과 같은 문장입니다. 연도는 논문을 발표한 해입니다.
+
+## 18장 — 함수 포인터
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-quicksort-1959 | 1959 | 토니 호어는 모스크바에서 방문 학생으로 지내던 1959년에 퀵 정렬을 고안했습니다. 기계 번역을 하려면 러시아어 낱말을 사전에서 찾기 전에 정렬해야 했습니다. C 라이브러리의 qsort는 여기에서 이름을 얻었습니다. | https://en.wikipedia.org/wiki/Quicksort | 2026-12-13
+f-qsort-v2 | 1972 | qsort 함수는 1972년의 유닉스 2판에 어셈블리 언어로 쓴 라이브러리 함수로 처음 나타났습니다. 그때는 비교하는 함수를 바꿔 넣을 수 없었습니다. | https://en.wikipedia.org/wiki/Qsort | 2026-12-13
+f-qsort-v4 | 1973 | 유닉스 4판에는 C 언어로 쓴 qsort 함수가 들어갔습니다. 부르는 방법은 지금의 표준과 같습니다. | https://en.wikipedia.org/wiki/Qsort | 2026-12-13
+f-qsort-c89 | 1989 | qsort 함수는 1989년의 ANSI C 표준에 들어갔습니다. | https://en.wikipedia.org/wiki/Qsort | 2026-12-13
+f-fp-pf | 1993 | 1993년에 발표한 논문에서 데니스 리치는, 함수가 돌려준 값을 따라가는 *fp()와 포인터가 가리키는 함수를 부르는 (*pf)()를 예로 들어 C 언어의 표기에 괄호가 필요한 까닭을 설명했습니다. | https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html | 2026-12-13
+
+- f-quicksort-1959: 영어판 위키백과 "Quicksort" 문서의 "History" 절입니다. 원문은 "The quicksort algorithm was developed in 1959 by Tony Hoare while he was a visiting student at Moscow State University"와 "he needed to sort the words in Russian sentences before looking them up in a Russian-English dictionary", "Hence, it lent its name to the C standard library subroutine qsort"입니다.
+- f-qsort-v2, f-qsort-v4, f-qsort-c89: 영어판 위키백과 "qsort" 문서의 "History" 절입니다. 원문은 "A qsort function appears in Version 2 Unix in 1972 as a library assembly language subroutine", "the lack of a replaceable comparison function", "Version 4 Unix adds a C implementation, with an interface equivalent to the standard", "The function was standardized in ANSI C (1989)"입니다. 4판의 연도는 f-v4-1973 줄을 따랐습니다.
+- f-fp-pf: 리치의 논문 "Critique" 절입니다. 원문은 "to distinguish indirection through the value returned by a function from calling a function designated by a pointer, one writes *fp() and (*pf)() respectively"입니다.
+
+## 19장 — 연결 리스트
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-list-1956 | 1956 | 1955년에서 1956년 사이에 앨런 뉴얼, 클리프 쇼, 허버트 사이먼이 컴퓨터에서 처음으로 연결 리스트를 구현했습니다. 이들이 만든 IPL 언어의 중심이 되는 자료 구조였습니다. 다음에 올 것의 첫 낱말을 적어 차례를 잇는 방법은 훨씬 오래되어, 고대의 두루마리와 초기의 인쇄본에도 쓰였습니다. | https://en.wikipedia.org/wiki/Linked_list | 2026-12-13
+f-list-figure | 1957 | 노드를 네모 칸으로, 다음 노드를 화살표로 나타내는 그림은 뉴얼과 쇼가 1957년에 발표한 글에 나옵니다. 지금도 연결 리스트를 설명할 때 쓰는 그림입니다. | https://en.wikipedia.org/wiki/Linked_list | 2026-12-13
+f-lisp-1958 | 1958 | 존 매카시가 1958년에 만든 LISP 언어의 이름은 리스트 처리기라는 뜻입니다. 연결 리스트는 이 언어의 중요한 자료 구조입니다. | https://en.wikipedia.org/wiki/Linked_list | 2026-12-13
+f-list-turing | 1975 | 앨런 뉴얼과 허버트 사이먼은 1975년에 튜링상을 받았습니다. 이유에는 인공지능과 함께 리스트 처리에 기여한 일도 들어 있습니다. | https://en.wikipedia.org/wiki/Linked_list | 2026-12-13
+
+- 네 사실 모두 영어판 위키백과 "Linked list" 문서의 "History" 절입니다. f-list-1956의 원문은 "The first implementation of linked listing in the computer-science context was developed in 1955–1956 by Allen Newell, Cliff Shaw, and Herbert A. Simon"이고, 두루마리와 인쇄본 이야기는 같은 절의 첫 문단입니다. f-list-figure는 "The now-classic diagram consisting of blocks representing list nodes with arrows pointing to successive list nodes appears in Programming the Logic Theory Machine by Newell and Shaw in Proc. WJCC, February 1957", f-lisp-1958은 "LISP, standing for list processor, was created by John McCarthy in 1958", f-list-turing은 "recognized with the ACM Turing Award in 1975 for having made basic contributions to artificial intelligence, the psychology of human cognition, and list processing"입니다.
+
 ## 뺀 사실
 
 - **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
@@ -271,6 +313,9 @@ f-anon-2011 | 2011 | 이름 없는 구조체와 공용체를 멤버로 두고, �
 | 14 | 3 | f-no-nested, f-two-durations, f-off-stack |
 | 15 | 5 | f-struct-dir, f-struct-before, f-struct-assign, f-arrow-loose, f-designated-1999 |
 | 16 | 5 | f-union-1973, f-algol-union, f-kr-no-enum, f-enum-1989, f-anon-2011 |
+| 17 | 4 | f-kr-calloc, f-malloc-v7, f-malloc-burden, f-no-gc |
+| 18 | 5 | f-quicksort-1959, f-qsort-v2, f-qsort-v4, f-qsort-c89, f-fp-pf |
+| 19 | 4 | f-list-1956, f-list-figure, f-lisp-1958, f-list-turing |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 
