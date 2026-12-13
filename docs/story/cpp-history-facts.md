@@ -22,7 +22,7 @@
 
 - **f-default-arg-1981:** 2.3절. "During 1981 three more features were added: [8] inline functions, [9] default arguments, [10] overloading of the assignment operator"
 - **f-overload-1984:** 4.2절 앞부분의 "In September 1984, I presented the C++ operator overloading mechanism at the IFIP WG2.4 conference in Canterbury"와 3.3.3절의 "Finally, I did the first implementation in two hours using only 18 lines of extra code in Cfront"
-- **f-algol68-1985:** 2.5절 무렵의 "only C, Simula, Algol68, and in one case BCPL left noticeable traces in C++ as released in 1985. Simula gave classes, Algol68 operator overloading (§3.3.3), references (§3.3.4), and the ability to declare variables anywhere in a block (§3.3.1), and BCPL gave // comments"
+- **f-algol68-1985:** 2.4.4절의 "only C, Simula, Algol68, and in one case BCPL left noticeable traces in C++ as released in 1985. Simula gave classes, Algol68 operator overloading (§3.3.3), references (§3.3.4), and the ability to declare variables anywhere in a block (§3.3.1), and BCPL gave // comments"
 - **f-overload-word-1989:** 3.3.3절의 "Requiring explicit overload declarations was plain wrong and the requirement was dropped in release 2.0"와 3.2절의 "Release 2.0 was a major cleanup that also introduced multiple inheritance (§4.2) in June 1989"
 - **주인을 바꿀 수 없게 한 까닭(f-algol68-1985와 서막):** 3.3.4절의 "Problems with debugging Algol68 convinced me that having references that didn't change what object they referred to after initialization was a good thing"
 
