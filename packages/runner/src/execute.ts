@@ -6,6 +6,7 @@ import { LibraryStop, describeLibrary, watchThrows } from './cpp-words.ts';
 import { hasSeveralSources, isCpp, placeOf, placeText } from './lines.ts';
 import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
 import type { Given } from './protocol.ts';
+import { watchStops } from './stop.ts';
 import { describeAssert, describeTrap, isAbort, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
@@ -85,7 +86,13 @@ export function executeWasm(
 
   const leaks = watchLeaks();
   const throws = watchThrows();
-  const envImports = { ...undefinedImports, ...memoryImports, ...leaks.imports, ...throws.imports };
+  const envImports: Readonly<Record<string, (...args: unknown[]) => unknown>> = {
+    ...undefinedImports,
+    ...memoryImports,
+    ...leaks.imports,
+    ...throws.imports,
+  };
+  const stops = watchStops();
 
   const finish = (
     outcome: ExecResult['outcome'],
@@ -111,25 +118,26 @@ export function executeWasm(
     return result;
   };
 
-  const wasiImports: Record<string, WebAssembly.ImportValue> = {};
+  const imports: Record<string, Record<string, WebAssembly.ImportValue>> = { [WASI_MODULE]: {}, [UB_IMPORT_MODULE]: {} };
   for (const imp of WebAssembly.Module.imports(module)) {
-    if (imp.module === UB_IMPORT_MODULE && imp.kind === 'function' && Object.hasOwn(envImports, imp.name)) continue;
-    if (imp.module !== WASI_MODULE || imp.kind !== 'function') {
+    // Own properties only: a name like "toString" must not bind something from Object.prototype.
+    const own = (from: object): ((...args: unknown[]) => unknown) | undefined =>
+      imp.kind === 'function' && Object.hasOwn(from, imp.name) ? (from as typeof envImports)[imp.name] : undefined;
+    const fn =
+      imp.module === UB_IMPORT_MODULE
+        ? own(envImports)
+        : imp.module === WASI_MODULE && imp.kind === 'function'
+          ? (own(wasi.imports) ?? (() => ENOSYS))
+          : undefined;
+    if (fn === undefined) {
       return finish('crash', null, `알 수 없는 실행 오류: 지원하지 않는 import ${imp.module}.${imp.name}`);
     }
-    // Own properties only: a name like "toString" must not bind something from Object.prototype.
-    const impl = Object.hasOwn(wasi.imports, imp.name)
-      ? (wasi.imports as unknown as Record<string, unknown>)[imp.name]
-      : undefined;
-    wasiImports[imp.name] = typeof impl === 'function' ? (impl as WebAssembly.ImportValue) : () => ENOSYS;
+    Object.assign(imports[imp.module] ?? {}, { [imp.name]: stops.ending(fn) });
   }
 
   let instance: WebAssembly.Instance | undefined;
   try {
-    instance = new WebAssembly.Instance(module, {
-      [WASI_MODULE]: wasiImports,
-      [UB_IMPORT_MODULE]: envImports,
-    });
+    instance = new WebAssembly.Instance(module, imports);
     const { memory, _start } = instance.exports;
     if (!(memory instanceof WebAssembly.Memory) || typeof _start !== 'function') {
       return finish('crash', null, '알 수 없는 실행 오류: memory 또는 _start export가 없습니다.');
@@ -137,7 +145,8 @@ export function executeWasm(
     wasi.bindMemory(memory);
     (_start as () => void)();
     return finish('ok', 0);
-  } catch (err) {
+  } catch (thrown) {
+    const err = stops.first() ?? thrown;
     if (err instanceof ProcExit) return finish('ok', err.code);
     if (err instanceof OutputLimitExceeded) return finish('output-limit', null);
     // Read before the flush, which runs more of the program.
