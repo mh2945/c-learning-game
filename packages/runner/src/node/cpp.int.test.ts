@@ -156,8 +156,8 @@ describe('exceptions', () => {
   });
 });
 
-const MOVED =
-  '벡터나 문자열의 값을 가리키던 참조나 포인터라면, 그 벡터나 문자열이 자라면서 자리를 옮긴 것입니다. delete한 메모리라면, 그 뒤에는 그 포인터를 쓰지 마십시오.';
+const NOT_AFTER =
+  'delete한 뒤에는 그 포인터를 쓰지 마십시오. 직접 delete하지 않았다면, 벡터나 문자열이 자라면서 자리를 옮겼거나, 복사한 다른 객체가 같은 메모리를 먼저 delete한 것입니다.';
 const NULLPTR_CHECK = '포인터가 nullptr인지 먼저 확인하십시오.';
 const CATCH_IT = '던지는 곳을 try로 감싸고 catch로 받으십시오.';
 
@@ -281,12 +281,12 @@ describe('why a C++ program stopped', () => {
     [
       'an object used after delete',
       lines('#include <iostream>', 'int main() {', '  int* p = new int(5);', '  delete p;', '  std::cout << *p << "\\n";', '}'),
-      `해제한 메모리 접근: 5번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${MOVED}`,
+      `해제한 메모리 접근: 5번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${NOT_AFTER}`,
     ],
     [
       'a reference into a vector that moved',
       lines('#include <iostream>', '#include <vector>', 'int main() {', '  std::vector<int> v{1};', '  int& first = v[0];', '  for (int i = 0; i < 9; i++) v.push_back(i);', '  std::cout << first << "\\n";', '}'),
-      `해제한 메모리 접근: 7번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${MOVED}`,
+      `해제한 메모리 접근: 7번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${NOT_AFTER}`,
     ],
     [
       'two objects that delete one pointer',
