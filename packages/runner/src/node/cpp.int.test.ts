@@ -157,7 +157,7 @@ describe('exceptions', () => {
 });
 
 const MOVED =
-  'delete한 뒤에는 그 포인터를 쓰지 마십시오. 벡터나 문자열의 값을 가리키던 참조라면, 그 컨테이너가 자라면서 자리를 옮긴 것입니다.';
+  '벡터나 문자열의 값을 가리키던 참조나 포인터라면, 그 벡터나 문자열이 자라면서 자리를 옮긴 것입니다. delete한 메모리라면, 그 뒤에는 그 포인터를 쓰지 마십시오.';
 const NULLPTR_CHECK = '포인터가 nullptr인지 먼저 확인하십시오.';
 const CATCH_IT = '던지는 곳을 try로 감싸고 catch로 받으십시오.';
 
@@ -191,7 +191,7 @@ describe('why a C++ program stopped', () => {
     [
       'the first of an empty vector',
       lines('#include <iostream>', '#include <vector>', 'int main() {', '  std::vector<int> v;', '  std::cout << v.front() << "\\n";', '}'),
-      '라이브러리 오류: 5번째 줄에서 빈 컨테이너의 값을 꺼내려 했습니다. empty()로 비었는지 먼저 확인하십시오.',
+      '라이브러리 오류: 5번째 줄에서 빈 벡터나 문자열의 값을 꺼내려 했습니다. empty()로 비었는지 먼저 확인하십시오.',
     ],
     [
       'an index past a string',
