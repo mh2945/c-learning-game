@@ -33,12 +33,17 @@ const WINDOWS = [
   { width: 3440, height: 1300 },
 ];
 
+/** Resolves once a frame with every change so far has been drawn. */
+async function drawnFrame(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+}
+
 /**
  * Where the stage's canvas is on the screen. It takes its size in the first frame after a change, before that frame
  * is drawn: on a slow machine a box read sooner is one that nobody sees.
  */
 async function canvasBox(page: Page) {
-  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+  await drawnFrame(page);
   return page.locator('.battle-stage__canvas').boundingBox();
 }
 
@@ -84,6 +89,58 @@ for (const size of WINDOWS) {
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
       expect(await page.evaluate(() => window.scrollY)).toBe(top);
       expect(await canvasBox(page), `scrolling to ${top}px moved the stage`).toEqual(place);
+    }
+  });
+}
+
+/** One-column windows: half of a wide screen, a small laptop's browser, a tablet held upright and a phone. */
+const NARROW = [
+  { width: 1023, height: 768 },
+  { width: 960, height: 1040 },
+  { width: 768, height: 1024 },
+  { width: 640, height: 720 },
+  { width: 390, height: 844 },
+];
+
+for (const size of NARROW) {
+  test(`in one column at ${size.width}x${size.height} the stage stays in view over the question and its answer`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const open = await openDoneBoss(page, bundle, BOSS_NODE);
+    const attack = page.getByRole('button', { name: '기본 공격', exact: true });
+
+    const place = await canvasBox(page);
+    if (place === null) throw new Error('the stage canvas has no box');
+    const plate = async () => {
+      const box = await page.locator('.battle-stage').boundingBox();
+      if (box === null) throw new Error('the stage has no box');
+      return box;
+    };
+    /** Something to press that has just been given the focus: all of it under the stage, and in the window. */
+    const expectClear = async (name: string) => {
+      const box = await page.getByRole('button', { name, exact: true }).boundingBox();
+      if (box === null) throw new Error(`${name} has no box`);
+      const stage = await plate();
+      expect(box.y, `the stage covers ${name}`).toBeGreaterThanOrEqual(stage.y + stage.height);
+      expect(box.y + box.height, `${name} is below the window`).toBeLessThanOrEqual(size.height);
+    };
+    // Half of the window, at the least, is for reading.
+    const first = await plate();
+    expect(first.y + first.height, 'the stage leaves too little room for the question').toBeLessThanOrEqual(size.height / 2);
+
+    for (let i = 0; i < FIGHTS; i++) {
+      await attack.click();
+      expect(await canvasBox(page), 'a question moved the stage').toEqual(place);
+      await answerQuestion(page, bundle);
+      expect(await canvasBox(page), 'an answer moved the stage').toEqual(place);
+      await expectClear('전투로');
+      await page.getByRole('button', { name: '전투로', exact: true }).click();
+      await expect(attack).toBeVisible();
+      expect(await canvasBox(page), 'putting the question away moved the stage').toEqual(place);
+      await expectClear('기본 공격');
+      // Each fight draws its questions again.
+      await page.evaluate(() => (window as unknown as DebugWindow).__clg.store.go({ name: 'map' }));
+      await expect(screenTitle(page)).toHaveText('지도');
+      expect(await open()).toBe(true);
     }
   });
 }
@@ -140,4 +197,24 @@ test('a window wider than a battle needs has it in the middle', async ({ page })
   if (stage === null || side === null || bar === null) throw new Error('a part of the battle has no box');
   const [left, right] = [stage.x - bar.x, bar.x + bar.width - (side.x + side.width)];
   expect(Math.abs(left - right), `${left}px at the left, ${right}px at the right`).toBeLessThanOrEqual(2);
+});
+
+test('in one column the line being written never goes under the stage', async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await openDoneBoss(page, bundle, BOSS_NODE);
+  await startCasting(page);
+  await page.locator('.cm-content').focus();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.insertText(Array.from({ length: 40 }, (_, i) => `// ${i + 1}`).join('\n'));
+  for (let line = 39; line >= 1; line--) {
+    await page.keyboard.press('ArrowUp');
+    // The editor scrolls in the frame after the key.
+    await drawnFrame(page);
+    const [cursor, stage] = await page.evaluate(() => {
+      const at = getSelection()?.focusNode;
+      const written = (at instanceof Element ? at : at?.parentElement)?.closest('.cm-line');
+      return [written?.getBoundingClientRect().top, document.querySelector('.battle-stage')?.getBoundingClientRect().bottom];
+    });
+    expect(cursor, `line ${line} is under the stage`).toBeGreaterThanOrEqual(stage ?? Infinity);
+  }
 });

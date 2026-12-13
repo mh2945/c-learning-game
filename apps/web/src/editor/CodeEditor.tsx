@@ -156,6 +156,15 @@ function tabKeys(): Extension {
   ];
 }
 
+/**
+ * The line being written stays clear of what sticks to the window's top (the top bar, a battle's stage): the page says
+ * how much that is in its scroll padding, which CodeMirror does not read by itself.
+ */
+const clearOfStickyTop = EditorView.scrollMargins.of(() => {
+  const top = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  return Number.isFinite(top) ? { top } : null;
+});
+
 function contentAttributes(label: string, noticeId: string): Extension {
   return EditorView.contentAttributes.of({ 'aria-label': label, 'aria-describedby': noticeId });
 }
@@ -207,6 +216,7 @@ export function CodeEditor({ value, onChange, diagnostics, fontPx, label }: Code
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
           tabKeys(),
+        clearOfStickyTop,
           keymap.of([...defaultKeymap, ...historyKeymap]),
           syntaxHighlighting(plateHighlight),
           plateTheme,
