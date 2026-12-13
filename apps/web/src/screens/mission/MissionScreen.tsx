@@ -1,4 +1,5 @@
 import {
+  isSeveralFiles,
   XP,
   allNodes,
   applyMissionResult,
@@ -19,7 +20,7 @@ import { LockedNotice } from '../../app/LockedNotice.tsx';
 import { ReasonButton } from '../../app/ReasonButton.tsx';
 import { TopBar } from '../../app/TopBar.tsx';
 import { useOpenNode } from '../../app/useOpenNode.ts';
-import { CodeEditor } from '../../editor/CodeEditor.tsx';
+import { ProgramEditor } from '../../editor/ProgramEditor.tsx';
 import { NO_DIAGNOSTICS } from '../../editor/diagnostics.ts';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { COMPILER_TEXT, runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
@@ -291,7 +292,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
 
         <section className="plate mission-editor" aria-label="코드 편집기">
           <div className="mission-editor__bar">
-            <span className="mission-editor__file">main.c</span>
+            {/* Several files have their names on tabs of their own. */}
+            {!isSeveralFiles(code) && <span className="mission-editor__file">main.c</span>}
             <span className="mission-editor__compiler" data-status={compiler.status}>
               {COMPILER_TEXT[compiler.status]}
             </span>
@@ -319,12 +321,11 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
               {codeProblem !== null && <p id={codeProblemId}>{codeProblem}</p>}
             </div>
           )}
-          <CodeEditor
-            value={code}
+          <ProgramEditor
+            code={code}
             onChange={onCodeChange}
             diagnostics={latest?.compile.diagnostics ?? NO_DIAGNOSTICS}
             fontPx={prefs.editorFontPx}
-            label="main.c"
           />
           <ProofSlips diagnostics={latest?.compile.diagnostics ?? null} />
         </section>

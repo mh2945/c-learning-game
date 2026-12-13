@@ -65,3 +65,10 @@ export function strayMarks(code: string): number[] {
     return ANY_MARK.test(text) && !(several && MARK.test(text)) ? [i + 1] : [];
   });
 }
+
+/** What a learner calls the line `line` of the whole text: "3행", or "gate.c 3행" in a program of several files. */
+export function lineName(code: string, line: number): string {
+  if (!isSeveralFiles(code)) return `${line}행`;
+  const file = filesOf(code).findLast((f) => f.firstLine <= line);
+  return file === undefined ? `${line}행` : `${file.name} ${line - file.firstLine + 1}행`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileMark, filesOf, isSeveralFiles, replaceFile, strayMarks } from './files.ts';
+import { fileMark, filesOf, isSeveralFiles, lineName, replaceFile, strayMarks } from './files.ts';
 
 const PROGRAM = `// === gate.h ===
 int open(int n);
@@ -86,5 +86,17 @@ describe('strayMarks', () => {
     expect(strayMarks('int main(void) { return 0; }\n')).toEqual([]);
     expect(strayMarks(PROGRAM.replace('main.c', 'start.c'))).toEqual([1, 3, 6]);
     expect(strayMarks('// === Gate.h ===\n// === main.c ===\nint main(void) { return 0; }\n')).toEqual([1, 2]);
+  });
+});
+
+describe('lineName', () => {
+  it('counts lines of one file as they stand', () => {
+    expect(lineName('int x;\nint y;\n', 2)).toBe('2행');
+  });
+
+  it('names the file and counts within it', () => {
+    expect(lineName(PROGRAM, 2)).toBe('gate.h 1행');
+    expect(lineName(PROGRAM, 5)).toBe('gate.c 2행');
+    expect(lineName(PROGRAM, 8)).toBe('main.c 2행');
   });
 });

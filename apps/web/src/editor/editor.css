@@ -29,3 +29,80 @@
   min-width: 0;
   min-height: 0;
 }
+
+/*
+ * A program of several files: the files' names stand over the plate as paper labels. The open one is bright paper,
+ * the rest wait on the plate. What the last compile found is written on the label, not told by colour alone.
+ */
+.program-editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.program-editor__panel {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.file-tabs {
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3) 0;
+  overflow-x: auto;
+  border-bottom: var(--bw) solid var(--paper-hi);
+  scrollbar-color: var(--brass) var(--plate-2);
+}
+
+.file-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  color: var(--plate-text);
+  background: var(--plate-2);
+  border: var(--bw) solid var(--plate-line);
+  border-bottom: 0;
+  cursor: pointer;
+}
+.file-tab:hover {
+  border-color: var(--plate-muted);
+}
+.file-tab[aria-selected='true'] {
+  color: var(--ink);
+  background: var(--paper-hi);
+  border-color: var(--paper-hi);
+}
+.file-tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.file-tab__mark {
+  padding: 0 var(--s-1);
+  font: var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  color: var(--paper-hi);
+  background: var(--seal);
+}
+.file-tab__mark[data-severity='warning'] {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+/* A file's name over its part of a code plate. */
+.file-name {
+  display: block;
+  width: fit-content;
+  margin: var(--s-3) 0 var(--s-1);
+  padding: 0 var(--s-2);
+  font: var(--fs-code)/var(--lh-code) var(--font-code);
+  color: var(--ink);
+  background: var(--paper-hi);
+}
+.file-name:first-child {
+  margin-top: 0;
+}

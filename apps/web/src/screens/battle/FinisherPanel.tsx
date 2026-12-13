@@ -1,7 +1,7 @@
 import type { Diagnostic, Mission } from '@clg/core';
 import { useEffect, useId, useRef } from 'react';
 import { ReasonButton } from '../../app/ReasonButton.tsx';
-import { CodeEditor } from '../../editor/CodeEditor.tsx';
+import { ProgramEditor } from '../../editor/ProgramEditor.tsx';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 
 const RUN_BUSY = '시전이 끝나면 다시 누를 수 있습니다.';
@@ -59,12 +59,11 @@ export function FinisherPanel(props: FinisherPanelProps) {
         <MarkdownView source={mission.prompt} omitHeading={mission.title} />
       </div>
       <div className="plate battle-finisher__editor">
-        <CodeEditor
-          value={props.code}
+        <ProgramEditor
+          code={props.code}
           onChange={props.onCodeChange}
           diagnostics={props.diagnostics}
           fontPx={props.fontPx}
-          label="main.c"
         />
       </div>
       <div className="battle-finisher__actions">

@@ -384,3 +384,39 @@ describe('QuestionView', () => {
     });
   });
 });
+
+describe('a question whose code has several files', () => {
+  const FILES = '// === gate.h ===\nint unlock(int n);\n// === main.c ===\n#include "gate.h"\nint main(void) { return ____; }';
+  const show = (variant: QuizTemplate['variants'][number]) => {
+    const item: QuizItem = { templateId: 'c01-q-bug', variantIndex: 0, optionOrder: variant.type === 'fill-blank' ? [0, 1] : null };
+    const onAnswered = vi.fn();
+    const question = { ...template('c01-q-bug'), type: variant.type, variants: [variant] };
+    render(<QuestionView template={question} item={item} onAnswered={onAnswered} onNext={() => {}} />);
+    return { user: userEvent.setup(), onAnswered };
+  };
+  const base = { prompt: '문제', explain: '설명' };
+
+  it('names each file above its code, without the mark lines', () => {
+    show({ type: 'predict-output', ...base, code: FILES.replace('____', '0'), expected: '0' });
+    const plate = question().querySelector('.question__code');
+    expect(plate?.textContent).not.toContain('===');
+    expect([...(plate?.querySelectorAll('.file-name') ?? [])].map((e) => e.textContent)).toEqual(['gate.h', 'main.c']);
+    expect(plate?.textContent).toContain('int main(void) { return 0; }');
+  });
+
+  it('keeps the blank of a fill-in question', () => {
+    show({ type: 'fill-blank', ...base, code: FILES, options: ['0', '1'], answer: 0 });
+    expect(question().querySelectorAll('.question__blank')).toHaveLength(1);
+    expect(question().querySelectorAll('.file-name')).toHaveLength(2);
+  });
+
+  it('counts the lines of a find-the-bug question by file, and answers with the line of the whole text', async () => {
+    const { user, onAnswered } = show({ type: 'find-bug', ...base, code: FILES.replace('____', '0'), bugLine: 2, fixed: '' });
+    expect(screen.getAllByRole('button', { name: /행$/ }).map((b) => b.getAttribute('aria-label'))).toEqual(['gate.h 1행', 'main.c 1행', 'main.c 2행']);
+    await user.click(screen.getByRole('button', { name: 'main.c 2행' }));
+    await user.click(screen.getByRole('button', { name: '이 줄이 틀렸습니다' }));
+    expect(onAnswered).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('정답: gate.h 1행')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'gate.h 1행' })).toHaveAttribute('data-bug', 'true');
+  });
+});
