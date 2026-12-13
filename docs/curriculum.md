@@ -35,7 +35,7 @@ C 1~22장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [�
 
 `chapter.yaml`의 `syntax`에는 그 장에서 **처음 가르치는** 키워드, 표준 라이브러리 이름, 헤더, 연산자, 서식 지정자를 적는다. 레슨, 문항(정답 코드), 미션의 코드가 그 장과 앞 장의 `syntax`에 없는 것을 쓰면 `verify:content`가 오류를 낸다. 적은 이름은 그 장의 레슨에 실제로 나와야 한다. 주소와 곱셈에 함께 쓰는 `*`, `&`와 캐스트처럼 글자만 보고 가릴 수 없는 문법은 이 검사가 알 수 없으므로 사람이 살핀다(`packages/content/src/verify/syntax.ts`)
 
-장마다 서막(`prologue.yaml`)도 있어야 한다. 없으면 `verify:content`가 "서막(prologue.yaml)이 없습니다"라고 알린다(draft 장은 건너뛴다). 한도는 `packages/content/src/verify/structure.ts`의 `PROLOGUE_LIMITS`가 정한다. 장면 글은 한 장면에 160자 이하이고, 공통 장면은 3~4개, 문파마다 도입 장면은 1~2개와 마무리 장면은 1개이며, 실제 역사 항목은 2~5개이다. 장면은 문파별 도입, 공통 장면, 문파별 마무리 순서로 놓고 공통 장면 사이에는 공통 장면만 둔다.
+장마다 서막(`prologue.yaml`)도 있어야 한다. 없으면 `verify:content`가 "서막(prologue.yaml)이 없습니다"라고 알린다(draft 장은 건너뛴다). 한도는 `packages/content/src/verify/structure.ts`의 `PROLOGUE_LIMITS`가 정한다. 장면 글은 한 장면에 160자 이하이고, 공통 장면은 3~4개, 문파마다 도입 장면은 1~2개와 마무리 장면은 1개이며, 실제 역사 항목은 2~5개이다. 장면은 문파별 도입, 공통 장면, 문파별 마무리 순서로 놓고 공통 장면 사이에는 공통 장면만 둔다. 보스를 이긴 뒤에 읽는 맺음말(`epilogue.yaml`)은 있어도 되고 없어도 된다. 지금은 22장에만 있다([컨셉 설계](superpowers/specs/2026-12-11-bigeupseo-concept-design.md) §16).
 
 미션에는 코드가 지킬 조건(`rules`)을 적을 수 있고, 입력이 없는 미션은 꼭 적어야 한다. 문제에 적은 요구만 조건으로 삼고, 문제대로 쓴 다른 답이 떨어지지 않는지 `packages/content/src/verify/mission-rules.test.ts`에 예를 더한다. 형식은 [미션 조건 검사 설계](superpowers/specs/2026-12-12-mission-rules-design.md)에 있다.
 
