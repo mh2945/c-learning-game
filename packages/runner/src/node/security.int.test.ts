@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeRunner } from './index.ts';
 
@@ -16,9 +17,20 @@ async function runOnce(code: string, extra: { stdin?: string; optLevel?: 'O0' | 
 const prog = (body: string, inc = '#include <stdio.h>\n#include <stdlib.h>\n') => `${inc}int main(int argc, char **argv){ (void)argc; (void)argv;\n${body}\nreturn 0; }\n`;
 
 describe('runner sandbox security (real worker + clang)', () => {
-  it('fopen returns NULL', async () => {
-    const r = await runOnce(prog('FILE *f = fopen("/etc/passwd", "r"); puts(f ? "open" : "NULL");'));
-    expect(r).toMatchObject({ outcome: 'ok', stdout: 'NULL\n' });
+  it('a real file does not open, by whatever path', async () => {
+    const real = import.meta.filename.replaceAll('\\', '/');
+    expect(existsSync(real)).toBe(true);
+    const paths = ['/etc/passwd', 'C:/Windows/win.ini', 'package.json', '../package.json', './package.json', real];
+    const open = paths.map((path) => `puts(fopen(${JSON.stringify(path)}, "r") ? "open" : "NULL");`).join('\n');
+    const r = await runOnce(prog(open));
+    expect(r).toMatchObject({ outcome: 'ok', stdout: 'NULL\n'.repeat(paths.length) });
+  });
+
+  it('a file the program writes is not written on the computer', async () => {
+    const before = readdirSync('.');
+    const r = await runOnce(prog('FILE *f = fopen("clg-sandbox-test.txt", "w"); fputs("x", f); fclose(f);'));
+    expect(r).toMatchObject({ outcome: 'ok', files: [{ name: 'clg-sandbox-test.txt', size: 1, text: 'x' }] });
+    expect(readdirSync('.')).toEqual(before);
   });
 
   it('system() fails to link', async () => {

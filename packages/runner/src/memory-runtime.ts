@@ -30,6 +30,8 @@ export const WRAPPED_FUNCTIONS: readonly string[] = [
   ...['strchr', 'strrchr', 'strstr', 'strpbrk', 'strspn', 'strcspn', 'strtok'],
   ...['atoi', 'atol', 'atoll', 'atof', 'strtol', 'strtoul', 'strtoll', 'strtoull', 'strtod'],
   ...['fgets', 'vsnprintf', 'vfscanf'],
+  ...['fopen', 'fclose', 'remove', 'rename', 'fflush', 'fread', 'fwrite', 'fputs', 'fputc', 'putc', 'fgetc', 'getc', 'ungetc'],
+  ...['vfprintf', 'feof', 'ferror', 'clearerr', 'fseek', 'ftell', 'rewind'],
 ];
 
 /** The import the runtime reports through, and the kinds of report, in the order of the C enum below. */
@@ -38,7 +40,7 @@ export const TAKEN_IMPORT = 'clg_taken';
 export const LEAK_IMPORT = 'clg_leak';
 /** Only so many blocks are told of as they are handed out: each costs a stack trace. */
 export const TRACED_BLOCKS = 500;
-export const REPORT_KINDS = ['read', 'write', 'text', 'free-twice', 'free-other', 'stack', 'size', 'word'] as const;
+export const REPORT_KINDS = ['read', 'write', 'text', 'free-twice', 'free-other', 'stack', 'size', 'word', 'file'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** What the shadow holds for bytes the program may not use (clang's values for the stack). */
@@ -64,7 +66,7 @@ export const MEMORY_RUNTIME = String.raw`
 typedef unsigned char u8;
 typedef unsigned uptr;
 
-enum { READ, WRITE, TEXT, FREE_TWICE, FREE_OTHER, STACK, SIZE, WORD };
+enum { READ, WRITE, TEXT, FREE_TWICE, FREE_OTHER, STACK, SIZE, WORD, NOT_FILE };
 enum { LEFT = ${SHADOW.stackLeft}, RIGHT = ${SHADOW.stackRight}, RETURNED = ${SHADOW.returned}, SCOPE = ${SHADOW.scope},
        UNSET = 0xbe, GLOBAL = ${SHADOW.global}, HEAP = ${SHADOW.heap}, FREED = ${SHADOW.freed}, NOTHING = ${SHADOW.nothing} };
 #define MEMORY_END ${MAX_MEMORY}u
@@ -107,10 +109,12 @@ struct global { uptr at, size, marked, name, module, dynamic, location, odr; };
 static struct global *globals;
 static uptr global_count;
 
-struct block { uptr size, raw, total; struct block *next, *prev; uptr state, number, unused; };
+struct block { uptr size, raw, total; struct block *next, *prev; uptr state, number, library; };
 enum { BEFORE = sizeof(struct block), LIVE = 0x4c495645, DEAD = 0x44454144, KEEP = 1 << 20 };
 static struct block *live, *oldest, *newest;
 static uptr kept, taken;
+/* Above 0 what is taken belongs to the C library: while it works on a file, and before main (it copies argv). */
+static int library = 1;
 
 struct object { uptr at, size, distance; };
 static void nearest(struct object *o, uptr from, uptr at, uptr size) {
@@ -200,7 +204,11 @@ void *__asan_memset(void *to, int c, uptr n) { check(WRITE, to, n); return memse
 
 /* The stack has no guard below it, so every function asks on entry (-finstrument-function-entry-bare). */
 static void need_stack(uptr pointer) { if (pointer < STACK_LOW) clg_memory(STACK, 0, 0, 0, 0, 0, NOTHING); }
-void __cyg_profile_func_enter_bare(void) { need_stack((uptr)__builtin_frame_address(0)); }
+void __cyg_profile_func_enter_bare(void) {
+  static int begun;
+  if (!begun) { begun = 1; library = 0; } /* main is the first function of the program itself */
+  need_stack((uptr)__builtin_frame_address(0));
+}
 
 /* Marks of a frame's locals. */
 #define SET(x) void __asan_set_shadow_##x(uptr shadow, uptr n) { memset((void *)shadow, 0x##x, n); }
@@ -275,7 +283,7 @@ static void *take(uptr align, uptr size) {
   while (!(raw = (uptr)__real_malloc(total))) if (!give_back_oldest()) return 0;
   uptr at = (raw + BEFORE + align - 1) & ~(align - 1);
   struct block *b = (struct block *)(at - BEFORE);
-  *b = (struct block){.size = size, .raw = raw, .total = total & ~7u, .next = live, .state = LIVE, .number = taken++};
+  *b = (struct block){.size = size, .raw = raw, .total = total & ~7u, .next = live, .state = LIVE, .number = library ? ALL : taken++, .library = library};
   if (live) live->prev = b;
   live = b;
   mark(at - BEFORE, BEFORE + size + after, HEAP);
@@ -287,7 +295,12 @@ static void *take(uptr align, uptr size) {
 /* Registered before main, so it runs after everything the program itself left for its end. */
 __attribute__((destructor)) static void count_live(void) {
   uptr blocks = 0, bytes = 0, first = 0;
-  for (struct block *b = live; b; b = b->next) { blocks++; bytes += b->size; first = b->number; } /* newest first */
+  for (struct block *b = live; b; b = b->next) {
+    if (b->library) continue; /* a file left open is told of by its name (disk.ts) */
+    blocks++;
+    bytes += b->size;
+    first = b->number; /* newest first */
+  }
   if (blocks) clg_leak(blocks, bytes, first);
 }
 static struct block *owned(void *p) {
@@ -392,14 +405,56 @@ STAND_IN(long long, strtoll, const char *s, char **end, int base) { text(s, ALL)
 STAND_IN(unsigned long long, strtoull, const char *s, char **end, int base) { text(s, ALL); return __real_strtoull(s, end, base); }
 STAND_IN(double, strtod, const char *s, char **end) { text(s, ALL); return __real_strtod(s, end); }
 
+/* ---- files ---- */
+
+/* A file that did not open is NULL, and one that was closed is freed memory. */
+static void file(const FILE *f) { if (bad((uptr)f)) report(NOT_FILE, (uptr)f, (uptr)f, 0); }
+
+#define LIBRARY(type, call) library++; type result = call; library--; return result
+STAND_IN(FILE *, fopen, const char *name, const char *mode) { text(name, ALL); text(mode, ALL); LIBRARY(FILE *, __real_fopen(name, mode)); }
+STAND_IN(int, remove, const char *name) { text(name, ALL); LIBRARY(int, __real_remove(name)); }
+STAND_IN(int, rename, const char *from, const char *to) { text(from, ALL); text(to, ALL); LIBRARY(int, __real_rename(from, to)); }
+STAND_IN(int, fclose, FILE *f) { file(f); return __real_fclose(f); }
+STAND_IN(int, fflush, FILE *f) { if (f) file(f); return __real_fflush(f); }
+STAND_IN(int, feof, FILE *f) { file(f); return __real_feof(f); }
+STAND_IN(int, ferror, FILE *f) { file(f); return __real_ferror(f); }
+STAND_IN(void, clearerr, FILE *f) { file(f); __real_clearerr(f); }
+STAND_IN(int, fseek, FILE *f, long offset, int whence) { file(f); return __real_fseek(f, offset, whence); }
+STAND_IN(long, ftell, FILE *f) { file(f); return __real_ftell(f); }
+STAND_IN(void, rewind, FILE *f) { file(f); __real_rewind(f); }
+STAND_IN(int, fputs, const char *s, FILE *f) { file(f); return __real_fputs(s, f); }
+STAND_IN(int, fputc, int c, FILE *f) { file(f); return __real_fputc(c, f); }
+STAND_IN(int, putc, int c, FILE *f) { file(f); return __real_putc(c, f); }
+STAND_IN(int, fgetc, FILE *f) { file(f); return __real_fgetc(f); }
+STAND_IN(int, getc, FILE *f) { file(f); return __real_getc(f); }
+STAND_IN(int, ungetc, int c, FILE *f) { file(f); return __real_ungetc(c, f); }
+STAND_IN(int, vfprintf, FILE *f, const char *format, va_list args) { file(f); return __real_vfprintf(f, format, args); }
+
+static uptr product(uptr size, uptr count) { return size && count > ALL / size ? ALL : size * count; }
+/* The size must fit even when the file is shorter: how much it holds is nothing to count on. */
+STAND_IN(size_t, fread, void *to, size_t size, size_t count, FILE *f) {
+  file(f);
+  uptr n = product(size, count), room = 0;
+  while (room < n && !bad((uptr)to + room)) room++;
+  if (room == 0) check(WRITE, to, n);
+  else if (room < n) report(SIZE, (uptr)to + room, (uptr)to, n);
+  return __real_fread(to, size, count, f);
+}
+STAND_IN(size_t, fwrite, const void *from, size_t size, size_t count, FILE *f) {
+  file(f);
+  check(READ, from, product(size, count));
+  return __real_fwrite(from, size, count, f);
+}
+
 /* ---- text read and printed into memory ---- */
 
 /* Lets fgets write one byte too many at most, and only then says so: a short line does fit. */
-STAND_IN(char *, fgets, char *to, int n, FILE *file) {
+STAND_IN(char *, fgets, char *to, int n, FILE *f) {
+  file(f);
   int room = 0;
   while (room < n && !bad((uptr)to + room)) room++;
   if (room == 0 && n > 0) check(WRITE, to, n);
-  char *line = __real_fgets(to, room < n ? room + 1 : n, file);
+  char *line = __real_fgets(to, room < n ? room + 1 : n, f);
   if (line && room < n && length(line) >= (uptr)room) report(SIZE, (uptr)to + room, (uptr)to, n);
   return line;
 }
@@ -457,13 +512,14 @@ static void places(const char *f, va_list args, int done) {
     }
   }
 }
-STAND_IN(int, vfscanf, FILE *file, const char *format, va_list args) {
+STAND_IN(int, vfscanf, FILE *f, const char *format, va_list args) {
+  file(f);
   va_list again;
   va_copy(again, args);
   places(format, again, -1);
   va_end(again);
   va_copy(again, args);
-  int done = __real_vfscanf(file, format, args);
+  int done = __real_vfscanf(f, format, args);
   if (done > 0) places(format, again, done);
   va_end(again);
   return done;

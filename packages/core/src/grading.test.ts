@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { compareOutput, normalizeOutput, type CompareMode } from './grading.ts';
+import { compareOutput, normalizeOutput, wrongFiles, type CompareMode } from './grading.ts';
 
 describe('compareOutput', () => {
   it('exact: CRLF and final newlines are ignored', () => {
@@ -33,5 +33,21 @@ describe('compareOutput', () => {
     const modes: CompareMode[] = ['exact', 'lenient', 'tokens'];
     fc.assert(fc.property(fc.string(), fc.constantFrom(...modes), (s, m) =>
       normalizeOutput(normalizeOutput(s, m), m) === normalizeOutput(s, m)));
+  });
+});
+
+describe('wrongFiles', () => {
+  const left = [
+    { name: 'a.txt', size: 3, text: 'a \n' },
+    { name: 'b.bin', size: 1, hex: '00' },
+  ];
+  it('names the files that are missing, differ or are no text, in the order asked for', () => {
+    expect(wrongFiles({ 'a.txt': 'a' }, left)).toEqual([]);
+    expect(wrongFiles({ 'a.txt': 'a' }, left, 'exact')).toEqual(['a.txt']);
+    expect(wrongFiles({ 'c.txt': '', 'b.bin': '\0', 'a.txt': 'A' }, left)).toEqual(['c.txt', 'b.bin', 'a.txt']);
+  });
+  it('asks for nothing without files to look for', () => {
+    expect(wrongFiles(undefined, left)).toEqual([]);
+    expect(wrongFiles({ 'a.txt': 'a' }, undefined)).toEqual(['a.txt']);
   });
 });

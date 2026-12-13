@@ -9,15 +9,10 @@ import {
   templateIdSchema,
 } from './ids.ts';
 import { numberValue, tokenize } from '../c-text.ts';
-import { RUN_LIMITS, compareModeSchema } from './run.ts';
+import { RUN_LIMITS, testShape } from './run.ts';
 
 // Mission tests are sent to the runner as-is, so they share its wire limits.
-export const testCaseSchema = z.object({
-  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
-  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
-  visible: z.boolean().default(false),
-  mode: compareModeSchema.default('lenient'),
-});
+export const testCaseSchema = z.object({ ...testShape, visible: z.boolean().default(false) });
 export type TestCase = z.infer<typeof testCaseSchema>;
 
 const tokensSchema = z.string().refine((s) => tokenize(s).length > 0, { error: '코드로 읽을 토큰이 없습니다' });

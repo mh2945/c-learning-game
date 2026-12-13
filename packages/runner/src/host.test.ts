@@ -160,7 +160,7 @@ describe('WasmCodeRunner', () => {
   });
 
   it('runs once with req.stdin and passed null when there are no tests', async () => {
-    f.onExec = (msg) => executed(msg.id, { stdout: `got ${msg.stdin}` });
+    f.onExec = (msg) => executed(msg.id, { stdout: `got ${msg.given.stdin}` });
     const withStdin = await runner.run({ code: CODE, stdin: '5' });
     expect(withStdin.results).toEqual([
       { passed: null, outcome: 'ok', stdout: 'got 5', stderr: '', exitCode: 0, durationMs: expect.any(Number) },
@@ -170,6 +170,27 @@ describe('WasmCodeRunner', () => {
     const empty = await runner.run({ code: CODE, tests: [] });
     expect(empty.results).toEqual([]);
     expect(f.execMessages()).toHaveLength(2);
+  });
+
+  it('starts the program with the given arguments and files, for one run and for each test', async () => {
+    const given = { args: ['3'], files: { 'a.txt': 'x' } };
+    await runner.run({ code: CODE, ...given });
+    await runner.run({ code: CODE, tests: [{ ...testCase(''), ...given }, testCase('')] });
+    expect(f.execMessages().map((m) => m.given)).toEqual([
+      { stdin: '', ...given },
+      { stdin: '', ...given },
+      { stdin: '' },
+    ]);
+  });
+
+  it('passes a test only when the files it asks for were left as well', async () => {
+    const left = [{ name: 'out.txt', size: 2, text: '1\n' }];
+    f.onExec = (msg) => executed(msg.id, { stdout: 'hello', files: left });
+    const asked: Record<string, string>[] = [{ 'out.txt': '1' }, { 'out.txt': '2' }, { 'none.txt': '1' }];
+    const tests = asked.map((leaves) => ({ ...testCase('hello'), leaves }));
+    const res = await runner.run({ code: CODE, tests });
+    expect(res.results.map((r) => r.passed)).toEqual([true, false, false]);
+    expect(res.results[1]?.files).toEqual(left);
   });
 
   it('returns compiler diagnostics without creating an executor when compilation fails', async () => {
@@ -287,7 +308,7 @@ describe('WasmCodeRunner', () => {
   it('normalizes CRLF stdin', async () => {
     await runner.run({ code: CODE, stdin: '1\r\n2\r\n' });
     await runner.run({ code: CODE, tests: [testCase('x', 'lenient', 'a\r\nb\r\n')] });
-    expect(f.execMessages().map((m) => m.stdin)).toEqual(['1\n2\n', 'a\nb\n']);
+    expect(f.execMessages().map((m) => m.given.stdin)).toEqual(['1\n2\n', 'a\nb\n']);
   });
 
   it('serializes concurrent runs', async () => {

@@ -106,7 +106,7 @@ const LIBRARY_FUNCTIONS = new Set([
   ...WRAPPED_FUNCTIONS,
   ...WRITES_TEXT,
   ...SCANF,
-  ...['printf', 'fprintf', 'vprintf', 'vfprintf', 'puts', 'fputs', 'strdup', 'qsort', 'memcpy', 'memmove', 'memset'],
+  ...['printf', 'fprintf', 'vprintf', 'puts', 'strdup', 'qsort', 'memcpy', 'memmove', 'memset'],
 ]);
 
 /** Why the program stopped, in Korean. */
@@ -119,6 +119,15 @@ export function describeMemory(report: MemoryReport, place: Place): string {
   const use = writes ? '에 값을 쓰려 했습니다.' : '의 값을 읽으려 했습니다.';
 
   if (kind === 'stack') return STACK_OVERFLOW_REASON;
+  if (kind === 'file') {
+    const to = `${line}${callee ?? '파일'} 함수에`;
+    if (at === 0) {
+      return `열지 못한 파일: ${to} 파일 대신 NULL을 넘겼습니다. fopen 함수가 NULL을 내놓았는지 먼저 확인하십시오.`;
+    }
+    return shadow === SHADOW.freed
+      ? `닫은 파일: ${to} 이미 닫은 파일을 넘겼습니다. fclose 함수로 닫은 뒤에는 그 파일을 쓰지 마십시오.`
+      : `잘못된 파일: ${to} 연 파일이 아닌 것을 넘겼습니다. fopen 함수가 준 포인터를 그대로 넘기십시오.`;
+  }
   if (kind === 'free-twice') {
     return `두 번 해제: ${line}이미 돌려준 메모리를 다시 돌려주려 했습니다. free 함수는 할당 한 번에 한 번만 부르십시오.`;
   }
