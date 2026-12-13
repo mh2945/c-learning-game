@@ -23,6 +23,7 @@ import * as C19 from './bosses/c19.ts';
 import * as C20 from './bosses/c20.ts';
 import * as C21 from './bosses/c21.ts';
 import * as C22 from './bosses/c22.ts';
+import * as CPP01 from './bosses/cpp01.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -50,14 +51,17 @@ const VALLEY_MODULES = {
   'c21-boss': C21,
   'c22-boss': C22,
 };
-const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES };
+/** The bosses of 만상공방 (book 2, C++), each drawn in its own module. */
+const WORKS_MODULES = { 'cpp01-boss': CPP01 };
+const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES, ...WORKS_MODULES };
 
 type ChaosKey = keyof typeof CHAOS_MODULES;
 
 const CHAOS_IDS = Object.keys(CHAOS_MODULES) as ChaosKey[];
 const VALLEY_IDS = Object.keys(VALLEY_MODULES) as (keyof typeof VALLEY_MODULES)[];
+const WORKS_IDS = Object.keys(WORKS_MODULES) as (keyof typeof WORKS_MODULES)[];
 /** Every boss drawn so far. */
-const BOSS_IDS = [...CHAOS_IDS, ...VALLEY_IDS];
+const BOSS_IDS = [...CHAOS_IDS, ...VALLEY_IDS, ...WORKS_IDS];
 
 /** The bosses' verdigris neon (direction §11.1): the light in 혼돈문's knot and in 망각곡's strip. */
 const KNOT_NEON = '#41E0A8';
@@ -127,6 +131,24 @@ function lightStrips(rows: readonly string[], pal: Readonly<Record<string, strin
     }
   });
   return strips;
+}
+
+/** 만상공방's owner's plate (direction §13.6): brass (b) round an empty slot (.) and the running lamp (L). */
+const PLATE = ['bbbbbbbb', 'b....bLb', 'b....bLb', 'bbbbbbbb'];
+const BRASS = ['#F8DC8C', '#D6A044', '#94662A', '#5E3D1C'];
+const SLOT = '#100C0B';
+/** The works' lime neon: theirs alone. */
+const LIME = '#C6F24E';
+/** The most cells of it a boss may light. */
+const LIME_BUDGET = 40;
+
+/** The owner's plates of a drawing, as the [x, y] of their top-left cell: every cell of `PLATE` in its place. */
+function ownersPlates(rows: readonly string[], pal: Readonly<Record<string, string>>): [number, number][] {
+  const colour = (x: number, y: number): string => pal[rows[y]?.[x] ?? '.']?.toUpperCase() ?? '';
+  const fits = (cell: string, c: string): boolean => (cell === 'b' ? BRASS.includes(c) : c === (cell === 'L' ? LIME : SLOT));
+  return rows.flatMap((row, y) =>
+    [...row].flatMap((_, x): [number, number][] => (PLATE.every((line, j) => [...line].every((cell, i) => fits(cell, colour(x + i, y + j)))) ? [[x, y]] : [])),
+  );
 }
 
 /** How many cells of a drawing are filled. */
@@ -390,7 +412,42 @@ describe('bossSprite', () => {
       const bits = [...(rows[y] ?? '').slice(x, x + STRIP_BITS)].map((key) => (pal[key]?.toUpperCase() === KNOT_NEON ? '1' : '0')).join('');
       expect(String.fromCharCode(Number.parseInt(bits, 2)), `${id} ${bits}`).toBe(id[2]);
     }
-    for (const id of CHAOS_IDS) expect(lightStrips(bossSprite(id).rows, bossSprite(id).pal), id).toHaveLength(0);
+    for (const id of [...CHAOS_IDS, ...WORKS_IDS]) expect(lightStrips(bossSprite(id).rows, bossSprite(id).pal), id).toHaveLength(0);
+  });
+
+  it("marks every 만상공방 boss with one owner's plate at the belt, its slot empty and its lamp lit, and no other boss", () => {
+    for (const id of WORKS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      const plates = ownersPlates(rows, pal);
+      expect(plates, id).toHaveLength(1);
+      const [x, y] = plates[0] ?? [0, 0];
+      // At the belt: under the chest, over the knees.
+      expect(y, id).toBeGreaterThanOrEqual(22);
+      expect(y, id).toBeLessThanOrEqual(30);
+      // A name in the slot, a lamp gone out or a gap in the brass is not the sign: the check looks at every cell.
+      const spoilt = (dx: number, dy: number, key: string): string[] => rows.map((row, r) => (r === y + dy ? `${row.slice(0, x + dx)}${key}${row.slice(x + dx + 1)}` : row));
+      const lamp = keysOf(pal, LIME)[0] ?? '';
+      const slot = keysOf(pal, SLOT)[0] ?? '';
+      expect(ownersPlates(spoilt(2, 1, lamp), pal), `${id} with a mark in the slot`).toHaveLength(0);
+      expect(ownersPlates(spoilt(6, 2, slot), pal), `${id} with half a lamp`).toHaveLength(0);
+      expect(ownersPlates(spoilt(0, 3, '.'), pal), `${id} with a broken rim`).toHaveLength(0);
+    }
+    for (const id of [...CHAOS_IDS, ...VALLEY_IDS]) expect(ownersPlates(bossSprite(id).rows, bossSprite(id).pal), id).toHaveLength(0);
+  });
+
+  it("lights 만상공방's bosses in lime, sparingly, and never in verdigris; and no one else in lime", () => {
+    for (const id of WORKS_IDS) {
+      const { rows, pal } = bossSprite(id);
+      for (const green of VERDIGRIS) expect(keysOf(pal, green), `${id} ${green}`).toHaveLength(0);
+      const lime = keysOf(pal, LIME);
+      const lit = [...rows.join('')].filter((key) => lime.includes(key)).length;
+      expect(lit, id).toBeGreaterThan(2);
+      expect(lit, id).toBeLessThanOrEqual(LIME_BUDGET);
+      // The whites of the eyes are lime (direction §13.6).
+      expect(pal['e']?.toUpperCase(), id).toBe(LIME);
+    }
+    for (const id of [...CHAOS_IDS, ...VALLEY_IDS]) expect(keysOf(bossSprite(id).pal, LIME), id).toHaveLength(0);
+    for (const faction of FACTION_IDS) expect(keysOf(HEROES[faction].pal, LIME), faction).toHaveLength(0);
   });
 
   it("keeps the heroes' neons off the bosses, but for 쌍갈래 검마's seal-neon sword", () => {

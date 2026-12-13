@@ -9,9 +9,11 @@ import { bossSprite, heroSprite } from './sprites.ts';
 const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'kneel'];
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
-const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
+/** 만상공방's bosses, who wear its owner's plate. */
+const WORKS = ['cpp01-boss' as BossId];
+const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY, ...WORKS];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
-const DRAWN_BLOWS = BOSSES.slice(0, 16);
+const DRAWN_BLOWS = [...BOSSES.slice(0, 16), 'cpp01-boss' as BossId];
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
@@ -19,7 +21,15 @@ const NEON: Readonly<Record<FactionId, number>> = {
   magyo: packColor('#FF4A5C'),
 };
 
-const BOSS_NEONS = ['#41E0A8', '#FF4A5C'];
+const BOSS_NEONS = ['#41E0A8', '#FF4A5C', '#C6F24E'];
+
+/** As far as motion.ts bends a boss: through its own blow, then struck down by the finisher. */
+const BLOW_POSES = [
+  { crouch: 4, lean: -4, reach: -3, sway: 2 },
+  { crouch: 3, lean: 5, reach: 4, sway: 2 },
+  { crouch: 5, lean: 6, reach: 4, sway: 2 },
+];
+const STRUCK_DOWN = { crouch: 7, lean: -5, sway: 2 };
 
 /** The filled cells, as [x, y] from the feet. */
 function cells(d: Drawing): [number, number][] {
@@ -279,19 +289,52 @@ describe('bossFigure', () => {
       const { rig, frames } = bossFigure(id);
       const blow = [...new Set([frames.windup, frames.swing, frames.strike])];
       for (const d of blow) expect(strips(d), id).toBe(1);
-      // As far as motion.ts bends a boss: through its own blow, then struck down by the finisher.
-      const claw = [
-        { crouch: 4, lean: -4, reach: -3, sway: 2 },
-        { crouch: 3, lean: 5, reach: 4, sway: 2 },
-        { crouch: 5, lean: 6, reach: 4, sway: 2 },
-      ];
       for (const phase of [0, 1.6, 3.1, 4.7]) {
-        for (const pose of claw) {
+        for (const pose of BLOW_POSES) {
           for (const d of [frames.stand, ...blow]) expect(strips(poseActor(d, rig, { ...STILL, ...pose, phase })), `${id} reach ${pose.reach}`).toBe(1);
         }
-        expect(strips(poseActor(frames.stand, rig, { ...STILL, crouch: 7, lean: -5, sway: 2, phase })), `${id} struck down`).toBe(1);
+        expect(strips(poseActor(frames.stand, rig, { ...STILL, ...STRUCK_DOWN, phase })), `${id} struck down`).toBe(1);
       }
     }
+  });
+
+  it("keeps 만상공방's owner's plate whole and in sight however the body is held", () => {
+    const brass = ['#F8DC8C', '#D6A044', '#94662A', '#5E3D1C'].map(packColor);
+    const inside = { '.': packColor('#100C0B'), L: packColor('#C6F24E') };
+    const plate = ['bbbbbbbb', 'b....bLb', 'b....bLb', 'bbbbbbbb'];
+    const plates = (d: Drawing): number =>
+      [...d.pixels.keys()].filter((i) =>
+        plate.every((line, y) =>
+          [...line].every((cell, x) => {
+            const c = d.pixels[i + y * d.w + x] ?? 0;
+            return cell === 'b' ? brass.includes(c) : c === inside[cell as '.' | 'L'];
+          }),
+        ),
+      ).length;
+    for (const id of WORKS) {
+      const { rig, frames, neon } = bossFigure(id);
+      const all = [...new Set(Object.values(frames))];
+      for (const d of all) expect(plates(d), id).toBe(1);
+      // Its lamp is a neon like the others: it glows.
+      expect(neon, id).toContain('#C6F24E');
+      for (const phase of [0, 1.6, 3.1, 4.7]) {
+        for (const pose of BLOW_POSES) for (const d of all) expect(plates(poseActor(d, rig, { ...STILL, ...pose, phase })), `${id} reach ${pose.reach}`).toBe(1);
+        expect(plates(poseActor(frames.stand, rig, { ...STILL, ...STRUCK_DOWN, phase })), `${id} struck down`).toBe(1);
+      }
+    }
+  });
+
+  it("turns 동명객's name board over with his blow, in the same frame of brass", () => {
+    const { frames, rig } = bossFigure('cpp01-boss' as BossId);
+    const at = (d: Drawing, x: number, y: number): number => d.pixels[(y - rig.h - d.y) * d.w + x - rig.w / 2 - d.x] ?? 0;
+    const boards = [frames.stand, frames.windup, frames.swing, frames.strike];
+    // The four cards between the frame, and how many of their cells change from one drawing to the next.
+    const cards = Array.from({ length: 16 * 11 }, (_, i): [number, number] => [11 + (i % 16), 15 + Math.floor(i / 16)]);
+    boards.forEach((board, i) => {
+      const next = boards[(i + 1) % boards.length] ?? board;
+      expect(cards.filter(([x, y]) => at(board, x, y) !== at(next, x, y)).length, `drawing ${i}`).toBeGreaterThan(40);
+      for (let x = 10; x <= 27; x++) expect(at(board, x, 14), `the rail of drawing ${i} at ${x}`).toBe(at(frames.stand, x, 14));
+    });
   });
 
   it("moves a boss not drawn yet like the first chapter's (R11b)", () => {
