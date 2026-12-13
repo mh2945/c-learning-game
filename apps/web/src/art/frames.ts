@@ -446,6 +446,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c16-boss': { ...BOSS_RIG, waist: 27, arm: { top: 16, bottom: 28, joint: 6 }, cloth: [] },
   // The hand held out, palm up. The load is stiff; the rags' tail flies under it.
   'c17-boss': { ...BOSS_RIG, waist: 30, arm: { top: 24, bottom: 28, joint: 6 }, cloth: [{ top: 30, bottom: 35, root: 19, dir: 1 }] },
+  // The whole puppet, its back heel at the joint: the master only points, the puppet goes out with the blow. The robe's far side waves.
+  'c18-boss': { ...BOSS_RIG, waist: 28, arm: { top: 18, bottom: 37, joint: 13 }, cloth: [{ top: 19, bottom: 36, root: 31, dir: 1 }] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
