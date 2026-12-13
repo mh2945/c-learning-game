@@ -3,12 +3,15 @@ const READ_FIRST = '>>가 먼저 묶여 변수가 아니라 std::cin이 비교�
 const PRINT = 'std::cout에 찍을 때는 <<를 쓰십시오.';
 const NO_COUT = '<<로 찍으려면 맨 앞에 std::cout이 있어야 하므로, 빠뜨리지 않았는지 확인하십시오.';
 
+const TWICE = '이미 정의한 이름이므로, 하나를 지우거나 둘 다 필요하면 저마다 다른 이름 공간에 두십시오.';
+
 const OUT = /^invalid operands to binary expression \('(std::)?(basic_)?ostream\b/;
 const IN = /^invalid operands to binary expression \('(std::)?(basic_)?istream\b/;
 
 /**
  * Hints that need the source as well, asked before the others: what clang says, then the statement it says it of, broken
  * in two at the place. `std::cout << a > b` and `std::cout << hero` get the same words; only the operator there differs.
+ * Here are also those for words that C shares but means otherwise.
  */
 export const CPP_HINTS_AT: readonly (readonly [RegExp, RegExp, string])[] = [
   // std::cout itself, not what a << before it gave.
@@ -22,7 +25,13 @@ export const CPP_HINTS_AT: readonly (readonly [RegExp, RegExp, string])[] = [
   [/^invalid operands to binary expression \(.* and 'const char\[\d+\]'\)/, /\n<</, NO_COUT],
   [/^reference to overloaded function could not be resolved/, /<<.*<<.*\n(std::)?endl/, GROUP],
   [/^reference to overloaded function could not be resolved/, /<<.*\n(std::)?endl/, NO_COUT],
-  // C has its own words for this one.
+  // Whole functions and types; a variable named twice is only a slip.
+  [/^redefinition of '(?!main')\w+'$/, /\b(class|enum|struct|union)\s+\n|\n\w+\s*\(/, TWICE],
+  [
+    /^use of undeclared identifier '(?!std')\w+'$/,
+    /\n/,
+    '이름의 철자, 필요한 헤더, 쓰기 전에 선언했는지를 확인하고, 이름 공간 안에 정의한 이름이라면 a::strike처럼 적으십시오.',
+  ],
   [
     /^adding '.*' to a string does not append/,
     /\n/,
@@ -38,7 +47,13 @@ export const CPP_HINTS: readonly (readonly [RegExp, string])[] = [
     /^no (template|type|member) named '.*' in namespace 'std'/,
     '표준 라이브러리에서 그 이름을 찾지 못했으므로, 철자와 함께 필요한 헤더(예: vector는 <vector>, map은 <map>)를 포함했는지 확인하십시오.',
   ],
-  [/^reference to '.*' is ambiguous/, '같은 이름이 두 곳에 있어 고를 수 없으므로, 이름 공간을 앞에 적거나 using namespace std;를 지우십시오.'],
+  [/^use of undeclared identifier 'std'/, 'std::로 시작하는 이름은 헤더에 들어 있으므로, #include <iostream>처럼 필요한 헤더를 맨 위에 적으십시오.'],
+  [/; did you mean '(\w+::)+\w+'\?/, '이름 공간이나 클래스 안에 있는 이름이므로, 컴파일러가 알려 준 것처럼 앞의 이름과 ::까지 적으십시오.'],
+  [/^no (template|type|member) named '.*' in namespace '/, '그 이름 공간에 없는 이름이므로, 철자와 어느 이름 공간에 정의했는지 확인하십시오.'],
+  [/^reference to '.*' is ambiguous/, '같은 이름이 두 곳에 있어 고를 수 없으므로, 이름 공간을 앞에 적거나 using namespace를 지우십시오.'],
+  [/^expected namespace name/, 'using namespace 뒤에는 이미 정의한 이름 공간의 이름이 와야 합니다.'],
+  [/^unexpected namespace name/, '이름 공간과 그 안의 이름은 점(.)이 아니라 콜론 두 개(::)로 이어 적으십시오.'],
+  [/^namespaces can only be defined/, '이름 공간은 함수 밖에서만 정의할 수 있습니다.'],
   [
     /^invalid operands to binary expression \('(std::)?(istream|basic_istream|wistream)/,
     'std::cin에서 읽을 때는 >>를 쓰며, 방향이 맞다면 그 형을 읽는 연산자가 없는 것이므로 멤버를 하나씩 읽으십시오.',
@@ -78,11 +93,16 @@ export const CPP_HINTS: readonly (readonly [RegExp, string])[] = [
   ],
   [/^reference to stack memory associated with/, '함수가 끝나면 사라지는 지역 변수의 참조를 돌려주고 있으므로, 값으로 돌려주십시오.'],
   [/^no matching (member )?function for call to/, '넘긴 인자에 맞는 함수가 없으므로, 인자의 개수와 형이 함수의 매개변수와 맞는지 확인하십시오.'],
-  [/^call to .* is ambiguous/, '똑같이 잘 맞는 함수가 둘 이상이라 고를 수 없으므로, 인자의 형을 하나에 꼭 맞추십시오.'],
+  [
+    /^call to .* is ambiguous/,
+    '똑같이 잘 맞는 함수가 둘 이상이므로, 이름 공간이 서로 다르면 a::strike처럼 앞에 적고 아니면 인자의 형을 하나에 꼭 맞추십시오.',
+  ],
+  [/^functions that differ only in their return type/, '반환형만 다른 함수는 함께 둘 수 없으므로, 매개변수를 다르게 하거나 이름을 바꾸십시오.'],
   [/^candidate .* not viable/, '이 함수는 넘긴 인자와 맞지 않아 고르지 않았습니다.'],
 
   // Classes
   [/^expected ';' after (class|struct|union|enum)/, '형의 정의는 닫는 중괄호 뒤에 세미콜론(;)을 붙여 끝내십시오.'],
+  [/^class member cannot be redeclared/, '클래스 안에 같은 멤버가 이미 있으므로, 하나를 지우거나 이름을 바꾸십시오.'],
   [/^private field .* is not used/, '선언만 하고 쓰지 않은 private 멤버이므로, 필요 없다면 지우십시오.'],
   [/is a (private|protected) member of/, 'private 멤버는 그 클래스 안에서만 쓸 수 있으므로, public 멤버 함수를 거치십시오.'],
   [/^no matching constructor for initialization of/, '넘긴 인자에 맞는 생성자가 없으므로, 인자의 개수와 형을 맞추거나 그런 생성자를 정의하십시오.'],

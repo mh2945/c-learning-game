@@ -8,12 +8,31 @@ const runner = createNodeRunner();
 afterAll(() => runner.dispose());
 
 const IO = '#include <iostream>\n';
+// Two namespaces that have one name in common.
+const HOUSES = 'namespace a { int strike(int n) { return n; } struct Hero { int hp; }; int power = 3; }\nnamespace b { int strike(int n) { return n + 1; } int kick() { return 1; } }\n';
 
 const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
   // Names and headers
   ['cout without std', `${IO}int main() { cout << 1; }`, [2, /std::를/]],
   ['a header left out', `${IO}int main() { int a[2] = {1, 2}; std::cout << std::accumulate(a, a + 2, 0); }`, [2, /헤더/]],
   ['one name in two places', `${IO}using namespace std;\nint count = 1;\nint main() { cout << count; }`, [4, /이름 공간/]],
+  ['the header of std left out', 'int main() { std::cout << 1; }', [1, /#include <iostream>/]],
+  ['a namespace left out', 'namespace a { int strike(int n) { return n; } }\nint main() { return strike(1); }', [2, /::까지/]],
+  ['a namespace left out before a type', `${HOUSES}int main() { Hero h{1}; return h.hp; }`, [3, /::까지/]],
+  ['a name of the other namespace', `${HOUSES}int main() { return a::kick(); }`, [3, /::까지/]],
+  ['a name that two namespaces have', `${HOUSES}int main() { return strike(1); }`, [3, /a::strike처럼/]],
+  ['a name that is not in the namespace', `${HOUSES}int main() { return a::hit(1); }`, [3, /어느 이름 공간에 정의했는지/]],
+  ['a type that is not in the namespace', `${HOUSES}int main() { a::Monster m; }`, [3, /어느 이름 공간에 정의했는지/]],
+  ['two namespaces opened', `${HOUSES}using namespace a;\nusing namespace b;\nint main() { return strike(1); }`, [5, /a::strike처럼/]],
+  ['two functions that fit as well', 'int f(long n) { return n > 0; }\nint f(double n) { return n > 0; }\nint main() { return f(1); }', [3, /인자의 형/]],
+  ['a namespace nobody defined', 'using namespace game;\nint main() {}', [1, /이미 정의한 이름 공간/]],
+  ['a dot after a namespace', `${HOUSES}int main() { return a.strike(1); }`, [3, /콜론 두 개/]],
+  ['a namespace in a function', 'int main() { namespace a { int x; } }', [1, /함수 밖/]],
+  ['one function twice', 'int weigh(int g) { return g * 600; }\nint weigh(int g) { return g * 500; }\nint main() { return weigh(1); }', [2, /다른 이름 공간에/]],
+  ['one type twice', 'struct Hero { int hp; };\nstruct Hero { int mp; };\nint main() { Hero h{1}; return h.hp; }', [2, /다른 이름 공간에/]],
+  ['one variable twice', 'int main() { int a = 1; int a = 2; return a; }', [1, /하나로 줄이/]],
+  ['two functions with one list of parameters', 'int f(int a) { return a; }\ndouble f(int a) { return a; }\nint main() { return f(1); }', [2, /반환형만/]],
+  ['one member twice', 'struct H { int f() { return 1; } int f() { return 2; } };\nint main() { return H{}.f(); }', [1, /같은 멤버/]],
   ['cin the wrong way round', `${IO}int main() { int a = 0; std::cin << a; }`, [2, />>/]],
   ['an own type printed', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << p; }`, [3, /operator<</]],
   ['an own type printed after a comparison', `${IO}struct P { int x; };\nint main() { P p{1}; std::cout << (p.x > 1) << p; }`, [3, /operator<</]],
