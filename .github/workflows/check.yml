@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
 
       # verify:content compiles and runs every question and mission; what has not changed comes from here.
+      # A new pull request starts from the cache that content-cache.yml keeps on main.
       - uses: actions/cache@v6
         with:
           path: .cache/content-runs.json
