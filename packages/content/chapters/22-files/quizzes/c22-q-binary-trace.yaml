@@ -1,0 +1,38 @@
+id: c22-q-binary-trace
+type: predict-output
+concepts: [c22.binary]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까? 이 환경의 `int`는 4바이트입니다.
+explain: |
+  수 {{n}}개를 적었으므로 `cells` 다섯 칸을 바라도 `fread`는 {{n}}개만 읽고 그 개수를 내놓습니다. 다음에 또 읽으면 남은 것이 없어 `0`입니다. 나머지 칸은 처음 값 0 그대로입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int given[4] = {{given}};
+      FILE *out = fopen("cells.bin", "wb");
+      if (out == NULL) {
+          return 1;
+      }
+      fwrite(given, sizeof(int), {{n}}, out);
+      fclose(out);
+
+      int cells[5] = {0};
+      FILE *in = fopen("cells.bin", "rb");
+      if (in == NULL) {
+          return 1;
+      }
+      int first = (int)fread(cells, sizeof(int), 5, in);
+      int again = (int)fread(cells, sizeof(int), 5, in);
+      fclose(in);
+      printf("%d %d ", first, again);
+      printf("%d\n", cells[0] + cells[1] + cells[2] + cells[3]);
+      return 0;
+  }
+params:
+  given: { pick: ['{4, 9, 2, 7}', '{11, 3, 5, 1}', '{6, 6, 8, 5}', '{1, 16, 4, 9}'] }
+  n: { int: [2, 4] }
+variants: 8

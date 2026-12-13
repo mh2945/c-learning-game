@@ -1,0 +1,39 @@
+id: c22-q-seek-trace
+type: predict-output
+concepts: [c22.binary]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `fseek(in, {{k}} * sizeof(int), SEEK_SET)`은 처음부터 `int` {{k}}개를 건너뛴 자리로 갑니다. 그러면 다음에 읽는 것은 인덱스 {{k}}의 수입니다. 읽고 나면 자리가 하나 나아가므로, 이어서 읽으면 그다음 수가 나옵니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int main(void) {
+      int floors[6] = {{floors}};
+      FILE *out = fopen("floors.bin", "wb");
+      if (out == NULL) {
+          return 1;
+      }
+      fwrite(floors, sizeof(int), 6, out);
+      fclose(out);
+
+      FILE *in = fopen("floors.bin", "rb");
+      if (in == NULL) {
+          return 1;
+      }
+      int a = 0;
+      int b = 0;
+      fseek(in, {{k}} * sizeof(int), SEEK_SET);
+      fread(&a, sizeof(a), 1, in);
+      fread(&b, sizeof(b), 1, in);
+      fclose(in);
+      printf("%d %d\n", a, b);
+      return 0;
+  }
+params:
+  floors: { pick: ['{12, 5, 30, 8, 21, 4}', '{7, 19, 2, 40, 11, 6}', '{3, 14, 25, 9, 1, 33}'] }
+  k: { int: [1, 4] }
+variants: 8

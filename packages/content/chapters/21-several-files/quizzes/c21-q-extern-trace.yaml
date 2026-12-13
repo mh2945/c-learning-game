@@ -1,0 +1,43 @@
+id: c21-q-extern-trace
+type: predict-output
+concepts: [c21.extern]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `lamps`는 `lamp.c`에 하나만 있고 두 파일이 같은 변수를 봅니다. `light`가 {{a}}개를 더하고, `main.c`가 직접 {{k}}배로 늘리고, 다시 `light`가 {{b}}개를 더합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === lamp.h ===
+  #ifndef LAMP_H
+  #define LAMP_H
+  extern int lamps;
+  void light(int count);
+  #endif
+  // === lamp.c ===
+  #include "lamp.h"
+
+  int lamps = {{n}};
+
+  void light(int count) {
+      lamps += count;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "lamp.h"
+
+  int main(void) {
+      light({{a}});
+      printf("%d ", lamps);
+      lamps *= {{k}};
+      light({{b}});
+      printf("%d\n", lamps);
+      return 0;
+  }
+params:
+  n: { int: [1, 6] }
+  a: { int: [2, 7] }
+  b: { int: [1, 9] }
+  k: { int: [2, 4] }
+variants: 8

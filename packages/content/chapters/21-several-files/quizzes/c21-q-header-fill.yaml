@@ -1,0 +1,38 @@
+id: c21-q-header-fill
+type: fill-blank
+concepts: [c21.header]
+prompt: |
+  `main.c`가 `tower.c`의 함수를 쓰려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  내가 만든 헤더는 큰따옴표로 포함합니다. `<tower.h>`라고 적으면 정해진 곳만 찾아 헤더를 찾지 못합니다. `tower.c`를 포함하면 함수의 정의까지 들어와 정의가 둘이 됩니다. `#define TOWER_H`는 가드의 이름만 정의할 뿐 헤더의 글을 가져오지 않습니다.
+template: |
+  // === tower.h ===
+  #ifndef TOWER_H
+  #define TOWER_H
+  #define STEPS {{s}}
+  int stairs(int floors);
+  #endif
+  // === tower.c ===
+  #include "tower.h"
+
+  int stairs(int floors) {
+      return floors * STEPS;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  ____
+
+  int main(void) {
+      printf("%d\n", stairs({{f}}) + STEPS);
+      return 0;
+  }
+params:
+  s: { int: [12, 30] }
+  f: { int: [2, 9] }
+options: ['#include "tower.h"', '#include <tower.h>', '#include "tower.c"', '#define TOWER_H']
+answer: 0
+variants: 8

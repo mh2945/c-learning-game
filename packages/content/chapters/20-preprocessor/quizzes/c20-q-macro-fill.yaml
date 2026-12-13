@@ -1,0 +1,31 @@
+id: c20-q-macro-fill
+type: fill-blank
+concepts: [c20.macro-fn]
+prompt: |
+  다음 프로그램은 왼쪽과 오른쪽을 더한 값의 절반을 출력하고, 다음 줄에 {{n}} 나누기 ({{h}}의 절반)을 계산해 출력합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `((x) / 2)`만 두 식에서 모두 맞습니다. `(x / 2)`는 `left + right / 2`가 되어 오른쪽만 반으로 나눕니다. `(x) / 2`는 둘째 식을 `{{n}} / ({{h}}) / 2`로 만들어 두 번 나눕니다. `x / 2`는 두 식이 모두 틀립니다.
+template: |
+  #include <stdio.h>
+
+  #define HALF(x) ____
+
+  int main(void) {
+      int left = {{l}};
+      int right = {{r}};
+      printf("%d\n", HALF(left + right));
+      printf("%d\n", {{n}} / HALF({{h}}));
+      return 0;
+  }
+params:
+  l: { pick: ['4', '6', '8', '10'] }
+  r: { pick: ['2', '12', '14'] }
+  n: { pick: ['60', '90', '120'] }
+  h: { pick: ['4', '6', '10'] }
+options: ['((x) / 2)', '(x / 2)', '(x) / 2', 'x / 2']
+answer: 0
+variants: 8

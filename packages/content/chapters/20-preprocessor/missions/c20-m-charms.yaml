@@ -1,0 +1,78 @@
+id: c20-m-charms
+concepts: [c20.macro-fn]
+title: 괄호를 잃은 부적
+prompt: |
+  탑의 문에는 계산을 대신해 주는 매크로 부적이 세 장 붙어 있습니다. 누가 괄호를 모두 지워 놓아 값이 틀립니다. 부적을 고쳐 바른 값이 나오게 하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  7 3
+  2 10
+  ```
+
+  다음 두 줄을 출력합니다.
+
+  ```text
+  16 120 120
+  64 240 100
+  ```
+
+  - 한 줄에 1 이상 100 이하의 정수 두 개 `a`, `b`가 입력이 끝날 때까지 들어옵니다.
+  - 첫째 수는 두 수의 차이를 제곱한 값입니다.
+  - 둘째 수는 차이의 30배입니다. 차이는 0 이상입니다.
+  - 셋째 수는 600을 두 수의 평균으로 나눈 몫입니다. 평균은 소수점 아래를 버립니다.
+  - `main` 함수는 그대로 두고 매크로의 정의만 고치십시오.
+starter: |
+  #include <stdio.h>
+
+  #define SQUARE(x) x * x
+  #define GAP(a, b) a > b ? a - b : b - a
+  #define HALF(x) x / 2
+
+  int main(void) {
+      int a;
+      int b;
+      while (scanf("%d %d", &a, &b) == 2) {
+          printf("%d ", SQUARE(a - b));
+          printf("%d ", 30 * GAP(a, b));
+          printf("%d\n", 600 / HALF(a + b));
+      }
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  #define SQUARE(x) ((x) * (x))
+  #define GAP(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+  #define HALF(x) ((x) / 2)
+
+  int main(void) {
+      int a;
+      int b;
+      while (scanf("%d %d", &a, &b) == 2) {
+          printf("%d ", SQUARE(a - b));
+          printf("%d ", 30 * GAP(a, b));
+          printf("%d\n", 600 / HALF(a + b));
+      }
+      return 0;
+  }
+hints:
+  - '`SQUARE(a - b)`를 손으로 바꿔 써 보십시오. `a - b * a - b`가 됩니다. 매크로는 값이 아니라 글을 옮깁니다.'
+  - '두 곳을 감쌉니다. 매개변수가 나오는 자리마다 한 번, 정의한 식 전체에 한 번입니다.'
+  - '`30 * GAP(a, b)`와 `600 / HALF(a + b)`는 앞에 다른 연산이 있습니다. 식 전체를 감싸지 않으면 앞의 연산이 식의 첫 조각만 가져갑니다.'
+rules:
+  - text: '매크로 `SQUARE`, `GAP`, `HALF`를 그대로 정의해 씁니다.'
+    uses: ['#define SQUARE(', '#define GAP(', '#define HALF(']
+  - text: '`main`에서 매크로를 쓰는 세 식은 바꾸지 않습니다.'
+    uses: ['SQUARE(a - b)', '30 * GAP(a, b)', '600 / HALF(a + b)']
+tests:
+  - stdin: "7 3\n2 10\n"
+    expected: "16 120 120\n64 240 100\n"
+    visible: true
+  - stdin: "1 1\n"
+    expected: "0 0 600\n"
+  - stdin: "100 1\n1 100\n"
+    expected: "9801 2970 12\n9801 2970 12\n"
+  - stdin: "5 4\n4 5\n"
+    expected: "1 30 150\n1 30 150\n"
+  - stdin: "60 60\n33 48\n"
+    expected: "0 0 10\n225 450 15\n"

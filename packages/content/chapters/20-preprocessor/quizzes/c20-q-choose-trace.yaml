@@ -1,0 +1,29 @@
+id: c20-q-choose-trace
+type: predict-output
+concepts: [c20.macro-fn]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `조건 ? 값1 : 값2`는 조건이 참이면 `값1`, 거짓이면 `값2`입니다. `CAP`은 값이 {{top}}보다 크면 {{top}}, 아니면 원래 값을 내놓습니다. 그렇게 줄인 값을 하나씩 더해 갑니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define CAP(x, top) ((x) > (top) ? (top) : (x))
+
+  int main(void) {
+      int blows[4] = {{blows}};
+      int sum = 0;
+      for (int i = 0; i < 4; i++) {
+          sum += CAP(blows[i], {{top}});
+          printf("%d ", sum);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  blows: { pick: ['{3, 9, 5, 12}', '{8, 2, 7, 4}', '{6, 11, 1, 9}', '{10, 4, 8, 3}'] }
+  top: { int: [5, 7] }
+variants: 8

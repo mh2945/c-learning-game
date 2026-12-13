@@ -1,0 +1,30 @@
+id: c20-boss
+name: 대필귀(代筆鬼)
+hp: 270
+attack: 45
+templateIds:
+  - c20-q-define-rule
+  - c20-q-define-trace
+  - c20-q-define-fill
+  - c20-q-define-bug
+  - c20-q-macro-rule
+  - c20-q-macro-trace
+  - c20-q-macro-fill
+  - c20-q-macro-bug
+  - c20-q-choose-trace
+  - c20-q-twice-trace
+  - c20-q-cond-rule
+  - c20-q-cond-trace
+  - c20-q-cond-fill
+  - c20-q-cond-bug
+  - c20-q-guard-rule
+  - c20-q-guard-trace
+  - c20-q-guard-fill
+  - c20-q-guard-bug
+  - c20-q-assert-rule
+  - c20-q-assert-trace
+  - c20-q-assert-fill
+finisherMissionId: c20-m-boss-scribe
+reward:
+  title: 글을 되읽은 자
+  cosmetic: null

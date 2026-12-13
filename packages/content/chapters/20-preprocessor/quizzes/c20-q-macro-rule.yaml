@@ -1,0 +1,63 @@
+id: c20-q-macro-rule
+type: mcq
+concepts: [c20.macro-fn]
+source: https://en.cppreference.com/w/c/preprocessor/replace
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      #define TWICE (x) ((x) * 2)
+
+      int main(void) {
+          printf("%d\n", TWICE(4));
+          return 0;
+      }
+    explain: |
+      이름과 여는 괄호 사이를 띄우면 매크로 함수가 아니라 매크로 상수가 됩니다. `TWICE`가 `(x) ((x) * 2)`라는 글로 바뀌는데, `x`라는 변수가 없으므로 컴파일 오류가 납니다. `#define TWICE(x)`처럼 붙여 써야 `8`이 찍힙니다.
+    options:
+      - '`x`라는 이름이 없어 컴파일 오류가 납니다'
+      - '`8`이 찍힙니다'
+      - '`(4) ((4) * 2)`라는 글자가 찍힙니다'
+      - '`4`를 함수로 부르려다가 실행 중에 멈춥니다'
+    answer: 0
+  - prompt: 두 값을 더하는 매크로입니다. 어떤 식에 넣어 써도 뜻이 바뀌지 않는 것은 어느 것입니까?
+    explain: |
+      매개변수와 전체를 모두 감싼 `((a) + (b))`만 안전합니다. 전체를 감싸지 않으면 `ADD(1, 2) * 3`에서 곱셈이 먼저 묶입니다. 매개변수를 감싸지 않으면 `ADD(x & 1, y)`에서 `1 + y`가 먼저 묶입니다.
+    options:
+      - '`#define ADD(a, b) ((a) + (b))`'
+      - '`#define ADD(a, b) (a) + (b)`'
+      - '`#define ADD(a, b) (a + b)`'
+      - '`#define ADD(a, b) a + b`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      #define LARGER(a, b) ((a) > (b) ? (a) : (b))
+
+      int main(void) {
+          int i = 7;
+          int big = LARGER(i++, 5);
+          printf("%d %d\n", big, i);
+          return 0;
+      }
+    explain: |
+      `LARGER(i++, 5)`는 `((i++) > (5) ? (i++) : (5))`라는 글이 됩니다. 비교할 때 `7 > 5`를 보고 `i`가 `8`이 되며, 값을 낼 때 `8`을 내놓고 `i`가 `9`가 됩니다. 함수였다면 `i++`을 한 번만 계산하므로 `7 8`이 됩니다. 값을 바꾸는 식은 매크로에 넘기지 마십시오.
+    options:
+      - '`8 9`'
+      - '`7 8`'
+      - '`7 9`'
+      - '`8 8`'
+    answer: 0
+  - prompt: 매크로 함수와 함수의 다른 점으로 **맞는 것**은 어느 것입니까?
+    explain: |
+      함수는 인자를 먼저 계산해 값을 넘기고, 매크로는 적힌 글을 그대로 옮깁니다. 그래서 매크로의 글에 매개변수가 두 번 나오면 인자도 두 번 계산합니다. 매크로에는 매개변수의 자료형을 적지 않으며 인자는 몇 개든 받을 수 있습니다. 부른다는 말을 쓰지만 호출 스택에 새 칸을 만들지도 않습니다.
+    options:
+      - 매크로는 인자를 계산하지 않고 적힌 글 그대로 옮깁니다
+      - 매크로는 인자를 하나만 받을 수 있습니다
+      - 매크로는 매개변수의 자료형을 함께 적어야 합니다
+      - 매크로를 쓸 때마다 호출 스택에 새 칸이 생깁니다
+    answer: 0

@@ -1,0 +1,37 @@
+id: c21-q-declare-fill
+type: fill-blank
+concepts: [c21.declare-define]
+prompt: |
+  `gate.h`의 빈칸에 알맞은 줄을 넣어 아래와 같이 출력하게 하십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  헤더에는 `gate.c`의 정의와 **똑같은 모양의 원형**을 적고 세미콜론으로 끝냅니다. 몸통까지 적으면 `gate.c`에 정의가 둘이 됩니다. 매개변수가 하나뿐인 원형은 정의와 어긋나 컴파일 오류가 나고, 반환형이 `void`인 원형도 정의와 어긋납니다.
+template: |
+  // === gate.h ===
+  #ifndef GATE_H
+  #define GATE_H
+  ____
+  #endif
+  // === gate.c ===
+  #include "gate.h"
+
+  int toll(int people, int price) {
+      return people * price;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "gate.h"
+
+  int main(void) {
+      printf("%d\n", toll({{n}}, {{p}}));
+      return 0;
+  }
+params:
+  n: { int: [2, 9] }
+  p: { int: [3, 15] }
+options: ['int toll(int people, int price);', 'int toll(int people, int price) { return 0; }', 'int toll(int people);', 'void toll(int people, int price);']
+answer: 0
+variants: 8

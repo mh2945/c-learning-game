@@ -1,0 +1,50 @@
+id: c21-q-declare-rule
+type: mcq
+concepts: [c21.declare-define]
+source: https://en.cppreference.com/w/c/language/declarations
+variants:
+  - prompt: 다음 가운데 **선언이지만 정의는 아닌** 것은 어느 것입니까?
+    explain: |
+      `int strike(int power);`는 이런 함수가 있다고 알리기만 합니다. 중괄호로 할 일까지 적으면 함수의 정의입니다. 함수 밖의 `int power = 3;`은 변수를 만드는 정의이며, `static`을 붙여도 그 파일만의 변수를 만드는 정의입니다.
+    options:
+      - '`int strike(int power);`'
+      - '`int strike(int power) { return power; }`'
+      - '`int power = 3;`'
+      - '`static int power = 3;`'
+    answer: 0
+  - prompt: 함수 하나의 선언과 정의는 프로그램 전체에 몇 번 나올 수 있습니까? `static`은 붙이지 않았습니다.
+    explain: |
+      선언은 알리는 말이라 파일마다, 또 한 파일 안에서도 여러 번 나와도 됩니다. 정의는 실제로 만드는 것이라 프로그램 전체에 하나만 있어야 합니다. 정의가 없이 선언만 여러 번 적으면, 부르는 곳이 있을 때 링크 오류가 납니다.
+    options:
+      - 선언은 여러 번, 정의는 한 번입니다
+      - 선언과 정의 모두 한 번입니다
+      - 선언은 한 번, 정의는 파일마다 한 번입니다
+      - 선언과 정의 모두 여러 번이어도 됩니다
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      // === gate.h ===
+      int unlock(int key);
+      // === gate.c ===
+      #include "gate.h"
+
+      int unlok(int key) {
+          return key * 2;
+      }
+      // === main.c ===
+      #include <stdio.h>
+      #include "gate.h"
+
+      int main(void) {
+          printf("%d\n", unlock(21));
+          return 0;
+      }
+    explain: |
+      헤더는 `unlock`을 선언했는데 `gate.c`가 정의한 이름은 `unlok`입니다. 파일 하나하나는 올바르므로 따로 번역할 때는 걸리지 않습니다. 이을 때 `unlock`의 정의를 찾지 못해 링크 오류가 나고 프로그램이 만들어지지 않습니다. 비슷한 이름을 대신 이어 주지는 않습니다.
+    options:
+      - '이을 때 `unlock`의 정의를 찾지 못해 링크 오류가 납니다'
+      - '`42`가 찍힙니다'
+      - '`gate.c`를 번역할 때 철자가 틀렸다는 오류가 납니다'
+      - 실행해 함수를 부르는 순간 멈춥니다
+    answer: 0

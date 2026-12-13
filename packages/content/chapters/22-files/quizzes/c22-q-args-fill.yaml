@@ -1,0 +1,30 @@
+id: c22-q-args-fill
+type: fill-blank
+concepts: [c22.args]
+prompt: |
+  첫 줄의 주석처럼 실행했을 때 `{{name}}`의 층을 2층 올려 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `argv[0]`은 `./main`, `argv[1]`은 이름, `argv[2]`가 층입니다. `argv[1]`은 숫자가 아니라 `strtol`이 0을 내놓습니다. `argv[0]`도 마찬가지입니다. `argv[3]`, 곧 `argv[argc]`는 `NULL`이라 따라가다가 멈춥니다.
+template: |
+  // $ ./main {{name}} {{f}}
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(int argc, char *argv[]) {
+      if (argc != 3) {
+          return 1;
+      }
+      long floor = strtol(____, NULL, 10);
+      printf("%s %ld\n", argv[1], floor + 2);
+      return 0;
+  }
+params:
+  name: { pick: ['wind', 'rain', 'moon', 'star'] }
+  f: { int: [3, 40] }
+options: ['argv[2]', 'argv[1]', 'argv[0]', 'argv[3]']
+answer: 0
+variants: 8

@@ -1,0 +1,37 @@
+id: c21-q-extern-fill
+type: fill-blank
+concepts: [c21.extern]
+prompt: |
+  `main.c`는 `lamp.c`에 있는 변수를 그대로 쓰려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `extern int lamps;`는 `lamp.c`에 정의된 변수를 쓰겠다는 선언입니다. `static int lamps;`를 적으면 `main.c`만의 변수가 새로 생겨 `0`이 나옵니다. `int lamps = 0;`은 정의가 둘이 되어 링크 오류가 나고, `extern`을 빼고 `lamps;`만 적으면 형이 없어 컴파일 오류가 납니다.
+template: |
+  // === lamp.c ===
+  int lamps = {{n}};
+
+  void light(int count) {
+      lamps += count;
+  }
+  // === main.c ===
+  #include <stdio.h>
+
+  ____
+  void light(int count);
+
+  int main(void) {
+      light({{a}});
+      light({{b}});
+      printf("%d\n", lamps);
+      return 0;
+  }
+params:
+  n: { int: [1, 9] }
+  a: { int: [2, 9] }
+  b: { int: [3, 12] }
+options: ['extern int lamps;', 'static int lamps;', 'int lamps = 0;', 'lamps;']
+answer: 0
+variants: 8

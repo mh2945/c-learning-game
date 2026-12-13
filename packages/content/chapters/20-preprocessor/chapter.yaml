@@ -1,0 +1,79 @@
+id: c20
+order: 20
+title: 전처리기
+concepts:
+  - id: c20.define
+    name: 매크로 상수
+  - id: c20.macro-fn
+    name: 매크로 함수와 괄호
+  - id: c20.conditional
+    name: 조건부 컴파일
+  - id: c20.include
+    name: 헤더와 인클루드 가드
+  - id: c20.assert
+    name: assert
+syntax: ['?', '#if', '#elif', '#else', '#endif', '#ifdef', '#ifndef', '<assert.h>', assert]
+nodes:
+  - id: c20-lesson-define
+    kind: lesson
+    title: 글을 바꿔 쓰는 단계
+    requires: [c19-boss-node]
+    file: lessons/01-define.md
+  - id: c20-lesson-choose
+    kind: lesson
+    title: 고르는 식과 assert
+    requires: [c20-lesson-define]
+    file: lessons/02-choose.md
+  - id: c20-quiz-macro
+    kind: quiz
+    title: 바뀐 글 읽기
+    requires: [c20-lesson-choose]
+    templateIds:
+      - c20-q-define-rule
+      - c20-q-define-trace
+      - c20-q-define-fill
+      - c20-q-define-bug
+      - c20-q-macro-rule
+      - c20-q-macro-trace
+      - c20-q-macro-fill
+      - c20-q-macro-bug
+      - c20-q-choose-trace
+      - c20-q-twice-trace
+      - c20-q-assert-rule
+      - c20-q-assert-trace
+      - c20-q-assert-fill
+    setSize: 5
+  - id: c20-mission-charms
+    kind: mission
+    title: 괄호를 잃은 부적
+    requires: [c20-quiz-macro]
+    missionId: c20-m-charms
+  - id: c20-lesson-conditional
+    kind: lesson
+    title: 골라 컴파일하기
+    requires: [c20-quiz-macro]
+    file: lessons/03-conditional.md
+  - id: c20-quiz-conditional
+    kind: quiz
+    title: 고르고 감싸기
+    requires: [c20-lesson-conditional]
+    templateIds:
+      - c20-q-cond-rule
+      - c20-q-cond-trace
+      - c20-q-cond-fill
+      - c20-q-cond-bug
+      - c20-q-guard-rule
+      - c20-q-guard-trace
+      - c20-q-guard-fill
+      - c20-q-guard-bug
+    setSize: 5
+  - id: c20-mission-watch
+    kind: mission
+    title: 기록은 끄고 검사는 켜고
+    requires: [c20-quiz-conditional]
+    missionId: c20-m-watch
+  - id: c20-boss-node
+    kind: boss
+    title: 대필귀
+    requires: [c20-mission-charms, c20-mission-watch]
+    bossId: c20-boss

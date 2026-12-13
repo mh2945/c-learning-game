@@ -1,0 +1,124 @@
+id: c21-m-bell
+concepts: [c21.header, c21.declare-define]
+title: 종지기에게 맡기기
+prompt: |
+  시각만큼 종을 치는 프로그램이 `main.c` 하나에 모두 들어 있습니다. 종을 세는 일을 `bell.c`로 옮기고, 새 함수 하나를 더해 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  9 11
+  22 1
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  9시~11시: 30번
+  22시~1시: 34번
+  모두 64번
+  ```
+
+  - 한 줄에 시작 시각과 끝 시각(0 이상 23 이하)이 입력이 끝날 때까지 들어옵니다.
+  - 종은 시작 시각부터 끝 시각까지 한 시간마다 칩니다. 끝 시각에도 칩니다. 시작이 끝보다 크면 자정을 넘긴 것입니다.
+  - 한 번에 12시간제의 시각만큼 칩니다. 15시에는 3번, 0시와 12시에는 12번입니다.
+  - `ringCount`의 정의를 `bell.c`로 옮기고, 한 줄의 종을 모두 세는 `watchCount`도 `bell.c`에 정의하십시오.
+  - 두 함수의 원형은 `bell.h`에 두고, `main.c`는 그 함수들을 부르기만 합니다.
+starter: |
+  // === bell.h ===
+  #ifndef BELL_H
+  #define BELL_H
+  // 원형을 여기에 적는다.
+  #endif
+  // === bell.c ===
+  #include "bell.h"
+
+  // 정의를 여기로 옮긴다.
+  // === main.c ===
+  #include <stdio.h>
+  #include "bell.h"
+
+  // hour시에 종을 치는 횟수
+  int ringCount(int hour) {
+      if (hour % 12 == 0) {
+          return 12;
+      }
+      return hour % 12;
+  }
+
+  int main(void) {
+      int from;
+      int to;
+      while (scanf("%d %d", &from, &to) == 2) {
+          int rings = ringCount(from);
+          printf("%d시~%d시: %d번\n", from, to, rings);
+      }
+      return 0;
+  }
+solution: |
+  // === bell.h ===
+  #ifndef BELL_H
+  #define BELL_H
+  int ringCount(int hour);
+  int watchCount(int from, int to);
+  #endif
+  // === bell.c ===
+  #include "bell.h"
+
+  // hour시에 종을 치는 횟수
+  int ringCount(int hour) {
+      if (hour % 12 == 0) {
+          return 12;
+      }
+      return hour % 12;
+  }
+
+  // from시부터 to시까지 종을 치는 횟수
+  int watchCount(int from, int to) {
+      int sum = ringCount(from);
+      while (from != to) {
+          from = (from + 1) % 24;
+          sum += ringCount(from);
+      }
+      return sum;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "bell.h"
+
+  int main(void) {
+      int from;
+      int to;
+      int total = 0;
+      while (scanf("%d %d", &from, &to) == 2) {
+          int rings = watchCount(from, to);
+          printf("%d시~%d시: %d번\n", from, to, rings);
+          total += rings;
+      }
+      printf("모두 %d번\n", total);
+      return 0;
+  }
+hints:
+  - '함수를 통째로 잘라 `bell.c`에 붙이면 `main.c`는 그 이름을 모르게 됩니다. 원형을 `bell.h`에 적으면 두 파일이 함께 봅니다.'
+  - '`watchCount`는 시작 시각의 종을 먼저 더한 뒤, 끝 시각에 닿을 때까지 한 시간씩 가며 더합니다.'
+  - '23시 다음은 0시입니다. `(from + 1) % 24`로 다음 시각을 구하면 자정을 넘는 경우를 따로 나누지 않아도 됩니다.'
+rules:
+  - text: '`bell.h`에 두 함수의 원형을 적습니다.'
+    in: bell.h
+    uses: ['int ringCount(int', 'int watchCount(int', '#ifndef']
+  - text: '`bell.c`에 두 함수를 정의합니다.'
+    in: bell.c
+    uses: ['int ringCount(int', 'int watchCount(int']
+  - text: '`main.c`는 `watchCount`를 부릅니다.'
+    in: main.c
+    uses: ['= watchCount(']
+tests:
+  - stdin: "9 11\n22 1\n"
+    expected: "9시~11시: 30번\n22시~1시: 34번\n모두 64번\n"
+    visible: true
+  - stdin: "0 0\n"
+    expected: "0시~0시: 12번\n모두 12번\n"
+  - stdin: "0 23\n"
+    expected: "0시~23시: 156번\n모두 156번\n"
+  - stdin: "13 12\n"
+    expected: "13시~12시: 156번\n모두 156번\n"
+  - stdin: "11 13\n23 0\n5 5\n"
+    expected: "11시~13시: 24번\n23시~0시: 23번\n5시~5시: 5번\n모두 52번\n"

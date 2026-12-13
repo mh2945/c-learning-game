@@ -1,0 +1,118 @@
+id: c20-m-boss-scribe
+concepts: [c20.macro-fn, c20.include]
+title: 바뀌기 전의 글
+prompt: |
+  대필귀는 남의 글을 읽기도 전에 바꿔 씁니다. 매크로의 괄호를 지우고, 한 번 읽을 것을 두 번 읽게 합니다. 글이 바뀌어도 뜻이 남도록 고치십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3
+  8 5
+  4 10
+  6 6
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  1합: 10
+  2합: 13
+  3합: 6
+  모두 29, 가장 센 합 13
+  ```
+
+  - 첫 수는 합의 수(1 이상 100 이하)입니다. 그다음에 한 합마다 두 사람의 힘(0 이상 1000 이하)이 들어옵니다.
+  - 한 합의 피해는 `큰 힘의 2배 - 두 힘의 합의 절반`입니다. 절반은 소수점 아래를 버립니다. 첫 합은 `16 - 6 = 10`입니다.
+  - 마지막 줄에는 피해를 모두 더한 값과 가장 큰 피해를 출력합니다.
+  - 매크로 `LARGER`와 `HALF`는 `brush.h`에 두고, 헤더를 인클루드 가드로 감싸십시오.
+starter: |
+  // === brush.h ===
+  // 대필귀: 괄호는 먹이 아깝다.
+  #define LARGER(a, b) a > b ? a : b
+  #define HALF(x) x / 2
+  // === main.c ===
+  #include <stdio.h>
+  #include "brush.h"
+
+  // 다음 수를 읽는다. 없으면 0을 내놓는다.
+  int readPower(void) {
+      int n = 0;
+      if (scanf("%d", &n) != 1) {
+          return 0;
+      }
+      return n;
+  }
+
+  int main(void) {
+      int rounds = readPower();
+      int total = 0;
+      for (int i = 1; i <= rounds; i++) {
+          // 대필귀: 한 번 쓰면 두 번 읽힌다.
+          int top = LARGER(readPower(), readPower());
+          int hurt = 2 * top - HALF(top);
+          printf("%d합: %d\n", i, hurt);
+          total += hurt;
+      }
+      printf("모두 %d\n", total);
+      return 0;
+  }
+solution: |
+  // === brush.h ===
+  #ifndef BRUSH_H
+  #define BRUSH_H
+  #define LARGER(a, b) ((a) > (b) ? (a) : (b))
+  #define HALF(x) ((x) / 2)
+  #endif
+  // === main.c ===
+  #include <stdio.h>
+  #include "brush.h"
+
+  // 다음 수를 읽는다. 없으면 0을 내놓는다.
+  int readPower(void) {
+      int n = 0;
+      if (scanf("%d", &n) != 1) {
+          return 0;
+      }
+      return n;
+  }
+
+  int main(void) {
+      int rounds = readPower();
+      int total = 0;
+      int best = 0;
+      for (int i = 1; i <= rounds; i++) {
+          int mine = readPower();
+          int his = readPower();
+          int hurt = 2 * LARGER(mine, his) - HALF(mine + his);
+          printf("%d합: %d\n", i, hurt);
+          total += hurt;
+          best = LARGER(best, hurt);
+      }
+      printf("모두 %d, 가장 센 합 %d\n", total, best);
+      return 0;
+  }
+hints:
+  - '`LARGER(readPower(), readPower())`를 바꿔 쓴 글에는 `readPower()`가 네 번 나옵니다. 실제로 부르는 것은 세 번이라 입력이 하나씩 밀립니다.'
+  - '한 합의 두 힘을 변수 두 개에 먼저 담으십시오. 매크로에는 그 변수만 넘깁니다.'
+  - '`2 * LARGER(…)`와 `… - HALF(a + b)`가 모두 맞으려면 매개변수와 식 전체를 감싸야 합니다. 가장 큰 피해는 0에서 시작해 `LARGER(best, hurt)`로 합마다 고쳐 담습니다.'
+rules:
+  - text: '`brush.h`에 매크로 `LARGER`와 `HALF`를 정의합니다.'
+    in: brush.h
+    uses: ['#define LARGER(', '#define HALF(']
+  - text: '`brush.h`를 인클루드 가드로 감쌉니다.'
+    in: brush.h
+    uses: [['#ifndef', '#if !defined'], '#endif']
+  - text: '피해를 두 매크로로 계산합니다.'
+    in: main.c
+    uses: ['LARGER(', 'HALF(']
+tests:
+  - stdin: "3\n8 5\n4 10\n6 6\n"
+    expected: "1합: 10\n2합: 13\n3합: 6\n모두 29, 가장 센 합 13\n"
+    visible: true
+  - stdin: "1\n0 0\n"
+    expected: "1합: 0\n모두 0, 가장 센 합 0\n"
+  - stdin: "2\n1000 999\n1 1000\n"
+    expected: "1합: 1001\n2합: 1500\n모두 2501, 가장 센 합 1500\n"
+  - stdin: "4\n7 2\n2 7\n3 4\n1 1\n"
+    expected: "1합: 10\n2합: 10\n3합: 5\n4합: 1\n모두 26, 가장 센 합 10\n"
+  - stdin: "2\n5 9\n8 8\n"
+    expected: "1합: 11\n2합: 8\n모두 19, 가장 센 합 11\n"

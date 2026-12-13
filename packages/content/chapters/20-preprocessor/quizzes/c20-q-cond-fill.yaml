@@ -1,0 +1,32 @@
+id: c20-q-cond-fill
+type: fill-blank
+concepts: [c20.conditional]
+prompt: |
+  `TRACE`가 0이 아닌 수일 때만 {{what}}을 남기려 합니다. 지금은 `TRACE`가 0입니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `#if TRACE`는 값을 봅니다. 값이 `0`이므로 거짓이 되어 `#else` 쪽이 남습니다. `#ifdef TRACE`는 정의되어 있는지만 보므로 `0`이어도 참입니다. `#if TRACE == 0`은 뜻이 거꾸로입니다.
+template: |
+  #include <stdio.h>
+
+  #define TRACE 0
+
+  int main(void) {
+      int guards = {{n}};
+  ____
+      printf("{{what}}: %d\n", guards);
+  #else
+      printf("%d\n", guards * {{k}});
+  #endif
+      return 0;
+  }
+params:
+  what: { pick: ['기록', '흔적', '발자국'] }
+  n: { int: [3, 30] }
+  k: { int: [2, 5] }
+options: ['#if TRACE', '#ifdef TRACE', '#if TRACE == 0']
+answer: 0
+variants: 8

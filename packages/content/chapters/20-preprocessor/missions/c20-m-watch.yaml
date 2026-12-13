@@ -1,0 +1,112 @@
+id: c20-m-watch
+concepts: [c20.conditional, c20.assert]
+title: 기록은 끄고 검사는 켜고
+prompt: |
+  탑을 지키는 보초의 점수를 조마다 평균 내는 프로그램입니다. 만들면서 넣은 중간 기록이 그대로 찍히고, 사람이 없는 조에서는 0으로 나누다가 멈춥니다. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3 70 85 91
+  0
+  2 60 61
+  ```
+
+  다음 세 줄만 출력하도록 고치십시오.
+
+  ```text
+  1조: 82
+  2조: 없음
+  3조: 60
+  ```
+
+  - 한 줄이 한 조입니다. 사람 수(0 이상 50 이하)가 먼저, 그만큼의 점수(0 이상 100 이하)가 이어서 나옵니다. 입력이 끝날 때까지 읽습니다.
+  - 평균은 소수점 아래를 버립니다. 사람이 없는 조는 `없음`입니다.
+  - 중간 기록은 지우지 말고, `TRACE`가 0이 아닐 때만 컴파일되게 하십시오. 제출할 때는 `TRACE`를 0으로 둡니다.
+  - `average`는 한 사람 이상을 받기로 한 함수입니다. 그 약속을 `assert`로 검사하고, `main`은 약속을 지켜 부르십시오.
+starter: |
+  #include <stdio.h>
+
+  #define TRACE 0
+
+  int average(const int *marks, int count) {
+      int sum = 0;
+      for (int i = 0; i < count; i++) {
+          sum += marks[i];
+          printf("더함 %d\n", sum);
+      }
+      return sum / count;
+  }
+
+  int main(void) {
+      int marks[50];
+      int count;
+      int team = 0;
+      while (scanf("%d", &count) == 1) {
+          team++;
+          for (int i = 0; i < count; i++) {
+              if (scanf("%d", &marks[i]) != 1) {
+                  return 1;
+              }
+          }
+          int mean = average(marks, count);
+          printf("%d조: %d\n", team, mean);
+      }
+      return 0;
+  }
+solution: |
+  #include <assert.h>
+  #include <stdio.h>
+
+  #define TRACE 0
+
+  int average(const int *marks, int count) {
+      assert(count > 0);
+      int sum = 0;
+      for (int i = 0; i < count; i++) {
+          sum += marks[i];
+  #if TRACE
+          printf("더함 %d\n", sum);
+  #endif
+      }
+      return sum / count;
+  }
+
+  int main(void) {
+      int marks[50];
+      int count;
+      int team = 0;
+      while (scanf("%d", &count) == 1) {
+          team++;
+          for (int i = 0; i < count; i++) {
+              if (scanf("%d", &marks[i]) != 1) {
+                  return 1;
+              }
+          }
+          if (count == 0) {
+              printf("%d조: 없음\n", team);
+          } else {
+              printf("%d조: %d\n", team, average(marks, count));
+          }
+      }
+      return 0;
+  }
+hints:
+  - '`printf("더함 …")` 줄의 위와 아래를 `#if`와 `#endif`로 감싸면, 조건이 거짓일 때 그 줄이 없는 것처럼 컴파일됩니다.'
+  - '`#ifdef TRACE`는 `TRACE`가 0으로 정의되어 있어도 참입니다. 값을 보는 쪽을 쓰십시오.'
+  - '`assert`는 `average`의 첫 줄에 둡니다. `count`가 0인 조는 `main`에서 `if`로 먼저 가려 `average`를 부르지 않게 하십시오.'
+rules:
+  - text: '중간 기록을 `#if`로 감싸 남겨 둡니다.'
+    uses: [['#if TRACE', '#if (TRACE', '#ifdef TRACE', '#if defined'], '#endif']
+  - text: '`average`가 사람 수를 `assert`로 검사합니다.'
+    uses: [['assert(count', 'assert((count', 'assert(0 <', 'assert(1 <=', 'assert(marks']]
+tests:
+  - stdin: "3 70 85 91\n0\n2 60 61\n"
+    expected: "1조: 82\n2조: 없음\n3조: 60\n"
+    visible: true
+  - stdin: "0\n0\n"
+    expected: "1조: 없음\n2조: 없음\n"
+  - stdin: "1 100\n"
+    expected: "1조: 100\n"
+  - stdin: "4 0 0 0 0\n1 7\n"
+    expected: "1조: 0\n2조: 7\n"
+  - stdin: "5 1 2 3 4 6\n0\n3 99 100 100\n"
+    expected: "1조: 3\n2조: 없음\n3조: 99\n"

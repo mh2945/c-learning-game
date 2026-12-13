@@ -1,0 +1,70 @@
+id: c20-q-cond-rule
+type: mcq
+concepts: [c20.conditional]
+source: https://en.cppreference.com/w/c/preprocessor/conditional
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      #define QUIET 0
+
+      int main(void) {
+      #ifdef QUIET
+          printf("조용히\n");
+      #else
+          printf("크게\n");
+      #endif
+          return 0;
+      }
+    explain: |
+      `#ifdef`는 이름이 정의되어 있는지만 봅니다. `QUIET`은 `0`으로 정의되어 있으므로 참입니다. 값을 보고 고르려면 `#if QUIET`이라고 적어야 하며, 그러면 `크게`가 찍힙니다. 둘 가운데 하나만 컴파일러에게 넘어가므로 두 줄이 모두 찍히는 일은 없습니다.
+    options:
+      - '`조용히`'
+      - '`크게`'
+      - 두 줄이 모두 출력됩니다
+      - 아무것도 출력되지 않습니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int level = 3;
+      #if level >= 3
+          printf("높음 %d\n", level);
+      #else
+          printf("낮음 %d\n", level);
+      #endif
+          return 0;
+      }
+    explain: |
+      `#if`는 컴파일하기 전에 고르므로 변수 `level`을 모릅니다. 매크로로 정의하지 않은 이름은 `0`으로 보므로 `0 >= 3`이 되어 `#else` 쪽이 남습니다. 남은 `printf`는 실행할 때의 `level`을 찍으므로 `3`이 나옵니다. 변수의 값으로 고르려면 `if` 문을 쓰십시오.
+    options:
+      - '`낮음 3`'
+      - '`높음 3`'
+      - '`낮음 0`'
+      - '`#if`에 변수를 적어 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      #define TRACE 1
+
+      int main(void) {
+      #if TRACE
+          printf("기록\n");
+          return 0;
+      }
+    explain: |
+      `#if`에는 짝이 되는 `#endif`가 있어야 합니다. 조건이 참이라도 어디까지가 고를 부분인지 알 수 없으므로 컴파일 오류가 납니다. 중괄호가 끝난다고 해서 `#if`도 함께 끝나지는 않습니다.
+    options:
+      - '`#endif`가 없어 컴파일 오류가 납니다'
+      - '조건이 참이므로 `기록`이 찍힙니다'
+      - '닫는 중괄호에서 `#if`도 끝나 `기록`이 찍힙니다'
+      - 경고만 나오고 아무것도 찍히지 않습니다
+    answer: 0

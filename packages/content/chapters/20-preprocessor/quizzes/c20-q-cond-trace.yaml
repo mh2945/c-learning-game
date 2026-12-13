@@ -1,0 +1,36 @@
+id: c20-q-cond-trace
+type: predict-output
+concepts: [c20.conditional]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `LEVEL`이 {{level}}이므로 세 갈래 가운데 하나의 줄만 남습니다. `BONUS`가 {{bonus}}이므로 `#if BONUS`의 줄은 값이 0이 아닐 때만 남습니다. 나머지 줄은 컴파일러가 보지도 못합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define LEVEL {{level}}
+  #define BONUS {{bonus}}
+
+  int main(void) {
+      int score = {{s}};
+  #if LEVEL >= 3
+      score *= 2;
+  #elif LEVEL == 2
+      score += 10;
+  #else
+      score -= 1;
+  #endif
+  #if BONUS
+      score += 100;
+  #endif
+      printf("%d\n", score);
+      return 0;
+  }
+params:
+  level: { int: [1, 4] }
+  bonus: { int: [0, 1] }
+  s: { int: [11, 29] }
+variants: 8

@@ -1,0 +1,36 @@
+id: c20-q-guard-fill
+type: fill-blank
+concepts: [c20.include]
+prompt: |
+  `main.c`가 `seal.h`를 두 번 포함해도 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `#ifndef SEAL_H`는 처음에는 참이라 글을 들여보내고, 바로 다음 줄이 `SEAL_H`를 정의하므로 두 번째에는 거짓이 됩니다. `#ifdef SEAL_H`와 `#if SEAL_H`는 처음부터 거짓이라 구조체가 한 번도 들어오지 않습니다. `#ifndef SEAL`은 정의하는 이름과 달라 두 번 모두 참이고, 구조체가 두 번 정의됩니다.
+template: |
+  // === seal.h ===
+  ____
+  #define SEAL_H
+  struct Seal {
+      int power;
+  };
+  #endif
+  // === main.c ===
+  #include <stdio.h>
+  #include "seal.h"
+  #include "seal.h"
+
+  int main(void) {
+      struct Seal seal;
+      seal.power = {{p}};
+      printf("%d\n", seal.power * {{k}});
+      return 0;
+  }
+params:
+  p: { int: [3, 12] }
+  k: { int: [2, 9] }
+options: ['#ifndef SEAL_H', '#ifdef SEAL_H', '#if SEAL_H', '#ifndef SEAL']
+answer: 0
+variants: 8

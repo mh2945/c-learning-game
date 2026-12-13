@@ -1,0 +1,29 @@
+id: c20-q-define-fill
+type: fill-blank
+concepts: [c20.define]
+prompt: |
+  다음 프로그램은 {{n}}에서 방의 수와 층의 수를 더한 값을 빼서 출력합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `TOWER`는 글로 바뀌므로 전체를 괄호로 감싸야 더한 값을 통째로 뺍니다. `ROOMS + FLOORS`나 `(ROOMS) + (FLOORS)`를 넣으면 `{{n}} - {{r}} + {{f}}`처럼 되어 앞의 것만 빼고 뒤의 것은 더합니다. `=`를 넣으면 `{{n}} - = …`라는 글이 되어 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  #define ROOMS {{r}}
+  #define FLOORS {{f}}
+  #define TOWER ____
+
+  int main(void) {
+      printf("%d\n", {{n}} - TOWER);
+      return 0;
+  }
+params:
+  n: { int: [40, 90] }
+  r: { int: [5, 20] }
+  f: { int: [2, 9] }
+options: ['(ROOMS + FLOORS)', 'ROOMS + FLOORS', '(ROOMS) + (FLOORS)', '= (ROOMS + FLOORS)']
+answer: 0
+variants: 8

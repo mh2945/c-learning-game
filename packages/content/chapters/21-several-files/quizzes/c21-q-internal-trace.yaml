@@ -1,0 +1,52 @@
+id: c21-q-internal-trace
+type: predict-output
+concepts: [c21.internal]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `north.c`와 `south.c`의 `count`는 이름만 같고 서로 다른 변수입니다. 북쪽 문은 {{n}}에서 {{a}}씩, 남쪽 문은 {{s}}에서 {{b}}씩 늘어납니다. 북쪽은 두 번, 남쪽은 한 번 열었습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === gates.h ===
+  #ifndef GATES_H
+  #define GATES_H
+  int openNorth(void);
+  int openSouth(void);
+  #endif
+  // === north.c ===
+  #include "gates.h"
+
+  static int count = {{n}};
+
+  int openNorth(void) {
+      count += {{a}};
+      return count;
+  }
+  // === south.c ===
+  #include "gates.h"
+
+  static int count = {{s}};
+
+  int openSouth(void) {
+      count += {{b}};
+      return count;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "gates.h"
+
+  int main(void) {
+      openNorth();
+      int north = openNorth();
+      int south = openSouth();
+      printf("%d %d\n", north, south);
+      return 0;
+  }
+params:
+  n: { int: [0, 9] }
+  s: { int: [10, 20] }
+  a: { int: [2, 8] }
+  b: { int: [1, 9] }
+variants: 8

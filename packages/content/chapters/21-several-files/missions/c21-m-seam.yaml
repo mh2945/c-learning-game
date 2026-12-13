@@ -1,0 +1,171 @@
+id: c21-m-seam
+concepts: [c21.link, c21.extern, c21.internal]
+title: 끊어진 이음매
+prompt: |
+  탑의 마당에는 30명까지 들어갈 수 있습니다. 드나드는 사람을 세는 프로그램을 세 파일로 나누었는데, 파일마다는 멀쩡해도 이을 때 오류가 납니다. **시작 코드는 일부러 컴파일되지 않게 되어 있습니다.** 제출해서 나오는 오류를 하나씩 읽고 고치십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  in 20
+  in 15
+  out 8
+  out 40
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  20명 들어옴, 20명
+  10명 들어옴, 30명
+  8명 나감, 22명
+  22명 나감, 0명
+  ```
+
+  - 명령은 한 줄에 하나씩, 입력이 끝날 때까지 들어옵니다. 수는 0 이상 1000 이하입니다.
+  - 자리가 모자라면 들어갈 수 있는 만큼만 들어오고, 있는 사람보다 많이 나갈 수는 없습니다.
+  - `crowd`의 정의는 `enter.c`에 하나만 둡니다.
+  - 두 파일의 도우미 함수 `fit`은 이름이 같아도 하는 일이 다릅니다. 이름을 바꾸지 말고 각 파일 안에 감추십시오.
+starter: |
+  // === yard.h ===
+  #ifndef YARD_H
+  #define YARD_H
+  #define ROOM 30
+  int crowd = 0;
+  int enter(int people);
+  int leave(int people);
+  #endif
+  // === enter.c ===
+  #include "yard.h"
+
+  // 들어갈 수 있는 만큼만 남긴다.
+  int fit(int people) {
+      if (crowd + people > ROOM) {
+          return ROOM - crowd;
+      }
+      return people;
+  }
+
+  int enter(int people) {
+      int moved = fit(people);
+      crowd += moved;
+      return moved;
+  }
+  // === leave.c ===
+  #include "yard.h"
+
+  // 나갈 수 있는 만큼만 남긴다.
+  int fit(int people) {
+      if (people > crowd) {
+          return crowd;
+      }
+      return people;
+  }
+
+  int leaves(int people) {
+      int moved = fit(people);
+      crowd -= moved;
+      return moved;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include <string.h>
+  #include "yard.h"
+
+  int main(void) {
+      char order[4];
+      int people;
+      while (scanf("%3s %d", order, &people) == 2) {
+          if (strcmp(order, "in") == 0) {
+              printf("%d명 들어옴, ", enter(people));
+          } else {
+              printf("%d명 나감, ", leave(people));
+          }
+          printf("%d명\n", crowd);
+      }
+      return 0;
+  }
+starterBroken: true
+solution: |
+  // === yard.h ===
+  #ifndef YARD_H
+  #define YARD_H
+  #define ROOM 30
+  extern int crowd;
+  int enter(int people);
+  int leave(int people);
+  #endif
+  // === enter.c ===
+  #include "yard.h"
+
+  int crowd = 0;
+
+  // 들어갈 수 있는 만큼만 남긴다.
+  static int fit(int people) {
+      if (crowd + people > ROOM) {
+          return ROOM - crowd;
+      }
+      return people;
+  }
+
+  int enter(int people) {
+      int moved = fit(people);
+      crowd += moved;
+      return moved;
+  }
+  // === leave.c ===
+  #include "yard.h"
+
+  // 나갈 수 있는 만큼만 남긴다.
+  static int fit(int people) {
+      if (people > crowd) {
+          return crowd;
+      }
+      return people;
+  }
+
+  int leave(int people) {
+      int moved = fit(people);
+      crowd -= moved;
+      return moved;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include <string.h>
+  #include "yard.h"
+
+  int main(void) {
+      char order[4];
+      int people;
+      while (scanf("%3s %d", order, &people) == 2) {
+          if (strcmp(order, "in") == 0) {
+              printf("%d명 들어옴, ", enter(people));
+          } else {
+              printf("%d명 나감, ", leave(people));
+          }
+          printf("%d명\n", crowd);
+      }
+      return 0;
+  }
+hints:
+  - '`duplicate symbol`은 정의가 여럿이라는 뜻입니다. `crowd`는 헤더에 정의가 있어 포함한 파일마다 하나씩 생겼습니다.'
+  - '헤더에는 `extern int crowd;`만 두고, 값을 넣는 줄은 `enter.c`로 옮기십시오. `fit`은 앞에 `static`을 붙이면 그 파일 안에서만 보입니다.'
+  - '`undefined symbol: leave`는 헤더의 이름과 정의의 이름이 다를 때 나옵니다. `leave.c`의 함수 이름을 헤더와 견주어 보십시오.'
+rules:
+  - text: '`yard.h`에는 `crowd`의 선언만 둡니다.'
+    in: yard.h
+    uses: ['extern int crowd;']
+  - text: '`crowd`는 `enter.c`에서 정의합니다.'
+    in: enter.c
+    uses: ['int crowd', 'static int fit(']
+  - text: '`leave.c`의 `fit`도 그 파일 안에 감춥니다.'
+    in: leave.c
+    uses: ['static int fit(']
+tests:
+  - stdin: "in 20\nin 15\nout 8\nout 40\n"
+    expected: "20명 들어옴, 20명\n10명 들어옴, 30명\n8명 나감, 22명\n22명 나감, 0명\n"
+    visible: true
+  - stdin: "out 5\nin 0\n"
+    expected: "0명 나감, 0명\n0명 들어옴, 0명\n"
+  - stdin: "in 30\nin 1\nout 30\nin 1000\n"
+    expected: "30명 들어옴, 30명\n0명 들어옴, 30명\n30명 나감, 0명\n30명 들어옴, 30명\n"
+  - stdin: "in 7\nin 7\nout 3\nin 7\n"
+    expected: "7명 들어옴, 7명\n7명 들어옴, 14명\n3명 나감, 11명\n7명 들어옴, 18명\n"

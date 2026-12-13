@@ -1,0 +1,42 @@
+id: c22-q-args-bug
+type: find-bug
+concepts: [c22.args]
+prompt: |
+  다음 프로그램은 첫 줄의 주석처럼 실행했을 때 건넨 낱말을 모두 출력하고, 몇 개인지도 출력해야 합니다. 그런데 마지막 낱말이 빠집니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `argc`는 프로그램의 이름까지 센 수입니다. 건넨 낱말은 `argv[1]`부터 `argv[argc - 1]`까지이므로 `i < argc`인 동안 돌아야 합니다. `argc - 1`에서 멈추면 마지막 하나를 놓칩니다. 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // $ ./main {{words}}
+  #include <stdio.h>
+
+  int main(int argc, char *argv[]) {
+      int count = argc - 1;
+      for (int i = 1; i < argc - 1; i++) {
+          printf("%s ", argv[i]);
+      }
+      printf("%d\n", count);
+      return 0;
+  }
+fixed: |
+  // $ ./main {{words}}
+  #include <stdio.h>
+
+  int main(int argc, char *argv[]) {
+      int count = argc - 1;
+      for (int i = 1; i < argc; i++) {
+          printf("%s ", argv[i]);
+      }
+      printf("%d\n", count);
+      return 0;
+  }
+params:
+  words: { pick: ['wind rain', 'moon star snow', 'sea sky', 'rain wind moon', 'star sea', 'sky snow rain', 'sea moon wind star', 'snow sea'] }
+variants: 8

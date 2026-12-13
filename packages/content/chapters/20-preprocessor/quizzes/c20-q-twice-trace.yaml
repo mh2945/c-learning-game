@@ -1,0 +1,32 @@
+id: c20-q-twice-trace
+type: predict-output
+concepts: [c20.macro-fn]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  매크로를 펼치면 `((strike()) > ({{line}}) ? (strike()) : ({{line}}))`입니다. 첫 번째 `strike()`가 내놓은 값이 {{line}}보다 크면 값을 낼 때 `strike()`를 한 번 더 부릅니다. 크지 않으면 뒤의 수를 그대로 내놓고 다시 부르지 않습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define LARGER(a, b) ((a) > (b) ? (a) : (b))
+
+  int power = {{start}};
+
+  int strike(void) {
+      power += {{step}};
+      return power;
+  }
+
+  int main(void) {
+      int best = LARGER(strike(), {{line}});
+      printf("%d %d\n", best, power);
+      return 0;
+  }
+params:
+  start: { int: [0, 6] }
+  step: { int: [3, 8] }
+  line: { pick: ['5', '10'] }
+variants: 8

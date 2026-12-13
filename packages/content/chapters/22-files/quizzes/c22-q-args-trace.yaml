@@ -1,0 +1,29 @@
+id: c22-q-args-trace
+type: predict-output
+concepts: [c22.args]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  첫 줄의 주석처럼 실행했으므로 `argc`는 4입니다. `argv[0]`은 프로그램의 이름이라 건너뛰고, `argv[1]`부터 수로 바꾸어 더합니다. 마지막으로 찍는 것은 건넨 낱말의 수 `argc - 1`입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // $ ./main {{a}} {{b}} {{c}}
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(int argc, char *argv[]) {
+      long sum = 0;
+      for (int i = 1; i < argc; i++) {
+          sum += strtol(argv[i], NULL, 10);
+          printf("%ld ", sum);
+      }
+      printf("/ %d\n", argc - 1);
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [5, 20] }
+  c: { int: [10, 40] }
+variants: 8

@@ -1,0 +1,76 @@
+id: c21
+order: 21
+title: 여러 파일로 나누기
+concepts:
+  - id: c21.header
+    name: 헤더 파일
+  - id: c21.declare-define
+    name: 선언과 정의
+  - id: c21.extern
+    name: extern 변수
+  - id: c21.internal
+    name: 파일 안에서만 쓰는 static
+  - id: c21.link
+    name: 링크 오류
+syntax: [extern]
+nodes:
+  - id: c21-lesson-split
+    kind: lesson
+    title: 헤더와 두 파일
+    requires: [c20-boss-node]
+    file: lessons/01-split.md
+  - id: c21-quiz-split
+    kind: quiz
+    title: 나누고 잇기
+    requires: [c21-lesson-split]
+    templateIds:
+      - c21-q-header-rule
+      - c21-q-header-trace
+      - c21-q-header-fill
+      - c21-q-header-bug
+      - c21-q-declare-rule
+      - c21-q-declare-trace
+      - c21-q-declare-fill
+      - c21-q-declare-bug
+    setSize: 5
+  - id: c21-mission-bell
+    kind: mission
+    title: 종지기에게 맡기기
+    requires: [c21-quiz-split]
+    missionId: c21-m-bell
+  - id: c21-lesson-names
+    kind: lesson
+    title: 나누어 쓰는 이름
+    requires: [c21-quiz-split]
+    file: lessons/02-names.md
+  - id: c21-lesson-link
+    kind: lesson
+    title: 링크 오류 읽기
+    requires: [c21-lesson-names]
+    file: lessons/03-link.md
+  - id: c21-quiz-link
+    kind: quiz
+    title: 감추고 찾기
+    requires: [c21-lesson-link]
+    templateIds:
+      - c21-q-extern-rule
+      - c21-q-extern-trace
+      - c21-q-extern-fill
+      - c21-q-extern-bug
+      - c21-q-internal-rule
+      - c21-q-internal-trace
+      - c21-q-internal-fill
+      - c21-q-link-rule
+      - c21-q-link-cause
+      - c21-q-link-fill
+    setSize: 5
+  - id: c21-mission-seam
+    kind: mission
+    title: 끊어진 이음매
+    requires: [c21-quiz-link]
+    missionId: c21-m-seam
+  - id: c21-boss-node
+    kind: boss
+    title: 파책객
+    requires: [c21-mission-bell, c21-mission-seam]
+    bossId: c21-boss

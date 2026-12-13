@@ -1,0 +1,45 @@
+id: c21-q-internal-fill
+type: fill-blank
+concepts: [c21.internal]
+prompt: |
+  `north.c`와 `south.c`는 이름이 같고 하는 일이 다른 도우미 함수 `scale`을 씁니다. 아래와 같이 출력하려면 두 빈칸 가운데 남은 하나에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `static`을 붙이면 `north.c` 안에서만 쓰는 이름이 되어 `south.c`의 `scale`과 부딪치지 않습니다. `extern`은 다른 파일에서도 보인다는 뜻이라 정의가 둘이 되어 링크 오류가 납니다. `const`는 바꾸지 않는다는 뜻일 뿐 이름을 감추지 않고, `typedef`는 형의 이름을 짓는 말이라 함수의 정의에 쓸 수 없습니다.
+template: |
+  // === north.c ===
+  ____ int scale(int n) {
+      return n * {{a}};
+  }
+
+  int north(int n) {
+      return scale(n) + 1;
+  }
+  // === south.c ===
+  int scale(int n) {
+      return n * {{b}};
+  }
+
+  int south(int n) {
+      return scale(n) - 1;
+  }
+  // === main.c ===
+  #include <stdio.h>
+
+  int north(int n);
+  int south(int n);
+
+  int main(void) {
+      printf("%d %d\n", north({{x}}), south({{x}}));
+      return 0;
+  }
+params:
+  a: { int: [2, 5] }
+  b: { int: [6, 9] }
+  x: { int: [2, 9] }
+options: ['static', 'extern', 'const', 'typedef']
+answer: 0
+variants: 8

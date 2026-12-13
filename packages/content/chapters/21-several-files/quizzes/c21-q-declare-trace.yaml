@@ -1,0 +1,42 @@
+id: c21-q-declare-trace
+type: predict-output
+concepts: [c21.declare-define]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `main.c`는 헤더의 선언만 보고 `strike`를 부르고, 링커가 `sword.c`의 정의에 이어 줍니다. `strike`는 다시 `guard.c`의 `block`을 부릅니다. `block`은 막은 만큼(힘의 {{g}}분의 1)을 내놓고, `strike`는 그것을 뺀 값을 내놓습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === moves.h ===
+  #ifndef MOVES_H
+  #define MOVES_H
+  int block(int power);
+  int strike(int power);
+  #endif
+  // === guard.c ===
+  #include "moves.h"
+
+  int block(int power) {
+      return power / {{g}};
+  }
+  // === sword.c ===
+  #include "moves.h"
+
+  int strike(int power) {
+      return power - block(power);
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "moves.h"
+
+  int main(void) {
+      int hurt = strike({{p}});
+      printf("%d %d\n", hurt, strike(hurt));
+      return 0;
+  }
+params:
+  g: { int: [2, 4] }
+  p: { pick: ['24', '31', '40', '53', '60'] }
+variants: 8

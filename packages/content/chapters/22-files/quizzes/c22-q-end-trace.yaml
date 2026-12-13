@@ -1,0 +1,38 @@
+id: c22-q-end-trace
+type: predict-output
+concepts: [c22.eof]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `steps.txt`의 마지막 수 뒤에는 개행이 있습니다. 마지막 수를 읽은 뒤에도 `feof`는 아직 거짓이라 한 바퀴 더 돌고, 읽지 못한 채 옛 값을 한 번 더 더합니다. 그래서 돈 횟수가 수의 개수보다 하나 많습니다.
+
+  ```text
+  {{output}}
+  ```
+
+  `while (fscanf(in, "%d", &n) == 1)`로 돌아야 제대로 더합니다.
+template: |
+  // === steps.txt ===
+  {{steps}}
+  // === main.c ===
+  #include <stdio.h>
+
+  int main(void) {
+      FILE *in = fopen("steps.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      int n = 0;
+      int sum = 0;
+      int turns = 0;
+      while (!feof(in)) {
+          fscanf(in, "%d", &n);
+          sum += n;
+          turns++;
+      }
+      fclose(in);
+      printf("%d %d\n", turns, sum);
+      return 0;
+  }
+params:
+  steps: { pick: ['3 5', '2 4 9', '7 1', '6 2 3', '8 8 1', '1 10', '5 5 5 2', '9 4 6 3'] }
+variants: 8

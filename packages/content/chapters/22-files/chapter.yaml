@@ -1,0 +1,77 @@
+id: c22
+order: 22
+title: 파일 입출력
+concepts:
+  - id: c22.open
+    name: 열기와 닫기
+  - id: c22.text
+    name: 글로 읽고 쓰기
+  - id: c22.eof
+    name: 파일의 끝과 오류
+  - id: c22.binary
+    name: 이진 읽기와 쓰기
+  - id: c22.args
+    name: 명령줄 인자
+syntax: [FILE, fopen, fclose, fprintf, fscanf, fgetc, feof, ferror, stdout, stderr, fwrite, fread, fseek, SEEK_SET]
+nodes:
+  - id: c22-lesson-open
+    kind: lesson
+    title: 파일에 남기기
+    requires: [c21-boss-node]
+    file: lessons/01-open.md
+  - id: c22-lesson-end
+    kind: lesson
+    title: 끝까지 읽기
+    requires: [c22-lesson-open]
+    file: lessons/02-end.md
+  - id: c22-quiz-text
+    kind: quiz
+    title: 열고 읽고 닫기
+    requires: [c22-lesson-end]
+    templateIds:
+      - c22-q-open-rule
+      - c22-q-open-trace
+      - c22-q-open-fill
+      - c22-q-open-bug
+      - c22-q-text-rule
+      - c22-q-text-trace
+      - c22-q-text-fill
+      - c22-q-end-rule
+      - c22-q-end-trace
+      - c22-q-end-fill
+    setSize: 5
+  - id: c22-mission-roster
+    kind: mission
+    title: 높은 층에 오를 사람
+    requires: [c22-quiz-text]
+    missionId: c22-m-roster
+  - id: c22-lesson-binary
+    kind: lesson
+    title: 그대로 담기와 인자
+    requires: [c22-quiz-text]
+    file: lessons/03-binary.md
+  - id: c22-quiz-binary
+    kind: quiz
+    title: 바이트와 인자
+    requires: [c22-lesson-binary]
+    templateIds:
+      - c22-q-binary-rule
+      - c22-q-binary-trace
+      - c22-q-binary-fill
+      - c22-q-seek-trace
+      - c22-q-seek-bug
+      - c22-q-args-rule
+      - c22-q-args-trace
+      - c22-q-args-fill
+      - c22-q-args-bug
+    setSize: 5
+  - id: c22-mission-ledger
+    kind: mission
+    title: 장부를 고쳐 적기
+    requires: [c22-quiz-binary]
+    missionId: c22-m-ledger
+  - id: c22-boss-node
+    kind: boss
+    title: 백지신군
+    requires: [c22-mission-roster, c22-mission-ledger]
+    bossId: c22-boss
