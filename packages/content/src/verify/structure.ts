@@ -1,5 +1,5 @@
-import { FACTION_IDS, allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
-import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
+import { FACTION_IDS, allNodes, findMissingRefs, openNodes, prologueScenes, validateGraph } from '@clg/core';
+import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId, PrologueScene } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { findLooseMarks, findRawHtml, findTables, proseLength } from '../source/markdown.ts';
 
@@ -25,14 +25,39 @@ export const PROLOGUE_LIMITS = {
   historyMax: 5,
 } as const;
 
+/** How many scenes of an ending one player reads. */
+export const EPILOGUE_LIMITS = { scenesMin: 3, scenesMax: 8 } as const;
+
 const MIN_PREFIX = '§8.2 최소 구성: ';
 const TYPES = ['mcq', 'predict-output', 'fill-blank', 'find-bug'] as const;
 
+type Report = (where: string, message: string) => void;
+
+function checkSceneLength(at: string, scenes: readonly PrologueScene[], error: Report): void {
+  const max = PROLOGUE_LIMITS.sceneTextMax;
+  scenes.forEach((s, i) => {
+    const length = [...s.text].length;
+    if (length > max) error(`${at} scenes.${i}`, `장면 글은 ${max}자 이하여야 합니다 (${length}자)`);
+  });
+}
+
+/** An ending is optional, and its scenes come in any order: only their length and how many a player sees are checked. */
+function checkEpilogue(chapter: Chapter, error: Report): void {
+  const { epilogue } = chapter;
+  if (epilogue === undefined) return;
+  const at = `${chapter.id} epilogue`;
+  checkSceneLength(at, epilogue.scenes, error);
+  const { scenesMin, scenesMax } = EPILOGUE_LIMITS;
+  for (const faction of FACTION_IDS) {
+    const seen = prologueScenes(epilogue, faction).length;
+    if (seen < scenesMin || seen > scenesMax) {
+      error(at, `한 문파가 보는 장면은 ${scenesMin}~${scenesMax}개여야 합니다 (문파: ${faction}, ${seen}개)`);
+    }
+  }
+}
+
 /** Every chapter checked here needs a prologue. Scene order is faction intros, then shared scenes only, then faction outros. */
-function checkPrologue(
-  chapter: Chapter,
-  error: (where: string, message: string) => void,
-): void {
+function checkPrologue(chapter: Chapter, error: Report): void {
   const prologue = chapter.prologue;
   const at = `${chapter.id} prologue`;
   if (prologue === undefined) {
@@ -42,12 +67,7 @@ function checkPrologue(
   const L = PROLOGUE_LIMITS;
   const { scenes } = prologue;
 
-  scenes.forEach((s, i) => {
-    const length = [...s.text].length;
-    if (length > L.sceneTextMax) {
-      error(`${at} scenes.${i}`, `장면 글은 ${L.sceneTextMax}자 이하여야 합니다 (${length}자)`);
-    }
-  });
+  checkSceneLength(at, scenes, error);
 
   const sharedAt = scenes.flatMap((s, i) => (s.for === 'shared' ? [i] : []));
   if (sharedAt.length < L.sharedMin || sharedAt.length > L.sharedMax) {
@@ -267,6 +287,7 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   for (const chapter of bundle.chapters) {
     if (drafts.has(chapter.id)) continue;
     checkPrologue(chapter, error);
+    checkEpilogue(chapter, error);
     const min = (where: string, message: string): void => error(where, MIN_PREFIX + message);
     const lessons = chapter.nodes.filter((n) => n.kind === 'lesson');
     if (lessons.length < M.lessonsMin) min(chapter.id, `레슨은 ${M.lessonsMin}개 이상이어야 합니다 (${lessons.length}개)`);

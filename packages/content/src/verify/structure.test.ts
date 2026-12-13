@@ -591,3 +591,34 @@ describe('checkStructure prologue', () => {
     }
   });
 });
+
+describe('checkStructure epilogue', () => {
+  const withEpilogue = (scenes: PrologueScene[]): ContentBundle => {
+    const b = validBundle();
+    const chapter = b.chapters[0];
+    if (chapter === undefined) throw new Error('c01');
+    chapter.epilogue = { title: '맺음말', scenes };
+    return b;
+  };
+  const ending = (): PrologueScene[] => [...shared(2), ...FACTIONS.map((f) => scene(f)), scene('shared')];
+
+  it('accepts scenes of which every faction sees as many', () => {
+    expect(errors(withEpilogue(ending()))).toEqual([]);
+  });
+
+  it('rejects a scene longer than 160 code points', () => {
+    const scenes = ending();
+    scenes[0] = scene('shared', '가'.repeat(161));
+    expect(errors(withEpilogue(scenes))).toEqual([
+      { level: 'error', where: 'c01 epilogue scenes.0', message: '장면 글은 160자 이하여야 합니다 (161자)' },
+    ]);
+  });
+
+  it('rejects an ending that is too short or too long for a faction', () => {
+    const three = withEpilogue([...shared(2), scene('mudang'), scene('magyo')]);
+    expect(errors(three)).toEqual([
+      { level: 'error', where: 'c01 epilogue', message: '한 문파가 보는 장면은 3~8개여야 합니다 (문파: sorim, 2개)' },
+    ]);
+    expect(has(errors(withEpilogue(shared(9))), '9개')).toBe(true);
+  });
+});

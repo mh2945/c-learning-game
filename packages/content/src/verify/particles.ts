@@ -155,10 +155,13 @@ export function checkBundleParticles(bundle: ContentBundle): ContentIssue[] {
       check(`${n.id} title`, n.title);
       if (n.kind === 'lesson') check(`${n.id} body`, n.body);
     }
-    if (chapter.prologue === undefined) continue;
-    check(`${chapter.id} prologue title`, chapter.prologue.title);
-    chapter.prologue.scenes.forEach((s, i) => check(`${chapter.id} prologue scenes.${i}`, s.text));
-    chapter.prologue.history.forEach((h, i) => check(`${chapter.id} prologue history.${i}`, h.fact));
+    for (const part of ['prologue', 'epilogue'] as const) {
+      const story = chapter[part];
+      if (story === undefined) continue;
+      check(`${chapter.id} ${part} title`, story.title);
+      story.scenes.forEach((s, i) => check(`${chapter.id} ${part} scenes.${i}`, s.text));
+      if ('history' in story) story.history.forEach((h, i) => check(`${chapter.id} ${part} history.${i}`, h.fact));
+    }
   }
   for (const m of Object.values(bundle.missions)) {
     check(`${m.id} title`, m.title);

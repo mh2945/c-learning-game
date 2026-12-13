@@ -7,13 +7,14 @@ export {
   RESERVED_PARAMS,
   bossSourceSchema,
   chapterSourceSchema,
+  epilogueSourceSchema,
   missionSourceSchema,
   nodeSourceSchema,
   paramSpecSchema,
   prologueSourceSchema,
   templateSourceSchema,
 } from './source/schema.ts';
-export type { BossSource, ChapterSource, MissionSource, NodeSource, ParamSpec, PrologueSource, TemplateSource } from './source/schema.ts';
+export type { BossSource, ChapterSource, EpilogueSource, MissionSource, NodeSource, ParamSpec, PrologueSource, TemplateSource } from './source/schema.ts';
 export { cCodeBlocks, findRawHtml, proseLength } from './source/markdown.ts';
 export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
 export { loadContent } from './source/load.ts';
@@ -51,7 +52,7 @@ export type { RunCache, RunnerFingerprint } from './verify/cache.ts';
 export { defaultConcurrency, runJobs } from './verify/pool.ts';
 export type { DisposableRunner, RunJobsOptions } from './verify/pool.ts';
 export { assembleBundle, computeContentHash } from './build/assemble.ts';
-export { CHAPTER_MINIMUMS, PROLOGUE_LIMITS, checkStructure } from './verify/structure.ts';
+export { CHAPTER_MINIMUMS, EPILOGUE_LIMITS, PROLOGUE_LIMITS, checkStructure } from './verify/structure.ts';
 export { buildContent } from './pipeline.ts';
 export type { BuildOptions, BuildResult } from './pipeline.ts';
 export { exitCodeFor, formatIssues } from './report.ts';
