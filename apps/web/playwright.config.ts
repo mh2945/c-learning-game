@@ -7,7 +7,10 @@ import { defineConfig } from '@playwright/test';
 const preview = process.env.CLG_E2E_TARGET === 'preview';
 const E2E_PREVIEW_PORT = 4174;
 const E2E_OUT_DIR = 'dist-e2e/dist';
-const baseURL = preview ? `http://127.0.0.1:${E2E_PREVIEW_PORT}` : 'http://127.0.0.1:5173';
+// A game that is already served somewhere, such as the published one; its address ends with a slash. That
+// build has no debug handle, so only golden-path.spec.ts can play it.
+const site = process.env.CLG_E2E_SITE;
+const baseURL = site ?? (preview ? `http://127.0.0.1:${E2E_PREVIEW_PORT}` : 'http://127.0.0.1:5173');
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,12 +24,14 @@ export default defineConfig({
     contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: preview
-      ? `npm run build -- --mode e2e --outDir ${E2E_OUT_DIR} && npm run preview -- --outDir ${E2E_OUT_DIR} --port ${E2E_PREVIEW_PORT}`
-      : 'npm run dev',
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  ...(site === undefined && {
+    webServer: {
+      command: preview
+        ? `npm run build -- --mode e2e --outDir ${E2E_OUT_DIR} && npm run preview -- --outDir ${E2E_OUT_DIR} --port ${E2E_PREVIEW_PORT}`
+        : 'npm run dev',
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  }),
 });

@@ -74,7 +74,9 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
   // Anything the page asks of the server must succeed, nothing may leave the origin, and nothing may
   // log an error, in the page or in its workers.
   const problems: string[] = [];
-  const sameOrigin = (url: string): boolean => url.startsWith(`${baseURL}/`);
+  // The published game lives in a folder of its address, so "the origin" here is that folder.
+  const home = new URL('./', baseURL).href;
+  const sameOrigin = (url: string): boolean => url.startsWith(home);
   context.on('request', (request) => {
     const url = request.url();
     if (!sameOrigin(url) && !/^(?:data|blob):/.test(url)) problems.push(`left the origin: ${url}`);
@@ -95,7 +97,7 @@ test('plays chapter 1 from a new game to a review on the next day', async ({ pag
 
   await test.step('starts a new game with no save', async () => {
     await page.clock.setFixedTime(new Date(2026, 11, 7, 9, 0));
-    await page.goto('/');
+    await page.goto('./');
     await expect(page.getByRole('heading', { level: 1, name: 'C언어 비급서' })).toBeVisible();
     await expect(page.getByRole('button', { name: '이어서 하기', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '새로 시작하기', exact: true }).click();
