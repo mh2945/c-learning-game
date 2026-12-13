@@ -1,6 +1,7 @@
 import { FACTION_IDS, type BossId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossFigure, heroFigure } from '../art/frames.ts';
+import { bossSprite } from '../art/sprites.ts';
 import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { clearFrame, createFrame, type Frame } from '../fx/pixelfx.ts';
 import { poseActor } from '../fx/pose.ts';
@@ -123,7 +124,7 @@ describe('drawFighter', () => {
       }
       return count;
     };
-    // 분영마's double and its palm are broken lines of light: they have no joints to keep.
+    // 분영마's double is broken lines of light, with no joints to keep. The palm that strikes is in one piece.
     const light = new Set(['#41E0A8', '#D8FFEF', '#2E9474', '#2A6657'].map(packColor));
     const heroActs: (ActName | null)[] = [null, 'attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
     const bossActs: (ActName | null)[] = [null, 'claw', 'hurt', 'guard', 'smitten'];
@@ -135,7 +136,6 @@ describe('drawFighter', () => {
     for (const { who, figure, spot, acts } of cast) {
       // Acts pass through the same postures: each is looked at once.
       const seen = new Set<string>();
-      const ignored = who === 'c09-boss' ? light : new Set<number>();
       for (const act of acts) {
         // A boss is never on guard: only the hero's questions are.
         for (const stance of spot === heroX ? (['idle', 'ready'] as const) : (['idle'] as const)) {
@@ -146,12 +146,25 @@ describe('drawFighter', () => {
             if (seen.has(key)) continue;
             seen.add(key);
             const drawing = figure.frames[held.frame];
+            const ignored = who === 'c09-boss' && held.frame === 'stand' ? light : new Set<number>();
             if (pieces(poseActor(drawing, figure.rig, held), ignored) > pieces(drawing, ignored)) apart.push(`${who} ${act ?? stance} ${held.frame} at ${t.toFixed(2)} s, sunk ${held.crouch.toFixed(1)}`);
           }
         }
       }
     }
     expect(apart).toEqual([]);
+  });
+
+  it('never crosses the eyes of a boss with the arm it strikes with, at any moment of the blow', () => {
+    for (const id of DRAWN) {
+      const { frames, rig } = bossFigure(id);
+      const colour = packColor(bossSprite(id).pal['e'] ?? '');
+      const eyes = ({ pixels }: { pixels: Uint32Array }): number => pixels.filter((c) => c === colour).length;
+      for (let t = 0; t < 1.1; t += 1 / 120) {
+        const held = { ...postureOf({ stance: 'idle', act: 'claw', since: 0 }, t, { reducedMotion: false }), sway: 0 };
+        expect(eyes(poseActor(frames[held.frame], rig, held)), `${id} ${held.frame} at ${t.toFixed(3)} s`).toBe(eyes(frames[held.frame]));
+      }
+    }
   });
 
   it('keeps every act of every fighter on the stage', () => {
