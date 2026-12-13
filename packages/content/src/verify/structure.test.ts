@@ -416,6 +416,14 @@ describe('checkStructure', () => {
     expect(e.some((i) => i.where === 'c01-lesson-a body' && i.message.includes('2행: 표를 쓸 수 없습니다'))).toBe(true);
   });
 
+  it('reports a bold mark that does not become bold', () => {
+    const b = validBundle();
+    const n = nodeOf(b, 'c01-lesson-a');
+    if (n.kind === 'lesson') n.body = '값은 **`int`**에 담습니다.';
+    const e = errors(b);
+    expect(e.some((i) => i.where === 'c01-lesson-a body' && i.message.includes('1행: `**`가 글자로 보입니다'))).toBe(true);
+  });
+
   it('enforces §8.2 minimums', () => {
     const lessonOne = validBundle();
     lessonOne.chapters[0]!.nodes = lessonOne.chapters[0]!.nodes.filter((n) => n.id !== 'c01-lesson-b');

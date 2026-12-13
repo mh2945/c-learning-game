@@ -34,6 +34,19 @@ export function findTables(md: string): number[] {
   });
 }
 
+/**
+ * The lines where `**` stays on the screen as two stars. A closing mark does not count as one when a code mark,
+ * quote or bracket stands before it and a letter after it, which Korean particles cause all the time: **`int`**에.
+ */
+export function findLooseMarks(md: string): number[] {
+  const lines = collect(md).flatMap((n) =>
+    n.type === 'text' && n.position !== undefined
+      ? n.value.split('\n').flatMap((line, i) => (line.includes('**') ? [n.position!.start.line + i] : []))
+      : [],
+  );
+  return [...new Set(lines)];
+}
+
 /** 코드 블록 전부. `lang`은 없으면 빈 문자열이다. */
 export function codeBlocks(md: string): { line: number; lang: string; code: string }[] {
   const out: { line: number; lang: string; code: string }[] = [];
