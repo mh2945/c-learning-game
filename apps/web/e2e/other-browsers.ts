@@ -222,7 +222,8 @@ try {
     });
     await type(editor, `#include <stdio.h>${ENTER}int main(void){printf("typed %d", 6*7);return 0;}`);
     const lines = await inPage(() => [...document.querySelectorAll('.cm-line')].map((line) => line.textContent ?? ''));
-    expectThat(lines.join('\n') === '#include <stdio.h>\nint main(void){printf("typed %d", 6*7);return 0;}', JSON.stringify(lines));
+    // Safari leaves an empty line at the end when keys replace the whole program. It changes nothing for clang.
+    expectThat(lines.join('\n').trimEnd() === '#include <stdio.h>\nint main(void){printf("typed %d", 6*7);return 0;}', JSON.stringify(lines));
     await press('실행하기');
     await until('its output', async () => (await textOf('.run-output')).includes('typed 42'));
     await expectNoSideways();
