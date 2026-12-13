@@ -96,7 +96,7 @@ export const CPP_HINTS_AT: readonly (readonly [RegExp, RegExp | ((message: strin
     'size()의 값은 부호 없는 정수이므로, 인덱스를 std::size_t로 선언하거나 범위 for를 쓰십시오.',
   ],
   [/^no viable conversion from '(.+) \*' to '\1'/, /=\s*new\b/, 'new는 객체의 주소를 주므로, 포인터로 받거나 new를 빼고 객체를 바로 만드십시오.'],
-  [/ cannot bind to |^no viable conversion from returned value/, /\breturn\s+\nthis\b/, 'this는 객체의 주소이므로, 객체를 돌려주려면 *this라고 적으십시오.'],
+  [/^(non-const lvalue )?reference to type .* bind to |^no viable conversion from returned value/, /\breturn\s+\nthis\b|\nreturn\s+this\b/, 'this는 객체의 주소이므로, 객체를 돌려주려면 *this라고 적으십시오.'],
   [/^base of member reference is a function/, /\n/, '객체가 아니라 함수이므로, 객체를 선언한 줄에서 빈 괄호를 빼십시오.'],
   [/^expected ';' in 'for' statement specifier/, /\nin\b/, '범위 for에서는 for (int x : v)처럼 in이 아니라 콜론(:)을 쓰십시오.'],
   [/^address of function '.*' will always evaluate/, /\n/, '함수를 부르지 않고 이름만 적었으므로, 뒤에 ()를 붙이십시오.'],

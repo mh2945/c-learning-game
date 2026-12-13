@@ -120,6 +120,7 @@ const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
   ['a pointer put in an object', `${LAMP}int main() { Lamp a(1); Lamp* p = &a; Lamp b = p; b.on(); }`, [3, /앞에 별표/]],
   ['this returned for the object', 'class A { int n = 0; public: A& add() { n++; return this; } };\nint main() { A a; a.add(); }', [1, /\*this/]],
   ['this returned for a const object', 'class A { public: int n = 0; const A& self() const { return this; } };\nint main() { A a; return a.self().n; }', [1, /\*this/]],
+  ['this returned for a copy of the object', 'class A { public: int n = 0; A self() const { return this; } };\nint main() { A a; return a.self().n; }', [1, /\*this/]],
   ['a number in an object', 'struct A { explicit A(int) {} };\nint main() { A a = 3; }', [2, /생성자를 직접/]],
   ['a parameter put in itself', 'class A { int n = 0; public: A(int n) { n = n; } int f() { return n; } };\nint main() { return A(1).f(); }', [1, /this->/]],
   ['no semicolon after a class', 'class A { int x; }\nint main() { A a; (void)a; }', [1, /중괄호 뒤/], [1, /쓰지 않은/]],
