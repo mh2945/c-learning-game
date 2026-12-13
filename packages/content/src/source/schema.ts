@@ -231,7 +231,8 @@ export type ChapterSource = z.infer<typeof chapterSourceSchema>;
 
 export { nodeSourceSchema };
 
-export const prologueSourceSchema = z.strictObject({
+/** epilogue.yaml: the closing scroll after the chapter's boss. */
+export const epilogueSourceSchema = z.strictObject({
   /** Source-only: the loader checks it against the directory's chapter and drops it from the bundle. */
   chapter: chapterIdSchema,
   title: z.string().min(1),
@@ -244,6 +245,10 @@ export const prologueSourceSchema = z.strictObject({
       }),
     )
     .min(1),
+});
+export type EpilogueSource = z.infer<typeof epilogueSourceSchema>;
+
+export const prologueSourceSchema = epilogueSourceSchema.extend({
   history: z
     .array(
       z.strictObject({

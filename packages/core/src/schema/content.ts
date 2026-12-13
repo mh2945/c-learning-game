@@ -173,11 +173,14 @@ export const historyEntrySchema = z.object({
 });
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 
-export const prologueSchema = z.object({
+/** The closing scroll after a chapter's boss: scenes like a prologue's, with no history after them. */
+export const epilogueSchema = z.object({
   title: z.string().min(1),
   scenes: z.array(prologueSceneSchema).min(1),
-  history: z.array(historyEntrySchema).min(1),
 });
+export type Epilogue = z.infer<typeof epilogueSchema>;
+
+export const prologueSchema = epilogueSchema.extend({ history: z.array(historyEntrySchema).min(1) });
 export type Prologue = z.infer<typeof prologueSchema>;
 
 export const chapterSchema = z.object({
@@ -187,6 +190,7 @@ export const chapterSchema = z.object({
   concepts: z.array(z.object({ id: conceptIdSchema, name: z.string() })),
   nodes: z.array(nodeSchema),
   prologue: prologueSchema.optional(),
+  epilogue: epilogueSchema.optional(),
 });
 export type Chapter = z.infer<typeof chapterSchema>;
 

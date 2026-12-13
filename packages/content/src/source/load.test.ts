@@ -91,6 +91,13 @@ history:
   - { year: 1972, fact: 사실입니다, source: 'https://example.com/a' }
 `;
 
+const epilogueYaml = (chapter = 'c01'): string => `
+chapter: ${chapter}
+title: 맺음말
+scenes:
+  - { for: shared, text: 마지막 장면입니다 }
+`;
+
 const errors = (issues: ContentIssue[]): ContentIssue[] => issues.filter((i) => i.level === 'error');
 
 describe('loadContent', () => {
@@ -115,11 +122,29 @@ describe('loadContent', () => {
     ]);
   });
 
+  it('attaches epilogue.yaml to its chapter', () => {
+    const files = { ...minimal(), '01-mini/epilogue.yaml': epilogueYaml() };
+    const { content, issues } = loadContent(writeTree(files));
+    expect(issues).toEqual([]);
+    const loaded = content.chapters[0];
+    expect(loaded?.epilogueFile).toBe('01-mini/epilogue.yaml');
+    expect(loaded?.chapter.epilogue).toEqual({ title: '맺음말', scenes: [{ for: 'shared', text: '마지막 장면입니다' }] });
+  });
+
+  it('reports an epilogue whose chapter field names another chapter', () => {
+    const { issues } = loadContent(writeTree({ ...minimal(), '01-mini/epilogue.yaml': epilogueYaml('c02') }));
+    expect(errors(issues)).toEqual([
+      { level: 'error', where: '01-mini/epilogue.yaml', message: "맺음말의 chapter는 'c01'여야 합니다: c02" },
+    ]);
+  });
+
   it('loads a chapter without prologue.yaml', () => {
     const { content, issues } = loadContent(writeTree(minimal()));
     expect(issues).toEqual([]);
     expect(content.chapters[0]?.prologueFile).toBeNull();
     expect(content.chapters[0]?.chapter.prologue).toBeUndefined();
+    expect(content.chapters[0]?.epilogueFile).toBeNull();
+    expect(content.chapters[0]?.chapter).not.toHaveProperty('epilogue');
   });
 
   it('loads a minimal chapter', () => {

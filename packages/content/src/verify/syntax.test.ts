@@ -40,6 +40,7 @@ const chapter = (n: number, syntax: string[], lesson: string): LoadedChapter => 
   draft: true,
   syntax,
   prologueFile: null,
+  epilogueFile: null,
   lessonFiles: { [`c0${n}-l` as NodeId]: `0${n}-x/lessons/a.md` } as Record<NodeId, string>,
   chapter: {
     id: `c0${n}`,

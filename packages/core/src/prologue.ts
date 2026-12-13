@@ -1,9 +1,9 @@
 import type { ChapterId, FactionId } from './schema/ids.ts';
-import type { ContentBundle, Prologue, PrologueScene } from './schema/content.ts';
+import type { ContentBundle, Epilogue, PrologueScene } from './schema/content.ts';
 import type { SaveData } from './save/schema.ts';
 
-/** Scenes shown to a player: shared ones plus the player's faction's, in file order. */
-export function prologueScenes(prologue: Prologue, faction: FactionId | null): PrologueScene[] {
+/** Scenes of a prologue or an epilogue shown to a player: shared ones plus the player's faction's, in file order. */
+export function prologueScenes(prologue: Epilogue, faction: FactionId | null): PrologueScene[] {
   return prologue.scenes.filter((s) => s.for === 'shared' || s.for === faction);
 }
 

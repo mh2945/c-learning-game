@@ -29,6 +29,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
         draft: false,
         syntax: [],
         prologueFile: null,
+        epilogueFile: null,
         lessonFiles: { 'c01-lesson-a': '01-a/lessons/a.md' },
         chapter: {
           id: 'c01',

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { markPrologueSeen, pendingPrologue, prologueScenes } from './prologue.ts';
-import type { Prologue } from './schema/content.ts';
+import type { Epilogue, Prologue } from './schema/content.ts';
 import { newSave } from './save/save.ts';
 import { fixedClock } from './ports.ts';
 import { makeBundle } from './test-fixtures.ts';
@@ -24,6 +24,10 @@ describe('prologueScenes', () => {
   it("keeps shared scenes and the chosen faction's, in file order", () => {
     const got = prologueScenes(prologue, 'mudang');
     expect(got).toEqual([0, 2, 3, 4, 5].map((i) => prologue.scenes[i]));
+  });
+  it("reads an ending's scenes the same way: it has no history", () => {
+    const ending: Epilogue = { title: '맺음말', scenes: prologue.scenes };
+    expect(prologueScenes(ending, 'sorim').map((s) => s.text)).toEqual(['s1', 'a', 'b', 'c']);
   });
   it('shows only shared scenes without a faction', () => {
     expect(prologueScenes(prologue, null).map((s) => s.text)).toEqual(['a', 'b', 'c']);
