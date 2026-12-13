@@ -24,6 +24,7 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^non-void function does not return a value/, '반환형이 void가 아닌 함수에서 값을 반환하지 않았습니다. return 문을 추가하십시오.'],
   [/^too few arguments to function call/, '함수에 넘긴 인자의 개수가 모자랍니다.'],
   [/^too many arguments to function call/, '함수에 넘긴 인자의 개수가 너무 많습니다.'],
+  [/; take the address with &/, '받는 쪽은 그 변수의 주소를 원하므로, 이름 앞에 &를 붙이십시오.'],
   [/^incompatible (integer|pointer) to (integer|pointer) conversion/, '정수와 포인터 사이의 변환이 맞지 않습니다. 자료형을 확인하십시오.'],
   [/^using the result of an assignment as a condition/, '조건식에서 대입(=)을 사용했습니다. 비교하려면 ==를 쓰십시오.'],
   [/^missing terminating/, '문자열이나 문자 상수를 닫는 따옴표가 빠졌습니다.'],
@@ -78,6 +79,8 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^address of stack memory/, '함수가 끝나면 사라지는 지역 변수의 주소를 돌려주고 있으므로, 값을 돌려주거나 부른 쪽의 변수를 채우십시오.'],
   [/^all paths through this function will call itself/, '끝나는 조건이 없어 자기를 끝없이 부르므로, 더 부르지 않고 돌아오는 경우를 먼저 두십시오.'],
   [/^called object type/, '함수가 아닌 것을 괄호로 불렀으므로, 같은 이름의 변수가 있거나 곱셈 기호(*)가 빠지지 않았는지 확인하십시오.'],
+  [/^illegal initializer/, '함수 선언에는 값을 넣을 수 없으므로, 함수 포인터라면 int (*move)(int)처럼 별표와 이름을 괄호로 묶으십시오.'],
+  [/^non-object type '.*\)' is not assignable/, '함수 자체에는 대입할 수 없으므로, 함수 포인터를 바꾸려면 별표를 떼고 이름에 대입하십시오.'],
   [/incompatible function (pointer )?type/, '함수 포인터의 형이 가리킬 함수와 다르므로, 반환형과 매개변수를 똑같이 맞추십시오.'],
 
   // Arrays and text
@@ -101,7 +104,7 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^incompatible pointer types|^comparison of distinct pointer types/, '서로 다른 자료형의 포인터이므로, 가리키는 것과 같은 형의 포인터를 쓰십시오.'],
   [/^comparison between pointer and integer/, '포인터와 정수를 비교했으므로, 글자 하나라면 작은따옴표를 쓰고 가리키는 값이라면 별표(*)를 붙이십시오.'],
   [/with const-qualified type|^read-only variable/, 'const를 붙인 값은 바꿀 수 없으므로, 바꿔야 하는 값이라면 const를 떼십시오.'],
-  [/indirection on operand of type 'void \*'|^argument type 'void' is incomplete/, 'void 포인터는 가리키는 값의 형을 모르므로, int * 같은 포인터에 옮겨 담은 뒤 따라가십시오.'],
+  [/indirection on operand of type '(const )?void \*'|^argument type 'void' is incomplete/, 'void 포인터는 가리키는 값의 형을 모르므로, int * 같은 포인터에 옮겨 담은 뒤 따라가십시오.'],
   [/^attempt to call free on non-heap object/, 'malloc으로 할당받은 메모리가 아니므로 free로 돌려주면 안 됩니다.'],
   [/^initializer element is not a compile-time constant/, 'static 변수와 전역 변수의 초기값은 컴파일할 때 정해지는 값이어야 합니다.'],
 
