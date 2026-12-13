@@ -158,6 +158,7 @@ describe('exceptions', () => {
 
 const MOVED =
   'delete한 뒤에는 그 포인터를 쓰지 마십시오. 벡터나 문자열의 값을 가리키던 참조라면, 그 컨테이너가 자라면서 자리를 옮긴 것입니다.';
+const NULLPTR_CHECK = '포인터가 nullptr인지 먼저 확인하십시오.';
 const CATCH_IT = '던지는 곳을 try로 감싸고 catch로 받으십시오.';
 
 describe('why a C++ program stopped', () => {
@@ -220,7 +221,27 @@ describe('why a C++ program stopped', () => {
     [
       'an empty unique_ptr',
       lines('#include <iostream>', '#include <memory>', 'int main() {', '  std::unique_ptr<int> p;', '  std::cout << *p << "\\n";', '}'),
-      'NULL 포인터 접근: 5번째 줄에서 NULL 포인터로 값을 읽으려 했습니다. 포인터가 nullptr인지 먼저 확인하십시오.',
+      `nullptr 접근: 5번째 줄에서 nullptr인 포인터로 값을 읽으려 했습니다. ${NULLPTR_CHECK}`,
+    ],
+    [
+      'a nullptr read',
+      lines('#include <iostream>', 'int main() {', '  int *p = nullptr;', '  std::cout << *p;', '}'),
+      `nullptr 접근: 4번째 줄에서 nullptr인 포인터로 값을 읽으려 했습니다. ${NULLPTR_CHECK}`,
+    ],
+    [
+      'a member function called through nullptr',
+      lines('struct Hero {', '  int hp = 3;', '  int show() { return hp; }', '};', 'int main() {', '  Hero *h = nullptr;', '  return h->show();', '}'),
+      `nullptr 접근: 7번째 줄에서 nullptr인 포인터로 멤버 함수를 부르려 했습니다. ${NULLPTR_CHECK}`,
+    ],
+    [
+      'a function pointer that holds nullptr',
+      lines('int main() {', '  int (*f)(int) = nullptr;', '  return f(1);', '}'),
+      '잘못된 함수 포인터: 3번째 줄에서 함수 포인터로 함수를 부를 수 없습니다. 포인터가 nullptr인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.',
+    ],
+    [
+      'a function that ends without its value',
+      lines('#include <iostream>', 'int bigger(int a, int b) {', '  if (a > b) return a;', '}', 'int main() {', '  std::cout << bigger(1, 2);', '}'),
+      '반환값 없음: 2번째 줄에서 정의한 함수가 값을 돌려주지 않고 끝났습니다. 모든 갈래에 return이 있는지 확인하십시오.',
     ],
   ];
   it.each(cases)('%s', async (_name, code, reason) => {

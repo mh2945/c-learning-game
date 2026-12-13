@@ -123,11 +123,27 @@ class Guest {
 }
 
 // Only names of C's own types are repeated: the text comes from the program's memory.
-const PLAIN_TYPE = /^(?:_Bool|(?:(?:signed|unsigned|short|long|int|char|float|double) ?){1,4})$/;
+const PLAIN_TYPE = /^(?:_Bool|bool|(?:(?:signed|unsigned|short|long|int|char|float|double) ?){1,4})$/;
 
 const plainName = (type: TypeInfo, fallback: string): string => (PLAIN_TYPE.test(type.name) ? type.name : fallback);
 
-const NULL_CHECK = '포인터가 NULL인지 먼저 확인하십시오.';
+/** The pointer that points nowhere, in each language's own words. */
+export const NULL_WORDS = {
+  c: {
+    nothing: 'NULL 포인터',
+    by: 'NULL 포인터로',
+    given: 'NULL을 받지 않는 함수에 NULL 포인터를',
+    or: 'NULL을',
+    check: '포인터가 NULL인지 먼저 확인하십시오.',
+  },
+  cpp: {
+    nothing: 'nullptr',
+    by: 'nullptr인 포인터로',
+    given: 'nullptr를 받지 않는 함수에 nullptr를',
+    or: 'nullptr를',
+    check: '포인터가 nullptr인지 먼저 확인하십시오.',
+  },
+} as const;
 
 const ARITHMETIC: Readonly<Record<string, string>> = {
   add_overflow: '덧셈 결과가',
@@ -137,7 +153,7 @@ const ARITHMETIC: Readonly<Record<string, string>> = {
 };
 
 // What a checked memory access was for (TypeCheckKind in clang's CodeGenFunction.h).
-const ACCESS = ['값을 읽으려', '값을 쓰려', '접근하려', '멤버에 접근하려'] as const;
+const ACCESS = ['값을 읽으려', '값을 쓰려', '접근하려', '멤버에 접근하려', '멤버 함수를 부르려'] as const;
 
 const overflow = (line: string, what: string, type: TypeInfo): string =>
   `정수 오버플로: ${line}${what} ${plainName(type, '정수형')}의 범위를 넘었습니다.`;
@@ -164,9 +180,14 @@ function outOfBoundsReason(line: string, index: bigint, array: TypeInfo): string
 
 /**
  * Why the program stopped, in Korean. `memory` is the program's memory, if it has one; `several`, whether it was compiled
- * from several source files.
+ * from several source files; `cpp`, whether it is a program in C++.
  */
-export function describeUndefined({ handler, args }: UndefinedBehaviour, memory: ArrayBufferLike | undefined, several = false): string {
+export function describeUndefined(
+  { handler, args }: UndefinedBehaviour,
+  memory: ArrayBufferLike | undefined,
+  { several = false, cpp = false }: { several?: boolean; cpp?: boolean } = {},
+): string {
+  const words = NULL_WORDS[cpp ? 'cpp' : 'c'];
   const guest = new Guest(memory ?? new ArrayBuffer(0));
   const name = handler.slice(PREFIX.length).replace(SUFFIX, '');
   // Every data block but the bounds pass's starts with a location { file, line, column }, mostly followed by a type.
@@ -194,9 +215,9 @@ export function describeUndefined({ handler, args }: UndefinedBehaviour, memory:
     case 'type_mismatch_v1': {
       const address = second >>> 0;
       const what = ACCESS[guest.u8(data + 17)] ?? '접근하려';
-      if (address === 0) return `NULL 포인터 접근: ${line}NULL 포인터로 ${what} 했습니다. ${NULL_CHECK}`;
+      if (address === 0) return `${words.nothing} 접근: ${line}${words.by} ${what} 했습니다. ${words.check}`;
       if (address >= NEVER_SET && address < NEVER_SET + 4096) {
-        return `값을 넣지 않은 포인터: ${line}할당받은 뒤 값을 넣지 않은 포인터로 ${what} 했습니다. 가리킬 주소나 NULL을 먼저 넣으십시오.`;
+        return `값을 넣지 않은 포인터: ${line}할당받은 뒤 값을 넣지 않은 포인터로 ${what} 했습니다. 가리킬 주소나 ${words.or} 먼저 넣으십시오.`;
       }
       const align = 2 ** (guest.u8(data + 16) & 0x1f);
       return address % align === 0
@@ -205,17 +226,20 @@ export function describeUndefined({ handler, args }: UndefinedBehaviour, memory:
     }
     case 'pointer_overflow':
       return second === 0
-        ? `NULL 포인터 접근: ${line}NULL 포인터로 다른 칸의 주소를 계산하려 했습니다. ${NULL_CHECK}`
+        ? `${words.nothing} 접근: ${line}${words.by} 다른 칸의 주소를 계산하려 했습니다. ${words.check}`
         : `잘못된 포인터: ${line}포인터를 계산한 결과가 메모리의 범위를 벗어났습니다.`;
     case 'nonnull_arg':
-      return `NULL 포인터 접근: ${line}NULL을 받지 않는 함수에 NULL 포인터를 넘겼습니다. ${NULL_CHECK}`;
+      return `${words.nothing} 접근: ${line}${words.given} 넘겼습니다. ${words.check}`;
     case 'vla_bound_not_positive':
       return `배열 크기 오류: ${line}배열의 칸 수가 ${guest.int(second, type)}입니다. 칸 수는 1 이상이어야 합니다.`;
     case 'float_cast_overflow':
       return `변환 오류: ${line}실수 값이 ${plainName(guest.type(guest.u32(data + 16)), '정수형')}의 범위를 넘었습니다.`;
     case 'load_invalid_value':
-      return `잘못된 값: ${line}읽은 변수에 ${type.name === '_Bool' ? '_Bool' : '그 자료형'}이 가질 수 없는 값이 들어 있습니다. 값을 넣지 않은 변수인지 확인하십시오.`;
+      return `잘못된 값: ${line}읽은 변수에 ${type.name === '_Bool' || type.name === 'bool' ? type.name : '그 자료형'}이 가질 수 없는 값이 들어 있습니다. 값을 넣지 않은 변수인지 확인하십시오.`;
+    case 'missing_return':
+      // Only C++ checks it: C lets such a function end, and only its result may not be used.
+      return `반환값 없음: ${line}정의한 함수가 값을 돌려주지 않고 끝났습니다. 모든 갈래에 return이 있는지 확인하십시오.`;
     default:
-      return `미정의 동작: ${line}C 표준이 결과를 정하지 않은 일을 해서 멈췄습니다.`;
+      return `미정의 동작: ${line}${cpp ? 'C++' : 'C'} 표준이 결과를 정하지 않은 일을 해서 멈췄습니다.`;
   }
 }
