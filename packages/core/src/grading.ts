@@ -25,3 +25,15 @@ export function compareOutput(
 ): boolean {
   return normalizeOutput(actual, mode) === normalizeOutput(expected, mode);
 }
+
+/** The files a run should have left (made or changed) and did not, or left with another text. */
+export function wrongFiles(
+  leaves: Readonly<Record<string, string>> | undefined,
+  left: readonly { name: string; text?: string | undefined }[] | undefined,
+  mode: CompareMode = 'lenient',
+): string[] {
+  return Object.entries(leaves ?? {}).flatMap(([name, expected]) => {
+    const text = left?.find((file) => file.name === name)?.text;
+    return text !== undefined && compareOutput(text, expected, mode) ? [] : [name];
+  });
+}

@@ -70,9 +70,14 @@ describe('createWasi', () => {
     expect(view().getUint32(500, true)).toBe(0);
   });
 
-  it('fd_prestat_get returns EBADF so fopen fails', () => {
-    const { wasi } = setup();
-    expect(wasi.imports.fd_prestat_get(3, 500)).toBe(8);
+  it('gives the program one folder, the one in memory', () => {
+    const { wasi, view, bytes } = setup();
+    expect(wasi.imports.fd_prestat_get(3, 500)).toBe(0);
+    expect([view().getUint8(500), view().getUint32(504, true)]).toEqual([0, 1]);
+    expect(wasi.imports.fd_prestat_dir_name(3, 600, 1)).toBe(0);
+    expect(dec.decode(bytes().slice(600, 601))).toBe('/');
+    expect(wasi.imports.fd_prestat_get(4, 500)).toBe(8);
+    expect(wasi.imports.fd_prestat_dir_name(4, 600, 1)).toBe(8);
   });
 
   it('fd_fdstat_get describes stdio as character devices', () => {
@@ -83,14 +88,14 @@ describe('createWasi', () => {
     expect(wasi.imports.fd_fdstat_get(7, 500)).toBe(8);
   });
 
-  it('args and environ expose argv ["main"] and no variables', () => {
+  it('args and environ expose argv ["./main"] and no variables', () => {
     const { wasi, view, bytes } = setup();
     expect(wasi.imports.args_sizes_get(500, 504)).toBe(0);
     expect(view().getUint32(500, true)).toBe(1);
-    expect(view().getUint32(504, true)).toBe(5);
+    expect(view().getUint32(504, true)).toBe(7);
     expect(wasi.imports.args_get(600, 700)).toBe(0);
     expect(view().getUint32(600, true)).toBe(700);
-    expect(dec.decode(bytes().slice(700, 704))).toBe('main');
+    expect(dec.decode(bytes().slice(700, 707))).toBe('./main\0');
     expect(wasi.imports.environ_sizes_get(500, 504)).toBe(0);
     expect(view().getUint32(500, true)).toBe(0);
   });
@@ -195,6 +200,27 @@ describe('guest pointers and lengths', () => {
     expect(wasi.imports.args_get(0, 65_534)).toBe(EFAULT);
     expect(wasi.imports.environ_sizes_get(65_534, 0)).toBe(EFAULT);
     expect(wasi.imports.clock_time_get(0, 1n, 65_532)).toBe(EFAULT);
+    expect(wasi.imports.fd_prestat_get(3, 65_530)).toBe(EFAULT);
+    expect(wasi.imports.fd_prestat_dir_name(3, -1, 1)).toBe(EFAULT);
+  });
+
+  it('a path outside memory, too long or under another folder opens nothing', () => {
+    const { wasi, bytes } = setup();
+    bytes().set(enc.encode('a.txt'), 100);
+    const open = (dir: number, path: number, len: number, fdPtr = 500): number =>
+      wasi.imports.path_open(dir, 0, path, len, 1, 1n << 6n, 0n, 0, fdPtr);
+    expect(open(3, 65_530, 7)).toBe(EFAULT);
+    expect(open(3, 100, -1)).toBe(EFAULT);
+    expect(open(3, 0, 5_000)).toBe(37);
+    expect(open(4, 100, 5)).toBe(8);
+    expect(open(3, 100, 5, 65_534)).toBe(EFAULT);
+    expect(wasi.imports.fd_fdstat_get(4, 500)).toBe(8);
+    expect(open(3, 100, 5)).toBe(0);
+    expect(wasi.imports.fd_fdstat_get(4, 500)).toBe(0);
+    expect(wasi.imports.fd_seek(4, 0n, 2, 65_534)).toBe(EFAULT);
+    expect(wasi.imports.fd_seek(4, 0n, 3, 500)).toBe(28);
+    expect(wasi.imports.fd_seek(4, 1n << 62n, 0, 500)).toBe(28);
+    expect(wasi.imports.fd_write(4, 65_530, 1, 500)).toBe(EFAULT);
   });
 
   it.each([[10n], [1.5], [Number.NaN], [Number.POSITIVE_INFINITY], ['3']])(

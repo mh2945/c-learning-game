@@ -52,7 +52,7 @@ export function fillBlank(code: string, option: string): string {
 export function missionRequest(m: MissionSource, code: string): RunRequest {
   return {
     code,
-    tests: m.tests.map(({ stdin, expected, mode }) => ({ stdin, expected, mode })),
+    tests: m.tests.map(({ visible: _visible, ...test }) => test),
   };
 }
 

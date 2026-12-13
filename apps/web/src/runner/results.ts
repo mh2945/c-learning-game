@@ -73,7 +73,16 @@ export function limitProblem(code: string, stdin?: string): string | null {
   return null;
 }
 
+/** Why the runner would refuse these arguments, or null when it takes them. */
+export function argsProblem(args: readonly string[]): string | null {
+  if (args.length > RUN_LIMITS.maxArgs) return `인자가 너무 많습니다. ${RUN_LIMITS.maxArgs}개 이하로 줄이십시오.`;
+  if (args.some((arg) => arg.length > RUN_LIMITS.argMaxChars)) {
+    return `인자가 너무 깁니다. 하나를 ${RUN_LIMITS.argMaxChars}자 이하로 줄이십시오.`;
+  }
+  return null;
+}
+
 /** The submit request for a mission: the code with every test, hidden ones included, minus `visible`. */
 export function missionRunRequest(mission: Mission, code: string): RunRequest {
-  return { code, tests: mission.tests.map(({ stdin, expected, mode }) => ({ stdin, expected, mode })) };
+  return { code, tests: mission.tests.map(({ visible: _visible, ...test }) => test) };
 }

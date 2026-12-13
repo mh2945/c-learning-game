@@ -45,6 +45,35 @@ describe('run wire schema extensions', () => {
   });
 });
 
+describe('arguments and files', () => {
+  const ok = (extra: object): boolean => runRequestSchema.safeParse({ code: CODE, ...extra }).success;
+  const given = (extra: object): boolean => ok({ tests: [{ expected: '', ...extra }] });
+  it('takes them for one run or for each test, not for both', () => {
+    const args = ['3', '홍 길동'];
+    expect(runRequestSchema.parse({ code: CODE, args })).toEqual({ code: CODE, args });
+    const test = { args, files: { 'roster.txt': '가람\n' }, leaves: { 'out.txt': 'x' }, stdin: '', expected: '', mode: 'lenient' };
+    expect(runRequestSchema.parse({ code: CODE, tests: [test] }).tests).toEqual([test]);
+    expect(ok({ tests: [{ expected: '' }], args: ['3'] })).toBe(false);
+  });
+  it('refuses a file name with a folder, a capital letter or no extension', () => {
+    for (const name of ['../a.txt', '/a.txt', 'a/b.txt', 'A.txt', 'roster', 'constructor', '__proto__', '.txt', '명부.txt']) {
+      expect(given({ files: JSON.parse(`{${JSON.stringify(name)}:"x"}`) as object }), name).toBe(false);
+    }
+    expect(given({ files: { 'a-1_b.txt': '' } })).toBe(true);
+  });
+  it('caps their number and their length', () => {
+    expect(ok({ args: [] })).toBe(true);
+    expect(given({ args: [] })).toBe(false);
+    expect(given({ files: {} })).toBe(false);
+    expect(ok({ args: Array.from({ length: RUN_LIMITS.maxArgs + 1 }, () => 'a') })).toBe(false);
+    expect(ok({ args: ['a'.repeat(RUN_LIMITS.argMaxChars + 1)] })).toBe(false);
+    expect(ok({ args: ['a\0b'] })).toBe(false);
+    expect(given({ files: { 'a.txt': 'x'.repeat(RUN_LIMITS.fileMaxChars + 1) } })).toBe(false);
+    const files = Object.fromEntries(Array.from({ length: RUN_LIMITS.maxFiles + 1 }, (_, i) => [`f${i}.txt`, '']));
+    expect(given({ files })).toBe(false);
+  });
+});
+
 describe('run response caps', () => {
   const diag = { line: 1, column: 1, severity: 'warning', message: 'x' } as const;
   const response = (diagnostics: unknown[]) => ({ compile: { ok: true, diagnostics, durationMs: 1 }, results: [] });

@@ -3,13 +3,14 @@ import {
   RUN_LIMITS,
   bossIdSchema,
   chapterIdSchema,
-  compareModeSchema,
   conceptIdSchema,
   factionIdSchema,
   missionIdSchema,
   nodeIdSchema,
   sourceRuleSchema,
   templateIdSchema,
+  testShape,
+  type TestCase,
 } from '@clg/core';
 
 export const MIN_CODE_VARIANTS = 6;
@@ -141,16 +142,11 @@ export const templateSourceSchema = z
   });
 export type TemplateSource = z.infer<typeof templateSourceSchema>;
 
-const testSourceSchema = z.strictObject({
-  stdin: z.string().max(RUN_LIMITS.stdinMaxChars).default(''),
-  expected: z.string().max(RUN_LIMITS.expectedMaxChars),
-  visible: z.boolean().default(false),
-  mode: compareModeSchema.default('lenient'),
-});
+const testSourceSchema = z.strictObject({ ...testShape, visible: z.boolean().default(false) });
 
-/** Whether any test gives input. Without it the program prints the same text every time. */
-export function readsInput(tests: readonly { stdin: string }[]): boolean {
-  return tests.some((t) => t.stdin !== '');
+/** Whether any test gives input: text to read, arguments or files. Without it the program prints the same text every time. */
+export function readsInput(tests: readonly Pick<TestCase, 'stdin' | 'args' | 'files'>[]): boolean {
+  return tests.some((t) => t.stdin !== '' || t.args !== undefined || t.files !== undefined);
 }
 
 export const missionSourceSchema = z

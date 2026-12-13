@@ -1,5 +1,6 @@
 import { physicalToLogical, unifyLineEnds } from './c-text.ts';
 import { isDirectiveLine } from './directive-line.ts';
+import { sourceText } from './files.ts';
 import type { Mission, SourceRule } from './schema/content.ts';
 import type { RunResponse } from './schema/run.ts';
 import { unmetRules } from './source-rules.ts';
@@ -108,7 +109,7 @@ function hasHeaderNameComment(code: string): boolean {
  * line count too, since a header name can fool the comment stripping.
  */
 export function suppressesDiagnostics(code: string): boolean {
-  const source = unifyLineEnds(code);
+  const source = unifyLineEnds(sourceText(code));
   const normalized = normalizeForDirectives(source);
   const either = (pattern: RegExp): boolean => pattern.test(source) || pattern.test(normalized);
   return (

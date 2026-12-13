@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileMark, filesOf, isSeveralFiles, lineName, replaceFile, strayMarks } from './files.ts';
+import { dataFiles, fileMark, filesOf, isSeveralFiles, lineName, replaceFile, sourceText, strayMarks } from './files.ts';
 
 const PROGRAM = `// === gate.h ===
 int open(int n);
@@ -43,8 +43,9 @@ describe('filesOf', () => {
     expect(filesOf(code)).toEqual([{ name: 'main.c', text: code, firstLine: 1 }]);
   });
 
-  it('takes only plain names of C files', () => {
-    for (const name of ['Gate.c', 'gate.cpp', 'a/b.c', 'gate', '1.c', 'gate .c', 'a-b.h']) {
+  it('takes only plain names of C files and texts', () => {
+    expect(filesOf(`${fileMark('roster.txt')}\n// === main.c ===\n`)).toHaveLength(2);
+    for (const name of ['roster.dat', 'txt', '.txt', 'Gate.c', 'gate.cpp', 'a/b.c', 'gate', '1.c', 'gate .c', 'a-b.h']) {
       expect(filesOf(`${fileMark(name)}\n// === main.c ===\n`), name).toHaveLength(1);
     }
   });
@@ -98,5 +99,19 @@ describe('lineName', () => {
     expect(lineName(PROGRAM, 2)).toBe('gate.h 1행');
     expect(lineName(PROGRAM, 5)).toBe('gate.c 2행');
     expect(lineName(PROGRAM, 8)).toBe('main.c 2행');
+  });
+});
+
+describe('texts beside a program', () => {
+  const code = `// === roster.txt ===\n가람 3\n"나래\n// === main.c ===\nint main(void) { return 0; }\n`;
+  it('are what the program finds when it starts', () => {
+    expect(dataFiles(code)).toEqual({ 'roster.txt': '가람 3\n"나래\n' });
+    expect(dataFiles(PROGRAM)).toEqual({});
+    expect(dataFiles('int main(void) { return 0; }\n')).toEqual({});
+  });
+  it('are no part of its C', () => {
+    expect(sourceText(code)).toBe('int main(void) { return 0; }\n');
+    expect(sourceText('int x;')).toBe('int x;');
+    expect(sourceText(PROGRAM)).toBe(PROGRAM);
   });
 });

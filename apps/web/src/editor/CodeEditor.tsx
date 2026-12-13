@@ -202,7 +202,8 @@ export function CodeEditor({ value, onChange, diagnostics, fontPx, label }: Code
           lintGutter(),
           lineNumbers(),
           history(),
-          cpp(),
+          // A text beside the program is no C.
+          first.label.endsWith('.txt') ? [] : cpp(),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
           tabKeys(),

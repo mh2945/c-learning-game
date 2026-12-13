@@ -3,8 +3,10 @@ import {
   XP,
   allNodes,
   applyMissionResult,
+  commandLine,
   judgeMission,
   missionXp,
+  splitArgs,
   suppressesDiagnostics,
   type ContentBundle,
   type MapNode,
@@ -26,7 +28,7 @@ import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { COMPILER_TEXT, runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { CompilerRetry } from '../../runner/CompilerRetry.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
-import { limitProblem, missionRunRequest } from '../../runner/results.ts';
+import { argsProblem, limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { nextNodeId } from '../map/layout.ts';
@@ -165,6 +167,13 @@ function MissionDone({ graded, onMap, onNext }: { graded: Graded | null; onMap()
   );
 }
 
+/** The arguments to try a mission with at first: those of its first public test that has some. Null when none has. */
+function argsToTry(mission: Mission): string | null {
+  if (!mission.tests.some((t) => t.args !== undefined)) return null;
+  const args = mission.tests.find((t) => t.visible && t.args !== undefined)?.args ?? [];
+  return commandLine(args).slice(commandLine([]).length + 1);
+}
+
 function MissionView({ node, mission }: { node: MissionNode; mission: Mission }) {
   const store = useGameStore();
   const save = useGame((s) => s.save);
@@ -175,6 +184,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
 
   const [code, onCodeChange] = useDraft(mission.id, mission.starter);
   const [stdin, setStdin] = useState('');
+  const [args, setArgs] = useState(() => argsToTry(mission));
   // The last response of either kind: its diagnostics stay on the slips and in the code until the next.
   const [latest, setLatest] = useState<RunResponse | null>(null);
   const [graded, setGraded] = useState<Graded | null>(null);
@@ -203,7 +213,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const compilerReason = runDisabledReason(compiler);
   const running = run.state.status === 'running';
   const codeProblem = limitProblem(code);
-  const inputProblem = codeProblem === null ? limitProblem(code, stdin) : null;
+  const words = splitArgs(args ?? '');
+  const inputProblem = codeProblem === null ? (argsProblem(words) ?? limitProblem(code, stdin)) : null;
   const blockers = [
     compilerReason === null ? null : compilerId,
     running ? busyId : null,
@@ -212,7 +223,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const runBlockers = inputProblem === null ? blockers : [...blockers, inputProblemId];
 
   const runWithInput = (): void => {
-    void run.start('input', { code, stdin }).then((resp) => {
+    void run.start('input', { code, stdin, ...(args === null ? {} : { args: words }) }).then((resp) => {
       if (resp !== null) setLatest(resp);
     });
   };
@@ -332,6 +343,8 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
 
         <div className="mission-side">
           <RunWithInput
+            args={args}
+            onArgsChange={setArgs}
             stdin={stdin}
             onStdinChange={setStdin}
             onRun={runWithInput}

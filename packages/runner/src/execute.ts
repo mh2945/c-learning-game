@@ -1,7 +1,10 @@
+import type { LeftFile } from '@clg/core';
+import { createDisk } from './disk.ts';
 import { LIMITS } from './limits.ts';
 import { OutputLimitExceeded, ProcExit, createWasi } from './wasi.ts';
 import { hasSeveralSources, placeOf, placeText } from './lines.ts';
 import { MemoryError, describeMemory, memoryImports, watchLeaks } from './memory.ts';
+import type { Given } from './protocol.ts';
 import { describeTrap, type StackState } from './trap.ts';
 import { UB_IMPORT_MODULE, UndefinedBehaviour, describeUndefined, undefinedImports } from './undefined.ts';
 
@@ -11,8 +14,10 @@ export interface ExecResult {
   stderr: string;
   exitCode: number | null;
   crashReason?: string;
-  /** What a program that came to its end never gave back (a checked run only). */
+  /** What a program that came to its end never gave back (memory: a checked run only) or never closed. */
   leak?: string;
+  /** The files it made or changed, unless there are none. */
+  files?: LeftFile[];
   durationMs: number;
 }
 
@@ -47,16 +52,28 @@ function flushStdio(instance: WebAssembly.Instance | undefined): void {
   }
 }
 
+function describeUnclosed(names: readonly string[]): string | undefined {
+  // Names come from the program: shown cut, so that a sentence stays one.
+  const shown = names.slice(0, 3).map((name) => (name.length > 40 ? `${name.slice(0, 40)}…` : name));
+  const more = names.length > shown.length ? ` 외 ${names.length - shown.length}개` : '';
+  return names.length === 0
+    ? undefined
+    : `닫지 않은 파일: ${shown.join(', ')}${more}. 다 쓴 파일은 fclose 함수로 닫으십시오.`;
+}
+
 /** `file`, the bytes `module` was compiled from, lets a reason name the line. */
 export function executeWasm(
   module: WebAssembly.Module,
-  stdin: string,
+  given: Given,
   opts: { outputLimitBytes?: number; file?: Uint8Array } = {},
 ): ExecResult {
   const started = performance.now();
+  const disk = createDisk(given.files);
   const wasi = createWasi({
-    stdin: new TextEncoder().encode(stdin),
+    stdin: new TextEncoder().encode(given.stdin),
     outputLimitBytes: opts.outputLimitBytes ?? LIMITS.outputLimitBytes,
+    args: given.args,
+    disk,
   });
 
   const leaks = watchLeaks();
@@ -66,6 +83,7 @@ export function executeWasm(
     outcome: ExecResult['outcome'],
     exitCode: number | null,
     crashReason?: string,
+    left: LeftFile[] = disk.left(),
   ): ExecResult => {
     // The output limit can cut a multibyte character; decoding in stream mode without a final flush
     // drops that incomplete tail instead of turning it into U+FFFD.
@@ -78,8 +96,10 @@ export function executeWasm(
       durationMs: performance.now() - started,
     };
     if (crashReason !== undefined) result.crashReason = crashReason;
-    const leak = outcome === 'ok' ? leaks.describe(opts.file) : undefined;
-    if (leak !== undefined) result.leak = leak;
+    const leaked = outcome === 'ok' ? [leaks.describe(opts.file), describeUnclosed(disk.stillOpen())] : [];
+    const leak = leaked.filter((text) => text !== undefined).join(' ');
+    if (leak !== '') result.leak = leak;
+    if (left.length > 0) result.files = left;
     return result;
   };
 
@@ -119,7 +139,9 @@ export function executeWasm(
         : err instanceof MemoryError
           ? describeMemory(err.report, placeOf(err.stack, opts.file))
           : describeTrap(err, stackOf(instance), err instanceof Error ? placeText(placeOf(err.stack, opts.file)) : '');
+    // What was only on its way to a file is lost, as it would be on a real computer.
+    const left = disk.left();
     flushStdio(instance);
-    return finish('crash', null, reason);
+    return finish('crash', null, reason, left);
   }
 }

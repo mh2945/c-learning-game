@@ -1,4 +1,4 @@
-import { compareOutput, runRequestSchema, runResponseSchema, testRunResultSchema } from '@clg/core';
+import { argsOf, compareOutput, dataFiles, runRequestSchema, runResponseSchema, testRunResultSchema, wrongFiles } from '@clg/core';
 import type {
   AbortSignalLike,
   CodeRunner,
@@ -10,7 +10,7 @@ import type {
   TestRunResult,
 } from '@clg/core';
 import { LIMITS } from './limits.ts';
-import type { ToCompiler, ToExecutor, WorkerFactory, WorkerPort } from './protocol.ts';
+import type { Given, ToCompiler, ToExecutor, WorkerFactory, WorkerPort } from './protocol.ts';
 
 // Overridable timeouts, typed as plain numbers: `typeof LIMITS` is `as const`, so its literal
 // types would accept only the default values.
@@ -311,13 +311,15 @@ export class WasmCodeRunner implements CodeRunner {
     this.#assertLive();
     if (wasm === null) return { compile, results: [] };
     if (req.tests === undefined) {
-      const result = await this.#exec(wasm, req.stdin ?? '', signal);
+      const args = req.args ?? argsOf(req.code);
+      const result = await this.#exec(wasm, { stdin: req.stdin ?? '', args, files: dataFiles(req.code) }, signal);
       this.#assertLive();
       return { compile, results: [{ passed: null, ...result }] };
     }
     const results: TestRunResult[] = [];
     const execStart = performance.now();
     let timedOut = false;
+    // The texts beside the code are for the learner to try things with: a test brings its own.
     for (const test of req.tests) {
       // After one timeout the rest would most likely time out too; skip them instead of waiting.
       // The deadline is checked only before a test starts, never mid-test.
@@ -326,10 +328,13 @@ export class WasmCodeRunner implements CodeRunner {
         results.push({ passed: false, ...TIMED_OUT, durationMs: 0 });
         continue;
       }
-      const result = await this.#exec(wasm, test.stdin, signal);
+      const result = await this.#exec(wasm, { ...test, files: test.files ?? {} }, signal);
       this.#assertLive();
       timedOut = result.outcome === 'timeout';
-      const passed = result.outcome === 'ok' && compareOutput(result.stdout, test.expected, test.mode);
+      const passed =
+        result.outcome === 'ok' &&
+        compareOutput(result.stdout, test.expected, test.mode) &&
+        wrongFiles(test.leaves, result.files, test.mode).length === 0;
       results.push({ passed, ...result });
     }
     return { compile, results };
@@ -363,10 +368,11 @@ export class WasmCodeRunner implements CodeRunner {
     return { compile: { ...compile, durationMs }, wasm };
   }
 
-  async #exec(wasm: Uint8Array, stdin: string, signal?: AbortSignalLike): Promise<ExecOutcome> {
+  async #exec(wasm: Uint8Array, { stdin, args, files }: Given, signal?: AbortSignalLike): Promise<ExecOutcome> {
     const started = performance.now();
+    const given: Given = { stdin: stdin.replaceAll('\r\n', '\n'), args, files };
     const outcome = await this.#executor.request(
-      { type: 'exec', id: this.#id(), wasm, stdin: stdin.replaceAll('\r\n', '\n') },
+      { type: 'exec', id: this.#id(), wasm, given },
       this.#execTimeoutMs,
       signal,
     );
@@ -381,10 +387,11 @@ export class WasmCodeRunner implements CodeRunner {
       logInternal('executor', checked.detail);
       return executorCrash(INTERNAL_ERROR_MESSAGE, durationMs);
     }
-    const { outcome: kind, stdout, stderr, exitCode, crashReason, leak } = checked.value;
+    const { outcome: kind, stdout, stderr, exitCode, crashReason, leak, files: left } = checked.value;
     const result: ExecOutcome = { outcome: kind, stdout, stderr, exitCode, durationMs };
     if (crashReason !== undefined) result.crashReason = crashReason;
     if (leak !== undefined) result.leak = leak;
+    if (left !== undefined) result.files = left;
     return result;
   }
 }

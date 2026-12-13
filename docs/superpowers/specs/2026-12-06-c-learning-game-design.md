@@ -99,7 +99,7 @@ docs/             설계 문서, ADR, curriculum.md
   - (P4) 프로그램은 파일 여러 개일 수 있다. 글 하나 안에서 `// === gate.h ===` 같은 표시 줄로 나누고(core의 `files.ts`), `.c` 파일을 모두 컴파일해 함께 링크한다. 진단과 멈춘 까닭에는 파일 이름이 붙는다("gate.c의 3번째 줄에서…"). 링크 오류(두 파일의 중복 정의, 없는 정의, 선언과 정의의 형이 다른 것)도 설명한다. 자세한 것은 [여러 파일로 된 프로그램](2026-12-13-several-files-design.md)에 있다.
 - **실행**: 한 번 컴파일한 wasm으로 모든 테스트를 실행한다.
   - 직접 만든 최소 WASI preview1 구현 위에서 돌린다. stdin은 미리 넣은 문자열을 읽고 끝나면 EOF다. stdout·stderr는 메모리로 받는다.
-  - 파일 시스템, 네트워크, 프로세스 기능은 없다(`fopen`, `system`은 실패).
+  - 실제 파일 시스템, 네트워크, 프로세스 기능은 없다(`system`은 링크 오류). (P5) 프로그램이 보는 파일은 한 번의 실행 안에만 있는 메모리이고, 실제 파일에는 닿지 않는다. 자세한 것은 [메모리 안의 파일과 명령줄 인자](2026-12-13-memory-files-design.md)에 있다.
   - 실행 제한은 2초이고, 넘으면 Worker를 종료한다. 출력이 64KB를 넘으면 실행을 끊는다(`output-limit`).
 - **결과 해석**
   - clang 진단 텍스트(`main.c:line:col: error|warning|note: message`)를 파싱한다. 1~19장에서 나올 만한 오류와 경고에 한국어 해설을 붙인다(`hints.ts`). 해설이 실제 메시지와 맞는지는 학습자가 할 만한 실수 90여 가지를 진짜로 컴파일하는 테스트(`node/hints.int.test.ts`)가 확인한다. clang 판이 바뀌어 메시지가 달라지면 이 테스트가 알려 준다.
@@ -116,7 +116,7 @@ docs/             설계 문서, ADR, curriculum.md
     - 멈추면 stdio가 쥐고 있던 출력도 내보낸다. 실제 환경에서는 사라질 수 있는 글이지만, 학습자는 어디까지 실행됐는지 봐야 한다.
   - 경고는 실패로 치지 않는다. 경고가 없으면 "클린 코드" 보너스 XP를 준다.
   - 테스트는 출력이 core `compareOutput`으로 일치하고 `outcome`이 `ok`일 때 통과다. 종료 코드는 크래시가 아니면 판정에 쓰지 않는다.
-- **보안 테스트**(Vitest): `fopen`/`system`이 실패하는지, 무한 루프가 2초 안팎에 끊기는지, 출력 폭주가 64KB에서 끊기는지, 거대한 메모리 할당이 상한에서 실패하는지 확인한다.
+- **보안 테스트**(Vitest): 실제 파일이 열리거나 써지지 않는지, `system`이 실패하는지, 무한 루프가 2초 안팎에 끊기는지, 출력 폭주가 64KB에서 끊기는지, 거대한 메모리 할당이 상한에서 실패하는지 확인한다.
 
 ### 5.3 web 화면
 
@@ -334,7 +334,7 @@ explain: |                      # 해설 (Markdown, 매개변수 치환 가능)
 | 계층 | 도구 | 핵심 |
 |---|---|---|
 | core | Vitest + fast-check, TDD | 세이브 왕복, XP 단조 증가, 정답 시 복습 간격이 줄지 않음, 전투 결정성(시드) |
-| runner | Vitest 통합(실제 clang WebAssembly, Node worker_threads) | hello, 무한 루프, 입력 없는 scanf, 출력 폭주, 컴파일 에러, 크래시(메모리 접근·0 나눔·스택), 한글 출력, `system("...")`·`fopen` 실패, 메모리 상한. 시간 초과가 정해진 범위 안에서 동작하는지 확인한다 |
+| runner | Vitest 통합(실제 clang WebAssembly, Node worker_threads) | hello, 무한 루프, 입력 없는 scanf, 출력 폭주, 컴파일 에러, 크래시(메모리 접근·0 나눔·스택), 한글 출력, `system("...")` 실패, 실제 파일에 닿지 않음, 메모리 상한. 시간 초과가 정해진 범위 안에서 동작하는지 확인한다 |
 | content | 스키마 테스트 + `verify:content` + `verify:originality` | 커밋 전에 모두 통과해야 한다 |
 | web | React Testing Library + 가짜 `CodeRunner` | 화면별 상호작용. pixelfx는 마운트·언마운트 생명주기만 확인한다 |
 | E2E | Playwright (webServer가 Vite를 띄움). 시스템 Edge(`channel: 'msedge'`), 움직임 줄이기 컨텍스트 | 골든 패스(새 게임 → 레슨 → 퀴즈 → 미션 → 레벨업 → 보스 → 새로고침 후 유지 → 다음 날 복습, `page.clock` 사용), 컴파일러 로드 실패·변조 시나리오 |

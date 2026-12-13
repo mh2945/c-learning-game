@@ -15,7 +15,14 @@ export type FromCompiler =
   | { type: 'version'; id: number; version: string }
   | { type: 'error'; id: number; message: string };
 
-export type ToExecutor = { type: 'exec'; id: number; wasm: Uint8Array; stdin: string };
+/** What a program is started with. */
+export interface Given {
+  stdin: string;
+  args?: readonly string[] | undefined;
+  files: Readonly<Record<string, string>>;
+}
+
+export type ToExecutor = { type: 'exec'; id: number; wasm: Uint8Array; given: Given };
 
 export type FromExecutor =
   | { type: 'executed'; id: number; result: ExecResult }

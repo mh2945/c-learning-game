@@ -1,4 +1,4 @@
-import type { Diagnostic, RunResponse, TestRunResult } from '@clg/core';
+import type { Diagnostic, LeftFile, RunResponse, TestRunResult } from '@clg/core';
 import { useId } from 'react';
 import { placeLabel } from '../editor/diagnostics.ts';
 import { isSkipped, outcomeText, TIMEOUT_OUTPUT_NOTE } from './results.ts';
@@ -52,16 +52,25 @@ function Diagnostics({ diagnostics }: { diagnostics: readonly Diagnostic[] }) {
   );
 }
 
-function Stream({ label, text }: { label: string; text: string }) {
+function Stream({ label, text, empty = RUN_TEXT.noOutput }: { label: string; text: string; empty?: string }) {
   const captionId = useId();
   return (
     <figure className="run-output__stream" aria-labelledby={captionId}>
       <figcaption id={captionId} className="run-output__label">
         {label}
       </figcaption>
-      {text === '' ? <p className="run-output__empty">{RUN_TEXT.noOutput}</p> : <pre>{text}</pre>}
+      {text === '' ? <p className="run-output__empty">{empty}</p> : <pre>{text}</pre>}
     </figure>
   );
+}
+
+/** A file the program left: its text, or the bytes of one that is not a text. */
+function FileLeft({ file }: { file: LeftFile }) {
+  const label = `남긴 파일 ${file.name} (${file.size}바이트)`;
+  if (file.text !== undefined) return <Stream label={label} text={file.text} empty="(빈 파일)" />;
+  const shown = file.hex ?? '';
+  const more = file.size > shown.split(' ').length ? ' …' : '';
+  return <Stream label={`${label}, 16진수로 적은 바이트`} text={shown + more} />;
 }
 
 export interface RunOutputProps {
@@ -78,7 +87,7 @@ export interface RunOutputProps {
 }
 
 /**
- * The result plate of one run: its stdout (and stderr apart), or why it did not compile with every
+ * The result plate of one run: its stdout (and stderr apart) and the files it left, or why it did not compile with every
  * diagnostic, the Korean explanation before the compiler's own words. A run that did not end normally
  * says why (`outcomeText`). One polite live region, always mounted, carries the headline (running,
  * finished, how the program stopped, the compile failure, the error), never the output.
@@ -127,6 +136,7 @@ export function RunOutput({ response, error, running = false, listDiagnostics = 
             <Stream label={RUN_TEXT.stdout} text={result?.stdout ?? ''} />
           )}
           {result !== undefined && result.stderr !== '' && <Stream label={RUN_TEXT.stderr} text={result.stderr} />}
+          {result?.files?.map((file) => <FileLeft key={file.name} file={file} />)}
         </>
       )}
     </section>

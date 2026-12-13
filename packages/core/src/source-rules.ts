@@ -1,3 +1,4 @@
+import { sourceText } from './files.ts';
 import { numberValue, tokenize, type Token } from './c-text.ts';
 import type { SourceRule } from './schema/content.ts';
 
@@ -72,7 +73,7 @@ function writesOut(text: string, value: string): boolean {
  */
 export function unmetRules(rules: readonly SourceRule[], code: string): SourceRule[] {
   if (rules.length === 0) return [];
-  const tokens = tokenize(code);
+  const tokens = tokenize(sourceText(code));
   const strings = stringsOf(tokens).map(readFormat);
   const numbers = tokens.flatMap((t) => (t.kind === 'number' ? [numberValue(t.text)] : []));
 
