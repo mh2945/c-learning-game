@@ -112,7 +112,7 @@ MVP(1~6장)는 M6까지 main에 들어갔습니다. 다음 마일스톤(AI 튜�
 ## 6. 서막 두루마리
 
 ### 6.1 데이터
-장마다 `packages/content/chapters/0N-*/prologue.yaml`을 둡니다.
+장마다 `books/c/chapters/0N-*/prologue.yaml`을 둡니다.
 
 ```yaml
 chapter: c01            # 그 장의 id

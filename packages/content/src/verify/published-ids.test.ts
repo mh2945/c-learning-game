@@ -6,7 +6,7 @@ import { loadContent } from '../source/load.ts';
 
 // A save names content by id, so an id a player may hold can never be renamed or removed (design §8.1).
 // The version 2 save finished chapters 1-6 with every question and mission, so it holds every id of them.
-const { content } = loadContent(fileURLToPath(new URL('../../chapters', import.meta.url)));
+const { content } = loadContent(fileURLToPath(new URL('../../../../books/c/chapters', import.meta.url)));
 const { chapters, templates, missions, bosses } = content;
 const rewards = Object.values(bosses).map((b) => b.value.reward);
 

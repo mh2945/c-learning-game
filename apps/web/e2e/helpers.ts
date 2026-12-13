@@ -93,7 +93,7 @@ export async function writeProgram(page: Page, code: string): Promise<void> {
 
 /** The mission's model solution, from its source: the bundle the game ships leaves it out. */
 export function solutionOf(missionId: MissionId): string {
-  const chapters = fileURLToPath(new URL('../../../packages/content/chapters', import.meta.url));
+  const chapters = fileURLToPath(new URL('../../../books/c/chapters', import.meta.url));
   const solution = loadContent(chapters).content.missions[missionId]?.value.solution;
   if (solution === undefined) throw new Error(`the content has no mission ${missionId}`);
   return solution;

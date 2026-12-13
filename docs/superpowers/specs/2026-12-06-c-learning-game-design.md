@@ -195,7 +195,7 @@ docs/             설계 문서, ADR, curriculum.md
 
 ### 8.1 형식
 
-`packages/content/chapters/<NN-slug>/` 아래에 `chapter.yaml`(메타, 개념, 노드 그래프), `lessons/*.md`, `quizzes/*.yaml`, `missions/*.yaml`, `boss.yaml`을 둔다. 빌드할 때 zod로 검증하고 JSON 번들을 만든다. ID(챕터, 개념, 문항, 아이템)는 **영구 고정**이다. 세이브가 이 ID를 참조한다.
+`books/c/chapters/<NN-slug>/` 아래에 `chapter.yaml`(메타, 개념, 노드 그래프), `lessons/*.md`, `quizzes/*.yaml`, `missions/*.yaml`, `boss.yaml`을 둔다. 빌드할 때 zod로 검증하고 JSON 번들을 만든다. ID(챕터, 개념, 문항, 아이템)는 **영구 고정**이다. 세이브가 이 ID를 참조한다.
 
 미션 형식(예시 구조):
 ```yaml

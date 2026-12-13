@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: .cache/content-runs.json
-          key: content-runs-${{ hashFiles('packages/content/chapters/**', 'packages/runner/src/**', 'package-lock.json') }}
+          key: content-runs-${{ hashFiles('books/**', 'packages/runner/src/**', 'package-lock.json') }}
           restore-keys: content-runs-
       - run: npm run build:content
       - run: npm run build -w @clg/web -- --mode e2e --outDir dist-e2e/dist
