@@ -33,7 +33,14 @@ const WINDOWS = [
   { width: 3440, height: 1300 },
 ];
 
-const canvasBox = (page: Page) => page.locator('.battle-stage__canvas').boundingBox();
+/**
+ * Where the stage's canvas is on the screen. It takes its size in the first frame after a change, before that frame
+ * is drawn: on a slow machine a box read sooner is one that nobody sees.
+ */
+async function canvasBox(page: Page) {
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+  return page.locator('.battle-stage__canvas').boundingBox();
+}
 
 for (const size of WINDOWS) {
   test(`the stage keeps its place through a fight at ${size.width}x${size.height}, all of it in view`, async ({ page }) => {
