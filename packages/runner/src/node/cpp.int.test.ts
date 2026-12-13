@@ -229,6 +229,54 @@ describe('why a C++ program stopped', () => {
     expect(result.crashReason).toBe(reason);
   });
 
+  it('names the types learners throw', async () => {
+    const thrown: Array<[string, string]> = [
+      ['std::string("독")', 'std::string'],
+      ['"독"', 'const char*'],
+      ['3.5', 'double'],
+      ['std::vector<int>{1}', 'std::vector<…>'],
+    ];
+    for (const [what, type] of thrown) {
+      const { crashReason } = await run(lines('#include <iostream>', '#include <string>', '#include <vector>', 'int main() {', `  throw ${what};`, '}'));
+      expect(crashReason, what).toContain(`5번째 줄에서 던진 예외를 아무도 잡지 않았습니다. 예외의 형은 ${type}입니다.`);
+    }
+  });
+
+  it('finds a comparison that is no order', async () => {
+    const code = lines(
+      '#include <algorithm>',
+      '#include <vector>',
+      'int main() {',
+      '  std::vector<int> v(30, 1);',
+      '  std::sort(v.begin(), v.end(), [](int a, int b) { return a <= b; });',
+      '}',
+    );
+    expect((await run(code)).crashReason).toMatch(/^라이브러리 오류: 5번째 줄에서 정렬에 준 비교 함수가/);
+  });
+
+  it('prints what a program makes up, cut, and stops only that program', async () => {
+    const said = lines(
+      '#include <string>',
+      'extern "C" void tell(const char*) __attribute__((import_module("env"), import_name("clg_library")));',
+      'int main() {',
+      '  std::string s(5000, \'x\');',
+      '  tell(s.c_str());',
+      '}',
+    );
+    const made = await run(said);
+    expect(made.outcome).toBe('crash');
+    expect(made.crashReason?.length).toBeLessThan(400);
+    const nowhere = said.replace('s.c_str()', 'reinterpret_cast<const char*>(0xfffffff0)');
+    expect((await run(nowhere)).crashReason).toMatch(/^라이브러리 오류: /);
+    const lying = lines(
+      '#include <exception>',
+      'struct Loud : std::exception { const char* what() const noexcept override { return reinterpret_cast<const char*>(0xfffffff0); } };',
+      'int main() { throw Loud(); }',
+    );
+    expect((await run(lying)).crashReason).toMatch(/^잡지 않은 예외: /);
+    expect(await run(lines('#include <iostream>', 'int main() { std::cout << "still here"; }'))).toMatchObject({ outcome: 'ok', stdout: 'still here' });
+  });
+
   it('tells of an object nobody deleted', async () => {
     const result = await run(lines('#include <iostream>', 'int main() {', '  int* p = new int(5);', '  std::cout << *p;', '}'));
     expect(result).toMatchObject({ outcome: 'ok', stdout: '5' });
