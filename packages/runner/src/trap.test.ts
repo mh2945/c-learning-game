@@ -27,7 +27,7 @@ describe('describeTrap', () => {
 
   it('names the line of a bad call through a pointer when it is known', () => {
     const err = new WebAssembly.RuntimeError('function signature mismatch');
-    expect(describeTrap(err, undefined, 7)).toBe(FUNCTION.replace('함수 포인터로 함수를', '7번째 줄에서 함수 포인터로 함수를'));
+    expect(describeTrap(err, undefined, '7번째 줄에서 ')).toBe(FUNCTION.replace('함수 포인터로 함수를', '7번째 줄에서 함수 포인터로 함수를'));
   });
 
   // An unchecked program's stack is [0, 1 MiB), so an exhausted one wraps __stack_pointer (read as u32) to just

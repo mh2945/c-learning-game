@@ -49,6 +49,8 @@ export const runRequestSchema = z
 export type RunRequest = z.infer<typeof runRequestSchema>;
 
 export const diagnosticSchema = z.object({
+  /** Which file it is about; only for a program of several files (files.ts), and `line` counts within it. */
+  file: z.string().max(RUN_LIMITS.diagnosticMaxChars).optional(),
   line: z.number().int(),
   column: z.number().int(),
   severity: z.enum(['error', 'warning', 'note']),

@@ -27,8 +27,8 @@ export interface StackState {
 // when the engine's own stack runs out first.
 const isExhausted = ({ pointer, high }: StackState): boolean => pointer > high || pointer < high - LIMITS.stackSizeBytes;
 
-/** `line` is where in main.c it stopped, 0 when unknown. */
-export function describeTrap(err: unknown, stack?: StackState, line = 0): string {
+/** `where` says where it stopped, empty when unknown (placeText). */
+export function describeTrap(err: unknown, stack?: StackState, where = ''): string {
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof RangeError && /call stack/i.test(message)) return STACK_OVERFLOW_REASON;
   if (
@@ -40,7 +40,6 @@ export function describeTrap(err: unknown, stack?: StackState, line = 0): string
     return STACK_OVERFLOW_REASON;
   }
   if (err instanceof WebAssembly.RuntimeError && BAD_CALL.test(message)) {
-    const where = line > 0 ? `${line}번째 줄에서 ` : '';
     return `잘못된 함수 포인터: ${where}함수 포인터로 함수를 부를 수 없습니다. 포인터가 NULL인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.`;
   }
   for (const [pattern, reason] of RULES) {
