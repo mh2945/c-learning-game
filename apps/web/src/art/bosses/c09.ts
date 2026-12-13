@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -73,4 +75,110 @@ export const PAL: Readonly<Record<string, string>> = {
   S: '#B58F7C', // skin, shaded
   l: '#1B171F', // lash and eye
   e: '#F7DCEB', // the eyes' glint
+};
+
+/** The double behind him: its light goes into the blow. */
+const CUT = [
+  [19, 0, 39, 10],
+  [26, 11, 39, 16],
+  [25, 17, 39, 17],
+  [18, 18, 39, 25],
+  [19, 26, 39, 31],
+  [20, 32, 39, 33],
+  [19, 34, 39, 37],
+] as const;
+
+/**
+ * The blow: he does not lift a hand. The double goes from his back, and the lens on his near shoulder throws its
+ * open palm, in the same broken lines of light.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: -10,
+      y: -9,
+      rows: [
+        '...nnn..nnn.....',
+        '...nzn..nzn.....',
+        '...nzzn.nzn.....',
+        '....nzN.nzn..nnn',
+        '....NzzNzzN..nzn',
+        'nnn..NzzzzN.nzzn',
+        'nzzn.N.....Nzzn.',
+        'nnzzNzzzzzzzzN..',
+        '..nz.........N..',
+        '...NzzzzmzzzN...',
+        '....N.......N...',
+        '.....nzzzzzn....',
+        '.....N.....N....',
+        '.....NzzzzzN....',
+        '.....N.....N....',
+        '.....NzzzzN.....',
+        '.....N....N.....',
+        '.....NzzzN......',
+        '.....N...N......',
+        '......NzzzN.....',
+        '......N...N.....',
+        '.......NzzN.....',
+        '........N.N.....',
+        '........NNN.....',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -14,
+      y: 4,
+      rows: [
+        '..nnn...nnn....',
+        '..nzn...nzn....',
+        '..nzzn..nzn....',
+        '...nzN.Nzzn....',
+        '...NzzNzzN.....',
+        '....N....N.....',
+        'nnn.NzzzzzN....',
+        'nzzn......n....',
+        'nzzzzzzzzzzNN..',
+        '.nz....m.....NN',
+        '..NNzzzzzzzzzzN',
+        '....n........NN',
+        '...NzzzzzzNNN..',
+        '..nzz.NNNN.....',
+        '.nzzzN.........',
+        '.nzzn..........',
+        '.nnn...........',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -13,
+      y: 13,
+      rows: [
+        '...........NNN',
+        '..........NzzN',
+        '.........N...N',
+        '........NzzzN.',
+        'nnn....N....N.',
+        'nzzn..NzzzzzN.',
+        'nzzzNn.....N..',
+        '.nzzzzzzzzzN..',
+        '..N........N..',
+        '...NzzzmzzzN..',
+        '..N........N..',
+        '..Nzzzzzzzn...',
+        '.nzzN......N..',
+        'nzzn.NzzNzzN..',
+        'nzn..N.N.Nzn..',
+        'nnn..NzN..nzn.',
+        '....nzn...nzn.',
+        '....nzn...nnn.',
+        '....nzn.......',
+        '....nnn.......',
+      ],
+    }],
+  },
 };

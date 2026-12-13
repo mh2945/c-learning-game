@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -70,4 +72,98 @@ export const PAL: Readonly<Record<string, string>> = {
   S: '#AD7C5E', // skin, shaded
   l: '#1B171F', // lash and eye
   e: '#FFE9C0', // the eyes' glint
+};
+
+/** The standing arm, cleared for the one that strikes. */
+const CUT = [[0, 14, 11, 19]] as const;
+
+/**
+ * The blow: the bare arm is flung up as the springs press flat, then rakes over and down with its nails.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: -4,
+      y: -6,
+      rows: [
+        '....l..............',
+        '....s....l.........',
+        '...ssS..sS.........',
+        'ls.ssS.ssS.........',
+        'ss.sss.ss..........',
+        '.sssssssS..........',
+        '.sssssss...sl......',
+        '..ssssssssssS......',
+        '..ssssssssS........',
+        '..ssssssSS.........',
+        '..sssssSS..........',
+        '...sSSSS...........',
+        '....ttttt..........',
+        '....TTTTT..........',
+        '.....sss...........',
+        '.....ssss..........',
+        '.....ssss..........',
+        '.....ssss..........',
+        '......ssss.........',
+        '......ssss.........',
+        '......ssssss.......',
+        '......sssssssss....',
+        '.......sssssssssss.',
+        '........Sssssssssss',
+        '..........SsssssssS',
+        '............SSsssSS',
+        '...............SSS.',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -14,
+      y: 8,
+      rows: [
+        '...ls........................',
+        '...ssss......................',
+        '.....sss.....................',
+        '..sss.sss....................',
+        'lssssssssss..................',
+        '..SSssssssssT................',
+        '....sssssssSTsss.............',
+        '..ssssssssSSTsssssssss.......',
+        '.sssSSsSSSStTsssssssssssssss.',
+        'lSS...ssS..tTSSssssssssssssss',
+        '......ssS.......SSssssssssssS',
+        '.....ssS...........SSSSSsssSS',
+        '....ssS.................SSSS.',
+        '....lS.......................',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -13,
+      y: 16,
+      rows: [
+        '........................sss.',
+        '.....................sssssss',
+        '...................ssssssssS',
+        '................ssssssssssSS',
+        '..............sssssssssSSSS.',
+        '......sssss.tTssssssSSSS....',
+        '...ssssssssstTssSSSSS.......',
+        '..sssssssssStTSSS...........',
+        '.ssSssssssSS.t..............',
+        'ssSssssSSSS.................',
+        'lS.ss.ssSsss................',
+        '...sS.ssS.ss................',
+        '..ss..ss..ss................',
+        '..sS..ss..ss................',
+        '..l...sS...l................',
+        '......sS....................',
+        '......l.....................',
+      ],
+    }],
+  },
 };

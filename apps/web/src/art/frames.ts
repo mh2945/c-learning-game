@@ -7,6 +7,11 @@ import { BLOW as C03_BLOW } from './bosses/c03.ts';
 import { BLOW as C04_BLOW } from './bosses/c04.ts';
 import { BLOW as C05_BLOW } from './bosses/c05.ts';
 import { BLOW as C06_BLOW } from './bosses/c06.ts';
+import { BLOW as C07_BLOW } from './bosses/c07.ts';
+import { BLOW as C08_BLOW } from './bosses/c08.ts';
+import { BLOW as C09_BLOW } from './bosses/c09.ts';
+import { BLOW as C10_BLOW } from './bosses/c10.ts';
+import { BLOW as C11_BLOW } from './bosses/c11.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
@@ -492,6 +497,11 @@ const BLOWS: Readonly<Record<BossId, Blow>> = {
   'c04-boss': C04_BLOW,
   'c05-boss': C05_BLOW,
   'c06-boss': C06_BLOW,
+  'c07-boss': C07_BLOW,
+  'c08-boss': C08_BLOW,
+  'c09-boss': C09_BLOW,
+  'c10-boss': C10_BLOW,
+  'c11-boss': C11_BLOW,
 };
 
 /** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
