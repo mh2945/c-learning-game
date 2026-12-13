@@ -3,7 +3,7 @@ import { contentBundleSchema } from '@clg/core';
 import type { Mission, QuizTemplate } from '@clg/core';
 import type { Evaluation } from '../verify/evaluate.ts';
 import type { LoadedContent } from '../source/load.ts';
-import { assembleBundle, computeContentHash } from './assemble.ts';
+import { assembleBundle, computeContentHash, withoutBooks } from './assemble.ts';
 
 function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; evaluation: Evaluation } {
   const template: QuizTemplate = {
@@ -23,7 +23,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
     rules: [],
   };
   const content: LoadedContent = {
-    books: [{ file: 'c/book.yaml', assumes: [], book: { id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null } }],
+    books: [{ file: 'c/book.yaml', draft: false, book: { id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null, assumes: [] } }],
     chapters: [
       {
         file: '01-a/chapter.yaml',
@@ -72,7 +72,7 @@ describe('assembleBundle', () => {
     expect(bundle).not.toBeNull();
     expect(contentBundleSchema.safeParse(bundle).success).toBe(true);
     expect(bundle?.formatVersion).toBe(1);
-    expect(bundle?.books).toEqual([{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null }]);
+    expect(bundle?.books).toEqual([{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null, assumes: [] }]);
     expect(bundle?.chapters[0]?.nodes[0]).toMatchObject({ kind: 'lesson', body: '본문' });
   });
 
@@ -108,5 +108,28 @@ describe('assembleBundle', () => {
     expect(issues.length).toBeGreaterThan(0);
     expect(issues.every((i) => i.level === 'error')).toBe(true);
     expect(issues.some((i) => i.where.includes('templates'))).toBe(true);
+  });
+});
+
+describe('withoutBooks', () => {
+  const one = assembleBundle(fixture().content, fixture().evaluation).bundle!;
+  /** `one` with a copy of everything in it as a second book. */
+  const cpp = JSON.parse(JSON.stringify(one).replaceAll('c01', 'cpp01').replaceAll('"id":"c"', '"id":"cpp"').replaceAll('"order":1,"title":"C언어', '"order":2,"title":"C언어')) as typeof one;
+  const both = contentBundleSchema.parse({
+    ...one,
+    books: [...one.books, { ...cpp.books[0]!, id: 'cpp', order: 2 }],
+    chapters: [...one.chapters, ...cpp.chapters],
+    templates: { ...one.templates, ...cpp.templates },
+    missions: { ...one.missions, ...cpp.missions },
+    bosses: { ...one.bosses, ...cpp.bosses },
+  });
+
+  it('takes a book out with everything in it, and hashes what is left', () => {
+    expect(withoutBooks(both, new Set(['cpp']))).toEqual(one);
+    expect(withoutBooks(both, new Set())).toEqual({ ...both, contentHash: withoutBooks(both, new Set())!.contentHash });
+  });
+
+  it('leaves nothing to build when no book is left', () => {
+    expect(withoutBooks(both, new Set(['c', 'cpp']))).toBeNull();
   });
 });

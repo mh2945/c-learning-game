@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { contentBundleSchema } from '@clg/core';
-import type { BossId, ContentBundle } from '@clg/core';
+import { bookIdOf, contentBundleSchema } from '@clg/core';
+import type { BookId, BossId, ContentBundle } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import type { LoadedContent } from '../source/load.ts';
 import { stableStringify } from '../util/stable-json.ts';
@@ -40,4 +40,20 @@ export function assembleBundle(
   }
   const { contentHash: _unused, ...body } = parsed.data;
   return { bundle: { ...body, contentHash: computeContentHash(body) }, issues: [] };
+}
+
+/** `bundle` without those books and everything in them; null when no book is left. */
+export function withoutBooks(bundle: ContentBundle, out: ReadonlySet<BookId>): ContentBundle | null {
+  const stays = (id: string): boolean => !out.has(bookIdOf(id));
+  const kept = <T>(record: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([id]) => stays(id)));
+  const { contentHash: _unused, ...all } = bundle;
+  const body = {
+    ...all,
+    books: all.books.filter((b) => stays(b.id)),
+    chapters: all.chapters.filter((c) => stays(c.id)),
+    templates: kept(all.templates),
+    missions: kept(all.missions),
+    bosses: kept(all.bosses),
+  };
+  return body.books.length === 0 ? null : { ...body, contentHash: computeContentHash(body) };
 }

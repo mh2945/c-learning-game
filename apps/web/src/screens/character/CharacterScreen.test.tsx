@@ -1,7 +1,7 @@
 import { fixedClock, newSave, type ContentBundle, type SaveData } from '@clg/core';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { makeTestBundle } from '../../test/fixture-bundle.ts';
+import { makeTestBundle, makeTwoBookBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 import { CharacterScreen } from './CharacterScreen.tsx';
 
@@ -161,5 +161,13 @@ describe('CharacterScreen', () => {
     expect(screen.queryByRole('radiogroup', { name: '칭호' })).toBeNull();
     expect(screen.queryByText(EMPTY)).toBeNull();
     expect(screen.getByText('받은 칭호가 없습니다.')).toBeInTheDocument();
+  });
+});
+
+describe('CharacterScreen with several books', () => {
+  it('says which book each mastery table is of', () => {
+    renderApp(<CharacterScreen />, { save: saveWith(), bundle: makeTwoBookBundle() });
+    const tables = screen.getAllByRole('table').map((t) => t.querySelector('caption')?.textContent);
+    expect(tables).toEqual(['C 1장 첫 장', 'C 2장 둘째 장', 'C++ 1장 C++의 첫걸음']);
   });
 });

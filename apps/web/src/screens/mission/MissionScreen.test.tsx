@@ -6,7 +6,7 @@ import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, compileFailure, compileTimedOut, okResponse, runResult } from '../../test/fake-runner.ts';
-import { makeBundleWithPrologues, makeTestBundle } from '../../test/fixture-bundle.ts';
+import { makeBundleWithPrologues, makeTestBundle, makeTwoBookBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const MISSION: Screen = { name: 'mission', nodeId: 'c01-mission-a' };
@@ -156,6 +156,17 @@ describe('MissionScreen', () => {
 
     await user.click(next);
     expect(store.getState().screen).toStrictEqual({ name: 'battle', nodeId: 'c01-boss-node' });
+  });
+
+  it('offers the next node of the same book, not one left open in another', async () => {
+    const runner = new FakeRunner();
+    runner.respondWith(pass());
+    // Nothing of C is done: its first lesson is open too, and comes first in the content.
+    const save = saveWith(['cpp01-lesson-a'], { seenPrologues: ['cpp01'] });
+    const { user } = renderApp(<App />, { screen: { name: 'mission', nodeId: 'cpp01-mission-a' }, save, runner, bundle: makeTwoBookBundle() });
+    await waitFor(() => expect(button(SUBMIT)).not.toHaveAttribute('aria-disabled'));
+    await user.click(button(SUBMIT));
+    expect(await screen.findByRole('button', { name: '다음: 동명객 토벌' })).toBeInTheDocument();
   });
 
   it("opens the next chapter's prologue first when the next node starts a chapter not seen yet", async () => {

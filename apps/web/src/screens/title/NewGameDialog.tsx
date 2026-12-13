@@ -8,10 +8,9 @@ import { FactionShelf } from './FactionShelf.tsx';
 const NEW_GAME_WARNING = '지금 진행도를 지우고 새로 시작합니다. 먼저 내보내기로 백업하십시오.';
 
 /**
- * Names the player and starts a new game with the first chapter's prologue, which leads to the map.
- * The name is checked with `playerNameSchema`
- * first, so a bad name shows its reason under the field and creates nothing. With a save already
- * there, one more step asks before it is replaced.
+ * Names the player and starts a new game: at the shelf where there are books to choose from, else with the first
+ * chapter's prologue, which leads to the map. The name is checked with `playerNameSchema` first, so a bad name shows
+ * its reason under the field and creates nothing. With a save already there, one more step asks before it is replaced.
  */
 export function NewGameDialog({
   hasSave,
@@ -40,9 +39,12 @@ export function NewGameDialog({
 
   const start = (): void => {
     store.newGame(name, faction);
-    // The story starts with the first chapter's prologue (the map at once when there is none).
-    const first = store.context().bundle.chapters[0];
-    if (first === undefined) store.go({ name: 'map' });
+    // With books to choose from, the choice comes first. The only book starts with its first chapter's prologue (the map
+    // at once when there is none).
+    const { books, chapters } = store.context().bundle;
+    const first = chapters[0];
+    if (books.length > 1) store.go({ name: 'shelf' });
+    else if (first === undefined) store.go({ name: 'map' });
     else store.openPrologue(first.id, 'map', false);
   };
 

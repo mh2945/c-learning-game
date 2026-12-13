@@ -67,7 +67,7 @@ function validBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'x',
-    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null }],
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null, assumes: [] }],
     chapters: [
       {
         id: 'c01',
@@ -274,7 +274,7 @@ describe('checkStructure', () => {
 
   it('opens a second book without the first, and lets no node cross between them', () => {
     const b = twoChapterBundle();
-    b.books.push({ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null });
+    b.books.push({ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null, assumes: [] });
     addChapterCopy(b, 'cpp01', 1);
     expect(errors(b)).toEqual([]);
 

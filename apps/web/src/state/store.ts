@@ -1,5 +1,8 @@
 import {
   allNodes,
+  bookIdOf,
+  bookOf,
+  latestBook,
   markPrologueSeen,
   newSave,
   normalizeTitles,
@@ -7,6 +10,7 @@ import {
   pendingPrologue,
   serializeSave,
   type ActionResult,
+  type BookId,
   type ChapterId,
   type Clock,
   type ContentBundle,
@@ -22,6 +26,8 @@ import { statusOf } from './selectors.ts';
 export type Screen =
   | { name: 'title' }
   | { name: 'map' }
+  /** 만권루: every book, and the player's realm. */
+  | { name: 'shelf' }
   | { name: 'character' }
   | { name: 'review' }
   | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId }
@@ -35,6 +41,8 @@ export type SaveStatus = 'saved' | 'pending' | 'error' | 'unavailable';
 export interface GameState {
   save: SaveData | null;
   screen: Screen;
+  /** The book whose map is shown: that of the node or chapter opened last, kept for the next visit (SaveBackend.keepBook). */
+  bookId: BookId;
   /** Why the save found at start could not be read (a parseSave message). Cleared by a new or imported save. */
   storedSaveError: string | null;
   /** The localStorage key that keeps that unreadable save once a new or imported save replaces it. */
@@ -65,6 +73,8 @@ export interface GameStore {
   apply<R extends ActionResult>(action: (save: SaveData, ctx: GameContext) => R): R | null;
   update(fn: (save: SaveData, ctx: GameContext) => SaveData): SaveData | null;
   go(screen: Screen): void;
+  /** Goes to the map of that book; one the content does not have changes nothing. */
+  openBook(bookId: BookId): void;
   /**
    * Goes to the node's screen if the node is open or done, by way of its chapter's prologue when that
    * has not been seen yet. Locked or unknown: false, screen unchanged.
@@ -114,17 +124,19 @@ export function createGameStore(deps: {
   let unreadable: string | null = null;
 
   /** What is stored now, read into the state's shape; `renamed`: the stored save has a title's old name. */
-  const readStored = (): { stored: Pick<GameState, 'save' | 'storedSaveError' | 'unreadableBackupKey'>; renamed: boolean } => {
+  const readStored = (): { stored: Pick<GameState, 'save' | 'bookId' | 'storedSaveError' | 'unreadableBackupKey'>; renamed: boolean } => {
     const raw = saves.load();
     const parsed = raw === null ? null : parseSave(raw);
     if (parsed === null || parsed.ok) {
       unreadable = null;
       const save = parsed === null ? null : normalizeTitles(parsed.save, bundle);
-      return { stored: { save, storedSaveError: null, unreadableBackupKey: null }, renamed: save !== (parsed?.save ?? null) };
+      const kept = save === null ? null : saves.loadBook();
+      const bookId = bundle.books.find((b) => b.id === kept)?.id ?? latestBook(bundle, save).id;
+      return { stored: { save, bookId, storedSaveError: null, unreadableBackupKey: null }, renamed: save !== (parsed?.save ?? null) };
     }
     unreadable = raw;
     return {
-      stored: { save: null, storedSaveError: parsed.error, unreadableBackupKey: backupKeyAt(clock.now()) },
+      stored: { save: null, bookId: latestBook(bundle, null).id, storedSaveError: parsed.error, unreadableBackupKey: backupKeyAt(clock.now()) },
       renamed: false,
     };
   };
@@ -143,8 +155,14 @@ export function createGameStore(deps: {
   let holds = 0;
   let heldLevel: number | null = null;
 
+  // Every change of screen comes through here, so whatever opens a node or a chapter also opens its book.
   const set = (patch: Partial<GameState>): void => {
-    state = { ...state, ...patch };
+    const { screen } = patch;
+    const at = screen === undefined ? undefined : 'nodeId' in screen ? screen.nodeId : 'chapterId' in screen ? screen.chapterId : undefined;
+    const book = at === undefined ? undefined : bookOf(bundle, at);
+    const before = state.bookId;
+    state = { ...state, ...(book === undefined ? {} : { bookId: book.id }), ...patch };
+    if (state.bookId !== before && canWrite()) saves.keepBook(state.bookId);
     for (const listener of [...listeners]) listener();
   };
 
@@ -206,7 +224,7 @@ export function createGameStore(deps: {
   const replace = (save: SaveData): void => {
     if (canWrite()) backupUnreadable();
     heldLevel = null;
-    change(normalizeTitles(save, bundle), { storedSaveError: null, levelUp: null });
+    change(normalizeTitles(save, bundle), { bookId: latestBook(bundle, save).id, storedSaveError: null, levelUp: null });
   };
 
   const flush = (): void => {
@@ -295,6 +313,9 @@ export function createGameStore(deps: {
     go(screen) {
       set({ screen });
     },
+    openBook(bookId) {
+      if (bundle.books.some((b) => b.id === bookId)) set({ bookId, screen: { name: 'map' } });
+    },
     openNode(nodeId) {
       const save = state.save;
       const screen = nodeScreen(nodeId);
@@ -310,6 +331,7 @@ export function createGameStore(deps: {
     openPrologue(chapterId, next, replay) {
       const chapter = bundle.chapters.find((c) => c.id === chapterId);
       set({
+        ...(chapter === undefined ? {} : { bookId: bookIdOf(chapter.id) }),
         screen: chapter?.prologue === undefined ? screenAfterPrologue(next) : { name: 'prologue', chapterId, next, replay },
       });
     },

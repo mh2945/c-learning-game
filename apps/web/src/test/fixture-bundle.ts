@@ -105,7 +105,7 @@ export function makeTestBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'web-test-bundle',
-    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: 'c02' }],
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: 'c02', assumes: [] }],
     chapters: [
       {
         id: 'c01',
@@ -245,4 +245,34 @@ export function makeBundleWithEnding(): ContentBundle {
     ],
   };
   return { ...bundle, chapters: [{ ...first, epilogue }, ...rest] };
+}
+
+/** `makeBundleWithPrologues()` with a second book: C++, of which only the first chapter is written. Every call returns a new object. */
+export function makeTwoBookBundle(): ContentBundle {
+  const bundle = makeBundleWithPrologues();
+  const boss = bundle.bosses['c01-boss'];
+  if (boss === undefined) throw new Error('the test bundle has a boss');
+  return {
+    ...bundle,
+    books: [...bundle.books, { id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null, assumes: ['c'] }],
+    chapters: [
+      ...bundle.chapters,
+      {
+        id: 'cpp01',
+        order: 1,
+        title: 'C++의 첫걸음',
+        concepts: [{ id: 'cpp01.iostream', name: 'iostream' }],
+        nodes: [
+          { id: 'cpp01-lesson-a', kind: 'lesson', title: '새 첫 출력', requires: [], body: 'std::cout은 글자를 내보냅니다.' },
+          { id: 'cpp01-mission-a', kind: 'mission', title: '새 첫 미션', requires: ['cpp01-lesson-a'], missionId: 'cpp01-m-a' },
+          { id: 'cpp01-boss-node', kind: 'boss', title: '동명객 토벌', requires: ['cpp01-mission-a'], bossId: 'cpp01-boss' },
+        ],
+      },
+    ],
+    missions: {
+      ...bundle.missions,
+      'cpp01-m-a': { ...mission('cpp01-m-a', '새 첫 미션', ['std::cout을 쓰십시오.'], [testCase('hi\n', true), testCase('hi\n', false)]), concepts: ['cpp01.iostream'] },
+    },
+    bosses: { ...bundle.bosses, 'cpp01-boss': { ...boss, id: 'cpp01-boss', name: '동명객', reward: { title: null, cosmetic: null, titleAliases: [] } } },
+  };
 }

@@ -223,6 +223,8 @@ export const bookSchema = z.object({
   /** The chapters whose bosses mark 소성 and 대성; null while the book is not written that far. */
   small: chapterIdSchema.nullable(),
   great: chapterIdSchema.nullable(),
+  /** The books a learner is taken to know: better read first, though nothing is locked. */
+  assumes: z.array(bookIdSchema).default([]),
 });
 export type Book = z.infer<typeof bookSchema>;
 

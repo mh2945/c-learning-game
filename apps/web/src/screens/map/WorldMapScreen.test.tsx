@@ -2,13 +2,13 @@ import { fixedClock, newSave, type SaveData } from '@clg/core';
 import { act, cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
-import { makeBundleWithEnding, makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
+import { makeBundleWithEnding, makeBundleWithPrologues, makeTwoBookBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const C01_ALL = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
 const ALL_DONE = [...C01_ALL, 'c02-lesson-a'];
 const LOCKED_CHAPTER = '잠긴 장은 앞 장의 보스를 물리치면 열립니다.';
-const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
+const ALL_CHAPTERS_DONE = '이 책의 모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
 
 function saveWith(completedNodes: string[], patch: Partial<SaveData['progress']> = {}): SaveData {
   const save = newSave(TEST_PLAYER, 'mudang', fixedClock(TEST_NOW));
@@ -300,5 +300,40 @@ describe('WorldMapScreen', () => {
       expect(calls).toHaveLength(1);
       expect(calls[0]?.options).toEqual({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
     });
+  });
+});
+
+describe('WorldMapScreen with several books', () => {
+  const bundle = makeTwoBookBundle();
+
+  it('shows the open book alone: its name, its chapters and its next node', () => {
+    const { store } = renderApp(<App />, { save: saveWith(C01_ALL), screen: { name: 'map' }, bundle });
+    expect(screen.getByRole('heading', { level: 1, name: 'C언어 비급서 지도' })).toBeInTheDocument();
+    expect(within(index()).queryByText('1장 C++의 첫걸음')).toBeNull();
+
+    act(() => store.openBook('cpp'));
+    expect(screen.getByRole('heading', { level: 1, name: 'C++ 비급서 지도' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '1장 C++의 첫걸음' })).toBeInTheDocument();
+    expect(within(index()).queryByText(/첫 장|둘째 장/)).toBeNull();
+    expect(within(detail()).getByRole('heading', { name: '새 첫 출력' })).toBeInTheDocument();
+  });
+
+  it('says a book is finished for that book alone', () => {
+    const { store } = renderApp(<App />, { save: saveWith(ALL_DONE), screen: { name: 'map' }, bundle });
+    expect(screen.getByText(ALL_CHAPTERS_DONE)).toBeInTheDocument();
+    act(() => store.openBook('cpp'));
+    expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
+  });
+
+  it('does not call a book finished that is still being written', () => {
+    renderApp(<App />, { save: saveWith(['cpp01-lesson-a', 'cpp01-mission-a', 'cpp01-boss-node']), screen: { name: 'map' }, bundle });
+    expect(screen.queryByText(ALL_CHAPTERS_DONE)).toBeNull();
+    expect(screen.getByText('지금까지 나온 장을 모두 마쳤습니다. 다음 장은 아직 쓰고 있습니다.')).toBeInTheDocument();
+  });
+
+  it('copes with a save from a book that is not here', () => {
+    renderApp(<App />, { save: saveWith(['c01-lesson-a', 'py01-lesson-a'], { seenPrologues: ['py01'] }), screen: { name: 'map' }, bundle });
+    expect(screen.getByRole('heading', { level: 1, name: 'C언어 비급서 지도' })).toBeInTheDocument();
+    expect(within(detail()).getByRole('heading', { name: '출력 퀴즈' })).toBeInTheDocument();
   });
 });

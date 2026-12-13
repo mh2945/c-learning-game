@@ -15,7 +15,7 @@ export interface PlayerStripProps {
 
 /**
  * The map's part of the top bar: level and the experience bar toward the next one, the study streak,
- * today's review with the questions left, and the character page.
+ * the way to the other books, today's review with the questions left, and the character page.
  */
 export function PlayerStrip({ save, bundle, today }: PlayerStripProps) {
   const store = useGameStore();
@@ -47,6 +47,9 @@ export function PlayerStrip({ save, bundle, today }: PlayerStripProps) {
         <span className="player-strip__xp">{`${xpIntoLevel} / ${xpForNext}`}</span>
       </div>
       <p className="player-strip__streak">{`연속 학습 ${displayStreak(save.review.streak, today)}일`}</p>
+      <button type="button" className="btn" onClick={() => store.go({ name: 'shelf' })}>
+        책 고르기
+      </button>
       <button
         type="button"
         className={left > 0 ? 'btn btn--ink' : 'btn'}

@@ -202,7 +202,11 @@ export function TitleScreen() {
               label="새로 시작하기"
               primary={save === null}
               lines={[
-                save === null ? '이름을 정하고 1장부터 시작합니다.' : '지금 세이브를 지우기 전에 한 번 더 묻습니다.',
+                save === null
+                  ? bundle.books.length > 1
+                    ? '이름을 정하고 배울 책을 고릅니다.'
+                    : '이름을 정하고 1장부터 시작합니다.'
+                  : '지금 세이브를 지우기 전에 한 번 더 묻습니다.',
               ]}
               onClick={() => setDialog({ kind: 'new-game' })}
             />

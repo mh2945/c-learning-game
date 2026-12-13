@@ -52,7 +52,7 @@ export { CACHE_VERSION, cacheKey, isCacheable, openRunCache, regrade, runnerFing
 export type { RunCache, RunnerFingerprint } from './verify/cache.ts';
 export { defaultConcurrency, runJobs } from './verify/pool.ts';
 export type { DisposableRunner, RunJobsOptions } from './verify/pool.ts';
-export { assembleBundle, computeContentHash } from './build/assemble.ts';
+export { assembleBundle, computeContentHash, withoutBooks } from './build/assemble.ts';
 export { CHAPTER_MINIMUMS, EPILOGUE_LIMITS, PROLOGUE_LIMITS, checkStructure } from './verify/structure.ts';
 export { buildContent } from './pipeline.ts';
 export type { BuildOptions, BuildResult } from './pipeline.ts';

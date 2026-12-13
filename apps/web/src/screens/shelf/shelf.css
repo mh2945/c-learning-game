@@ -1,0 +1,170 @@
+/*
+ * 만권루: the books stand spine-out on one long plank, as in the faction shelf, and each has its label under the
+ * plank as on a library shelf. The plank runs on past the last book: the room left on it is the books still to come.
+ * The one loud thing is the realm, a seal pressed on the page above.
+ * Two classes where a frame class (.page, .seal-mark) is overridden: this file loads before frames.css.
+ */
+
+.page.shelf-realm {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+}
+
+.shelf-realm__seal {
+  flex: none;
+}
+/* Where the first seal will go. */
+.shelf-realm__seal--none {
+  width: 96px;
+  height: 96px;
+  border: var(--bw) dashed var(--ink-soft);
+}
+/* Two letters run top to bottom. Four make a square, read as a seal is: the right-hand column first. */
+.shelf-realm__letters[data-letters='4'] {
+  height: calc(2 * var(--lh-h2));
+  line-height: var(--lh-h2);
+  word-break: break-all;
+}
+
+.shelf-realm__text {
+  display: grid;
+  gap: var(--s-1);
+  max-width: 62ch;
+}
+.shelf-realm__text p {
+  margin: 0;
+  font: var(--fs-body)/var(--lh-body) var(--font-body);
+}
+.shelf-realm__text .shelf-realm__name {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+.shelf-realm__text .shelf-realm__how {
+  color: var(--ink-soft);
+}
+
+.shelf__books {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Takes the rest of the row, so the plank goes on to the end of the shelf. */
+.shelf__books::after {
+  content: '';
+  flex: 1 1 0;
+  height: 248px;
+  border-bottom: var(--s-2) solid var(--cover-shade);
+  box-shadow: 0 var(--bw) 0 var(--ink);
+}
+
+.shelf-book {
+  display: flex;
+  flex-direction: column;
+  width: 208px;
+}
+.shelf-book__stand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 248px;
+  border-bottom: var(--s-2) solid var(--cover-shade);
+  box-shadow: 0 var(--bw) 0 var(--ink);
+}
+
+/* The cover every hero carries at the hip: slate with brass at both ends and the language's letters in gold. */
+.shelf-book__spine {
+  --cloth: var(--plate);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  width: 72px;
+  height: 224px;
+  padding: var(--s-3) var(--s-1);
+  color: var(--gold);
+  background:
+    linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 6px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) 0 100% / 100% 6px no-repeat,
+    var(--cloth);
+  border: var(--bw) solid var(--ink-deep);
+  border-bottom: 0;
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--paper-hi) 14%, transparent), inset -4px 0 0 color-mix(in srgb, var(--ink-deep) 40%, transparent);
+}
+.shelf-book[data-book='cpp'] .shelf-book__spine {
+  --cloth: var(--indigo);
+}
+
+.shelf-book__mark {
+  font: 700 var(--fs-h2)/var(--lh-h2) var(--font-ui);
+}
+/* 제첨: the title on a slip of paper, and the volume at the foot, both top to bottom. */
+.shelf-book__slip,
+.shelf-book__volume {
+  font: 700 var(--fs-ui)/var(--lh-ui) var(--font-ui);
+  letter-spacing: var(--s-1);
+  white-space: nowrap;
+  word-break: keep-all;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.shelf-book__volume {
+  margin-top: auto;
+}
+.shelf-book__slip {
+  padding: var(--s-2) var(--s-1) var(--s-1);
+  color: var(--ink);
+  background-color: var(--paper-hi);
+  border: var(--bw) solid var(--ink);
+}
+
+.shelf-book__label {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  margin: var(--s-3) var(--s-2) 0;
+  padding: var(--s-3) var(--s-2);
+  text-align: center;
+  background-color: var(--paper);
+  border: var(--bw) solid var(--ink);
+}
+.shelf-book__label p {
+  margin: 0;
+  font: var(--fs-ui)/var(--lh-ui-loose) var(--font-ui);
+}
+.shelf-book__label .shelf-book__title {
+  font: 700 var(--fs-body)/var(--lh-body) var(--font-ui);
+}
+.shelf-book__stage[data-stage='great'] {
+  font-weight: 700;
+  color: var(--seal);
+}
+.shelf-book__progress {
+  color: var(--ink-soft);
+}
+.shelf-book__label .shelf-book__note {
+  word-break: keep-all;
+}
+.shelf-book__label .btn {
+  margin-top: var(--s-2);
+}
+
+@media (max-width: 600px) {
+  .page.shelf-realm {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+  /* Two books to a row on a phone. */
+  .shelf-book {
+    flex: 0 0 50%;
+    width: auto;
+    min-width: 0;
+  }
+  .shelf-book__label {
+    margin-inline: var(--s-1);
+  }
+}

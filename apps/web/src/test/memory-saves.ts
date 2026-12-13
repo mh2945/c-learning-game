@@ -5,6 +5,7 @@ export class MemorySaves implements SaveBackend {
   raw: string | null;
   available = true;
   readonly backups: { key: string; raw: string }[] = [];
+  bookId: string | null = null;
   #failNext: Error | null = null;
   readonly #listeners = new Set<() => void>();
 
@@ -27,6 +28,14 @@ export class MemorySaves implements SaveBackend {
 
   backup(key: string, raw: string): void {
     this.backups.push({ key, raw });
+  }
+
+  loadBook(): string | null {
+    return this.bookId;
+  }
+
+  keepBook(bookId: string): void {
+    this.bookId = bookId;
   }
 
   onExternalChange(listener: () => void): () => void {

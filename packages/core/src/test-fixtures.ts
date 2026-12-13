@@ -42,7 +42,7 @@ export function makeBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'fixture-hash',
-    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: 'c01', great: 'c02' }],
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: 'c01', great: 'c02', assumes: [] }],
     chapters: [
       {
         id: 'c01',
@@ -117,7 +117,7 @@ export function makeTwoBooks(): ContentBundle {
   return {
     ...bundle,
     // Listed last first: the order is in the data, not in the list.
-    books: [{ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null }, ...bundle.books],
+    books: [{ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null, assumes: [] }, ...bundle.books],
     chapters: [
       {
         id: 'cpp01',

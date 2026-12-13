@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LocalSaves, PREFS_KEY, SAVE_KEY, backupKeyAt, openLocalStorage } from './local-saves.ts';
+import { BOOK_KEY, LocalSaves, PREFS_KEY, SAVE_KEY, backupKeyAt, openLocalStorage } from './local-saves.ts';
 
 function blockedStorage(): Storage {
   const fail = (): never => {
@@ -10,7 +10,7 @@ function blockedStorage(): Storage {
 
 describe('LocalSaves', () => {
   it('uses fixed keys, and a backup key named for the time the unreadable save was found', () => {
-    expect([SAVE_KEY, PREFS_KEY]).toEqual(['clg:save', 'clg:prefs']);
+    expect([SAVE_KEY, PREFS_KEY, BOOK_KEY]).toEqual(['clg:save', 'clg:prefs', 'clg:book']);
     expect(backupKeyAt(new Date('2026-12-06T09:00:00.000Z'))).toBe('clg:save:unreadable:2026-12-06T09:00:00.000Z');
   });
 
@@ -39,6 +39,17 @@ describe('LocalSaves', () => {
     saves.backup(key, '{x'); // the same backup again (a retry) is fine
     expect(() => saves.backup(key, '{y')).toThrow();
     expect(localStorage.getItem(key)).toBe('{x');
+  });
+
+  it('keeps the open book beside the save, and does without where the storage is blocked', () => {
+    const saves = new LocalSaves(localStorage, window);
+    expect(saves.loadBook()).toBeNull();
+    saves.keepBook('cpp');
+    expect(saves.loadBook()).toBe('cpp');
+    expect(saves.load()).toBeNull();
+    const blocked = new LocalSaves(blockedStorage(), window);
+    expect(() => blocked.keepBook('cpp')).not.toThrow();
+    expect(blocked.loadBook()).toBeNull();
   });
 
   it('reports storage events for the save key only', () => {

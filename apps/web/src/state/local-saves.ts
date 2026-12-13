@@ -2,6 +2,7 @@ import type { SaveStore } from '@clg/core';
 
 export const SAVE_KEY = 'clg:save';
 export const PREFS_KEY = 'clg:prefs';
+export const BOOK_KEY = 'clg:book';
 
 /**
  * Where an unreadable save found at `at` goes before anything overwrites it: a key of its own for each
@@ -16,6 +17,10 @@ export interface SaveBackend extends SaveStore {
   readonly available: boolean;
   /** Keeps `raw` under `key`. Throws rather than replace a different backup already there. */
   backup(key: string, raw: string): void;
+  /** The book opened last, or null. It is kept beside the save: losing it only means starting at the latest book. */
+  loadBook(): string | null;
+  /** Best effort, as it can always be done without. */
+  keepBook(bookId: string): void;
   /** Called when another tab writes the save. Returns an unsubscribe function. */
   onExternalChange(listener: () => void): () => void;
 }
@@ -52,6 +57,22 @@ export class LocalSaves implements SaveBackend {
     const kept = this.#storage.getItem(key);
     if (kept !== null && kept !== raw) throw new Error(`${key} already holds another backup`);
     this.#storage.setItem(key, raw);
+  }
+
+  loadBook(): string | null {
+    try {
+      return this.#storage.getItem(BOOK_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  keepBook(bookId: string): void {
+    try {
+      this.#storage.setItem(BOOK_KEY, bookId);
+    } catch {
+      // Blocked or full: the next visit starts at the latest book.
+    }
   }
 
   onExternalChange(listener: () => void): () => void {

@@ -1,7 +1,8 @@
 import {
-  chaptersInOrder,
+  chaptersOf,
   ensureDailyQuest,
   toLocalDate,
+  type Book,
   type Chapter,
   type ContentBundle,
   type LocalDate,
@@ -19,7 +20,8 @@ import { nextNodeId } from './layout.ts';
 import './map.css';
 
 const LOCKED_CHAPTERS = '잠긴 장은 앞 장의 보스를 물리치면 열립니다.';
-const ALL_CHAPTERS_DONE = '모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
+const ALL_CHAPTERS_DONE = '이 책의 모든 장을 마쳤습니다. 복습으로 숙련도를 올리십시오.';
+const WRITTEN_CHAPTERS_DONE = '지금까지 나온 장을 모두 마쳤습니다. 다음 장은 아직 쓰고 있습니다.';
 const MASTERY_CELLS = Array.from({ length: 10 }, (_, i) => i);
 
 const chapterName = (chapter: Chapter): string => `${chapter.order}장 ${chapter.title}`;
@@ -44,6 +46,7 @@ function ChapterPage({
   onSelect,
   mastery,
   allDone,
+  finished,
   focusOnMount,
 }: {
   chapter: Chapter;
@@ -53,6 +56,8 @@ function ChapterPage({
   onSelect: (nodeId: NodeId) => void;
   mastery: SaveData['progress']['mastery'];
   allDone: boolean;
+  /** The book is written to its end. */
+  finished: boolean;
   focusOnMount: boolean;
 }) {
   const store = useGameStore();
@@ -100,7 +105,7 @@ function ChapterPage({
       {allDone && (
         <p className="map-chapter__complete">
           <span className="map-chapter__stamp" aria-hidden="true" />
-          {ALL_CHAPTERS_DONE}
+          {finished ? ALL_CHAPTERS_DONE : WRITTEN_CHAPTERS_DONE}
         </p>
       )}
       <NodeGraph
@@ -213,16 +218,17 @@ function Contents({
   );
 }
 
-/** The map for a loaded save. */
-function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBundle; today: LocalDate }) {
+/** The map of one book for a loaded save. */
+function WorldMap({ save, bundle, book, today }: { save: SaveData; bundle: ContentBundle; book: Book; today: LocalDate }) {
   const completedNodes = save.progress.completedNodes;
-  const chapters = useMemo(() => chaptersInOrder(bundle), [bundle]);
+  const chapters = useMemo(() => chaptersOf(bundle, book.id), [bundle, book]);
   const statuses = useMemo(() => statusesOf(bundle, save), [bundle, save]);
-  const nextId = useMemo(() => nextNodeId(bundle, new Set(completedNodes)), [bundle, completedNodes]);
+  const nextId = useMemo(() => nextNodeId(bundle, new Set(completedNodes), book.id), [bundle, completedNodes, book]);
   const [opened, setOpened] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<NodeId | null>(null);
 
-  const allDone = statuses.size > 0 && [...statuses.values()].every((status) => status === 'done');
+  const nodes = chapters.flatMap((chapter) => chapter.nodes);
+  const allDone = nodes.length > 0 && nodes.every((node) => statuses.get(node.id) === 'done');
   // Unless a chapter was opened by hand: the chapter of the next node, else (all done) the last one open.
   const expanded =
     chapters.find((c) => c.id === opened) ??
@@ -244,7 +250,8 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
 
   return (
     <>
-      <TopBar title="지도">
+      {/* One book needs no name on its map. */}
+      <TopBar title={bundle.books.length > 1 ? `${book.title} 지도` : '지도'}>
         <PlayerStrip save={save} bundle={bundle} today={today} />
       </TopBar>
       <div className="worldmap">
@@ -259,6 +266,7 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
               onSelect={setSelectedId}
               mastery={save.progress.mastery}
               allDone={allDone}
+              finished={book.great !== null}
               focusOnMount={opened === expanded.id}
             />
           )}
@@ -282,13 +290,15 @@ function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBund
 export function WorldMapScreen() {
   const store = useGameStore();
   const save = useGame((s) => s.save);
+  const bookId = useGame((s) => s.bookId);
   const { bundle, now } = store.context();
+  const book = bundle.books.find((b) => b.id === bookId);
 
   useEffect(() => {
     store.update(ensureDailyQuest);
   }, [store]);
 
-  if (save === null) {
+  if (save === null || book === undefined) {
     return (
       <>
         <TopBar title="지도" />
@@ -301,5 +311,6 @@ export function WorldMapScreen() {
       </>
     );
   }
-  return <WorldMap save={save} bundle={bundle} today={toLocalDate(now)} />;
+  // A new key: another book's map starts with nothing opened or chosen.
+  return <WorldMap key={book.id} save={save} bundle={bundle} book={book} today={toLocalDate(now)} />;
 }
