@@ -1,0 +1,43 @@
+id: cpp04-q-promise-trace
+type: predict-output
+concepts: [cpp04.promise]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  통에는 100까지만 들어갑니다. `pour`는 남은 자리보다 많이 부으려 하면 남은 자리만큼만 붓고, **실제로 부은 양**을 돌려줍니다. 처음 붓는 {{a}}만큼은 다 들어가지만, 다음에 붓는 {{b}}만큼은 다 들어가지 못합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Tank {
+  public:
+      int pour(int n) {
+          if (n > 100 - oil_) {
+              n = 100 - oil_;
+          }
+          oil_ += n;
+          return n;
+      }
+      int oil() {
+          return oil_;
+      }
+
+  private:
+      int oil_ = 0;
+  };
+
+  int main() {
+      Tank tank;
+      int first = tank.pour({{a}});
+      int second = tank.pour({{b}});
+      std::cout << first << ' ' << second << ' ';
+      std::cout << tank.oil() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [30, 80] }
+  b: { int: [40, 90] }
+constraints: ['a + b > 105', 'a != b', '100 - a != b']
+variants: 8

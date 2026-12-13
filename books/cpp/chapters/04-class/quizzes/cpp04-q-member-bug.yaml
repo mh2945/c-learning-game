@@ -1,0 +1,56 @@
+id: cpp04-q-member-bug
+type: find-bug
+concepts: [cpp04.member]
+prompt: |
+  파란 항아리의 차를 붉은 항아리로 옮기려 합니다. 그런데 실행하면 두 항아리가 모두 그대로입니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `red.take(blue, {{n}})`에서 이름만 적은 `tea`는 점 앞에 온 `red`의 것입니다. 그래서 `red`에 더했다가 다시 `red`에서 뺍니다. 빼는 줄을 `other.tea -= n;`으로 고치면 넘겨받은 `blue`에서 빠져 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  struct Jar {
+      int tea = 0;
+      void take(Jar &other, int n) {
+          tea += n;
+          tea -= n;
+      }
+  };
+
+  int main() {
+      Jar red = { {{a}} };
+      Jar blue = { {{b}} };
+      red.take(blue, {{n}});
+      std::cout << red.tea << ' ' << blue.tea << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  struct Jar {
+      int tea = 0;
+      void take(Jar &other, int n) {
+          tea += n;
+          other.tea -= n;
+      }
+  };
+
+  int main() {
+      Jar red = { {{a}} };
+      Jar blue = { {{b}} };
+      red.take(blue, {{n}});
+      std::cout << red.tea << ' ' << blue.tea << '\n';
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [20, 40] }
+  n: { int: [3, 15] }
+variants: 8

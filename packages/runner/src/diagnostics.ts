@@ -1,4 +1,5 @@
 import { MAIN_FILE, RUN_LIMITS, type Diagnostic, type Language, type SourceFile } from '@clg/core';
+import type { Place } from './cpp-hints.ts';
 import { hintFor } from './hints.ts';
 
 const CLANG_LINE = /^(?:\.\/)?([a-z][a-z0-9_]*\.[ch](?:pp)?):(\d+):(\d+): (fatal error|error|warning|note): (.*)$/;
@@ -21,7 +22,7 @@ function truncate(text: string, max: number): string {
 }
 
 // The hint is chosen from the full message; the message itself is cut to RUN_LIMITS.diagnosticMaxChars.
-export function diagnostic(line: number, column: number, severity: Diagnostic['severity'], message: string, at?: () => string | undefined): Diagnostic {
+export function diagnostic(line: number, column: number, severity: Diagnostic['severity'], message: string, at?: () => Place | undefined): Diagnostic {
   const hint = hintFor(message, at);
   const text = truncate(message, diagnosticMaxChars);
   return hint === undefined ? { line, column, severity, message: text } : { line, column, severity, message: text, hint };
@@ -38,17 +39,18 @@ interface Program {
 /** How much of the source a hint looks at before and after its place: one line can be the whole program. */
 const LOOK = { lines: 3, before: 200, after: 40 } as const;
 
-/** The statement a place in a C++ file is in, broken in two there. clang counts its columns in bytes. */
-function brokenAt({ language, sources }: Program, file: string, line: number, column: number): string | undefined {
+/** A place in a C++ file. clang counts its columns in bytes. */
+function placeIn({ language, sources }: Program, file: string, line: number, column: number): Place | undefined {
   if (language !== 'cpp') return undefined;
-  const lines = sources.find(({ name }) => name === file)?.text.split(/\r\n?|\n/) ?? [];
+  const source = sources.find(({ name }) => name === file)?.text ?? '';
+  const lines = source.split(/\r\n?|\n/);
   const bytes = new TextEncoder().encode(lines[line - 1]);
   const at = column - 1;
   if (at < 0 || at >= bytes.length) return undefined;
   const part = (from: number, to: number): string => new TextDecoder().decode(bytes.subarray(from, to));
   const above = lines.slice(Math.max(0, line - 1 - LOOK.lines), line - 1).map((text) => text.slice(-LOOK.before));
   const before = [...above, part(Math.max(0, at - LOOK.before), at)].join(' ');
-  return `${before.slice(before.search(/[^;{}]*$/))}\n${part(at, at + LOOK.after)}`;
+  return { statement: `${before.slice(before.search(/[^;{}]*$/))}\n${part(at, at + LOOK.after)}`, source };
 }
 
 const sourceOf = (object: string | undefined, language: Language): string | undefined => {
@@ -105,7 +107,7 @@ function parseLine(lines: readonly string[], at: number, program: Program): Diag
     if (!several && c[1] !== MAIN_FILE[language]) return null;
     const severity = c[4] === 'warning' || c[4] === 'note' ? c[4] : 'error';
     const [file = '', line, column] = [c[1], Number(c[2]), Number(c[3])];
-    return inFile(file, several, diagnostic(line, column, severity, c[5] ?? '', () => brokenAt(program, file, line, column)));
+    return inFile(file, several, diagnostic(line, column, severity, c[5] ?? '', () => placeIn(program, file, line, column)));
   }
   const l = LD_LINE.exec(raw);
   if (l) return inFile(sourceOf(l[1], language), several, diagnostic(0, 0, 'error', l[2] ?? ''));

@@ -1,7 +1,7 @@
 # 제2권 C++ 비급서의 주제 목록
 
 - 작성일: 2026-12-13
-- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 같은 날 사용자가 "우선 C++ 먼저 합시다"라고 해서 이대로 쓰기 시작했다. **1~3장을 썼다.** 4장부터는 아직 제안이라 쓰기 전에 고칠 수 있다.
+- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 같은 날 사용자가 "우선 C++ 먼저 합시다"라고 해서 이대로 쓰기 시작했다. **1~4장을 썼다.** 5장부터는 아직 제안이라 쓰기 전에 고칠 수 있다.
 - 줄거리는 [제2권 줄거리](story/cpp-outline.md)에 있다. 장을 완성하면 그 장의 절을 이 문서의 끝에 더한다.
 - 아직 쓰지 않은 장의 ID는 제안이다. 장을 main에 합치는 순간부터 영구 고정된다.
 
@@ -234,3 +234,61 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
 - 필살기 미션 `cpp03-m-boss-address`(보스 전용): 집이 늘어나는 마을에서 편지를 나르고, 마지막으로 편지를 받은 집에 한 통 더 보낸다. 시작 코드는 그 집의 주소를 들고 다녀, 벡터가 옮겨 가면 멈춘다
 - 보상: 칭호 "새 주소를 찾아간 자" (외형 없음)
+
+### 4장 클래스 (`cpp04`)
+
+| 개념 ID | 이름 |
+|---|---|
+| `cpp04.member` | 멤버 함수 |
+| `cpp04.access` | public과 private |
+| `cpp04.promise` | 클래스가 지키는 약속 |
+| `cpp04.const-member` | const 멤버 함수 |
+| `cpp04.this` | this |
+
+```mermaid
+flowchart TD
+  P["cpp03-boss-node<br/>3장 보스"]
+  N1["cpp04-lesson-member<br/>레슨: 제 일을 아는 구조체"]
+  N2["cpp04-lesson-door<br/>레슨: 열린 문과 닫힌 문"]
+  N3["cpp04-quiz-door<br/>퀴즈: 누가 열 수 있는가"]
+  N4["cpp04-mission-tank<br/>미션: 새지 않는 기름통"]
+  N5["cpp04-lesson-this<br/>레슨: 읽기만 하는 함수와 나"]
+  N6["cpp04-quiz-this<br/>퀴즈: 바꾸는가, 누가 하는가"]
+  N7["cpp04-mission-chain<br/>미션: 이어지는 초식"]
+  N8["cpp04-boss-node<br/>보스: 개복사"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `cpp04-lesson-member` | 레슨 | `cpp03-boss-node` | `lessons/01-member.md`: 구조체 안의 함수, 점 앞에 온 객체, 멤버 변수의 첫 값, 몸을 밖에 적는 `Lamp::`, 클래스와 객체라는 말 |
+| `cpp04-lesson-door` | 레슨 | `cpp04-lesson-member` | `lessons/02-door.md`: `public`과 `private`, `class`와 `struct`의 다른 점, 클래스가 지키는 약속과 할 일로 지은 함수 |
+| `cpp04-quiz-door` | 퀴즈 (5문항 세트) | `cpp04-lesson-door` | 템플릿 12개: `cpp04-q-member-rule`, `cpp04-q-member-trace`, `cpp04-q-member-fill`, `cpp04-q-member-bug`, `cpp04-q-access-rule`, `cpp04-q-access-trace`, `cpp04-q-access-fill`, `cpp04-q-access-bug`, `cpp04-q-promise-rule`, `cpp04-q-promise-trace`, `cpp04-q-promise-fill`, `cpp04-q-promise-bug` |
+| `cpp04-mission-tank` | 미션 | `cpp04-quiz-door` | `cpp04-m-tank`: 두 기름통에 붓고 옮기고 꺼내며 0에서 100까지를 지키기. 조건: `Tank`에 든 기름은 `private`이다. 시작 코드는 `main`이 기름을 바로 고쳐 음수가 되거나 넘친다 |
+| `cpp04-lesson-this` | 레슨 | `cpp04-quiz-door` | `lessons/03-this.md`: `const` 멤버 함수와 `const` 참조, `this`와 이름이 겹칠 때, `*this`를 돌려주어 이어 부르기 |
+| `cpp04-quiz-this` | 퀴즈 (5문항 세트) | `cpp04-lesson-this` | 템플릿 8개: `cpp04-q-const-rule`, `cpp04-q-const-trace`, `cpp04-q-const-fill`, `cpp04-q-const-bug`, `cpp04-q-this-rule`, `cpp04-q-this-trace`, `cpp04-q-this-fill`, `cpp04-q-this-bug` |
+| `cpp04-mission-chain` | 미션 | `cpp04-quiz-this` | `cpp04-m-chain`: 세 타격을 이어 부르는 `Combo`를 고치고 으뜸인 연격을 찾기. 조건: `report`는 `const` 참조로 받고, 타격은 `hit(a).hit(b).hit(c)`로 이어 부른다. 시작 코드는 `const`가 없어 일부러 컴파일되지 않고, 고쳐도 사본에 더한다 |
+| `cpp04-boss-node` | 보스 | `cpp04-mission-tank`, `cpp04-mission-chain` | `cpp04-boss`: 아래 "보스" 참고 |
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `cpp04.member` | `cpp04-q-member-bug` (버그 찾기), `cpp04-q-member-fill` (빈칸 채우기), `cpp04-q-member-rule` (객관식), `cpp04-q-member-trace` (출력 예측) | 4 | `cpp04-m-tank` |
+| `cpp04.access` | `cpp04-q-access-bug` (버그 찾기), `cpp04-q-access-fill` (빈칸 채우기), `cpp04-q-access-rule` (객관식), `cpp04-q-access-trace` (출력 예측) | 4 | `cpp04-m-boss-seal`, `cpp04-m-tank` |
+| `cpp04.promise` | `cpp04-q-promise-bug` (버그 찾기), `cpp04-q-promise-fill` (빈칸 채우기), `cpp04-q-promise-rule` (객관식), `cpp04-q-promise-trace` (출력 예측) | 4 | `cpp04-m-boss-seal`, `cpp04-m-tank` |
+| `cpp04.const-member` | `cpp04-q-const-bug` (버그 찾기), `cpp04-q-const-fill` (빈칸 채우기), `cpp04-q-const-rule` (객관식), `cpp04-q-const-trace` (출력 예측) | 4 | `cpp04-m-boss-seal`, `cpp04-m-chain` |
+| `cpp04.this` | `cpp04-q-this-bug` (버그 찾기), `cpp04-q-this-fill` (빈칸 채우기), `cpp04-q-this-rule` (객관식), `cpp04-q-this-trace` (출력 예측) | 4 | `cpp04-m-chain` |
+
+**보스**
+
+- `cpp04-boss` 개복사(開腹師): hp 110, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 20개 전부
+- 필살기 미션 `cpp04-m-boss-seal`(보스 전용): 속이 열린 동력로 `Core`를 닫고, 채우기와 치기와 봉인으로 개복사의 손을 막는다. 시작 코드는 모든 값이 열려 있어 개복사가 아무 수나 넣는다. 조건: `Core`의 속은 `private`이다
+- 보상: 칭호 "가슴판을 닫은 자" (외형 없음)

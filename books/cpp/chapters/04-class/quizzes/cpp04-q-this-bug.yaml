@@ -1,0 +1,71 @@
+id: cpp04-q-this-bug
+type: find-bug
+concepts: [cpp04.this]
+prompt: |
+  타격을 이어 부르면 모두 더해져야 하는데, 줄마다 첫 타격만 더해집니다. 오류도 경고도 없습니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `hit`이 `Combo`를 값으로 돌려주므로, 이어진 둘째 타격은 `combo`가 아니라 돌려받은 **사본**에 더해지고 사라집니다. `Combo &hit(int n) {`으로 고치면 `combo` 자신이 이어받아 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo hit(int n) {
+          total_ += n;
+          return *this;
+      }
+      int total() const {
+          return total_;
+      }
+
+  private:
+      int total_ = 0;
+  };
+
+  int main() {
+      Combo combo;
+      combo.hit({{a}}).hit({{b}});
+      std::cout << combo.total() << ' ';
+      combo.hit({{c}}).hit({{d}});
+      std::cout << combo.total() << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  class Combo {
+  public:
+      Combo &hit(int n) {
+          total_ += n;
+          return *this;
+      }
+      int total() const {
+          return total_;
+      }
+
+  private:
+      int total_ = 0;
+  };
+
+  int main() {
+      Combo combo;
+      combo.hit({{a}}).hit({{b}});
+      std::cout << combo.total() << ' ';
+      combo.hit({{c}}).hit({{d}});
+      std::cout << combo.total() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 9] }
+  b: { int: [2, 9] }
+  c: { int: [10, 20] }
+  d: { int: [10, 20] }
+variants: 8

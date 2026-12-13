@@ -1,0 +1,63 @@
+id: cpp04-q-promise-rule
+type: mcq
+concepts: [cpp04.promise]
+source: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-struct
+variants:
+  - prompt: |
+      `hp_`가 `private`인 클래스가 "체력은 언제나 0에서 100 사이"라고 약속합니다. 이 클래스에 더하면 약속이 깨질 수 있는 `public` 멤버 함수는 무엇입니까?
+    explain: |
+      `set`은 아무 값이나 그대로 넣으므로 `set(-50)` 한 번에 약속이 깨집니다. `private`으로 닫아도 이런 함수를 열어 두면 문을 닫은 뜻이 없습니다. 나머지는 읽기만 하거나, 언제나 약속 안의 값을 넣습니다.
+    options:
+      - '`void set(int n) { hp_ = n; }`'
+      - '`int hp() { return hp_; }`'
+      - '`bool alive() { return hp_ > 0; }`'
+      - '`void rest() { hp_ = 100; }`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      class Body {
+      public:
+          void heal(int n) {
+              hp_ += n;
+          }
+          void hurt(int n) {
+              hp_ -= n;
+              if (hp_ < 0) {
+                  hp_ = 0;
+              }
+          }
+          int hp() {
+              return hp_;
+          }
+
+      private:
+          int hp_ = 100;
+      };
+
+      int main() {
+          Body hero;
+          hero.hurt(130);
+          hero.heal(120);
+          std::cout << hero.hp() << '\n';
+          return 0;
+      }
+    explain: |
+      `hurt`는 0 아래로 내려가지 않게 살피므로 체력은 0이 됩니다. 그런데 `heal`은 살피지 않아 120까지 올라갑니다. 체력의 위쪽을 100으로 막으려 했다면 여기가 구멍입니다. 멤버 함수마다 약속을 지켜야 합니다.
+    options:
+      - '`120`'
+      - '`100`'
+      - '`90`'
+      - '`0`'
+    answer: 0
+  - prompt: 멤버 변수를 `private`으로 닫는 가장 큰 까닭은 무엇입니까?
+    explain: |
+      값을 바꾸는 길이 멤버 함수뿐이면, 그 함수들만 살펴도 약속이 지켜지는지 알 수 있습니다. `private`은 속도나 메모리와 상관이 없고, 코드를 읽는 사람에게 감추는 장치도 아닙니다.
+    options:
+      - 값을 바꾸는 곳을 멤버 함수로 좁혀 약속을 지키려고
+      - 프로그램이 더 빨리 돌게 하려고
+      - 다른 사람이 그 코드를 읽지 못하게 하려고
+      - 객체가 메모리를 덜 쓰게 하려고
+    answer: 0

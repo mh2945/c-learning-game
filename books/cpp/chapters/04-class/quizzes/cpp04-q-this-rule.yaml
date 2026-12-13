@@ -1,0 +1,67 @@
+id: cpp04-q-this-rule
+type: mcq
+concepts: [cpp04.this]
+source: https://en.cppreference.com/w/cpp/language/this
+variants:
+  - prompt: 멤버 함수 안의 `this`는 무엇입니까?
+    explain: |
+      `gate.brighten(3)`을 부르면 그 안의 `this`는 `gate`의 주소입니다. 객체 자신을 얻으려면 별표를 붙여 `*this`라고 적습니다. 사본이 아니라 주소이므로, `this->`로 고치면 점 앞에 온 객체가 바뀝니다.
+    options:
+      - 점 앞에 온 객체의 주소
+      - 점 앞에 온 객체의 사본
+      - 그 클래스의 이름
+      - 그 함수를 부른 함수의 주소
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      class Blade {
+      public:
+          int twice() const {
+              return this.power_ * 2;
+          }
+
+      private:
+          int power_ = 10;
+      };
+
+      int main() {
+          Blade neon;
+          std::cout << neon.twice() << '\n';
+          return 0;
+      }
+    explain: |
+      `this`는 객체가 아니라 객체의 **주소**입니다. 주소에서 멤버를 고를 때는 화살표를 써서 `this->power_`라고 적습니다. `const` 멤버 함수에서도 `this`로 읽을 수 있습니다. 바꿀 수 없을 뿐입니다.
+    options:
+      - '`this`는 주소라서 점을 쓸 수 없어 컴파일 오류가 납니다'
+      - '`20`이 찍힙니다'
+      - '`const` 멤버 함수에는 `this`가 없어 컴파일 오류가 납니다'
+      - '`10`이 찍힙니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      struct Lamp {
+          int light = 5;
+          int mix(int light) {
+              return this->light * 10 + light;
+          }
+      };
+
+      int main() {
+          Lamp gate;
+          std::cout << gate.mix(7) << '\n';
+          return 0;
+      }
+    explain: |
+      매개변수와 멤버의 이름이 같으면, 이름만 적은 `light`는 **매개변수**입니다. `this->light`가 멤버입니다. 그래서 멤버 5에 10을 곱하고 매개변수 7을 더한 `57`입니다.
+    options:
+      - '`57`'
+      - '`75`'
+      - '`55`'
+      - '`77`'
+    answer: 0

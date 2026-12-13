@@ -1,0 +1,122 @@
+id: cpp04-m-tank
+concepts: [cpp04.member, cpp04.access, cpp04.promise]
+title: 새지 않는 기름통
+prompt: |
+  공방의 문 앞에 등기름 통이 둘 있습니다. 앞 통에 붓고, 앞 통에서 뒤 통으로 옮기고, 뒤 통에서 꺼내 씁니다. 그런데 장부를 보니 통에 -30이 들어 있거나 100을 넘습니다. `Tank`의 속을 닫고, 통이 제 약속을 지키게 하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  fill 70
+  move 30
+  fill 90
+  move 200
+  draw 45
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  앞 70 뒤 0
+  앞 40 뒤 30
+  앞 100 뒤 30
+  앞 30 뒤 100
+  앞 30 뒤 55
+  ```
+
+  - 명령은 입력이 끝날 때까지 한 줄에 하나씩, 1000개 이하로 들어옵니다. 수는 1 이상 1000 이하입니다.
+  - 두 통은 비어 있는 채로 시작합니다. 통에는 언제나 **0에서 100까지만** 들어 있습니다.
+  - `fill`은 앞 통에 붓습니다. 넘치는 만큼은 붓지 않습니다.
+  - `move`는 앞 통에서 뒤 통으로 옮깁니다. 앞 통에 든 것과 뒤 통의 남은 자리가 허락하는 만큼만 옮기고, 못 옮긴 기름은 앞 통에 남습니다.
+  - `draw`는 뒤 통에서 꺼냅니다. 모자라면 든 만큼만 꺼냅니다.
+  - 명령을 마칠 때마다 두 통에 든 양을 출력합니다.
+starter: |
+  #include <iostream>
+  #include <string>
+
+  struct Tank {
+      int oil = 0;
+  };
+
+  int main() {
+      Tank front;
+      Tank back;
+      std::string order;
+      int n;
+      while (std::cin >> order >> n) {
+          if (order == "fill") {
+              front.oil += n;
+          } else if (order == "move") {
+              front.oil -= n;
+              back.oil += n;
+          } else {
+              back.oil -= n;
+          }
+          std::cout << "앞 " << front.oil << ' ';
+          std::cout << "뒤 " << back.oil << '\n';
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+  #include <string>
+
+  class Tank {
+  public:
+      // 들어가는 만큼 붓고, 부은 양을 돌려준다
+      int pour(int n) {
+          if (n > 100 - oil_) {
+              n = 100 - oil_;
+          }
+          oil_ += n;
+          return n;
+      }
+      // 든 만큼만 꺼내고, 꺼낸 양을 돌려준다
+      int draw(int n) {
+          if (n > oil_) {
+              n = oil_;
+          }
+          oil_ -= n;
+          return n;
+      }
+      int oil() {
+          return oil_;
+      }
+
+  private:
+      int oil_ = 0;
+  };
+
+  int main() {
+      Tank front;
+      Tank back;
+      std::string order;
+      int n;
+      while (std::cin >> order >> n) {
+          if (order == "fill") {
+              front.pour(n);
+          } else if (order == "move") {
+              int got = front.draw(n);
+              int put = back.pour(got);
+              front.pour(got - put);  // 못 옮긴 기름
+          } else {
+              back.draw(n);
+          }
+          std::cout << "앞 " << front.oil() << ' ';
+          std::cout << "뒤 " << back.oil() << '\n';
+      }
+      return 0;
+  }
+hints:
+  - '`Tank`를 `class`로 바꾸고 기름을 `private:` 아래에 두십시오. 그러면 `main`에서 `front.oil += n;`이라고 적은 곳마다 컴파일 오류가 나므로, 고칠 곳을 컴파일러가 알려 줍니다.'
+  - '붓는 `int pour(int n)`과 꺼내는 `int draw(int n)`을 만드십시오. 통이 허락하는 만큼 `n`을 줄인 다음 더하거나 빼고, **실제로 옮긴 양**을 돌려주면 `move`를 만들기 쉽습니다.'
+  - '`move`는 앞 통에서 꺼낸 양을 뒤 통에 붓고, 들어가지 못한 나머지를 앞 통에 되돌려 붓습니다. 꺼낸 양은 `front.draw(n)`이, 들어간 양은 `back.pour(...)`가 알려 줍니다.'
+rules:
+  - text: '`Tank`에 든 기름은 `private`입니다.'
+    uses: [['private:', 'class Tank { int', 'class Tank { const', 'class Tank { bool', 'class Tank { std']]
+tests:
+  - stdin: "fill 70\nmove 30\nfill 90\nmove 200\ndraw 45\n"
+    expected: "앞 70 뒤 0\n앞 40 뒤 30\n앞 100 뒤 30\n앞 30 뒤 100\n앞 30 뒤 55\n"
+    visible: true
+  - stdin: "draw 10\nmove 10\nfill 100\nfill 1\nmove 100\nmove 5\ndraw 1000\n"
+    expected: "앞 0 뒤 0\n앞 0 뒤 0\n앞 100 뒤 0\n앞 100 뒤 0\n앞 0 뒤 100\n앞 0 뒤 100\n앞 0 뒤 0\n"
+  - stdin: "fill 60\nmove 60\nfill 60\nmove 60\nmove 60\ndraw 30\nmove 60\n"
+    expected: "앞 60 뒤 0\n앞 0 뒤 60\n앞 60 뒤 60\n앞 20 뒤 100\n앞 20 뒤 100\n앞 20 뒤 70\n앞 0 뒤 90\n"

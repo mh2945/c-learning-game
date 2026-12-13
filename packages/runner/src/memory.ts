@@ -108,7 +108,7 @@ const CPP_WORDS: Readonly<Record<keyof typeof C_WORDS, string>> = {
   onlyOnce: 'delete는 new 한 번에 한 번만 쓰십시오. 객체를 복사했다면 두 객체가 같은 포인터를 지녔는지 확인하십시오.',
   sameAddress: 'new가 준 주소를 그대로 delete하십시오.',
   notAfter:
-    'delete한 뒤에는 그 포인터를 쓰지 마십시오. 벡터나 문자열의 값을 가리키던 참조라면, 그 컨테이너가 자라면서 자리를 옮긴 것입니다.',
+    '벡터나 문자열의 값을 가리키던 참조나 포인터라면, 그 벡터나 문자열이 자라면서 자리를 옮긴 것입니다. delete한 메모리라면, 그 뒤에는 그 포인터를 쓰지 마십시오.',
 };
 
 const POINTER_CHECK = '포인터에 올바른 주소를 넣었는지 확인하십시오.';

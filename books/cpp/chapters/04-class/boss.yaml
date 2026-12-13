@@ -1,0 +1,29 @@
+id: cpp04-boss
+name: 개복사(開腹師)
+hp: 110
+attack: 20
+templateIds:
+  - cpp04-q-member-rule
+  - cpp04-q-member-trace
+  - cpp04-q-member-fill
+  - cpp04-q-member-bug
+  - cpp04-q-access-rule
+  - cpp04-q-access-trace
+  - cpp04-q-access-fill
+  - cpp04-q-access-bug
+  - cpp04-q-promise-rule
+  - cpp04-q-promise-trace
+  - cpp04-q-promise-fill
+  - cpp04-q-promise-bug
+  - cpp04-q-const-rule
+  - cpp04-q-const-trace
+  - cpp04-q-const-fill
+  - cpp04-q-const-bug
+  - cpp04-q-this-rule
+  - cpp04-q-this-trace
+  - cpp04-q-this-fill
+  - cpp04-q-this-bug
+finisherMissionId: cpp04-m-boss-seal
+reward:
+  title: 가슴판을 닫은 자
+  cosmetic: null

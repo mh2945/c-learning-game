@@ -1,0 +1,53 @@
+id: cpp04-q-access-trace
+type: predict-output
+concepts: [cpp04.access]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `count`는 `private`이지만 같은 클래스의 `enter`는 부를 수 있습니다. 한 사람이 들어올 때마다 안에 있는 수와 지나간 수가 함께 늘고, `leave`는 안에 있는 수만 줄입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  class Gate {
+  public:
+      void enter(int n) {
+          for (int i = 0; i < n; i++) {
+              count();
+          }
+      }
+      void leave() {
+          inside_--;
+      }
+      int inside() {
+          return inside_;
+      }
+      int passed() {
+          return passed_;
+      }
+
+  private:
+      void count() {
+          inside_++;
+          passed_++;
+      }
+      int inside_ = 0;
+      int passed_ = 0;
+  };
+
+  int main() {
+      Gate gate;
+      gate.enter({{a}});
+      gate.leave();
+      gate.enter({{b}});
+      gate.leave();
+      std::cout << gate.inside() << ' ';
+      std::cout << gate.passed() << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 9] }
+  b: { int: [2, 9] }
+variants: 8

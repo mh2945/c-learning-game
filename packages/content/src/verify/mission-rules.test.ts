@@ -190,4 +190,24 @@ describe('mission rules', () => {
     // What it gives back is the learner's business.
     expect(brokenIn('cpp03-m-yard', ['main.cpp', 'int rain(std::vector<int> &yard, int water) { return water; }\nint main() {}'])).toEqual([]);
   });
+
+  it('takes a class whose value is closed, whichever way it is closed', () => {
+    const tank = (body: string): string[] => brokenIn('cpp04-m-tank', ['main.cpp', `${body}\nint main() {}`]);
+    expect(tank('class Tank {\npublic:\n    int pour(int n);\nprivate:\n    int oil_ = 0;\n};')).toEqual([]);
+    expect(tank('struct Tank {\n    int pour(int n);\nprivate :\n    int oil_ = 0;\n};')).toEqual([]);
+    expect(tank('class Tank {\n    int oil_ = 0;\npublic:\n    int pour(int n);\n};')).toEqual([]);
+    expect(tank('struct Tank { int oil = 0; };  // private:')).toHaveLength(1);
+    expect(tank('class Tank {\npublic:\n    int oil = 0;\n};')).toHaveLength(1);
+  });
+
+  it('wants a chain of blows on the combo itself, not on copies of it', () => {
+    const chain = (hit: string, blows: string, report = 'void report(int no, const Combo& combo) {}'): string[] =>
+      brokenIn('cpp04-m-chain', ['main.cpp', `class Combo { public: ${hit}(int n); bool beats(const Combo &other) const; };\n${report}\nint main() { ${blows} }`]);
+    expect(chain('Combo &hit', 'combo.hit(a).hit(b).hit(c);')).toEqual([]);
+    expect(chain('Combo& hit', 'combo\n    .hit(a)\n    .hit(b)\n    .hit(c);')).toEqual([]);
+    expect(chain('Combo &hit', 'combo.hit(a); combo.hit(b); combo.hit(c);')).toHaveLength(1);
+    expect(chain('Combo hit', 'combo = combo.hit(a).hit(b).hit(c);')).toHaveLength(1);
+    // Another function that takes a const reference does not stand in for report.
+    expect(chain('Combo &hit', 'combo.hit(a).hit(b).hit(c);', 'void report(int no, Combo &combo) {}')).toHaveLength(1);
+  });
 });

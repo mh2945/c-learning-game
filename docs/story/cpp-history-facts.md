@@ -17,6 +17,10 @@
 | f-string-1994 | 1994 | 1994년, 샌디에이고에서 열린 회의가 string을 C++ 표준에 넣기로 정했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
 | f-stl-1994 | 1994 | 1994년 7월, 표준화 회의가 벡터가 든 라이브러리 STL을 최종 승인했습니다. | https://en.wikipedia.org/wiki/History_of_the_Standard_Template_Library | 2026-12-13 |
 | f-stl-paper-2007 | 2007 | 2007년, 스트롭스트룹은 STL이 표준이 된 과정을 논문에 적었습니다. 스테파노프의 청으로 글의 3분의 2쯤을 펜으로 지웠고, 스테파노프는 가슴이 아팠다고 했습니다. 스테파노프는 그 전에 십 년 넘게 Scheme과 Ada 같은 언어로 같은 생각을 다듬었습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
+| f-simula-1967 | 1967 | 1967년, 객체와 클래스, 상속을 들여온 언어 Simula 67의 첫 정식 정의가 발표되었습니다. 올레요한 달과 크리스텐 뉘고르가 노르웨이 계산 센터에서 만들었습니다. | https://en.wikipedia.org/wiki/Simula | 2026-12-13 |
+| f-cpre-1979 | 1979 | 1979년 10월, 스트롭스트룹이 C에 Simula를 닮은 클래스를 더해 주는 전처리기 Cpre를 돌렸습니다. 케임브리지에서 Simula로 시뮬레이터를 짜며, 프로그램이 커져도 작은 프로그램 여럿처럼 다룰 수 있는 데 놀랐다고 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
+| f-private-1980 | 1980 | 1980년의 첫 C with Classes에 공개한 것과 닫은 것을 가르는 접근 제어가 들어 있었습니다. 이 보호 방식은 프로그래밍 언어가 아니라, 케임브리지의 CAP 컴퓨터 같은 시스템이 접근 권한을 다루던 생각에서 왔습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
+| f-const-member-1989 | 1989 | 1989년 6월에 나온 Cfront 2.0에 const 멤버 함수가 들어왔습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 
 ## 원문
 
@@ -37,16 +41,21 @@
 - **f-stl-1994:** 위키백과의 STL 역사에 "received final approval at the July 1994 ANSI/ISO committee meeting"이라고 나옵니다. 논문은 "the October 1994 meeting in Waterloo, Canada"라고 적었지만, 위원회 문서 [N0597](https://open-std.org/jtc1/sc22/WG21/docs/papers/1995/N0597.asc)은 그해 캐나다 회의를 "the Kitchener meeting (July '94)"이라고 하고, 다음 회의는 11월 미국에서 열렸습니다. 달은 7월로 쓰고, 도시는 적지 않습니다.
 - **f-stl-paper-2007:** "Finally, at Alex's urging, I took a pen and literally crossed out something like two thirds of all the text", "Alex later claimed that it broke his heart", "He worked with the fundamental ideals and techniques for well over a decade before the STL, unsuccessfully using languages such as Scheme and Ada"
 
+4장의 세 사실은 "A History of C++: 1979-1991"에서 왔습니다.
+
+- **f-cpre-1979:** 2.2절의 "In October of 1979 I had a pre-processor, called Cpre, that added Simula-like classes to C running"과 2.1절의 "was very pleasantly surprised", "the total program acted more like a collection of small (and therefore easy to write, comprehend, and debug) programs rather than a single large program"
+- **f-private-1980:** 2.3절 "The features provided in the initial 1980 implementation"의 셋째 "public/private access control"과 2.4.7절의 "The notions of protection from the Cambridge CAP computer and similar systems - rather than any work in programming languages - inspired the C++ protection mechanisms". 서막의 "문을 여는 것은 그 클래스의 주인뿐"은 같은 절의 "only the declarations placed in the class declaration (supposedly by its owner) can grant access"입니다
+- **f-const-member-1989:** Release 2.0의 새 기능 목록의 "const member functions"와 3.2절의 "in June 1989"
+
 ## 확인하지 못해 쓰지 않은 것
 
 2026-12-13에 위키백과의 C++, Cfront, Simula, 비야네 스트롭스트룹 문서와 cppreference의 C++ 역사, 스트롭스트룹의 FAQ를 열어 찾아보았습니다.
 
 - **iostream을 처음 설계한 사람:** 연 페이지에는 나오지 않습니다. cppreference의 역사에는 1985년 Cfront 1.0의 라이브러리에 입출력 흐름이 있다고만 나옵니다.
-- **박사 과정의 경험이나 BCPL이 계기였다는 것:** 널리 알려진 이야기지만 연 페이지에는 그렇게 적혀 있지 않습니다.
 - **auto와 nullptr가 들어온 해:** 문법의 이름 옆에 (C++11)이라는 표시만 있고, 글로 적은 문장은 찾지 못했습니다.
 - **스트롭스트룹의 FAQ:** 오래된 페이지라 "지금의 표준"에 관한 말은 쓰지 않습니다.
 
 ## 다음 장에 쓸 만한 것 (출처는 확인함)
 
-- Simula 67은 객체, 클래스, 상속을 들여온 언어이고, 올레요한 달과 크리스텐 뉘고르가 노르웨이 계산 센터에서 만들었습니다(https://en.wikipedia.org/wiki/Simula). 4장 클래스에 어울립니다.
+- 케임브리지의 시뮬레이터는 Simula로는 너무 느려 BCPL로 다시 썼고, 그 일은 끔찍했다고 합니다(hopl2 2.1절). 시간의 80퍼센트 넘게를 가비지 컬렉터가 썼습니다. 5장의 소멸자나 15장의 소유권에 어울립니다.
 - Cfront는 C++을 C로 옮겨 주던 첫 컴파일러입니다(https://en.wikipedia.org/wiki/Cfront).

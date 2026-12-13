@@ -1,0 +1,35 @@
+id: cpp04-q-member-fill
+type: fill-blank
+concepts: [cpp04.member]
+prompt: |
+  멤버 함수의 몸을 구조체 밖에 적으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  밖에 적을 때는 어느 구조체의 함수인지를 `Lamp::`로 밝힙니다. 이름만 적으면 다른 함수가 되어 `light`를 알지 못합니다. 점은 이미 만든 객체의 것을 고를 때 씁니다. 정의하는 자리에는 클래스의 이름과 `::`가 와야 하므로 `Lamp.`과 `gate.`은 모두 컴파일 오류입니다.
+template: |
+  #include <iostream>
+
+  struct Lamp {
+      int light = {{a}};
+      void brighten(int n);
+  };
+
+  void ____(int n) {
+      light += n;
+  }
+
+  int main() {
+      Lamp gate;
+      gate.brighten({{n}});
+      std::cout << "밝기 " << gate.light << '\n';
+      return 0;
+  }
+params:
+  a: { int: [10, 50] }
+  n: { int: [5, 40] }
+options: ['Lamp::brighten', 'brighten', 'Lamp.brighten', 'gate.brighten']
+answer: 0
+variants: 8
