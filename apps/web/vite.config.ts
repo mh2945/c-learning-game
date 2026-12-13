@@ -16,6 +16,9 @@ export default defineConfig({
   optimizeDeps: { exclude: ['@yowasp/clang'] },
   build: {
     target: 'es2023',
+    // The licences of the npm packages in the build; those of the compiler, the font and the effects are in
+    // public/licenses. CreditsDialog links them all.
+    license: { fileName: 'licenses/packages.txt' },
     // Never inline these: the compile worker matches clang assets by file name for its integrity
     // check, and a small file such as llvm.core4.wasm would otherwise become a data URL.
     assetsInlineLimit: (file) => (/\.(wasm|tar|woff2)$/.test(file) ? false : undefined),
