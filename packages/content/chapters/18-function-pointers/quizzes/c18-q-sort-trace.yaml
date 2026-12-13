@@ -1,0 +1,37 @@
+id: c18-q-sort-trace
+type: predict-output
+concepts: [c18.qsort]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  먼저 일의 자리(`% 10`)가 작은 수가 앞에 옵니다. 일의 자리가 같으면 수 자체를 견주어 작은 수가 앞입니다. 기준이 둘이라 0이 나오는 쌍이 없으므로 차례는 하나로 정해집니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int byTail(const void *a, const void *b) {
+      const int *x = a;
+      const int *y = b;
+      int p = *x % 10;
+      int q = *y % 10;
+      if (p != q) {
+          return (p > q) - (p < q);
+      }
+      return (*x > *y) - (*x < *y);
+  }
+
+  int main(void) {
+      int cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells[0]), byTail);
+      for (int i = 0; i < 4; i++) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{41, 23, 13, 90}', '{52, 37, 12, 81}', '{64, 70, 24, 11}', '{35, 18, 42, 15}', '{29, 61, 19, 33}', '{76, 50, 26, 94}', '{83, 47, 31, 43}', '{58, 22, 38, 72}'] }
+variants: 8

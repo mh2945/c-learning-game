@@ -1,0 +1,81 @@
+id: c18-q-key-bug
+type: find-bug
+concepts: [c18.qsort]
+prompt: |
+  다음 프로그램은 내공이 **높은** 사람부터, 내공이 같으면 이름순으로 아래와 같이 출력해야 합니다. 그런데 내공이 낮은 사람부터 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  내공이 높은 쪽이 앞이려면 `x`의 내공이 더 클 때 음수가 나와야 합니다. 지금은 1이 나와 뒤로 갑니다. `return (y->qi > x->qi) - (y->qi < x->qi);`로 방향을 바꾸면 다음과 같이 출력됩니다. 이름을 견주는 줄은 그대로 두어야 합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  struct Guest {
+      char name[10];
+      int qi;
+  };
+
+  int byRank(const void *a, const void *b) {
+      const struct Guest *x = a;
+      const struct Guest *y = b;
+      if (x->qi != y->qi) {
+          return (x->qi > y->qi) - (x->qi < y->qi);
+      }
+      return strcmp(x->name, y->name);
+  }
+
+  int main(void) {
+      struct Guest list[3] = {
+          {"seol", {{s}}},
+          {"aram", {{t}}},
+          {"dohwa", {{s}}},
+      };
+      qsort(list, 3, sizeof(list[0]), byRank);
+      for (int i = 0; i < 3; i++) {
+          printf("%s %d\n", list[i].name, list[i].qi);
+      }
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  struct Guest {
+      char name[10];
+      int qi;
+  };
+
+  int byRank(const void *a, const void *b) {
+      const struct Guest *x = a;
+      const struct Guest *y = b;
+      if (x->qi != y->qi) {
+          return (y->qi > x->qi) - (y->qi < x->qi);
+      }
+      return strcmp(x->name, y->name);
+  }
+
+  int main(void) {
+      struct Guest list[3] = {
+          {"seol", {{s}}},
+          {"aram", {{t}}},
+          {"dohwa", {{s}}},
+      };
+      qsort(list, 3, sizeof(list[0]), byRank);
+      for (int i = 0; i < 3; i++) {
+          printf("%s %d\n", list[i].name, list[i].qi);
+      }
+      return 0;
+  }
+params:
+  s: { int: [40, 69] }
+  t: { pick: ['75', '82', '91', '21', '33'] }
+variants: 8

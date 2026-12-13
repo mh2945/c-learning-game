@@ -1,0 +1,35 @@
+id: c18-q-void-fill
+type: fill-blank
+concepts: [c18.void-ptr, c18.qsort]
+prompt: |
+  `double` 배열을 작은 수부터 정렬해 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `a`에는 원소의 **주소**가 들어 있습니다. `const double *`로 그대로 옮겨 담으면 되므로 `a`입니다. `*a`는 `void`를 따라가려는 것이라 컴파일 오류이고, `&a`는 원소가 아니라 매개변수 `a`의 주소라서 형이 맞지 않습니다.
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int byValue(const void *a, const void *b) {
+      const double *x = ____;
+      const double *y = b;
+      return (*x > *y) - (*x < *y);
+  }
+
+  int main(void) {
+      double cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells[0]), byValue);
+      for (int i = 0; i < 4; i++) {
+          printf("%.1f ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{2.5, 0.5, 9.0, 4.5}', '{7.5, 3.0, 1.5, 8.0}', '{6.0, 5.5, 0.5, 2.0}', '{9.5, 1.0, 4.0, 3.5}', '{3.5, 8.5, 2.5, 1.0}', '{4.5, 7.0, 6.5, 0.5}', '{8.0, 2.0, 5.0, 3.0}', '{1.5, 9.5, 7.5, 6.0}'] }
+options: ['a', '*a', '&a']
+answer: 0
+variants: 8

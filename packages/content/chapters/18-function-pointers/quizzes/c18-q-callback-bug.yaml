@@ -1,0 +1,72 @@
+id: c18-q-callback-bug
+type: find-bug
+concepts: [c18.callback]
+prompt: |
+  다음 프로그램은 짝수의 개수와 10 이상인 수의 개수를 아래와 같이 출력해야 합니다. 그런데 두 수가 늘 같게 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `count`는 기준이 되는 함수를 `test`로 받아 놓고는 `isEven`을 직접 부릅니다. 그래서 `isBig`을 넘겨도 짝수를 셉니다. 받은 함수를 부르도록 `if (test != NULL && test(cells[i])) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int isEven(int x) {
+      return x % 2 == 0;
+  }
+
+  int isBig(int x) {
+      return x >= 10;
+  }
+
+  int count(const int *cells, int n, int (*test)(int)) {
+      int found = 0;
+      for (int i = 0; i < n; i++) {
+          if (test != NULL && isEven(cells[i])) {
+              found++;
+          }
+      }
+      return found;
+  }
+
+  int main(void) {
+      int cells[5] = {{cells}};
+      printf("짝수 %d\n", count(cells, 5, isEven));
+      printf("큰 수 %d\n", count(cells, 5, isBig));
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int isEven(int x) {
+      return x % 2 == 0;
+  }
+
+  int isBig(int x) {
+      return x >= 10;
+  }
+
+  int count(const int *cells, int n, int (*test)(int)) {
+      int found = 0;
+      for (int i = 0; i < n; i++) {
+          if (test != NULL && test(cells[i])) {
+              found++;
+          }
+      }
+      return found;
+  }
+
+  int main(void) {
+      int cells[5] = {{cells}};
+      printf("짝수 %d\n", count(cells, 5, isEven));
+      printf("큰 수 %d\n", count(cells, 5, isBig));
+      return 0;
+  }
+params:
+  cells: { pick: ['{4, 15, 8, 23, 6}', '{11, 2, 13, 17, 5}', '{6, 8, 4, 19, 2}', '{21, 33, 10, 7, 15}', '{2, 4, 6, 8, 30}', '{9, 12, 25, 31, 3}', '{14, 2, 8, 6, 5}', '{13, 27, 41, 19, 16}'] }
+variants: 8
