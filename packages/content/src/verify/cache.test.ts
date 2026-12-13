@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RunRequest, RunResponse } from '@clg/core';
 import { clangArgs } from '@clg/runner';
 import { CACHE_VERSION, cacheKey, isCacheable, openRunCache, regrade, runnerFingerprint } from './cache.ts';
+import { stableStringify } from '../util/stable-json.ts';
 import { HEADROOM_MS } from './jobs.ts';
 
 const okResp = (): RunResponse => ({
@@ -40,6 +42,26 @@ describe('cacheKey', () => {
     expect(cacheKey(req, { ...fp, args: { ...fp.args, trap: [...fp.args.trap, '-fsanitize=float-divide-by-zero'] } })).not.toBe(cacheKey(req));
     expect(cacheKey(req, { ...fp, memoryRuntime: `${fp.memoryRuntime} ` })).not.toBe(cacheKey(req));
     expect(cacheKey(req, { ...fp, names: `${fp.names} ` })).not.toBe(cacheKey(req));
+  });
+});
+
+describe('cacheKey of a C++ program', () => {
+  const c: RunRequest = { code: 'int main(){}' };
+  const cpp: RunRequest = { ...c, language: 'cpp' };
+
+  it('follows what is compiled into C++ programs, and C does not', () => {
+    const fp = runnerFingerprint();
+    const other = { ...fp, cpp: `${fp.cpp} ` };
+    expect(cacheKey(cpp, other)).not.toBe(cacheKey(cpp));
+    expect(cacheKey(c, other)).toBe(cacheKey(c));
+    expect(cacheKey(cpp)).not.toBe(cacheKey(c));
+  });
+
+  it('leaves the keys of the programs in C as they were', () => {
+    // Stored before there was C++: a change here runs every question again.
+    const { cpp: _cpp, ...before } = runnerFingerprint();
+    const text = stableStringify({ v: CACHE_VERSION, ...before, req: c });
+    expect(cacheKey(c)).toBe(createHash('sha256').update(text).digest('hex'));
   });
 });
 

@@ -1,4 +1,4 @@
-import { filesOf, isSeveralFiles, replaceFile, type Diagnostic, type SourceFile } from '@clg/core';
+import { MAIN_FILE, filesOf, isSeveralFiles, replaceFile, type Diagnostic, type Language, type SourceFile } from '@clg/core';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { CodeEditor } from './CodeEditor.tsx';
 import './editor.css';
@@ -9,6 +9,8 @@ export interface ProgramEditorProps {
   onChange(code: string): void;
   diagnostics: readonly Diagnostic[];
   fontPx: 24 | 12;
+  /** C when left out. */
+  language?: Language;
 }
 
 const count = (diagnostics: readonly Diagnostic[], file: string, severity: Diagnostic['severity']): number =>
@@ -27,23 +29,24 @@ function TabMark({ diagnostics, file }: { diagnostics: readonly Diagnostic[]; fi
 }
 
 /**
- * The editor of a program: one file fills it, several share it behind tabs, opened on main.c. The files are the
+ * The editor of a program: one file fills it, several share it behind tabs, opened on the one with main. The files are the
  * mission's own; a learner changes their text, never the list. Each tab says what the last compile found in its file.
  */
-export function ProgramEditor({ code, onChange, diagnostics, fontPx }: ProgramEditorProps) {
+export function ProgramEditor({ code, onChange, diagnostics, fontPx, language = 'c' }: ProgramEditorProps) {
+  const main = MAIN_FILE[language];
   if (isSeveralFiles(code)) {
-    return <FileTabs files={filesOf(code)} code={code} onChange={onChange} diagnostics={diagnostics} fontPx={fontPx} />;
+    return <FileTabs main={main} files={filesOf(code)} code={code} onChange={onChange} diagnostics={diagnostics} fontPx={fontPx} />;
   }
-  return <CodeEditor value={code} onChange={onChange} diagnostics={diagnostics} fontPx={fontPx} label="main.c" />;
+  return <CodeEditor value={code} onChange={onChange} diagnostics={diagnostics} fontPx={fontPx} label={main} />;
 }
 
-function FileTabs({ files, code, onChange, diagnostics, fontPx }: ProgramEditorProps & { files: SourceFile[] }) {
-  const [chosen, setChosen] = useState('main.c');
+function FileTabs({ main, files, code, onChange, diagnostics, fontPx }: Omit<ProgramEditorProps, 'language'> & { main: string; files: SourceFile[] }) {
+  const [chosen, setChosen] = useState(main);
   const baseId = useId();
   const tabs = useRef(new Map<string, HTMLButtonElement>());
   const at = Math.max(0, files.findIndex((f) => f.name === chosen));
   const file = files[at];
-  const name = file?.name ?? 'main.c';
+  const name = file?.name ?? main;
   // One array for as long as the diagnostics stay: the editor marks the code again whenever it gets another.
   const own = useMemo(() => diagnostics.filter((d) => d.file === name), [diagnostics, name]);
 

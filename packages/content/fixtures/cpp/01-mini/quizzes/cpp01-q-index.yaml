@@ -1,0 +1,22 @@
+id: cpp01-q-index
+type: find-bug
+concepts: [cpp01.basics]
+prompt: 다음 프로그램의 출력은 {{output}}이어야 합니다. 버그가 있는 줄을 찾으십시오.
+explain: 값이 세 개인 벡터의 마지막 인덱스는 2이므로 5번째 줄을 고칩니다.
+template: |
+  #include <iostream>
+  #include <vector>
+  int main() {
+    std::vector<int> v(3, {{a}});
+    std::cout << v[3] << "\n";
+  }
+fixed: |
+  #include <iostream>
+  #include <vector>
+  int main() {
+    std::vector<int> v(3, {{a}});
+    std::cout << v[2] << "\n";
+  }
+params:
+  a: { int: [1, 50] }
+variants: 6

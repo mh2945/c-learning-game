@@ -1,4 +1,4 @@
-import { RUN_LIMITS, type Mission, type RunRequest, type TestRunResult } from '@clg/core';
+import { RUN_LIMITS, languageOf, type Mission, type RunRequest, type TestRunResult } from '@clg/core';
 
 /** A test the runner never started because an earlier one ran out of time: a timeout of 0ms. */
 export function isSkipped(r: TestRunResult): boolean {
@@ -82,7 +82,10 @@ export function argsProblem(args: readonly string[]): string | null {
   return null;
 }
 
+/** What a run request says of its program's language: nothing for C. `id` is of the chapter or anything in it. */
+export const inLanguage = (id: string): Pick<RunRequest, 'language'> => (languageOf(id) === 'c' ? {} : { language: languageOf(id) });
+
 /** The submit request for a mission: the code with every test, hidden ones included, minus `visible`. */
 export function missionRunRequest(mission: Mission, code: string): RunRequest {
-  return { code, tests: mission.tests.map(({ visible: _visible, ...test }) => test) };
+  return { code, ...inLanguage(mission.id), tests: mission.tests.map(({ visible: _visible, ...test }) => test) };
 }

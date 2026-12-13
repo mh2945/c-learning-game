@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cCodeBlocks, findLooseMarks, findRawHtml, findTables, proseLength } from './markdown.ts';
+import { findLooseMarks, findRawHtml, findTables, programBlocks, proseLength } from './markdown.ts';
 
 describe('findRawHtml', () => {
   it('finds inline html with its line', () => {
@@ -50,10 +50,11 @@ describe('findLooseMarks', () => {
   );
 });
 
-describe('cCodeBlocks', () => {
-  it('returns only c blocks', () => {
-    expect(cCodeBlocks('```c\nint main(void){return 0;}\n```\n\n```text\nx\n```')).toEqual([
-      { line: 1, code: 'int main(void){return 0;}' },
+describe('programBlocks', () => {
+  it('returns only the blocks of C and C++', () => {
+    expect(programBlocks('```c\nint main(void){return 0;}\n```\n\n```text\nx\n```\n\n```cpp\nint main(){}\n```')).toEqual([
+      { line: 1, lang: 'c', code: 'int main(void){return 0;}' },
+      { line: 9, lang: 'cpp', code: 'int main(){}' },
     ]);
   });
 });

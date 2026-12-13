@@ -90,13 +90,19 @@ describe('argsProblem', () => {
 });
 
 describe('missionRunRequest', () => {
+  it('says that a mission of the C++ chapters is in C++', () => {
+    const mission = { id: 'cpp01-m-hello', tests: [] } as unknown as Mission;
+    expect(missionRunRequest(mission, 'int main() {}')).toStrictEqual({ code: 'int main() {}', language: 'cpp', tests: [] });
+  });
+
   it('sends the code with every test, without the visible flag', () => {
     const mission = {
+      id: 'c01-m-a',
       tests: [
         { stdin: '3\n', expected: '9\n', visible: true, mode: 'lenient' },
         { stdin: '', args: ['3'], files: { 'a.txt': '1' }, leaves: { 'b.txt': '2' }, expected: 'x', visible: false, mode: 'exact' },
       ],
-    } as Pick<Mission, 'tests'> as Mission;
+    } as Pick<Mission, 'id' | 'tests'> as Mission;
     expect(missionRunRequest(mission, 'int main;')).toStrictEqual({
       code: 'int main;',
       tests: [

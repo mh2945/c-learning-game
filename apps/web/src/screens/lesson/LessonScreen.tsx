@@ -14,6 +14,7 @@ import { useOpenNode } from '../../app/useOpenNode.ts';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
+import { inLanguage } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import './lesson.css';
@@ -44,7 +45,7 @@ function Lesson({ node }: { node: LessonNode }) {
   const { start } = run;
   const running = run.state.status === 'running';
 
-  const onRunCode = useCallback((code: string) => void start('input', { code }), [start]);
+  const onRunCode = useCallback((code: string) => void start('input', { code, ...inLanguage(node.id) }), [start, node.id]);
 
   const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
 

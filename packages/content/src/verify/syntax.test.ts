@@ -35,6 +35,30 @@ describe('syntaxIn', () => {
   });
 });
 
+describe('syntaxIn C++', () => {
+  it.each([
+    ['headers and names of std', '#include <iostream>\nint main() { std::cout << 1; }', ['::', '<<', '<iostream>', 'int', 'std::cout']],
+    ['keywords C does not have', 'class A { public: virtual ~A() {} };\ntry { throw 1; } catch (...) {}', ['...', 'catch', 'class', 'public', 'throw', 'try', 'virtual', '~']],
+    ['members of the library', 'v.push_back(1); s.size(); p->reset();', ['->', '.', '.push_back', '.reset', '.size']],
+    ['a library function by its full name', 'std::sort(a, b); std::abs(x);', ['::', 'std::abs', 'std::sort']],
+  ])('finds %s', (_name, code, names) => {
+    expect([...syntaxIn(code, 'cpp')].sort()).toEqual([...names].sort());
+  });
+
+  it("leaves the program's own member functions alone", () => {
+    const code = 'struct Bag { int size() const { return 3; } };\nint main() { Bag b; return b.size(); }';
+    expect(syntaxIn(code, 'cpp').has('.size')).toBe(false);
+  });
+
+  it('knows the names a chapter in C++ may list, which one in C may not', () => {
+    for (const name of ['class', 'std::vector', '<vector>', '.push_back', '::', 'nullptr', 'while', '<cstdio>']) {
+      expect(isSyntaxName(name, 'cpp'), name).toBe(true);
+    }
+    for (const name of ['class', 'std::vector', '<vector>', '.push_back']) expect(isSyntaxName(name), name).toBe(false);
+    for (const name of ['<vectr>', 'std::', '.myMember']) expect(isSyntaxName(name, 'cpp'), name).toBe(false);
+  });
+});
+
 const chapter = (n: number, syntax: string[], lesson: string): LoadedChapter => ({
   file: `0${n}-x/chapter.yaml`,
   draft: true,
@@ -64,6 +88,17 @@ describe('checkSyntax', () => {
   it('reports C used a chapter too early, once per place', () => {
     const early = content(chapter(1, ['int'], block('int a; while (a) while (a) a;')), chapter(2, ['while'], block('while (1) ;')));
     expect(check(early)).toEqual([`error 01-x/lessons/a.md:3: ${UNTAUGHT('while')}`]);
+  });
+
+  it('reads a C++ chapter as C++, and wants its examples marked so', () => {
+    const cpp = (syntax: string[], lesson: string): LoadedChapter => {
+      const made = JSON.parse(JSON.stringify(chapter(2, syntax, lesson)).replaceAll('c02', 'cpp01')) as LoadedChapter;
+      return made;
+    };
+    const fenced = block('std::cout;').replace('```c\n', '```cpp\n');
+    expect(check(content(chapter(1, ['int'], block('int a;')), cpp(['std::cout', '::'], fenced)))).toEqual([]);
+    expect(check(content(chapter(1, ['int'], block('int a;')), cpp(['::'], fenced)))).toEqual([`error 02-x/lessons/a.md:3: ${UNTAUGHT('std::cout')}`]);
+    expect(check(content(cpp(['int'], block('int a;'))))).toEqual(['error 02-x/lessons/a.md:3: 이 장의 예제 코드는 ```cpp로 시작해야 합니다']);
   });
 
   it('reads questions with the answer filled in, and missions', () => {

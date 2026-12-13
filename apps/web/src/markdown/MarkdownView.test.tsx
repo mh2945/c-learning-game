@@ -69,6 +69,13 @@ describe('MarkdownView', () => {
     expect(onRunCode).toHaveBeenCalledExactlyOnceWith(HELLO);
   });
 
+  it('runs a C++ block the same way', async () => {
+    const onRunCode = vi.fn();
+    render(<MarkdownView source={fence('cpp', 'int main() {}')} onRunCode={onRunCode} />);
+    await userEvent.click(screen.getByRole('button', { name: RUN }));
+    expect(onRunCode).toHaveBeenCalledExactlyOnceWith('int main() {}');
+  });
+
   it('gives no run button to other code blocks or to inline code', () => {
     const source = [fence('text', 'hello'), '`printf`를 씁니다.', fence('', 'plain'), fence('C', HELLO)].join('\n\n');
     const { container } = render(<MarkdownView source={source} onRunCode={vi.fn()} />);

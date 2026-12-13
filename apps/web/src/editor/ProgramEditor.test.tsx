@@ -1,4 +1,4 @@
-import { filesOf, type Diagnostic } from '@clg/core';
+import { filesOf, type Diagnostic, type Language } from '@clg/core';
 import { EditorView } from '@codemirror/view';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,7 +9,14 @@ import { ProgramEditor } from './ProgramEditor.tsx';
 const PROGRAM = '// === gate.h ===\nint unlock(int n);\n// === gate.c ===\n#include "gate.h"\n// === main.c ===\nint main(void) { return 0; }\n';
 const NONE: readonly Diagnostic[] = [];
 
-function Screen({ start, diagnostics = NONE, onCode }: { start: string; diagnostics?: readonly Diagnostic[]; onCode?: (code: string) => void }) {
+interface ScreenProps {
+  start: string;
+  diagnostics?: readonly Diagnostic[];
+  onCode?: (code: string) => void;
+  language?: Language;
+}
+
+function Screen({ start, diagnostics = NONE, onCode, language = 'c' }: ScreenProps) {
   const [code, setCode] = useState(start);
   return (
     <ProgramEditor
@@ -20,6 +27,7 @@ function Screen({ start, diagnostics = NONE, onCode }: { start: string; diagnost
       }}
       diagnostics={diagnostics}
       fontPx={24}
+      language={language}
     />
   );
 }
@@ -39,6 +47,15 @@ describe('ProgramEditor', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.getByRole('textbox', { name: 'main.c' })).toBeInTheDocument();
     expect(shown()).toBe('int main(void) { return 0; }\n');
+  });
+
+  it('calls a C++ program by its own file, and opens on it among several', () => {
+    const { unmount } = render(<Screen start={'int main() {}\n'} language="cpp" />);
+    expect(screen.getByRole('textbox', { name: 'main.cpp' })).toBeInTheDocument();
+    unmount();
+    render(<Screen start={PROGRAM.replace('gate.h ===', 'gate.hpp ===').replaceAll('.c ===', '.cpp ===')} language="cpp" />);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['gate.hpp', 'gate.cpp', 'main.cpp']);
+    expect(screen.getByRole('tab', { name: 'main.cpp' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('has a tab for each file and opens on main.c', () => {

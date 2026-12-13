@@ -65,6 +65,22 @@ describe('buildContent (good fixture)', () => {
   });
 });
 
+describe('buildContent (a chapter in C++)', () => {
+  it('runs its lesson, questions and mission as C++', async () => {
+    const r = await buildContent({ ...base, chaptersDir: fixture('cpp') });
+    expect(r.issues).toEqual([]);
+    for (const v of r.bundle!.templates['cpp01-q-size' as TemplateId]!.variants) {
+      if (v.type !== 'predict-output') throw new Error('type');
+      const a = Number(/v\((\d+)\)/.exec(v.code)![1]);
+      expect(v.expected).toBe(`${a + 1}\n`);
+    }
+    for (const v of r.bundle!.templates['cpp01-q-index' as TemplateId]!.variants) {
+      if (v.type !== 'find-bug') throw new Error('type');
+      expect(v.bugLine).toBe(5);
+    }
+  });
+});
+
 describe('buildContent (bad fixture)', () => {
   it('reports every defect and yields no bundle', async () => {
     const r = await buildContent({ ...base, chaptersDir: fixture('bad') });

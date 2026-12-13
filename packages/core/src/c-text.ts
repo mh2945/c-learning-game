@@ -1,4 +1,4 @@
-// C source text as clang's first translation phases leave it, and its tokens.
+// C and C++ source text as clang's first translation phases leave it, and its tokens.
 
 /** Trigraphs (replaced in translation phase 1 under `-std=c11`, even inside literals and comments). */
 const TRIGRAPHS: Readonly<Record<string, string>> = {
@@ -37,7 +37,7 @@ export interface Token {
 
 /** One token or one piece of blank (a comment counts as blank). Always matches, so a scan always moves on. */
 const PIECE =
-  /(?<blank>\s+|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$))|(?<string>(?:u8|[uUL])?"(?:[^"\\\n]|\\.)*"?)|(?<char>[uUL]?'(?:[^'\\\n]|\\.)*'?)|(?<number>\.?\d(?:[eEpP][+-]|[\w.])*)|(?<word>[A-Za-z_]\w*)|(?<punctuator><<=|>>=|\.\.\.|->|\+\+|--|<<|>>|[<>=!*/%+\-&^|]=|&&|\|\||##|[^])/y;
+  /(?<blank>\s+|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$))|(?<string>(?:u8|[uUL])?"(?:[^"\\\n]|\\.)*"?)|(?<char>[uUL]?'(?:[^'\\\n]|\\.)*'?)|(?<number>\.?\d(?:[eEpP][+-]|[\w.])*)|(?<word>[A-Za-z_]\w*)|(?<punctuator><<=|>>=|\.\.\.|::|->|\+\+|--|<<|>>|[<>=!*/%+\-&^|]=|&&|\|\||##|[^])/y;
 /** After a `#` that starts a line: `include` and its header name. What follows on the line is read as usual. */
 const INCLUDE = /[ \t]*include\b[ \t]*(?:<[^>\n]*>|"[^"\n]*")?/y;
 

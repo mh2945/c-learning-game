@@ -1,12 +1,12 @@
-import { sourceText, tokenize, unifyLineEnds } from '@clg/core';
-import type { Token } from '@clg/core';
+import { languageOf, sourceText, tokenize, unifyLineEnds } from '@clg/core';
+import type { Language, Token } from '@clg/core';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { ContentIssue } from '../issues.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
-import { cCodeBlocks, codeBlocks, inlineCodes } from '../source/markdown.ts';
+import { codeBlocks, inlineCodes, programBlocks } from '../source/markdown.ts';
 import { fillBlank } from './jobs.ts';
 
-// What a chapter's code may use: the C it teaches (`syntax` in chapter.yaml) and what the chapters before it
+// What a chapter's code may use: the C or C++ it teaches (`syntax` in chapter.yaml) and what the chapters before it
 // taught. Content code runs whether or not a learner has met its words, so only this check notices one used
 // too early.
 
@@ -50,6 +50,31 @@ const HEADERS = words(`
   <stdnoreturn.h> <string.h> <tgmath.h> <threads.h> <time.h> <uchar.h> <wchar.h> <wctype.h>
 `);
 
+// C++ has all of the above, and these. A name of the library is any `std::` one, found by its full name: content
+// never writes `using namespace std;` except to teach it.
+const CPP_KEYWORDS = words(`
+  alignas alignof catch class const_cast constexpr decltype delete dynamic_cast explicit final friend mutable namespace
+  new noexcept nullptr operator override private protected public reinterpret_cast static_assert static_cast template
+  this thread_local throw try typeid typename using virtual
+`);
+/** Member functions of the library, found as `.size`, whether after a dot or an arrow. Any other is the program's own. */
+const CPP_MEMBERS = words(`
+  append assign at back begin c_str capacity cbegin cend clear close count data emplace emplace_back empty end erase
+  expired fail find front get getline good has_value ignore insert is_open length lock lower_bound open pop pop_back
+  pop_front push push_back push_front rbegin release rend reserve reset resize setf shrink_to_fit size str substr swap
+  top unsetf upper_bound use_count value value_or what
+`);
+const CPP_HEADERS = words(`
+  <algorithm> <any> <array> <bitset> <cassert> <cctype> <cerrno> <cfloat> <chrono> <climits> <cmath> <complex> <cstdarg>
+  <cstddef> <cstdint> <cstdio> <cstdlib> <cstring> <ctime> <deque> <exception> <forward_list> <fstream> <functional>
+  <initializer_list> <iomanip> <ios> <iostream> <istream> <iterator> <limits> <list> <map> <memory> <new> <numeric>
+  <optional> <ostream> <queue> <random> <ratio> <set> <sstream> <stack> <stdexcept> <string> <string_view> <tuple>
+  <type_traits> <typeinfo> <unordered_map> <unordered_set> <utility> <variant> <vector>
+`);
+const CPP_VALUES = new Set(CPP_KEYWORDS);
+const CPP_MEMBER_SET = new Set(CPP_MEMBERS);
+const STD_NAME = /^std::[a-z]\w*$/;
+
 const VALUES = new Set([...KEYWORDS, ...LIBRARY_VALUES]);
 const FUNCTIONS = new Set(LIBRARY_FUNCTIONS);
 const MARK_SET = new Set(MARKS);
@@ -59,8 +84,14 @@ const CONVERSION = /%[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*)?)?(hh|h|ll|l|z|t|j|L)?([
 const CONVERSION_NAME = /^%(?:hh|h|ll|l|z|t|j|L)?[diouxXeEfFgGaAcspn]$/;
 
 /** Whether `name` is something this check can find in code, so a chapter may list it. */
-export function isSyntaxName(name: string): boolean {
+export function isSyntaxName(name: string, language: Language = 'c'): boolean {
   return (
+    (language === 'cpp' &&
+      (CPP_VALUES.has(name) ||
+        CPP_HEADERS.includes(name) ||
+        STD_NAME.test(name) ||
+        name === '::' ||
+        (name.startsWith('.') && CPP_MEMBER_SET.has(name.slice(1))))) ||
     VALUES.has(name) ||
     FUNCTIONS.has(name) ||
     MARK_SET.has(name) ||
@@ -71,15 +102,16 @@ export function isSyntaxName(name: string): boolean {
 }
 
 // Words that can stand right before a call. Any other word before `name(` is a type, so the code declares `name`.
-const BEFORE_CALL = new Set(['return', 'else', 'do', 'case', 'sizeof']);
+const BEFORE_CALL = new Set(['return', 'else', 'do', 'case', 'sizeof', 'throw', 'new', 'delete']);
 
 const isCall = (tokens: readonly Token[], i: number): boolean => {
   const before = tokens[i - 1];
   return tokens[i + 1]?.text === '(' && !(before?.kind === 'word' && !BEFORE_CALL.has(before.text));
 };
 
-/** Every piece of C in `code` that a chapter has to have taught, by its name in `syntax`. */
-export function syntaxIn(code: string): Set<string> {
+/** Every piece of C or C++ in `code` that a chapter has to have taught, by its name in `syntax`. */
+export function syntaxIn(code: string, language: Language = 'c'): Set<string> {
+  const cpp = language === 'cpp';
   const found = new Set<string>();
   for (const [, header = ''] of unifyLineEnds(code).matchAll(/^[ \t]*#[ \t]*include[ \t]*(<[^>\n]+>)/gm)) {
     found.add(header);
@@ -92,12 +124,17 @@ export function syntaxIn(code: string): Set<string> {
     if (t.kind === 'string') {
       for (const [, length = '', kind = ''] of t.text.replaceAll('%%', '').matchAll(CONVERSION)) found.add(`%${length}${kind}`);
     } else if (t.kind === 'punctuator') {
-      if (MARK_SET.has(t.text)) found.add(t.text);
+      if (MARK_SET.has(t.text) || (cpp && t.text === '::')) found.add(t.text);
     } else if (t.kind === 'word') {
       if (before === '#') {
         if (DIRECTIVES.includes(`#${t.text}`)) found.add(`#${t.text}`);
       } else if (before === '.' || before === '->') {
-        // A member of a struct: the program's own name.
+        // A member of a struct: the program's own name, unless it is one the library's classes have.
+        if (cpp && CPP_MEMBER_SET.has(t.text) && !own.has(t.text) && tokens[i + 1]?.text === '(') found.add(`.${t.text}`);
+      } else if (cpp && before === '::' && tokens[i - 2]?.text === 'std') {
+        found.add(`std::${t.text}`);
+      } else if (cpp && CPP_VALUES.has(t.text)) {
+        found.add(t.text);
       } else if (VALUES.has(t.text) || (FUNCTIONS.has(t.text) && !own.has(t.text) && isCall(tokens, i))) {
         found.add(t.text);
       }
@@ -115,12 +152,12 @@ interface Program {
 function programsOf(content: LoadedContent, expanded: Readonly<Record<string, Located<ExpandedTemplate>>>): Map<string, Program[]> {
   const byChapter = new Map<string, Program[]>(content.chapters.map((c) => [c.chapter.id, []]));
   const add = (id: string, where: string, code: string | undefined): void => {
-    if (code !== undefined) byChapter.get(id.slice(0, 3))?.push({ where, code });
+    if (code !== undefined) byChapter.get(/^[a-z]+\d{2}/.exec(id)?.[0] ?? '')?.push({ where, code });
   };
   for (const { chapter, lessonFiles } of content.chapters) {
     for (const node of chapter.nodes) {
       if (node.kind !== 'lesson') continue;
-      for (const { line, code } of cCodeBlocks(node.body)) add(chapter.id, `${lessonFiles[node.id]}:${line}`, code);
+      for (const { line, code } of programBlocks(node.body)) add(chapter.id, `${lessonFiles[node.id]}:${line}`, code);
     }
   }
   for (const { file, value: t } of Object.values(expanded)) {
@@ -138,7 +175,7 @@ function programsOf(content: LoadedContent, expanded: Readonly<Record<string, Lo
   return byChapter;
 }
 
-/** Errors for C that a chapter's code uses before any chapter teaches it, and for wrong or idle `syntax` entries. */
+/** Errors for C and C++ that a chapter's code uses before any chapter teaches it, and for wrong or idle `syntax` entries. */
 export function checkSyntax(content: LoadedContent, expanded: Readonly<Record<string, Located<ExpandedTemplate>>>): ContentIssue[] {
   const issues: ContentIssue[] = [];
   const error = (where: string, message: string): void => {
@@ -146,23 +183,31 @@ export function checkSyntax(content: LoadedContent, expanded: Readonly<Record<st
   };
   const programs = programsOf(content, expanded);
   const taught = new Map<string, string>();
-  for (const { file, chapter, syntax } of content.chapters) {
+  for (const { file, chapter, syntax, lessonFiles } of content.chapters) {
+    const language = languageOf(chapter.id);
+    for (const node of chapter.nodes) {
+      if (node.kind !== 'lesson') continue;
+      for (const { line, lang } of programBlocks(node.body)) {
+        // The game runs an example as what its chapter is written in.
+        if (lang !== language) error(`${lessonFiles[node.id]}:${line}`, `이 장의 예제 코드는 \`\`\`${language}로 시작해야 합니다`);
+      }
+    }
     const lessons = chapter.nodes.flatMap((n) => (n.kind === 'lesson' ? [n.body] : []));
     const inline = lessons.flatMap(inlineCodes);
     const shown = new Set([
-      ...lessons.flatMap((md) => codeBlocks(md).map((b) => b.code)).flatMap((code) => [...syntaxIn(code)]),
-      ...inline.flatMap((code) => [...syntaxIn(code), ...words(code)]),
+      ...lessons.flatMap((md) => codeBlocks(md).map((b) => b.code)).flatMap((code) => [...syntaxIn(code, language)]),
+      ...inline.flatMap((code) => [...syntaxIn(code, language), ...words(code)]),
     ]);
     for (const name of syntax) {
       const before = taught.get(name);
-      if (!isSyntaxName(name)) error(`${file} syntax`, `이 검사가 모르는 문법 이름입니다: ${name}`);
+      if (!isSyntaxName(name, language)) error(`${file} syntax`, `이 검사가 모르는 문법 이름입니다: ${name}`);
       else if (before !== undefined) error(`${file} syntax`, `이미 ${before}에서 가르친 문법입니다: ${name}`);
       else if (!shown.has(name)) error(`${file} syntax`, `이 장의 레슨에 나오지 않는 문법입니다: ${name}`);
       if (before === undefined) taught.set(name, chapter.id);
     }
     const reported = new Set<string>();
     for (const { where, code } of programs.get(chapter.id) ?? []) {
-      for (const name of syntaxIn(code)) {
+      for (const name of syntaxIn(code, language)) {
         const key = `${where} ${name}`;
         if (taught.has(name) || reported.has(key)) continue;
         reported.add(key);

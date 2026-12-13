@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dataFiles, fileMark, filesOf, isSeveralFiles, lineName, replaceFile, sourceText, strayMarks } from './files.ts';
+import { dataFiles, fileMark, filesOf, isSeveralFiles, languageOf, lineName, replaceFile, sourceText, strayMarks } from './files.ts';
+import { tokenize } from './c-text.ts';
 
 const PROGRAM = `// === gate.h ===
 int open(int n);
@@ -52,6 +53,19 @@ describe('filesOf', () => {
 
   it('splits lines that end with CR LF as well', () => {
     expect(filesOf(PROGRAM.replaceAll('\n', '\r\n')).map((f) => f.name)).toEqual(['gate.h', 'gate.c', 'main.c']);
+  });
+});
+
+describe('languageOf', () => {
+  it('is what the id of a chapter, or of anything in it, says', () => {
+    for (const id of ['cpp01', 'cpp12-m-own', 'cpp03-q-size', 'cpp16-boss-node']) expect(languageOf(id), id).toBe('cpp');
+    for (const id of ['c01', 'c22-m-boss-record', 'c10-lesson-null']) expect(languageOf(id), id).toBe('c');
+  });
+});
+
+describe('tokenize', () => {
+  it('reads the mark between a C++ namespace and its name whole', () => {
+    expect(tokenize('std::cout << a ? b : c;').map((t) => t.text)).toEqual(['std', '::', 'cout', '<<', 'a', '?', 'b', ':', 'c', ';']);
   });
 });
 

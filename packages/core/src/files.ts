@@ -5,6 +5,9 @@
 export const LANGUAGES = ['c', 'cpp'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+/** What the programs of a chapter are written in, from its id or that of anything in it: `cpp01`, `cpp01-m-hello`. */
+export const languageOf = (id: string): Language => (/^cpp\d/.test(id) ? 'cpp' : 'c');
+
 export interface SourceFile {
   name: string;
   text: string;

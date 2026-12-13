@@ -1,0 +1,25 @@
+id: cpp01
+order: 1
+title: 시험용 미니 C++ 챕터
+draft: true
+concepts:
+  - id: cpp01.basics
+    name: 벡터 맛보기
+syntax: [<iostream>, <vector>, int, '::', '<<', 'std::cout', 'std::vector', .size, .push_back, '.', '<', '>', '[']
+nodes:
+  - id: cpp01-intro
+    kind: lesson
+    title: 첫 벡터
+    requires: []
+    file: lessons/a.md
+  - id: cpp01-quiz
+    kind: quiz
+    title: 벡터 퀴즈
+    requires: [cpp01-intro]
+    templateIds: [cpp01-q-size, cpp01-q-index, cpp01-q-more, cpp01-q-concept]
+    setSize: 4
+  - id: cpp01-mission
+    kind: mission
+    title: 인사하기
+    requires: [cpp01-quiz]
+    missionId: cpp01-m-a

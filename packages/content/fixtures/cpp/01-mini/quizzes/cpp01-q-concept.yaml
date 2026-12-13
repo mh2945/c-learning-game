@@ -1,0 +1,13 @@
+id: cpp01-q-concept
+type: mcq
+concepts: [cpp01.basics]
+source: https://en.cppreference.com/w/cpp/container/vector
+variants:
+  - prompt: 벡터의 끝에 값을 하나 더하는 멤버 함수는 무엇입니까?
+    explain: push_back이 끝에 값을 더합니다.
+    options: [push_back, size, front]
+    answer: 0
+  - prompt: 벡터에 든 값의 개수를 알려 주는 멤버 함수는 무엇입니까?
+    explain: size가 값의 개수를 알려 줍니다.
+    options: [size, push_back, front]
+    answer: 0
