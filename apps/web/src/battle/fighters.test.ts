@@ -13,7 +13,7 @@ const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
 const TRAIL = packColor('#2B8CE3');
 /** The bosses whose blow is drawn (art/frames.ts). */
-const DRAWN = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss`), 'cpp01-boss'] as BossId[];
+const DRAWN = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss`), 'cpp01-boss', 'cpp02-boss'] as BossId[];
 
 const hero = (act: ActName | null = null, over: Partial<Fighter> = {}): Fighter => ({
   figure: heroFigure('mudang', []),
@@ -126,6 +126,8 @@ describe('drawFighter', () => {
     };
     // 분영마's double is broken lines of light, with no joints to keep. The palm that strikes is in one piece.
     const light = new Set(['#41E0A8', '#D8FFEF', '#2E9474', '#2A6657'].map(packColor));
+    // 잔영귀's old outline is what shows past him of a line that ran on behind: only he himself must hold together.
+    const old = new Set(['#6370BC', '#4B5698'].map(packColor));
     const heroActs: (ActName | null)[] = [null, 'attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
     const bossActs: (ActName | null)[] = [null, 'claw', 'hurt', 'guard', 'smitten'];
     const cast = [
@@ -146,7 +148,7 @@ describe('drawFighter', () => {
             if (seen.has(key)) continue;
             seen.add(key);
             const drawing = figure.frames[held.frame];
-            const ignored = who === 'c09-boss' && held.frame === 'stand' ? light : new Set<number>();
+            const ignored = who === 'cpp02-boss' ? old : who === 'c09-boss' && held.frame === 'stand' ? light : new Set<number>();
             if (pieces(poseActor(drawing, figure.rig, held), ignored) > pieces(drawing, ignored)) apart.push(`${who} ${act ?? stance} ${held.frame} at ${t.toFixed(2)} s, sunk ${held.crouch.toFixed(1)}`);
           }
         }

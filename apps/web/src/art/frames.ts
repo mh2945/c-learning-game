@@ -18,6 +18,7 @@ import { BLOW as C14_BLOW } from './bosses/c14.ts';
 import { BLOW as C15_BLOW } from './bosses/c15.ts';
 import { BLOW as C16_BLOW } from './bosses/c16.ts';
 import { BLOW as CPP01_BLOW } from './bosses/cpp01.ts';
+import { BLOW as CPP02_BLOW } from './bosses/cpp02.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
@@ -396,10 +397,10 @@ const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
 
 /**
  * Each faction's neon, and the bosses': their verdigris, the seal neon of 쌍갈래 검마's near sword (direction §11.1) and
- * the lime of 만상공방 (§13.6).
+ * the lime of 만상공방 and the inner stroke of 잔영귀's outline (§13.6).
  */
 const HERO_NEON: Readonly<Record<FactionId, readonly string[]>> = { mudang: ['#6FC3FF'], sorim: ['#FFB938'], magyo: ['#FF4A5C'] };
-const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C', '#C6F24E'];
+const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE'];
 
 const HERO_RIG = { w: HERO_GRID.w, h: HERO_GRID.h, facing: 1, waist: HERO_GRID.waist } as const;
 /** What flies back at the near shoulder: the scarf's tail, or with the cape on (it hides the tail) the whole cape. */
@@ -503,6 +504,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   // The open hand, held as a hero holds a weapon. The owner's plate is held: it keeps its shape however the body bends, and
   // hangs over the legs as they fold. The tied hair and the scarf fly behind.
   'cpp01-boss': { ...BOSS_RIG, waist: 29, stride: true, arm: { top: 15, bottom: 26, joint: 7 }, cloth: [{ top: 0, bottom: 5, root: 23, dir: 1 }, { top: 11, bottom: 22, root: 30, dir: 1 }], held: [[[12, 28, 19, 31]]] },
+  // The calling hand. The owner's plate is held, as on every boss of 만상공방. Nothing waves: a wave would break the lines.
+  'cpp02-boss': { ...BOSS_RIG, waist: 29, stride: true, arm: { top: 13, bottom: 25, joint: 6 }, cloth: [], held: [[[11, 25, 18, 28]]] },
 };
 
 /** The blows drawn so far. The other bosses strike with the drawing they stand in, bent by their rig. */
@@ -524,6 +527,7 @@ const BLOWS: Readonly<Record<BossId, Blow>> = {
   'c15-boss': C15_BLOW,
   'c16-boss': C16_BLOW,
   'cpp01-boss': CPP01_BLOW,
+  'cpp02-boss': CPP02_BLOW,
 };
 
 /** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
