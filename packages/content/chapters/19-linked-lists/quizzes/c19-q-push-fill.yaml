@@ -8,7 +8,7 @@ prompt: |
   {{output}}
   ```
 explain: |
-  맨 앞에 넣었으므로 새 머리는 `fresh`입니다. `head`를 돌려주면 옛 머리가 그대로라 새 노드를 잃고, `fresh->next`도 방금 넣은 옛 머리라서 결과가 같습니다. 둘 다 빈 리스트가 남고 빌린 노드는 모두 누수가 됩니다.
+  맨 앞에 넣었으므로 새 머리는 `fresh`입니다. `head`를 내놓으면 옛 머리가 그대로라 새 노드를 잃고, `fresh->next`도 방금 넣은 옛 머리라서 결과가 같습니다. 둘 다 빈 리스트가 남고 빌린 노드는 모두 누수가 됩니다.
 template: |
   #include <stdio.h>
   #include <stdlib.h>

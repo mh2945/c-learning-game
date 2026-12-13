@@ -120,8 +120,8 @@ hints:
   - '움직이기 **전**의 층을 새 노드에 담아 맨 앞에 넣은 뒤 층을 바꿉니다. `undo`는 맨 앞 노드의 층으로 돌아가는 일입니다.'
   - '꺼낼 때는 `struct Node *rest = top->next;`로 다음 주소를 적어 두고, 층을 읽고, `free(top);`, `top = rest;`의 순서입니다. `top`이 `NULL`인지 먼저 보십시오. 끝난 뒤에도 남은 노드를 세면서 돌려주어야 합니다.'
 rules:
-  - text: '기록마다 노드를 빌려 포인터로 잇습니다.'
-    uses: [['malloc', 'calloc'], '->']
+  - text: '기록마다 노드를 빌려 `next`로 잇습니다.'
+    uses: [['malloc', 'calloc'], '*next']
   - text: '빌린 메모리를 모두 돌려줍니다.'
     freesAll: true
 tests:

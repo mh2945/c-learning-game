@@ -8,7 +8,7 @@ prompt: |
   {{output}}
   ```
 explain: |
-  빌리지 못하면 `malloc`이 `NULL`을 돌려주므로 `gold == NULL`로 확인합니다. `gold != NULL`은 거꾸로라서, 빌렸는데도 `메모리 부족`을 찍고 끝납니다. `gold = NULL`은 비교가 아니라 대입입니다. 빌린 주소를 지워 버리고, 조건은 거짓이 되어 그다음 줄에서 `NULL`을 따라갑니다.
+  빌리지 못하면 `malloc`이 `NULL`을 내놓으므로 `gold == NULL`로 확인합니다. `gold != NULL`은 거꾸로라서, 빌렸는데도 `메모리 부족`을 찍고 끝납니다. `gold = NULL`은 비교가 아니라 대입입니다. 빌린 주소를 지워 버리고, 조건은 거짓이 되어 그다음 줄에서 `NULL`을 따라갑니다.
 template: |
   #include <stdio.h>
   #include <stdlib.h>

@@ -147,3 +147,5 @@ tests:
     expected: "ab 빌림, 모두 3바이트\na 빌림, 모두 5바이트\na 갚음, 모두 3바이트\n남은 빚: ab\n"
   - stdin: "take a\ntake bb\ntake a\ngive a\n"
     expected: "a 빌림, 모두 2바이트\nbb 빌림, 모두 5바이트\na 빌림, 모두 7바이트\na 갚음, 모두 5바이트\n남은 빚: bb a\n"
+  - stdin: "take moonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordsea\ntake b\ngive moonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordsea\n"
+    expected: "moonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordsea 빌림, 모두 100바이트\nb 빌림, 모두 102바이트\nmoonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordseastarwindfirerivermoonswordsea 갚음, 모두 2바이트\n남은 빚: b\n"

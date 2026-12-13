@@ -30,19 +30,11 @@ prompt: |
 starter: |
   #include <stdio.h>
 
-  struct Order {
-      char key;
-      int (*move)(int, int);
-  };
-
   int add(int a, int b) {
       return a + b;
   }
 
   int main(void) {
-      struct Order table[] = {
-          {'+', add},
-      };
       int power = 0;
       if (scanf("%d", &power) != 1) {
           return 1;
@@ -50,8 +42,8 @@ starter: |
       char key = ' ';
       int n = 0;
       while (scanf(" %c %d", &key, &n) == 2) {
-          // key와 짝지은 함수를 표에서 찾아야 한다.
-          power = table[0].move(power, n);
+          // 무엇을 들어도 더하기만 한다.
+          power = add(power, n);
           printf("%c %d\n", key, power);
       }
       printf("남은 힘 %d\n", power);
@@ -114,7 +106,7 @@ solution: |
       return 0;
   }
 hints:
-  - '먼저 나머지 초식의 함수 셋을 `add`와 같은 꼴로 만들고 표에 한 줄씩 더하십시오.'
+  - '글자 하나와 함수 포인터 `int (*move)(int, int)`를 담는 구조체를 만드십시오. 표는 이 구조체의 배열입니다. 나머지 초식의 함수 셋은 `add`와 같은 꼴입니다.'
   - '표의 줄 수는 `sizeof(table) / sizeof(table[0])`입니다. 첫 줄부터 `table[at].key`가 `key`와 같은지 봅니다.'
   - '끝까지 갔는데(`at == size`) 찾지 못했으면 모르는 초식입니다. 찾았으면 `power = table[at].move(power, n);`으로 부릅니다.'
 rules:

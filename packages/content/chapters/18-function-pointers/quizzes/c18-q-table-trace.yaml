@@ -3,7 +3,7 @@ type: predict-output
 concepts: [c18.callback]
 prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
 explain: |
-  `moves[order[i]]`는 표에서 꺼낸 함수의 주소이고, 뒤에 괄호를 붙이면 부릅니다. 0번은 `add`, 1번은 `sub`, 2번은 `mul`입니다. `order`의 차례대로 부르며, 부를 때마다 바뀐 힘을 찍습니다. 둘째 인수 `i + 2`는 2, 3, 4입니다.
+  `moves[order[i]]`는 표에서 꺼낸 함수의 주소이고, 뒤에 괄호를 붙이면 부릅니다. 0번은 `add`, 1번은 `sub`, 2번은 `mul`입니다. `order`의 차례대로 부르며, 부를 때마다 바뀐 힘을 찍습니다. 둘째 인자 `i + 2`는 2, 3, 4입니다.
 
   ```text
   {{output}}

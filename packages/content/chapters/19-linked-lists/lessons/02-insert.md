@@ -50,7 +50,7 @@ int main(void) {
 
 ## 맨 앞에 넣기
 
-새 노드가 옛 머리를 가리키게 하고, 새 노드를 머리로 삼습니다. 함수가 받은 `head`는 사본이므로 새 머리를 **돌려주고**, 부르는 쪽이 `head = pushFront(…)`로 받습니다. 받지 않으면 새 노드를 잃습니다.
+새 노드가 옛 머리를 가리키게 하고, 새 노드를 머리로 삼습니다. 함수가 받은 `head`는 사본이므로 새 머리를 **내놓고**, 부르는 쪽이 `head = pushFront(…)`로 받습니다. 받지 않으면 새 노드를 잃습니다.
 
 머리의 주소를 넘기는 방법도 있습니다. `void pushFront(struct Node **head, int value)`로 받아 `*head = fresh;`로 고치고, `pushFront(&head, 10)`으로 부릅니다.
 
@@ -59,6 +59,7 @@ int main(void) {
 맨 뒤에 이으려면 **마지막 노드에 서야** 합니다. 그래서 이때만 `p->next != NULL`로 건너갑니다.
 
 ```text
+fresh->next = NULL;   // 새 노드가 끝이 된다
 while (p->next != NULL) {
     p = p->next;
 }
