@@ -60,9 +60,11 @@ export interface Rig {
 /**
  * A drawing to pose. `rigid` marks (1) the arm of a blow and its weapon, drawn where the blow puts them: they never
  * wave though they cross the cloth, the rig's `reach` leaves them, and they keep their shape when the body bends.
+ * `under` is the same grid without them: the body they lie on, which shows where the two bend apart.
  */
 export interface Drawing extends PixelActor {
   rigid?: Uint8Array;
+  under?: Uint32Array;
 }
 
 /** Room round the sprite for what a pose pushes out of it. */
@@ -99,18 +101,19 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
   for (let j = 0; j < actor.h; j++) {
     const y = j + PAD - top;
     for (let i = 0; i < actor.w; i++) {
-      const colour = actor.pixels[j * actor.w + i] ?? 0;
+      let colour = actor.pixels[j * actor.w + i] ?? 0;
+      if (actor.rigid?.[j * actor.w + i] === 1) {
+        blow.push([i + PAD, j + PAD, colour]);
+        colour = actor.under?.[j * actor.w + i] ?? 0;
+      }
       if (colour === 0) continue;
       const x = i + PAD - left;
       const at = (j + PAD) * w + i + PAD;
       const inArm = rig.arm !== undefined && reach !== 0 && y >= rig.arm.top && y <= rig.arm.bottom && (x - rig.arm.joint) * rig.facing >= 0;
-      if (actor.rigid?.[j * actor.w + i] === 1) {
-        blow.push([i + PAD, j + PAD, colour]);
-        continue;
-      }
       const thing = held.find(({ boxes }) => boxes.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
       if (thing !== undefined) {
         thing.cells.push([i + PAD + (inArm ? reach * rig.facing : 0), j + PAD, colour]);
+        if (inArm && x === rig.arm?.joint) for (let n = 0; n < reach; n++) thing.cells.push([i + PAD + n * rig.facing, j + PAD, colour]);
         continue;
       }
       const wave = rig.cloth.find((c) => y >= c.top && y <= c.bottom && (x - c.root) * c.dir > 0);

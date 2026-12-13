@@ -11,7 +11,7 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'knee
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
-const DRAWN_BLOWS = BOSSES.slice(0, 11);
+const DRAWN_BLOWS = BOSSES.slice(0, 16);
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
@@ -221,6 +221,11 @@ describe('bossFigure', () => {
       const lit = (d: Drawing): number => d.pixels.filter((c) => neon.includes(c)).length;
       for (const f of ['windup', 'swing', 'strike'] as const) {
         const d = frames[f];
+        // What the arm lies on is still there under it, for when they bend apart.
+        const beneath = [...(d.under ?? [])].flatMap((c, i): string[] => (c === 0 || d.rigid?.[i] !== 1 ? [] : [`${d.x + (i % d.w)},${d.y + Math.floor(i / d.w)},${c}`]));
+        expect(beneath.length, `${id} ${f}`).toBeGreaterThan(0);
+        const standing = new Set(cells(frames.stand).map(([x, y]) => `${x},${y},${colourAt(frames.stand, x, y)}`));
+        expect(beneath.filter((cell) => !standing.has(cell)), `${id} ${f}`).toEqual([]);
         // The feet and both eyes stay, and no neon is added: the art rules allow a boss 40 cells of it.
         expect(feet(d), `${id} ${f}`).toBe(-1);
         rows.forEach((row, y) => [...row].forEach((key, x) => {

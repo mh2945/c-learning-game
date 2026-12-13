@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -71,4 +73,98 @@ export const PAL: Readonly<Record<string, string>> = {
   S: '#B48D77', // skin, shaded
   l: '#1B171F', // lash and eye
   e: '#FFF2DC', // the living eye's glint
+};
+
+/** The standing arm, cleared for the one that strikes. */
+const CUT = [[0, 17, 8, 27], [0, 28, 7, 28]] as const;
+
+/**
+ * The blow: the living hand goes up, and the machine's hand comes down out of the same sleeve.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: -1,
+      y: -4,
+      rows: [
+        '...s............',
+        '...ss.s.........',
+        '...ssss.........',
+        'ss.sssS.........',
+        'sssssssss.......',
+        '.ssssssS........',
+        '..sssss.........',
+        '..sssSS.........',
+        '...SSS..........',
+        '.bbbbbbb........',
+        '.aaaaaaa........',
+        '.AAAAAAA........',
+        '.AAAAAAA........',
+        '.AAAAAAAA.......',
+        '..AAAAAAA.......',
+        '..AAAAAAA.......',
+        '..AAAAAAA.......',
+        '...AAAAAAA......',
+        '...AAAAAAAA.....',
+        '...AAAAAAAAAA...',
+        '...AAAAAAAAAAAA.',
+        '....AAAAAAAAAAA.',
+        '.....aAAAAAAAAAa',
+        '........AAAAAaa.',
+        '..........AAaaa.',
+        '............a...',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -14,
+      y: 8,
+      rows: [
+        '..TTT........................',
+        '..DTTTT......................',
+        '....TTTT.....................',
+        '.....TTKtt...................',
+        '.tttttttttTT.................',
+        'TTTTTKtTTTTTxxxXAnA..........',
+        '.DDDDtTTTTTDXXXXXAAAAA.......',
+        '.....TTTTTDDXXXXZAAAAAAAAA...',
+        '....tTKDDDDDXXXZZAAAAAAAAAAA.',
+        '...tTTDDDDXZZZZZnAAAAAAAAAAA.',
+        '.ttTTD.........AnAAAAAAAAAAAa',
+        '.TDD...........naaaAAAAAAAaa.',
+        '...................aaaaaaaaa.',
+        '.........................a...',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -13,
+      y: 15,
+      rows: [
+        '........................A...',
+        '.....................AAAAAA.',
+        '.................nAAAAAAAAA.',
+        '.................nAAAAAAAAAa',
+        '.............xxxxXnAAAAAAaa.',
+        '...........xxxxxXXXAAAAaaaa.',
+        '.......tttxxXXXXXXZAAaaaa...',
+        '.....tttttTTXXXXXZZnaa......',
+        '...ttttTTTTTXXZZZZana.......',
+        '..tTTKTTTTTDZZZZ............',
+        'ttTTDTTTTTDD................',
+        'TDD..TTDDDDD................',
+        '....ttKDDKT.................',
+        '....tTD.TTD.................',
+        '...tTD..tTD.................',
+        '...TTD..TT..................',
+        '..tTD...TD..................',
+        '..TD....T...................',
+      ],
+    }],
+  },
 };

@@ -12,6 +12,11 @@ import { BLOW as C08_BLOW } from './bosses/c08.ts';
 import { BLOW as C09_BLOW } from './bosses/c09.ts';
 import { BLOW as C10_BLOW } from './bosses/c10.ts';
 import { BLOW as C11_BLOW } from './bosses/c11.ts';
+import { BLOW as C12_BLOW } from './bosses/c12.ts';
+import { BLOW as C13_BLOW } from './bosses/c13.ts';
+import { BLOW as C14_BLOW } from './bosses/c14.ts';
+import { BLOW as C15_BLOW } from './bosses/c15.ts';
+import { BLOW as C16_BLOW } from './bosses/c16.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
@@ -413,6 +418,12 @@ const HERO_RIGS: Readonly<Record<FactionId, Rig>> = {
   magyo: { ...HERO_RIG, cloth: [{ top: 5, bottom: 15, root: 16, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#F6E2D8' } },
 };
 
+/** A fighter's rows with `patches` on, ready to pose. */
+function drawing(rows: readonly string[], worn: readonly string[], patches: readonly Patch[], pal: Readonly<Record<string, string>>): Drawing {
+  const drawn = patched(rows, worn, patches);
+  return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid, under: actorFromSprite(drawn.under, pal).pixels };
+}
+
 /** The hero as a fighter, dressed as the save dresses them (`heroSprite`). */
 export function heroFigure(faction: FactionId | null, cosmetics: readonly string[]): Figure {
   const who = faction ?? 'mudang';
@@ -421,10 +432,7 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
   const worn = rows.map((row, y) => [...row].map((cell, x) => (cell === plain[y]?.[x] ? '.' : cell === '.' ? ' ' : cell)).join(''));
   const moves = MOVES[who];
   const rig = HERO_RIGS[who];
-  const frame = (...patches: Patch[]): Drawing => {
-    const drawn = patched(plain, worn, patches);
-    return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
-  };
+  const frame = (...patches: Patch[]): Drawing => drawing(plain, worn, patches, pal);
   return {
     frames: { stand: frame(), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), swing: frame(LUNGE, moves.swing ?? moves.strike), strike: frame(LUNGE, moves.strike), kneel: frame(...(moves.kneel === undefined ? [] : [moves.kneel])) },
     rig: cosmetics.includes('cape-red') ? { ...rig, cloth: rig.cloth.map((c) => (c === SCARF ? CAPE : c)) } : rig,
@@ -471,8 +479,9 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c13-boss': { ...BOSS_RIG, waist: 28, arm: { top: 22, bottom: 28, joint: 8 }, cloth: [] },
   // The hand that pulls you in. Nothing waves: he is all stiff mirrors.
   'c14-boss': { ...BOSS_RIG, waist: 30, arm: { top: 14, bottom: 20, joint: 6 }, cloth: [] },
-  // The needle fingers and the wrist. Nothing waves: he is stitched tight.
-  'c15-boss': { ...BOSS_RIG, waist: 28, arm: { top: 5, bottom: 26, joint: 9 }, cloth: [] },
+  // The needle fingers and the wrist, held: a needle one cell wide would break where its rows lean apart. Nothing
+  // waves: he is stitched tight.
+  'c15-boss': { ...BOSS_RIG, held: [[[0, 5, 9, 26]]], waist: 28, arm: { top: 5, bottom: 26, joint: 9 }, cloth: [] },
   // The living half's sleeve and hand.
   'c16-boss': { ...BOSS_RIG, waist: 27, arm: { top: 16, bottom: 28, joint: 6 }, cloth: [] },
   // The hand held out, palm up. The load is stiff; the rags' tail flies under it.
@@ -502,6 +511,11 @@ const BLOWS: Readonly<Record<BossId, Blow>> = {
   'c09-boss': C09_BLOW,
   'c10-boss': C10_BLOW,
   'c11-boss': C11_BLOW,
+  'c12-boss': C12_BLOW,
+  'c13-boss': C13_BLOW,
+  'c14-boss': C14_BLOW,
+  'c15-boss': C15_BLOW,
+  'c16-boss': C16_BLOW,
 };
 
 /** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
@@ -512,10 +526,7 @@ export function bossFigure(id: BossId): Figure {
   const rig = (Object.hasOwn(BOSS_RIGS, id) ? BOSS_RIGS[id] : undefined) ?? C01_RIG;
   if (blow === undefined) return { frames: { stand: actor, windup: actor, dash: actor, swing: actor, strike: actor, kneel: actor }, rig, neon: BOSS_NEON };
   const bare = rows.map((row) => '.'.repeat(row.length));
-  const frame = (patch: Patch): Drawing => {
-    const drawn = patched(rows, bare, [patch]);
-    return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
-  };
+  const frame = (patch: Patch): Drawing => drawing(rows, bare, [patch], pal);
   const windup = frame(blow.windup);
   return { frames: { stand: actor, windup, dash: windup, swing: frame(blow.swing), strike: frame(blow.strike), kneel: actor }, rig, neon: BOSS_NEON };
 }
