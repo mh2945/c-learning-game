@@ -1,0 +1,50 @@
+id: cpp01-q-null-bug
+type: find-bug
+concepts: [cpp01.nullptr]
+prompt: |
+  가장 어두운 등을 찾으려 합니다. 아직 고른 등이 없으면 첫 등을 고르고, 그다음부터는 더 어두운 등으로 바꿉니다. 그런데 늘 첫 등만 나옵니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `nullptr`는 "아직 고른 것이 없다"는 표시입니다. 첫 등을 고른 뒤로는 `nullptr`가 아니므로 이 조건만으로는 다시 바뀌지 않습니다. 더 어두운지도 함께 살펴야 합니다. `||`는 왼쪽이 참이면 오른쪽을 보지 않으므로 `*darkest`를 읽어도 안전합니다. `if (darkest == nullptr || lamps[i] < *darkest) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int main() {
+      int lamps[5] = {{lamps}};
+      const int *darkest = nullptr;
+      for (int i = 0; i < 5; i++) {
+          if (darkest == nullptr) {
+              darkest = &lamps[i];
+          }
+      }
+      if (darkest != nullptr) {
+          std::cout << "밝기 " << *darkest << '\n';
+      }
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  int main() {
+      int lamps[5] = {{lamps}};
+      const int *darkest = nullptr;
+      for (int i = 0; i < 5; i++) {
+          if (darkest == nullptr || lamps[i] < *darkest) {
+              darkest = &lamps[i];
+          }
+      }
+      if (darkest != nullptr) {
+          std::cout << "밝기 " << *darkest << '\n';
+      }
+      return 0;
+  }
+params:
+  lamps: { pick: ['{9, 4, 7, 2, 8}', '{6, 8, 3, 5, 9}', '{7, 1, 4, 9, 3}', '{8, 9, 7, 6, 5}', '{5, 4, 9, 8, 6}', '{9, 7, 8, 12, 10}', '{30, 18, 25, 40, 11}'] }
+variants: 6

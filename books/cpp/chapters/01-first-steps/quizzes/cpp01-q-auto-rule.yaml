@@ -1,0 +1,64 @@
+id: cpp01-q-auto-rule
+type: mcq
+concepts: [cpp01.auto]
+source: https://en.cppreference.com/w/cpp/language/auto
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    warns: true
+    code: |
+      #include <iostream>
+
+      int main() {
+          auto stones = 3;
+          stones = 4.9;
+          std::cout << stones << '\n';
+          return 0;
+      }
+    explain: |
+      `auto`는 **처음 넣는 값** `3`을 보고 `stones`를 `int`로 정합니다. 한 번 정해진 형은 바뀌지 않으므로, 나중에 넣은 `4.9`는 소수점 아래를 잃고 `4`가 됩니다. 컴파일러는 값이 바뀐다고 경고만 하고 오류를 내지는 않습니다.
+    options:
+      - '`4`'
+      - '`4.9`'
+      - '`3`'
+      - 형이 달라 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      int main() {
+          auto total;
+          total = 12;
+          std::cout << total << '\n';
+          return 0;
+      }
+    explain: |
+      `auto`는 선언하는 그 줄의 처음 값으로 형을 정합니다. 처음 값이 없으면 정할 수 없어 컴파일 오류가 납니다. 다음 줄에서 값을 넣어도 늦습니다. `auto total = 12;`처럼 한 줄에 적으면 됩니다.
+    options:
+      - 처음 값이 없어 컴파일 오류가 납니다
+      - '`12`가 찍힙니다'
+      - '`0`이 찍힙니다'
+      - 정해지지 않은 값이 찍힙니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      int main() {
+          int lamp = 4;
+          auto finger = &lamp;
+          *finger = 9;
+          std::cout << lamp << '\n';
+          return 0;
+      }
+    explain: |
+      `&lamp`는 `int`의 주소이므로 `finger`의 형은 `int *`로 정해집니다. `*`를 적지 않아도 포인터입니다. 그래서 `*finger = 9;`는 `lamp`를 바꿉니다. `auto`가 값을 복사해 `int`로 만드는 것이 아닙니다.
+    options:
+      - '`9`'
+      - '`4`'
+      - '`lamp`의 주소가 찍힙니다'
+      - '`*`를 적지 않아 컴파일 오류가 납니다'
+    answer: 0

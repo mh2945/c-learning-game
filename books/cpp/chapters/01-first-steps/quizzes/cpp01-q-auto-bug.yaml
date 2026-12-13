@@ -1,0 +1,44 @@
+id: cpp01-q-auto-bug
+type: find-bug
+concepts: [cpp01.auto]
+prompt: |
+  하루 평균을 소수점 아래까지 구해 값을 매기려 합니다. `auto`로 받았는데도 값이 작게 나옵니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `guests / days`는 정수끼리 나눈 값이라 소수점 아래가 이미 사라졌습니다. `auto`는 그 결과의 형인 `int`를 따를 뿐, 잃은 것을 되살리지 못합니다. `guests * 1.0 / days`로 고치면 `double`로 계산하여 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int main() {
+      auto guests = {{g}};
+      auto days = 4;
+      auto average = guests / days;
+      auto price = average * {{p}};
+      std::cout << price << "냥, ";
+      std::cout << "남는 손님 " << guests % days << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  int main() {
+      auto guests = {{g}};
+      auto days = 4;
+      auto average = guests * 1.0 / days;
+      auto price = average * {{p}};
+      std::cout << price << "냥, ";
+      std::cout << "남는 손님 " << guests % days << '\n';
+      return 0;
+  }
+params:
+  g: { int: [9, 30] }
+  p: { int: [3, 8] }
+constraints: ['g % 4 != 0']
+variants: 8

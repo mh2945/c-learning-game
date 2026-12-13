@@ -1,0 +1,38 @@
+id: cpp01-q-null-trace
+type: predict-output
+concepts: [cpp01.nullptr]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `firstAbove`는 기준보다 센 **첫** 타격의 주소를 돌려주고, 하나도 없으면 `nullptr`를 돌려줍니다. 기준은 10, 20, 30으로 올라갑니다. 가장 센 타격이 아니라 앞에서부터 처음 만난 것입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  const int *firstAbove(const int *blows, int n, int limit) {
+      for (int i = 0; i < n; i++) {
+          if (blows[i] > limit) {
+              return &blows[i];
+          }
+      }
+      return nullptr;
+  }
+
+  int main() {
+      int blows[5] = {{blows}};
+      for (int limit = 10; limit <= 30; limit += 10) {
+          const int *hit = firstAbove(blows, 5, limit);
+          if (hit == nullptr) {
+              std::cout << "없음 ";
+          } else {
+              std::cout << *hit << ' ';
+          }
+      }
+      std::cout << '\n';
+      return 0;
+  }
+params:
+  blows: { pick: ['{4, 12, 25, 9, 18}', '{15, 8, 31, 22, 40}', '{7, 20, 11, 30, 21}', '{10, 9, 14, 3, 19}', '{22, 35, 12, 28, 6}', '{3, 28, 17, 33, 45}', '{11, 10, 29, 24, 30}'] }
+variants: 6

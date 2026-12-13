@@ -105,6 +105,30 @@ describe('parseDiagnostics for several files', () => {
   });
 });
 
+describe('parseDiagnostics with the source', () => {
+  const says = (column: number, message: string): string => `main.cpp:1:${column}: error: ${message}\n`;
+  const operands = "invalid operands to binary expression ('std::ostream' and 'int')";
+  const hintOf = (text: string, column: number, message = operands): string | undefined =>
+    parseDiagnostics(says(column, message), false, { language: 'cpp', sources: [{ name: 'main.cpp', text }] })[0]?.hint;
+
+  it('reads the operator the compiler points at, whose column counts bytes', () => {
+    expect(hintOf('std::cout << "값" << a > b;', 25)).toContain('괄호로 묶으십시오');
+    expect(hintOf('std::cout << "값" << a << b;', 25)).toContain('operator<<를 정의하십시오');
+  });
+
+  it('gives the general hint for a place that is not in the source', () => {
+    for (const column of [0, 999]) expect(hintOf('std::cout << a;', column)).toContain('operator<<를 정의하십시오');
+    expect(parseDiagnostics(says(3, operands), false, { language: 'cpp' })[0]?.hint).toContain('operator<<를 정의하십시오');
+  });
+
+  it('is not held up by one long line', () => {
+    const text = '<'.repeat(31_000);
+    const started = performance.now();
+    hintOf(text, 30_000, 'reference to overloaded function could not be resolved; did you mean to call it?');
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
 describe('diagnostic', () => {
   it('builds a diagnostic with its hint', () => {
     expect(diagnostic(0, 0, 'error', 'undefined symbol: main')).toEqual({

@@ -1,0 +1,26 @@
+id: cpp01-q-outer-trace
+type: predict-output
+concepts: [cpp01.namespace]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `main` 안의 `lamps`는 지역 변수이고, 앞에 집을 적지 않은 `::lamps`는 맨 바깥의 변수입니다. 이름이 같아도 다른 변수라서 따로 바뀝니다. 지역 변수는 {{l}}의 3배, 바깥 변수는 {{g}}보다 2 큰 값이 됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int lamps = {{g}};
+
+  int main() {
+      int lamps = {{l}};
+      ::lamps += 2;
+      lamps *= 3;
+      std::cout << lamps << ' ' << ::lamps << '\n';
+      return 0;
+  }
+params:
+  g: { int: [40, 80] }
+  l: { int: [2, 9] }
+variants: 8

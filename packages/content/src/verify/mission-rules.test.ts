@@ -132,4 +132,31 @@ describe('mission rules', () => {
     expect(watch('assert(count);', '#if 0')).toHaveLength(1);
     expect(watch('if (count == 0) {}', '#if TRACE')).toHaveLength(1);
   });
+
+  it('finds a namespace however its brace is set', () => {
+    const scales = (...houses: string[]): string[] =>
+      brokenIn('cpp01-m-scales', ['main.cpp', `#include <iostream>\nusing namespace std;\n${houses.join('\n')}\nint main() {}`]);
+    const weigh = 'int weigh(int geun) { return geun * 600; }';
+    expect(scales(`namespace gangho\n{\n  ${weigh}\n}`, `namespace workshop { ${weigh} }`)).toEqual([]);
+    expect(scales(`namespace gangho{${weigh}}`, 'namespace workshop{ int weigh (long g); }')).toEqual([]);
+    expect(scales('namespace gangho { long weigh(int geun); }', 'namespace workshop { auto weigh(int geun) { return geun * 500; } }')).toEqual([]);
+    expect(scales('int weighOurs(int geun) {}', 'int weighTheirs(int geun) {}')).toHaveLength(1);
+    expect(scales(`namespace gangho { ${weigh} }`, `// namespace workshop\n${weigh}`)).toHaveLength(1);
+  });
+
+  it('wants nullptr in the code, not in a comment', () => {
+    const dim = (end: string): string[] =>
+      brokenIn('cpp01-m-lamps', ['main.cpp', `const int *findDim(const int *lamps, int n, int limit) {\n${end}\n}\nint main() {}`]);
+    expect(dim('return nullptr;')).toEqual([]);
+    expect(dim('auto found = lamps; found = nullptr; return found;')).toEqual([]);
+    expect(dim('return lamps; // nullptr')).toHaveLength(1);
+  });
+
+  it('lets the hero call the strike of either house in any way', () => {
+    const houses = 'namespace hero {\nint strike(int power) {}\n}\nnamespace impostor\n{\nint strike(int power) {}\n}';
+    for (const body of ['hero::strike(1);', 'using hero::strike;\nstrike(1);', 'using namespace hero;\nstrike(1);']) {
+      expect(brokenIn('cpp01-m-boss-namesake', ['main.cpp', `${houses}\nint main() {\n${body}\n}`])).toEqual([]);
+    }
+    expect(brokenIn('cpp01-m-boss-namesake', ['main.cpp', 'int heroStrike(int power) {}\nint main() {}'])).toHaveLength(1);
+  });
 });

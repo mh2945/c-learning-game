@@ -1,0 +1,43 @@
+id: cpp01-q-null-fill
+type: fill-blank
+concepts: [cpp01.nullptr]
+prompt: |
+  `findKey`는 찾는 번호의 열쇠가 든 칸을 가리키고, 없으면 없다고 알려야 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  찾지 못했을 때는 아무것도 가리키지 않는 `nullptr`를 돌려줍니다. `&keys[0]`이나 `&keys[count - 1]`을 돌려주면 부른 쪽은 엉뚱한 열쇠를 찾은 줄 압니다. `keys[0]`은 주소가 아니라 값이라 컴파일 오류가 납니다.
+template: |
+  #include <iostream>
+
+  const int *findKey(const int *keys, int count, int wanted) {
+      for (int i = 0; i < count; i++) {
+          if (keys[i] == wanted) {
+              return &keys[i];
+          }
+      }
+      return ____;
+  }
+
+  int main() {
+      int keys[4] = { {{a}}, {{b}}, 31, 46 };
+      int asked[2] = {31, {{w}}};
+      for (int i = 0; i < 2; i++) {
+          const int *key = findKey(keys, 4, asked[i]);
+          if (key == nullptr) {
+              std::cout << asked[i] << "번은 없음\n";
+          } else {
+              std::cout << *key << "번을 찾음\n";
+          }
+      }
+      return 0;
+  }
+params:
+  a: { int: [3, 14] }
+  b: { int: [15, 29] }
+  w: { int: [50, 80] }
+options: ['nullptr', '&keys[0]', '&keys[count - 1]', 'keys[0]']
+answer: 0
+variants: 8

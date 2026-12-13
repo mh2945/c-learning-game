@@ -1,3 +1,35 @@
+const GROUP = '<<가 먼저 묶이므로, std::cout에 찍을 비교나 계산은 (a > b)처럼 괄호로 묶으십시오.';
+const READ_FIRST = '>>가 먼저 묶여 변수가 아니라 std::cin이 비교되므로, 먼저 읽은 다음 그 변수를 따로 비교하십시오.';
+const PRINT = 'std::cout에 찍을 때는 <<를 쓰십시오.';
+const NO_COUT = '<<로 찍으려면 맨 앞에 std::cout이 있어야 하므로, 빠뜨리지 않았는지 확인하십시오.';
+
+const OUT = /^invalid operands to binary expression \('(std::)?(basic_)?ostream\b/;
+const IN = /^invalid operands to binary expression \('(std::)?(basic_)?istream\b/;
+
+/**
+ * Hints that need the source as well, asked before the others: what clang says, then the statement it says it of, broken
+ * in two at the place. `std::cout << a > b` and `std::cout << hero` get the same words; only the operator there differs.
+ */
+export const CPP_HINTS_AT: readonly (readonly [RegExp, RegExp, string])[] = [
+  // std::cout itself, not what a << before it gave.
+  [/^invalid operands to binary expression \('ostream' \(aka/, /\n(?!<<)/, PRINT],
+  [OUT, /\n>>/, PRINT],
+  [OUT, /\n(?!<<)/, GROUP],
+  [IN, /\n(?!<<|>>)/, READ_FIRST],
+  [/^invalid operands to binary expression \('.*istream.* and '(const )?[a-z ]+(\[\d+\])?'\)/, /\n>>/, '>>의 오른쪽에는 읽은 값을 담을 변수가 와야 합니다.'],
+  // The rest of the line has come apart from its std::cout: `std::cout << a > b << "\n"`.
+  [/^invalid operands to binary expression \('(?!.*[io]stream.* and )/, /<<.*\n<</, GROUP],
+  [/^invalid operands to binary expression \(.* and 'const char\[\d+\]'\)/, /\n<</, NO_COUT],
+  [/^reference to overloaded function could not be resolved/, /<<.*<<.*\n(std::)?endl/, GROUP],
+  [/^reference to overloaded function could not be resolved/, /<<.*\n(std::)?endl/, NO_COUT],
+  // C has its own words for this one.
+  [
+    /^adding '.*' to a string does not append/,
+    /\n/,
+    '따옴표로 묶은 글에 정수를 더해도 이어 붙지 않으므로, 찍을 때는 <<로 잇고 문자열을 만들 때는 std::to_string으로 바꿔 더하십시오.',
+  ],
+];
+
 // Hints for what clang says of C++ (see hints.ts, which asks these first). One sentence each.
 export const CPP_HINTS: readonly (readonly [RegExp, string])[] = [
   // Names and headers
@@ -19,6 +51,9 @@ export const CPP_HINTS: readonly (readonly [RegExp, string])[] = [
     /^invalid operands to binary expression \('const ((?!struct |union )[^']+)' .*and 'const \1'|^no matching function for call to object of type 'const std::less/,
     '이 형의 값끼리 비교하는 방법이 없으므로, 정렬하거나 map의 키로 쓰려면 operator<를 정의하십시오.',
   ],
+
+  [/^overloaded operator << has higher precedence/, GROUP],
+  [/^overloaded operator >> has higher precedence/, READ_FIRST],
 
   // Types
   [/with deduced type 'auto.*' requires an initializer/, 'auto는 처음 넣는 값을 보고 형을 정하므로, 선언할 때 값을 넣으십시오.'],

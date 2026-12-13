@@ -1,0 +1,80 @@
+id: cpp01
+order: 1
+title: C++의 첫걸음
+concepts:
+  - id: cpp01.iostream
+    name: 흐름으로 읽고 쓰기
+  - id: cpp01.namespace
+    name: 이름 공간
+  - id: cpp01.bool
+    name: 참과 거짓
+  - id: cpp01.auto
+    name: 형 추론
+  - id: cpp01.nullptr
+    name: 없음을 가리키기
+syntax: ['<iostream>', 'std::cout', 'std::cin', 'std::boolalpha', '::', namespace, using, bool, 'true', 'false', auto, nullptr]
+nodes:
+  - id: cpp01-lesson-stream
+    kind: lesson
+    title: 흘려보내는 출력
+    requires: []
+    file: lessons/01-stream.md
+  - id: cpp01-lesson-names
+    kind: lesson
+    title: 이름에도 집이 있다
+    requires: [cpp01-lesson-stream]
+    file: lessons/02-names.md
+  - id: cpp01-quiz-stream
+    kind: quiz
+    title: 흐름과 이름
+    requires: [cpp01-lesson-names]
+    templateIds:
+      - cpp01-q-stream-rule
+      - cpp01-q-stream-trace
+      - cpp01-q-stream-fill
+      - cpp01-q-stream-bug
+      - cpp01-q-input-trace
+      - cpp01-q-name-rule
+      - cpp01-q-name-trace
+      - cpp01-q-name-fill
+      - cpp01-q-name-bug
+      - cpp01-q-outer-trace
+    setSize: 5
+  - id: cpp01-mission-scales
+    kind: mission
+    title: 이름이 같은 두 저울
+    requires: [cpp01-quiz-stream]
+    missionId: cpp01-m-scales
+  - id: cpp01-lesson-types
+    kind: lesson
+    title: 참, 추론, 없음
+    requires: [cpp01-quiz-stream]
+    file: lessons/03-types.md
+  - id: cpp01-quiz-types
+    kind: quiz
+    title: 형이 말해 주는 것
+    requires: [cpp01-lesson-types]
+    templateIds:
+      - cpp01-q-bool-rule
+      - cpp01-q-bool-trace
+      - cpp01-q-bool-fill
+      - cpp01-q-bool-bug
+      - cpp01-q-auto-rule
+      - cpp01-q-auto-trace
+      - cpp01-q-auto-fill
+      - cpp01-q-auto-bug
+      - cpp01-q-null-rule
+      - cpp01-q-null-trace
+      - cpp01-q-null-fill
+      - cpp01-q-null-bug
+    setSize: 5
+  - id: cpp01-mission-lamps
+    kind: mission
+    title: 꺼져 가는 등
+    requires: [cpp01-quiz-types]
+    missionId: cpp01-m-lamps
+  - id: cpp01-boss-node
+    kind: boss
+    title: 동명객
+    requires: [cpp01-mission-scales, cpp01-mission-lamps]
+    bossId: cpp01-boss
