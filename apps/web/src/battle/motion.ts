@@ -188,11 +188,15 @@ const ACTS: Readonly<Record<ActName, Act>> = {
     keys: [
       { at: 0, crouch: 1, lean: -3, x: -4 },
       { at: 180, crouch: 3, lean: 2, x: -3 },
+      { at: 320, crouch: 6.5, lean: 4, x: -3, frame: 'kneel' },
       { at: 420, crouch: 9, lean: 5, x: -3 },
       { at: 520, crouch: 8, lean: 6, x: -3 },
     ],
   },
 };
+
+/** With reduced motion a drawing on its way somewhere gives place to the one it comes from or goes to. */
+const STILL_FRAME: Partial<Record<FrameName, FrameName>> = { dash: 'windup', swing: 'strike' };
 
 const CHANNELS = ['x', 'y', 'crouch', 'lean', 'reach', 'rush'] as const;
 
@@ -266,7 +270,7 @@ export function postureOf(doing: Doing, now: number, opts: { reducedMotion: bool
     if (reducedMotion) {
       const x = Math.max(-STEP_PX, Math.min(STEP_PX, Math.round((held.x / RUSH_PX) * STEP_PX)));
       const down = doing.act === 'kneel' ? { crouch: held.crouch, lean: held.lean } : {};
-      return { ...STILL, ...down, x, frame: held.frame === 'dash' ? 'windup' : held.frame, rush: 0 };
+      return { ...STILL, ...down, x, frame: STILL_FRAME[held.frame] ?? held.frame, rush: 0 };
     }
     const fast = Math.min(1, Math.abs(held.lean) / 4);
     return { ...held, sway: 1 + fast, phase: Math.floor(now * FPS) * 0.9, blink: false };

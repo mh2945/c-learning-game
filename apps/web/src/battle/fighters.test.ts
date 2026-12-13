@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { bossFigure, heroFigure } from '../art/frames.ts';
 import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { clearFrame, createFrame, type Frame } from '../fx/pixelfx.ts';
+import { poseActor } from '../fx/pose.ts';
 import { STAGE_LAYOUT } from './choreography.ts';
 import { drawFighter, type Fighter } from './fighters.ts';
-import type { ActName } from './motion.ts';
+import { postureOf, type ActName } from './motion.ts';
 
 const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
@@ -80,7 +81,7 @@ describe('drawFighter', () => {
 
   it('flashes the dark cells dark and the light ones light, so the struck body still reads', () => {
     const two = actorFromSprite(['ab'], { a: '#2A2C41', b: '#E9E5EA' });
-    const figure = { ...heroFigure('mudang', []), frames: { stand: two, windup: two, dash: two, swing: two, strike: two } };
+    const figure = { ...heroFigure('mudang', []), frames: { stand: two, windup: two, dash: two, swing: two, strike: two, kneel: two } };
     const { color } = drawn(hero(null, { figure, flash: true }), 0, true);
     expect([...color.filter((c) => c >>> 24 === 255)]).toEqual([packColor('#4A1410'), packColor('#FF7A6B')]);
   });
@@ -96,13 +97,56 @@ describe('drawFighter', () => {
 
   it('spreads a neon four cells and no further', () => {
     const one = actorFromSprite(['n'], { n: '#41E0A8' });
-    const figure = { ...bossFigure('c01-boss' as BossId), frames: { stand: one, windup: one, dash: one, swing: one, strike: one } };
+    const figure = { ...bossFigure('c01-boss' as BossId), frames: { stand: one, windup: one, dash: one, swing: one, strike: one, kneel: one } };
     const { light, color } = drawn({ ...hero(), figure, spot: bossX }, 0, true);
     const at = color.indexOf(VERDIGRIS);
     const lit = (dx: number, dy: number): boolean => ((light[at + dy * width + dx] ?? 0) & 0xffffff) !== 0;
     expect(at).toBeGreaterThan(0);
     for (const d of [1, 2, 3, 4]) for (const [x, y] of [[d, 0], [-d, 0], [0, -d]] as const) expect(lit(x, y), `${x},${y}`).toBe(true);
     for (const [x, y] of [[5, 0], [-5, 0], [0, -5], [3, -2]] as const) expect(lit(x, y), `${x},${y}`).toBe(false);
+  });
+
+  it('never takes a hand or a weapon off the body it belongs to, at any moment of any act', () => {
+    /** How many separate pieces a picture is in, corners joined: a hand, a foot, a weapon, not a stray cell of cloth. */
+    const pieces = ({ pixels, w }: { pixels: Uint32Array; w: number }): number => {
+      const left = new Set([...pixels.keys()].filter((i) => pixels[i] !== 0));
+      let count = 0;
+      for (const start of left) {
+        const piece = [start];
+        left.delete(start);
+        for (const i of piece) {
+          for (const dy of [-w, 0, w]) for (const dx of [-1, 0, 1]) if (left.delete(i + dy + dx)) piece.push(i + dy + dx);
+        }
+        if (piece.length >= 6) count++;
+      }
+      return count;
+    };
+    const heroActs: (ActName | null)[] = [null, 'attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
+    const bossActs: (ActName | null)[] = [null, 'claw', 'hurt', 'guard', 'smitten'];
+    const cast = [
+      ...FACTION_IDS.map((who) => ({ who: who as string, figure: heroFigure(who, []), spot: heroX, acts: heroActs })),
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({ who: `c0${n}`, figure: bossFigure(`c0${n}-boss` as BossId), spot: bossX, acts: bossActs })),
+    ];
+    const apart: string[] = [];
+    for (const { who, figure, spot, acts } of cast) {
+      // Acts pass through the same postures: each is looked at once.
+      const seen = new Set<string>();
+      for (const act of acts) {
+        // A boss is never on guard: only the hero's questions are.
+        for (const stance of spot === heroX ? (['idle', 'ready'] as const) : (['idle'] as const)) {
+          for (let t = 0; t < 1.4; t += 1 / 60) {
+            // The cloth's wave may throw off a cell of its own; the body under it is what is looked at.
+            const held = { ...postureOf({ stance, act, since: 0 }, t, { reducedMotion: false }), sway: 0 };
+            const key = [held.frame, Math.round(held.crouch), Math.round(held.lean * 4), Math.round(held.reach)].join();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const drawing = figure.frames[held.frame];
+            if (pieces(poseActor(drawing, figure.rig, held)) > pieces(drawing)) apart.push(`${who} ${act ?? stance} ${held.frame} at ${t.toFixed(2)} s, sunk ${held.crouch.toFixed(1)}`);
+          }
+        }
+      }
+    }
+    expect(apart).toEqual([]);
   });
 
   it('keeps every act of every fighter on the stage', () => {

@@ -108,6 +108,9 @@ describe('an act', () => {
 
   it('with reduced motion starts at its blow and steps 16 px at most, without hops, waves or afterimages', () => {
     expect(at('attack', 0, { reducedMotion: true })).toMatchObject({ frame: 'strike', x: 16 });
+    // A swing is on its way to the blow: with reduced motion the blow itself is shown.
+    expect(at('claw', 0, { reducedMotion: true }).frame).toBe('strike');
+    expect(at('smite', 0, { reducedMotion: true }).frame).toBe('strike');
     expect(at('claw', 0, { reducedMotion: true }).x).toBe(16);
     expect(at('kneel', 0, { reducedMotion: true }).crouch).toBe(9);
     for (const act of ACTS) {

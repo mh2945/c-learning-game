@@ -6,7 +6,7 @@ import { bossFigure, heroFigure, type FrameName } from './frames.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
-const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike'];
+const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'kneel'];
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
@@ -91,8 +91,7 @@ describe('heroFigure', () => {
   it('marks the moved weapon rigid, so it never waves with the scarf it crosses', () => {
     for (const who of FACTION_IDS) {
       const { stand, windup } = heroFigure(who, []).frames;
-      // Only the sword hangs across the waist while its hero stands.
-      expect(stand.rigid?.some((r) => r === 1) ?? false, who).toBe(who === 'mudang');
+      expect(stand.rigid?.some((r) => r === 1) ?? false, who).toBe(false);
       expect(windup.rigid?.some((r) => r === 1), who).toBe(true);
     }
   });
@@ -127,7 +126,8 @@ describe('heroFigure', () => {
     };
     for (const f of FRAMES) {
       const whole = joined(poseActor(frames[f], rig, STILL));
-      expect(whole, f).toBeGreaterThan(20);
+      // Beaten, the hero leans on it: most of the blade is in the ground.
+      expect(whole, f).toBeGreaterThan(f === 'kneel' ? 12 : 20);
       for (const crouch of [1, 2, 4, 5]) expect(joined(poseActor(frames[f], rig, { ...STILL, crouch })), `${f}, sunk ${crouch}`).toBe(whole);
     }
   });

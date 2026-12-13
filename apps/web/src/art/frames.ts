@@ -8,14 +8,14 @@ import { BLOW as C04_BLOW } from './bosses/c04.ts';
 import { BLOW as C05_BLOW } from './bosses/c05.ts';
 import { BLOW as C06_BLOW } from './bosses/c06.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
-import { patched, type Block, type Blow, type Patch } from './patch.ts';
+import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
 
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' leaves the cell under it, any other character is a key of the hero's palette.
 
-/** The drawings a fighter fights in: standing, the weapon drawn back, rushing in with it, and the blow. */
-export type FrameName = 'stand' | 'windup' | 'dash' | 'swing' | 'strike';
+/** The drawings a fighter fights in: standing, the weapon drawn back, rushing in with it, the blow, and beaten. */
+export type FrameName = 'stand' | 'windup' | 'dash' | 'swing' | 'strike' | 'kneel';
 
 /** A fighter the stage can move: its drawings and where they bend. */
 export interface Figure {
@@ -30,6 +30,8 @@ interface HeroMoves {
   /** Between the two, for a weapon that swings; a thrust goes straight to its blow. */
   swing?: Patch;
   strike: Patch;
+  /** On the knees in defeat, for a weapon too long to hang there; the others kneel as they stand. */
+  kneel?: Patch;
 }
 
 /** The legs thrown apart in a lunge, under the hem: the three heroes wear the same boots. */
@@ -168,6 +170,27 @@ const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
           '..rrrrrrdddnNssG.',
           '...rrrdddd....G..',
           '....dddd......G..',
+        ],
+      }],
+    },
+    // Leaning on the sword: it stands in the ground, as much of it as still shows.
+    kneel: {
+      cut: [[27, 20, 43, 23], [30, 24, 43, 32]],
+      draw: [{
+        x: 25,
+        y: 16,
+        rows: [
+          '.........n..',
+          '....RRr.Nss.',
+          '..RRRrrrNsst',
+          '.RRRRrrrNsst',
+          'RRRRrrrd.n..',
+          '.RRrrrdGGGGG',
+          '..rrddd.zxZ.',
+          '........zxZ.',
+          '........zxZ.',
+          '........zxZ.',
+          '........zxZ.',
         ],
       }],
     },
@@ -378,15 +401,11 @@ const EYES = {
 } as const;
 
 const HERO_RIGS: Readonly<Record<FactionId, Rig>> = {
-  mudang: { ...HERO_RIG, cloth: [{ top: 3, bottom: 14, root: 15, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#FAE8DE' } },
-  sorim: { ...HERO_RIG, cloth: [SCARF], eyes: { ...EYES, lid: '#F6DDC8' } },
+  // The far hand and the light-sword hang across the waist.
+  mudang: { ...HERO_RIG, held: [[[31, 22, 43, 32]]], cloth: [{ top: 3, bottom: 14, root: 15, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#FAE8DE' } },
+  // The ring at the staff's head.
+  sorim: { ...HERO_RIG, held: [[[29, 0, 37, 7]]], cloth: [SCARF], eyes: { ...EYES, lid: '#F6DDC8' } },
   magyo: { ...HERO_RIG, cloth: [{ top: 5, bottom: 15, root: 16, dir: -1 }, SCARF], eyes: { ...EYES, lid: '#F6E2D8' } },
-};
-
-/** What a hero holds across the waist while standing: its own cells again, so they count as held (`rigid`). */
-const HERO_HELD: Readonly<Partial<Record<FactionId, (rows: readonly string[]) => Block>>> = {
-  // The far hand and the light-sword.
-  mudang: (rows) => ({ x: 31, y: 22, rows: rows.slice(22, 33).map((row) => row.slice(31)) }),
 };
 
 /** The hero as a fighter, dressed as the save dresses them (`heroSprite`). */
@@ -401,9 +420,8 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
     const drawn = patched(plain, worn, patches);
     return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
   };
-  const held = HERO_HELD[who];
   return {
-    frames: { stand: held === undefined ? frame() : frame({ cut: [], draw: [held(plain)] }), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), swing: frame(LUNGE, moves.swing ?? moves.strike), strike: frame(LUNGE, moves.strike) },
+    frames: { stand: frame(), windup: frame(moves.windup), dash: frame(LUNGE, moves.windup), swing: frame(LUNGE, moves.swing ?? moves.strike), strike: frame(LUNGE, moves.strike), kneel: frame(...(moves.kneel === undefined ? [] : [moves.kneel])) },
     rig: cosmetics.includes('cape-red') ? { ...rig, cloth: rig.cloth.map((c) => (c === SCARF ? CAPE : c)) } : rig,
     neon: HERO_NEON[who],
   };
@@ -412,9 +430,12 @@ export function heroFigure(faction: FactionId | null, cosmetics: readonly string
 const BOSS_RIG = { w: 40, h: 38, facing: -1 } as const;
 const C01_RIG: Rig = {
   ...BOSS_RIG,
-  waist: 27,
+  waist: 26,
+  stride: true,
   arm: { top: 17, bottom: 28, joint: 7 },
   cloth: [{ top: 3, bottom: 13, root: 24, dir: 1 }],
+  // The short blade, from the fist down.
+  held: [[[1, 21, 4, 28]]],
 };
 
 const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
@@ -425,8 +446,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c03-boss': { ...BOSS_RIG, waist: 28, arm: { top: 3, bottom: 17, joint: 13 }, cloth: [{ top: 8, bottom: 11, root: 27, dir: 1 }] },
   // The capsule and the falling drop.
   'c04-boss': { ...BOSS_RIG, waist: 28, arm: { top: 23, bottom: 35, joint: 7 }, cloth: [{ top: 16, bottom: 20, root: 27, dir: 1 }] },
-  // The near sword.
-  'c05-boss': { ...BOSS_RIG, waist: 29, arm: { top: 0, bottom: 19, joint: 9 }, cloth: [{ top: 1, bottom: 11, root: 25, dir: 1 }] },
+  // The arm is the near sword's. Held: that sword, and the far one, which hangs across the waist.
+  'c05-boss': { ...BOSS_RIG, held: [[[0, 0, 8, 14]], [[28, 20, 39, 26], [32, 27, 39, 33]]], waist: 29, stride: true, arm: { top: 0, bottom: 19, joint: 9 }, cloth: [{ top: 1, bottom: 11, root: 25, dir: 1 }] },
   // His hands are hidden: only the cape's edge stirs.
   'c06-boss': { ...BOSS_RIG, waist: 28, cloth: [{ top: 20, bottom: 36, root: 33, dir: 1 }] },
   // The sleeve, the hand and the spare mask in it; behind, the long hair and the far sleeve.
@@ -479,12 +500,12 @@ export function bossFigure(id: BossId): Figure {
   const actor = actorFromSprite(rows, pal);
   const blow = Object.hasOwn(BLOWS, id) ? BLOWS[id] : undefined;
   const rig = (Object.hasOwn(BOSS_RIGS, id) ? BOSS_RIGS[id] : undefined) ?? C01_RIG;
-  if (blow === undefined) return { frames: { stand: actor, windup: actor, dash: actor, swing: actor, strike: actor }, rig, neon: BOSS_NEON };
+  if (blow === undefined) return { frames: { stand: actor, windup: actor, dash: actor, swing: actor, strike: actor, kneel: actor }, rig, neon: BOSS_NEON };
   const bare = rows.map((row) => '.'.repeat(row.length));
   const frame = (patch: Patch): Drawing => {
     const drawn = patched(rows, bare, [patch]);
     return { ...actorFromSprite(drawn.rows, pal), rigid: drawn.rigid };
   };
   const windup = frame(blow.windup);
-  return { frames: { stand: actor, windup, dash: windup, swing: frame(blow.swing), strike: frame(blow.strike) }, rig, neon: BOSS_NEON };
+  return { frames: { stand: actor, windup, dash: windup, swing: frame(blow.swing), strike: frame(blow.strike), kneel: actor }, rig, neon: BOSS_NEON };
 }

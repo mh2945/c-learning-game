@@ -43,13 +43,23 @@ export interface Rig {
   /** The weapon arm: these rows, from column `joint` out on the facing side. */
   arm?: { top: number; bottom: number; joint: number };
   cloth: readonly Cloth[];
+  /**
+   * The legs are set wide. A crouch takes their rows evenly from the waist to the feet: taken at the waist, as it is
+   * otherwise (what is under it keeps its shape: a wheel, a hem), a slanting leg would come off at the hip.
+   */
+  stride?: true;
+  /**
+   * What the body holds, its hand with it: each thing as the boxes [x0, y0, x1, y1] its cells are in. It keeps its
+   * shape when the body bends, where a row of its own would be folded away or leant further than the next.
+   */
+  held?: readonly (readonly (readonly [number, number, number, number])[])[];
   /** The cells that turn to the lid's colour in a blink. */
   eyes?: { cells: readonly (readonly [number, number])[]; lid: string };
 }
 
 /**
- * A drawing to pose. `rigid` marks (1) what is held or stiff, a weapon or the arm that swings it: it never waves though
- * it crosses the cloth, and it keeps its shape when the body folds at the waist.
+ * A drawing to pose. `rigid` marks (1) the arm of a blow and its weapon, drawn where the blow puts them: they never
+ * wave though they cross the cloth, the rig's `reach` leaves them, and they keep their shape when the body bends.
  */
 export interface Drawing extends PixelActor {
   rigid?: Uint8Array;
@@ -59,6 +69,8 @@ export interface Drawing extends PixelActor {
 const PAD = 12;
 /** The feet: these last rows never lean. */
 const FEET = 4;
+/** How far above the waist the shoulders are: what is held leans with them. */
+const SHOULDER = 9;
 /** How far along the cloth the wave has moved per column, and the columns it takes to reach full height. */
 const WAVE_STEP = 0.5;
 const WAVE_RISE = 4;
@@ -79,7 +91,9 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
   const body = new Uint32Array(w * h);
   const cloth: [number, number, number][] = [];
   const arm: [number, number, number][] = [];
-  const held: [number, number, number][] = [];
+  // Each keeps its shape, in one piece: the arm of a blow, and the things the rig says are held.
+  const blow: [number, number, number][] = [];
+  const held = (rig.held ?? []).map((boxes) => ({ boxes, cells: [] as [number, number, number][] }));
   // A drawing of a blow has the arm where the blow puts it.
   const reach = actor.rigid === undefined ? Math.round(pose.reach) : 0;
   for (let j = 0; j < actor.h; j++) {
@@ -89,8 +103,14 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
       if (colour === 0) continue;
       const x = i + PAD - left;
       const at = (j + PAD) * w + i + PAD;
+      const inArm = rig.arm !== undefined && reach !== 0 && y >= rig.arm.top && y <= rig.arm.bottom && (x - rig.arm.joint) * rig.facing >= 0;
       if (actor.rigid?.[j * actor.w + i] === 1) {
-        held.push([i + PAD, j + PAD, colour]);
+        blow.push([i + PAD, j + PAD, colour]);
+        continue;
+      }
+      const thing = held.find(({ boxes }) => boxes.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
+      if (thing !== undefined) {
+        thing.cells.push([i + PAD + (inArm ? reach * rig.facing : 0), j + PAD, colour]);
         continue;
       }
       const wave = rig.cloth.find((c) => y >= c.top && y <= c.bottom && (x - c.root) * c.dir > 0);
@@ -98,7 +118,7 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
         const d = Math.abs(x - wave.root);
         const dy = Math.round(pose.sway * Math.sin(pose.phase - d * WAVE_STEP) * Math.min(1, d / WAVE_RISE));
         cloth.push([i + PAD, j + PAD + dy, colour]);
-      } else if (rig.arm !== undefined && reach !== 0 && y >= rig.arm.top && y <= rig.arm.bottom && (x - rig.arm.joint) * rig.facing >= 0) {
+      } else if (rig.arm !== undefined && inArm) {
         arm.push([i + PAD + reach * rig.facing, j + PAD, colour]);
         if (x === rig.arm.joint) for (let n = 0; n < reach; n++) arm.push([i + PAD + n * rig.facing, j + PAD, colour]);
       } else body[at] = colour;
@@ -130,15 +150,24 @@ export function poseActor(actor: Drawing, rig: Rig, pose: Pose): PixelActor {
     pixels[r * w + x] = colour;
     data[r * w + x] = 1;
   };
+  const legs = floor - waist;
+  const legRow = (r: number): number =>
+    rig.stride === true && crouch > 0 && r < floor ? waist + Math.floor(((r - waist - crouch + 0.5) * legs) / (legs - crouch)) : Math.max(r, waist);
   for (let r = 0; r < h; r++) {
-    const from = r - crouch < waist ? r - crouch : Math.max(r, waist);
+    const from = r - crouch < waist ? r - crouch : legRow(r);
     if (from < 0) continue;
     const dx = leant(r);
     for (let x = 0; x < w; x++) place(x + dx, r, body[from * w + x] ?? 0);
   }
-  // What is held sinks with the body in one piece, over it, and no lower than the floor.
-  const sunk = Math.min(crouch, h - 1 - Math.max(...held.map(([, y]) => y)));
-  for (const [x, y, colour] of held) place(x + leant(y + sunk), y + sunk, colour);
+  // What is held goes with the shoulder, or with its own nearest row, in one piece: over the body, and no lower than
+  // the floor.
+  for (const piece of [...held.map(({ cells }) => cells), blow]) {
+    const ys = piece.map(([, y]) => y);
+    const [high, low] = [Math.min(...ys), Math.max(...ys)];
+    const sunk = Math.min(crouch, h - 1 - low);
+    const dx = leant(Math.min(low, Math.max(high, waist - SHOULDER)) + sunk);
+    for (const [x, y, colour] of piece) place(x + dx, y + sunk, colour);
+  }
   return {
     mask: { w, h, data },
     pixels,
