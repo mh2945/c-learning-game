@@ -13,6 +13,7 @@ import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { markExported } from '../../state/save-actions.ts';
 import { statusOf } from '../../state/selectors.ts';
 import { CompilerBand } from './CompilerBand.tsx';
+import { CreditsDialog } from './CreditsDialog.tsx';
 import { ImportDialog } from './ImportDialog.tsx';
 import { NewGameDialog } from './NewGameDialog.tsx';
 import { TitleArt } from './TitleArt.tsx';
@@ -21,7 +22,7 @@ import './title.css';
 
 const NEVER_EXPORTED = '아직 내보낸 적이 없습니다. 세이브를 내보내 백업하십시오.';
 
-type Dialog = { kind: 'new-game' } | { kind: 'import'; result: ParseResult } | null;
+type Dialog = { kind: 'new-game' } | { kind: 'import'; result: ParseResult } | { kind: 'credits' } | null;
 
 /** Offers `blob` as a download named `fileName`. */
 function download(blob: Blob, fileName: string): void {
@@ -113,6 +114,7 @@ export function TitleScreen() {
   const newGameRef = useRef<HTMLButtonElement>(null);
   const importRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const creditsRef = useRef<HTMLButtonElement>(null);
   const menuHeadingId = useId();
 
   // As TopBar does for the other screens: arriving here puts keyboard and reader focus on the title.
@@ -231,6 +233,9 @@ export function TitleScreen() {
         <p className="title-menu__notice" role="status">
           {notice}
         </p>
+        <button ref={creditsRef} type="button" className="title-menu__credits" onClick={() => setDialog({ kind: 'credits' })}>
+          이 게임에 쓴 것들
+        </button>
       </nav>
 
       <CompilerBand>
@@ -254,6 +259,7 @@ export function TitleScreen() {
           returnFocus={importRef}
         />
       )}
+      {dialog?.kind === 'credits' && <CreditsDialog onClose={() => setDialog(null)} returnFocus={creditsRef} />}
     </div>
   );
 }
