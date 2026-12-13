@@ -1,0 +1,37 @@
+# Keeps the results of verify:content for pull requests. GitHub lets a pull request read the caches of
+# its own branch and of main only, so without a run on main every new pull request would compile and
+# run every question again (about 19 minutes).
+name: content-cache
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Only the newest main matters.
+concurrency:
+  group: content-cache
+  cancel-in-progress: true
+
+jobs:
+  content-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+
+      # The path and the key must be those of check.yml, or a pull request will not find this cache.
+      - uses: actions/cache@v6
+        with:
+          path: .cache/content-runs.json
+          key: content-runs-${{ hashFiles('packages/content/chapters/**', 'packages/runner/src/**', 'package-lock.json') }}
+          restore-keys: content-runs-
+
+      - run: npm run verify:content

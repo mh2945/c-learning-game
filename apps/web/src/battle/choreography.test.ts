@@ -89,9 +89,9 @@ describe('cuesFor', () => {
     expect(lockMs).toBe(1150);
   });
 
-  it('bossAttack: the mark on the hero is the weapon\'s own: claws rake, a blade, the abacus and the spilt water cut', () => {
+  it('bossAttack: the mark on the hero is the weapon\'s own: claws and nails rake, what is swung cuts', () => {
     const markOf = (bossId?: BossId): Cue | undefined => cuesFor([{ type: 'bossAttack', damage: 20 }], { reducedMotion: false, bossActor, bossId }).cues[0];
-    const slashers = ['c01-boss', 'c03-boss', 'c04-boss', 'c05-boss'] as BossId[];
+    const slashers = ['c01-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c07-boss', 'c09-boss', 'c10-boss', 'c11-boss', 'c12-boss', 'c13-boss', 'c14-boss', 'c16-boss'] as BossId[];
     for (const id of slashers) {
       const mark = markOf(id);
       // The same place and moment as the claw, toward the hero, in the weapon's own colours and sparks.
@@ -101,7 +101,7 @@ describe('cuesFor', () => {
     expect(new Set(slashers.map((id) => markOf(id)?.opts.palette?.join())).size).toBe(slashers.length);
     // A hero's light is never a boss's.
     for (const id of slashers) for (const who of FACTION_IDS) expect(markOf(id)?.opts.palette, `${id} ${who}`).not.toEqual(FACTION_RAMPS[who]);
-    for (const id of ['c02-boss', 'c06-boss', 'c07-boss', 'constructor', undefined] as (BossId | undefined)[]) expect(markOf(id)?.fx, id).toBe('claw-swipe');
+    for (const id of ['c02-boss', 'c06-boss', 'c08-boss', 'c15-boss', 'c17-boss', 'constructor', undefined] as (BossId | undefined)[]) expect(markOf(id)?.fx, id).toBe('claw-swipe');
   });
 
   it('runs a miss and the counter-attack one after the other', () => {

@@ -1,3 +1,5 @@
+import type { Blow } from '../patch.ts';
+
 // Pixel art drawn for this game (no other game's sprites copied or imitated). One string per row,
 // one character per cell: '.' is empty, any other character a key of the palette. 40 x 38, in the style of the
 // direction doc §13: big flat masses, no ink outline, a plain face.
@@ -72,4 +74,109 @@ export const PAL: Readonly<Record<string, string>> = {
   S: '#A87B5E', // skin, shaded
   l: '#1B171F', // lash and eye
   e: '#FFF3C4', // the eyes' glint
+};
+
+/** The hand he thrusts out, drawn in, and the front leg, which strikes. */
+const CUT = [[0, 13, 11, 17], [0, 22, 13, 37]] as const;
+
+/**
+ * The blow: a kick longer than a leg should reach, and the wheel comes down at the end of it.
+ */
+export const BLOW: Blow = {
+  windup: {
+    cut: CUT,
+    draw: [{
+      x: -4,
+      y: -3,
+      rows: [
+        '.tKKKKD................',
+        'tKKTTKKD...............',
+        'tKTnnTKD...............',
+        'TKTnnTKD...............',
+        'TKKTTKKD...............',
+        '.DKKKKD................',
+        '..DDDD.................',
+        'tTTTTTTD...............',
+        'KKKKKKKK...............',
+        '..KKKKK................',
+        '..KKKKK................',
+        '..KKKKKK...............',
+        '...KKKKK...............',
+        '...KKKKKv..............',
+        '...gKKKvw..............',
+        '....vwwwh..............',
+        '....whhhh.........P....',
+        '....hhhhhh......PPPp...',
+        '.....hhhhh.ss.PPPpppq..',
+        '.....hhhhhhsssPpppqq...',
+        '......hhhhhSSSppqqq....',
+        '......hhhhhh.pqqq......',
+        '......hhhhhh...........',
+        '.......hhhhhH..........',
+        '.......hhhhhhHHHH......',
+        '........hhhhhhhhhHHH...',
+        '........hhhhhhhhhhhhHh.',
+        '.........hihhhhhhhhhhhh',
+        '...........iiihhhhhhhhi',
+        '..............iiihhhhii',
+        '.................iiiii.',
+      ],
+    }],
+  },
+  swing: {
+    cut: CUT,
+    draw: [{
+      x: -14,
+      y: 10,
+      rows: [
+        '.......tK........................',
+        '.tKKKKDTK........................',
+        'tKKTTKKDK........................',
+        'tKTnnTKDKKKKK...............P....',
+        'TKTnnTKDKKKKKK............PPPp...',
+        'TKKTTKKDKKKKKKwH.....ss.PPPpppq..',
+        '.DKKKKDTKKKKKKhhhH...sssPpppqq...',
+        '..DDDD.DKKKKKwhhhhhH.SSSppqqq....',
+        '..........gvvwhhhhhhhH.pqqq......',
+        '...........vwhhhhhhhhhHH.........',
+        '...............hhhhhhhhhHH.......',
+        '................hhhhhhhhhhhH.....',
+        '..................hhhhhhhhhhhHH..',
+        '....................hhhhhhhhhhhh.',
+        '......................hhhhhhhhhhh',
+        '........................ihhhhhhhi',
+        '..........................ihhhhii',
+        '............................ihii.',
+      ],
+    }],
+  },
+  strike: {
+    cut: CUT,
+    draw: [{
+      x: -14,
+      y: 13,
+      rows: [
+        '............................P....',
+        '..........................PPPp...',
+        '.....................ss.PPPpppq..',
+        '.....................sssPpppqq...',
+        '.....................SSSppqqq....',
+        '.......................pqqq......',
+        '.................................',
+        '.................................',
+        '.................................',
+        '....................HHHHHHHHH....',
+        '.................HHHHHhhhhHHHHHh.',
+        '.......tK...vwHHHHHhhhhhhhhhhhhhh',
+        '.......TK.KKKvwHhhhhhhhhhhhhhhhhi',
+        '.tKKKKDTKKKKKKwhhhhhiiiiiihhhhhii',
+        'tKKTTKKDKKKKKKwhiiiii...iiiiiiii.',
+        'tKTnnTKDKKKKKKvwi................',
+        'TKTnnTKDKKKKKg...................',
+        'TKKTTKKDKKKK.....................',
+        '.DKKKKDDK........................',
+        '..DDDD...........................',
+      ],
+    }],
+  },
 };

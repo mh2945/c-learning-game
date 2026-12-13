@@ -34,6 +34,14 @@ const BOSS_CUTS: Readonly<Record<BossId, readonly string[]>> = {
   'c03-boss': ['#6E5530', '#A87F3E', '#E0B04E', '#FFE9A8', '#FFFFFF'], // the abacus's brass
   'c04-boss': ['#256A52', '#3E8C6E', '#9FD8C4', '#F6F0E2', '#FFFFFF'], // what was left in the capsule
   'c05-boss': ['#6A1F23', '#9A2C2A', '#FF4A5C', '#FFC2C4', '#FFFFFF'], // the near light-sword's seal neon
+  'c07-boss': ['#256A52', '#3E8C6E', '#D3C5AE', '#F2EAD9', '#FFFFFF'], // the mask's porcelain
+  'c09-boss': ['#18473A', '#2E9474', '#41E0A8', '#B8F5DC', '#FFFFFF'], // the light the palm is made of
+  'c10-boss': ['#3F3A36', '#6F6552', '#A29579', '#D2C6AB', '#FFFFFF'], // the hemp of the empty sleeve
+  'c11-boss': ['#3A404F', '#6C7586', '#AAB2C0', '#D8FFEF', '#FFFFFF'], // the wheel's steel
+  'c12-boss': ['#364D66', '#256A52', '#2E9474', '#41E0A8', '#DDEBF2'], // the song, over the singer's slate
+  'c13-boss': ['#3F6A74', '#5A8A93', '#8FBFC2', '#D3ECEA', '#FFFFFF'], // the coolant
+  'c14-boss': ['#6E5530', '#A87F3E', '#A9BACF', '#E9F0F6', '#FFFFFF'], // a mirror's glare in its gold frame
+  'c16-boss': ['#2E2A38', '#4A4558', '#41E0A8', '#F0E9DC', '#FFFFFF'], // both souls, and the neon between them
 };
 
 /** One effect to play, `atMs` after the events arrive. `role: 'casting'` marks the cast's looping effects. */

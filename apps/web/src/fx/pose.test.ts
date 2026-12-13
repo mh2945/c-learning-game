@@ -85,6 +85,16 @@ describe('poseActor', () => {
     });
   });
 
+  it('shows the body where an arm that lies on it has moved off', () => {
+    // An arm of `e` down the body's middle, from the head to the chest: the head leans further than the chest.
+    const arm = ROWS.map((row, y) => [...row].map((k, x) => (x === 4 && y <= 4 ? 'e' : k)).join(''));
+    const over = { ...actorFromSprite(arm, PAL), rigid: Uint8Array.from(arm.join(''), (_, i) => (i % 8 === 4 && i < 40 ? 1 : 0)) };
+    const bent = { ...STILL, lean: 3 };
+    const chest = (d: PixelActor): string | undefined => read(d, 0, 0, 12, 10)[4];
+    expect(chest(poseActor(over, RIG, bent)), 'the sky through the chest').toBe('.ccbb.bea...');
+    expect(chest(poseActor({ ...over, under: actor.pixels }, RIG, bent))).toBe('.ccbbbbea...');
+  });
+
   it('stretches by repeating the waist, so no row is left empty', () => {
     const rows = read(poseActor(actor, RIG, { ...STILL, crouch: -1 }), 0, -1, 8, 11);
     expect(rows.slice(0, 6)).toEqual(ROWS.slice(0, 6));
@@ -106,6 +116,14 @@ describe('poseActor', () => {
     expect(rows[4]).toBe('ccbbbbaaaa');
     expect(rows[3]).toBe('ccbbbb....');
     expect(read(poseActor(actor, RIG, { ...STILL, reach: -1 }), 0, 0, 8, 10)[4]).toBe('ccbbbaa.');
+  });
+
+  it('reaches as far with an arm that is held in one piece, its joint drawn out too', () => {
+    const rig: Rig = { ...RIG, held: [[[6, 4, 7, 4]]] };
+    for (const reach of [2, 1, 0, -1]) {
+      const pose = { ...STILL, reach };
+      expect(read(poseActor(actor, rig, pose), 0, 0, 10, 10), `reach ${reach}`).toEqual(read(poseActor(actor, RIG, pose), 0, 0, 10, 10));
+    }
   });
 
   it('waves the cloth from its root and never over the body', () => {
