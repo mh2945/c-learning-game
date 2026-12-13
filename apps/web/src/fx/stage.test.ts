@@ -101,6 +101,43 @@ describe('createStage', () => {
     expect(reduced.shakes.every(([x, y]) => x === 0 && y === 0)).toBe(true);
   });
 
+  it('shakes as fast on a 144 Hz screen as on a 60 Hz one', () => {
+    /** How many times the picture changes side in one shake. */
+    const turns = (hz: number): number => {
+      const stage = stageOf(false, { blow: { mod: FX_REGISTRY['level-up'].mod, hits: [{ t: 0, freeze: 0, shake: 0.5, amp: 8 }] } });
+      stage.play('blow' as FxId, HERO_AT);
+      const sides: number[] = [];
+      for (let i = 0; i < hz; i++) {
+        stage.tick(1 / hz);
+        if (stage.shake[0] !== 0) sides.push(Math.sign(stage.shake[0]));
+      }
+      return sides.filter((side, i) => i > 0 && side !== sides[i - 1]).length;
+    };
+    expect(turns(60)).toBeGreaterThan(5);
+    expect(Math.abs(turns(144) - turns(60))).toBeLessThanOrEqual(1);
+  });
+
+  it.each([60, 120])('keeps an even beat in the shake when the frames of a %i Hz screen come a little early or late', (hz) => {
+    const stage = stageOf(false, { blow: { mod: FX_REGISTRY['level-up'].mod, hits: [{ t: 0, freeze: 0, shake: 0.5, amp: 8 }] } });
+    stage.play('blow' as FxId, HERO_AT);
+    // Each frame lands up to 1 ms off its time, as requestAnimationFrame's do.
+    const jitter = [0, 0.9, -0.8, 0.4, -0.9, 0.7, -0.3, 0.8, -0.6].map((ms) => ms / 1000);
+    const at = (i: number): number => i / hz + (jitter[i % jitter.length] ?? 0);
+    const runs: number[] = [];
+    let last = 0;
+    for (let i = 1; i < hz; i++) {
+      stage.tick(at(i) - at(i - 1));
+      const side = Math.sign(stage.shake[0]);
+      if (side === 0) continue;
+      if (side === last) runs[runs.length - 1] = (runs.at(-1) ?? 0) + 1;
+      else runs.push(1);
+      last = side;
+    }
+    // Every side but the last, which the shake's end cuts short.
+    expect(runs.length).toBeGreaterThan(5);
+    expect(new Set(runs.slice(0, -1))).toEqual(new Set([hz / 30]));
+  });
+
   it('skips an effect marked for it when motion is reduced, and plays it otherwise', () => {
     const registry: Record<string, FxEntry> = {
       flash: { mod: FX_REGISTRY['level-up'].mod, hits: [], skipWhenReducedMotion: true },
