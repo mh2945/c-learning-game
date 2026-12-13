@@ -1,0 +1,31 @@
+id: cpp01-boss
+name: 동명객(同名客)
+hp: 80
+attack: 20
+templateIds:
+  - cpp01-q-stream-rule
+  - cpp01-q-stream-trace
+  - cpp01-q-stream-fill
+  - cpp01-q-stream-bug
+  - cpp01-q-input-trace
+  - cpp01-q-name-rule
+  - cpp01-q-name-trace
+  - cpp01-q-name-fill
+  - cpp01-q-name-bug
+  - cpp01-q-outer-trace
+  - cpp01-q-bool-rule
+  - cpp01-q-bool-trace
+  - cpp01-q-bool-fill
+  - cpp01-q-bool-bug
+  - cpp01-q-auto-rule
+  - cpp01-q-auto-trace
+  - cpp01-q-auto-fill
+  - cpp01-q-auto-bug
+  - cpp01-q-null-rule
+  - cpp01-q-null-trace
+  - cpp01-q-null-fill
+  - cpp01-q-null-bug
+finisherMissionId: cpp01-m-boss-namesake
+reward:
+  title: 제 이름을 되찾은 자
+  cosmetic: null

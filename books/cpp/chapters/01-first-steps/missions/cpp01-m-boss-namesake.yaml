@@ -1,0 +1,125 @@
+id: cpp01-m-boss-namesake
+concepts: [cpp01.namespace, cpp01.bool]
+title: 어느 집의 누구인가
+prompt: |
+  동명객이 당신의 이름을 대고 당신의 자리에 섰습니다. `strike`라고 부르면 당신이 아니라 동명객이 대답합니다. 집까지 불러 제 무공을 되찾으십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  3
+  8 10
+  12 5
+  7 4
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  1합: 16 20 0
+  2합: 24 15 1
+  3합: 14 14 0
+  가장 크게 이긴 합: 2합, 차이 9
+  이름을 되찾음: false
+  ```
+
+  - 첫 수는 합의 수(1 이상 100 이하)입니다. 그다음에 한 합마다 내 힘과 동명객의 힘(0 이상 1000 이하)이 들어옵니다.
+  - 내 타격 `hero::strike`는 힘의 2배이고, 동명객의 타격 `impostor::strike`는 힘에 10을 더한 값입니다.
+  - 한 합마다 두 타격과, 내 타격이 더 세면 `1`, 아니면 `0`을 출력합니다.
+  - 이긴 합이 있으면 차이가 가장 큰 합과 그 차이를 출력합니다. 차이가 같으면 먼저 이긴 합입니다. 이긴 합이 없으면 그 줄에 `이긴 합이 없습니다`를 출력합니다.
+  - 마지막 줄에는 이긴 합이 전체의 절반보다 많으면 `true`, 아니면 `false`를 출력합니다.
+starter: |
+  #include <iostream>
+
+  namespace hero {
+  int strike(int power) {
+      return power * 2;
+  }
+  }
+
+  namespace impostor {
+  int strike(int power) {
+      return power + 10;
+  }
+  }
+
+  // 동명객: 이제 strike는 나다.
+  using namespace impostor;
+
+  int main() {
+      int rounds;
+      std::cin >> rounds;
+      for (int i = 1; i <= rounds; i++) {
+          int mine;
+          int his;
+          std::cin >> mine >> his;
+          int a = strike(mine);
+          int b = strike(his);
+          std::cout << i << "합: " << a << ' ' << b;
+          std::cout << ' ' << (a > b) << '\n';
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+
+  namespace hero {
+  int strike(int power) {
+      return power * 2;
+  }
+  }
+
+  namespace impostor {
+  int strike(int power) {
+      return power + 10;
+  }
+  }
+
+  int main() {
+      int rounds;
+      int wins = 0;
+      int bestRound = 0;
+      int bestGap = 0;
+      std::cin >> rounds;
+      for (int i = 1; i <= rounds; i++) {
+          int mine;
+          int his;
+          std::cin >> mine >> his;
+          int a = hero::strike(mine);
+          int b = impostor::strike(his);
+          bool won = a > b;
+          std::cout << i << "합: " << a << ' ' << b;
+          std::cout << ' ' << won << '\n';
+          if (won) {
+              wins++;
+              if (a - b > bestGap) {
+                  bestGap = a - b;
+                  bestRound = i;
+              }
+          }
+      }
+      if (wins > 0) {
+          std::cout << "가장 크게 이긴 합: " << bestRound << "합, 차이 " << bestGap << '\n';
+      } else {
+          std::cout << "이긴 합이 없습니다\n";
+      }
+      std::cout << "이름을 되찾음: " << std::boolalpha << (wins * 2 > rounds) << '\n';
+      return 0;
+  }
+hints:
+  - '`using namespace impostor;`를 지우고 다시 컴파일해 보십시오. 집을 적지 않은 `strike`가 모두 드러납니다. 내 타격은 `hero::strike`, 동명객의 타격은 `impostor::strike`로 부릅니다.'
+  - '이긴 합의 수와 가장 큰 차이, 그 합의 번호를 변수에 담아 두십시오. 차이가 **더 클 때만** 바꾸면 같은 차이에서는 먼저 이긴 합이 남습니다.'
+  - '마지막 줄은 `std::boolalpha`를 흘려보낸 다음 `bool`을 찍습니다. `wins / rounds`는 정수끼리 나눈 값이므로, 절반보다 많은지는 `wins * 2 > rounds`로 견주십시오.'
+rules:
+  - text: '이름이 `strike`인 함수를 `hero`와 `impostor` 이름 공간에 하나씩 둡니다.'
+    uses: ['namespace hero', 'namespace impostor', 'strike(']
+tests:
+  - stdin: "3\n8 10\n12 5\n7 4\n"
+    expected: "1합: 16 20 0\n2합: 24 15 1\n3합: 14 14 0\n가장 크게 이긴 합: 2합, 차이 9\n이름을 되찾음: false\n"
+    visible: true
+  - stdin: "1\n0 0\n"
+    expected: "1합: 0 10 0\n이긴 합이 없습니다\n이름을 되찾음: false\n"
+  - stdin: "3\n10 5\n20 25\n3 1\n"
+    expected: "1합: 20 15 1\n2합: 40 35 1\n3합: 6 11 0\n가장 크게 이긴 합: 1합, 차이 5\n이름을 되찾음: true\n"
+  - stdin: "2\n1000 0\n0 1000\n"
+    expected: "1합: 2000 10 1\n2합: 0 1010 0\n가장 크게 이긴 합: 1합, 차이 1990\n이름을 되찾음: false\n"
+  - stdin: "5\n6 1\n6 0\n9 3\n5 0\n30 40\n"
+    expected: "1합: 12 11 1\n2합: 12 10 1\n3합: 18 13 1\n4합: 10 10 0\n5합: 60 50 1\n가장 크게 이긴 합: 5합, 차이 10\n이름을 되찾음: true\n"

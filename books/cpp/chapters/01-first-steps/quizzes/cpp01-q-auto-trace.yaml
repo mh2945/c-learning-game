@@ -1,0 +1,24 @@
+id: cpp01-q-auto-trace
+type: predict-output
+concepts: [cpp01.auto]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `auto`는 계산을 바꾸지 않고 결과의 형을 따를 뿐입니다. `{{n}} / 4`는 정수끼리 나눈 값이라 `share`는 `int`입니다. `{{n}} / 4.0`은 `double`이라 `exact`에는 소수점 아래가 남습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int main() {
+      auto stones = {{n}};
+      auto share = stones / 4;
+      auto exact = stones / 4.0;
+      std::cout << share << ' ' << exact << '\n';
+      return 0;
+  }
+params:
+  n: { int: [5, 39] }
+constraints: ['n % 4 != 0']
+variants: 8

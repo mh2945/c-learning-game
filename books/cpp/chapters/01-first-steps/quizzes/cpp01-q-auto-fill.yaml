@@ -1,0 +1,29 @@
+id: cpp01-q-auto-fill
+type: fill-blank
+concepts: [cpp01.auto]
+prompt: |
+  네 번의 타격을 평균 낸 값을 소수점 아래까지 잃지 않고 담으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `force / 4.0`은 `double`입니다. `auto`는 그 형을 그대로 따라 `double`이 되므로 잃는 것이 없습니다. `int`로 받으면 소수점 아래가 사라지고, `bool`로 받으면 0이 아닌 값이 모두 `true`가 되어 `1`이 찍힙니다.
+template: |
+  #include <iostream>
+
+  int main() {
+      int blows[4] = {{blows}};
+      int force = 0;
+      for (int turn = 0; turn < 4; turn++) {
+          force += blows[turn];
+      }
+      ____ average = force / 4.0;
+      std::cout << average << '\n';
+      return 0;
+  }
+params:
+  blows: { pick: ['{3, 9, 5, 2}', '{8, 2, 7, 12}', '{6, 1, 15, 9}', '{4, 10, 8, 3}', '{5, 6, 2, 8}', '{1, 12, 3, 7}', '{7, 7, 9, 4}'] }
+options: ['auto', 'int', 'bool']
+answer: 0
+variants: 6

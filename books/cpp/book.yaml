@@ -1,0 +1,13 @@
+# 제2권. 줄거리는 docs/story/cpp-outline.md에, 주제는 docs/curriculum-cpp.md에 있다.
+id: cpp
+order: 2
+title: C++ 비급서
+# 표지의 글자
+mark: C++
+# 이 장의 보스를 이기면 소성, 대성이다. 아직 쓰지 않았으면 null이다.
+small: null
+great: null
+# 먼저 배우면 좋은 권. 그 권에서 가르친 문법은 설명 없이 쓴다
+assumes: [c]
+# 아직 쓰고 있으면 true. 검사는 받지만 게임에는 나오지 않는다
+draft: true

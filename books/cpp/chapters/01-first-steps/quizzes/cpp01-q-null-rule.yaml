@@ -1,0 +1,53 @@
+id: cpp01-q-null-rule
+type: mcq
+concepts: [cpp01.nullptr]
+source: https://en.cppreference.com/w/cpp/language/nullptr
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      int main() {
+          int lamps = nullptr;
+          std::cout << lamps << '\n';
+          return 0;
+      }
+    explain: |
+      `nullptr`는 포인터에만 넣을 수 있습니다. `lamps`는 `int`이므로 컴파일 오류가 납니다. C에서 쓰던 `NULL`은 정수에도 들어가서 이런 실수가 그냥 지나갔습니다. 실수를 컴파일할 때 잡아 주는 것이 `nullptr`의 좋은 점입니다.
+    options:
+      - 정수에는 넣을 수 없어 컴파일 오류가 납니다
+      - '`0`이 찍힙니다'
+      - '`nullptr`가 찍힙니다'
+      - 아무것도 찍히지 않고 끝납니다
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      int main() {
+          int lamp = 0;
+          int *finger = &lamp;
+          std::cout << (finger == nullptr);
+          finger = nullptr;
+          std::cout << (finger == nullptr) << '\n';
+          return 0;
+      }
+    explain: |
+      `nullptr`와 견주는 것은 **주소**입니다. 처음에 `finger`는 `lamp`의 주소를 지녔으므로 같지 않아 `0`입니다. `lamp`에 든 값이 0인 것은 상관없습니다. `nullptr`를 넣은 뒤에는 같으므로 `1`입니다.
+    options:
+      - '`01`'
+      - '`11`'
+      - '`10`'
+      - '`00`'
+    answer: 0
+  - prompt: 찾는 것이 없을 때 `nullptr`를 돌려주는 함수가 있습니다. 돌려받은 쪽이 가장 먼저 할 일은 무엇입니까?
+    explain: |
+      찾지 못했다면 가리키는 것이 없으므로, `*`로 읽기 전에 `nullptr`인지 살펴야 합니다. 살피지 않고 읽는 것은 정의되지 않은 동작입니다. 주소가 양수인지 견주는 것은 올바른 검사가 아니고, 먼저 읽은 다음에 살피면 이미 늦습니다.
+    options:
+      - '`nullptr`가 아닌지 살핍니다'
+      - '`*`로 값을 읽어 0인지 살핍니다'
+      - 주소가 0보다 큰지 견줍니다
+      - 다른 변수에 복사해 둡니다
+    answer: 0

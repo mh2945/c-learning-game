@@ -1,0 +1,28 @@
+id: cpp01-q-bool-trace
+type: predict-output
+concepts: [cpp01.bool]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  3의 배수인 시각마다 `lit`이 뒤집히고 횟수가 하나 늘어납니다. `!lit`은 `true`를 `false`로, `false`를 `true`로 바꿉니다. 홀수 번 뒤집혔으면 켜져 있어 `1`이고, 짝수 번이면 `0`입니다. 마지막 수는 마지막 시각을 3으로 나눈 나머지입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int main() {
+      bool lit = false;
+      int turns = 0;
+      for (int hour = 1; hour <= {{n}}; hour++) {
+          if (hour % 3 == 0) {
+              lit = !lit;
+              turns++;
+          }
+      }
+      std::cout << lit << ' ' << turns << ' ' << {{n}} % 3 << '\n';
+      return 0;
+  }
+params:
+  n: { int: [5, 20] }
+variants: 8

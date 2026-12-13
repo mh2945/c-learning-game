@@ -1,0 +1,35 @@
+id: cpp01-q-input-trace
+type: predict-output
+concepts: [cpp01.iostream]
+prompt: |
+  다음 프로그램에 아래와 같이 입력합니다. 무엇이 출력됩니까?
+
+  ```text
+  {{input}}
+  ```
+explain: |
+  `std::cin >> blow`는 빈칸과 줄바꿈을 건너뛰고 다음 수를 읽습니다. 그래서 둘째 줄의 {{c}}도 읽습니다. `끝`은 수가 아니라서 읽기에 실패하고, 조건이 거짓이 되어 멈춥니다. 그 뒤에 적힌 140에는 닿지 않습니다.
+
+  ```text
+  {{output}}
+  ```
+stdin: "{{a}} {{b}}\n{{c}} 끝 140\n"
+template: |
+  #include <iostream>
+
+  int main() {
+      int blow;
+      int count = 0;
+      int sum = 0;
+      while (std::cin >> blow) {
+          count++;
+          sum += blow;
+      }
+      std::cout << count << "번, " << sum << '\n';
+      return 0;
+  }
+params:
+  a: { pick: [4, 8, 12] }
+  b: { pick: [20, 37, 50] }
+  c: { pick: [61, 90, 118] }
+variants: 8

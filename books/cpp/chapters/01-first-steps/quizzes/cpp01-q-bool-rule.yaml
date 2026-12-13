@@ -1,0 +1,51 @@
+id: cpp01-q-bool-rule
+type: mcq
+concepts: [cpp01.bool]
+source: https://en.cppreference.com/w/cpp/language/implicit_conversion
+variants:
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      int main() {
+          bool lit = 5;
+          std::cout << lit << ' ' << lit + lit << '\n';
+          return 0;
+      }
+    explain: |
+      `bool`에 0이 아닌 수를 넣으면 모두 `true`가 됩니다. 5는 남지 않습니다. `true`를 찍으면 `1`이고, 더할 때는 `int`의 1로 바뀌므로 `1 + 1`은 `2`입니다.
+    options:
+      - '`1 2`'
+      - '`5 10`'
+      - '`1 1`'
+      - '`true 2`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <iostream>
+
+      int main() {
+          bool safe = 3 < 5;
+          std::cout << safe << ' ' << std::boolalpha;
+          std::cout << safe << ' ' << !safe << '\n';
+          return 0;
+      }
+    explain: |
+      `std::boolalpha`는 그것을 흘려보낸 **뒤로** `bool`을 글자로 찍게 합니다. 앞에서 이미 나간 `1`은 그대로입니다. 한 번 흘려보내면 다음 줄에서도 이어지므로 `true`와 `false`가 찍힙니다.
+    options:
+      - '`1 true false`'
+      - '`true true false`'
+      - '`1 true 0`'
+      - '`1 1 0`'
+    answer: 0
+  - prompt: 문이 열렸는지 알려 주는 함수의 반환형을 `int`가 아니라 `bool`로 적으면 무엇이 좋습니까?
+    explain: |
+      `bool`은 답이 참과 거짓 **둘뿐**이라는 것을 선언만 보고도 알려 줍니다. `int`라면 2나 -1이 무슨 뜻인지 따로 물어야 합니다. 빠르기나 찍히는 모양 때문에 고르는 것이 아닙니다. `if`의 조건에는 `int`도 쓸 수 있습니다.
+    options:
+      - 답이 참과 거짓 둘뿐이라는 것이 선언에 드러납니다
+      - '`if`의 조건에는 `bool`만 쓸 수 있기 때문입니다'
+      - 저절로 `true`나 `false`라는 글자로 찍힙니다
+      - 함수가 값을 돌려주지 않아도 됩니다
+    answer: 0
