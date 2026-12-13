@@ -53,7 +53,7 @@ const inSession = <T>(path: string, body: unknown = {}): Promise<T> => call('POS
 async function inPage<A extends unknown[], R>(fn: (...args: A) => R | Promise<R>, ...args: A): Promise<R> {
   const script = `const done = arguments[arguments.length - 1];
     Promise.resolve().then(() => (${fn.toString()})(...Array.prototype.slice.call(arguments, 0, -1)))
-      .then((ok) => done({ ok }), (err) => done({ error: String((err && err.stack) || err) }));`;
+      .then((ok) => done({ ok }), (err) => done({ error: String(err) + '\\n' + ((err && err.stack) || '') }));`;
   const result = await inSession<{ ok?: R; error?: string }>('/execute/async', { script, args });
   if (result.error !== undefined) throw new Error(`in the page: ${result.error}`);
   return result.ok as R;
@@ -144,6 +144,19 @@ try {
   console.log(`${name} ${made.capabilities.browserVersion}`);
   await inSession('/timeouts', { script: 120_000, pageLoad: 60_000 });
   await inSession('/window/rect', { width: 1280, height: 900 });
+  // A Safari that can draw on no canvas, not even on an empty page, says nothing about the game. GitHub's Macs
+  // with Apple chips gave us such ones (2026-12-13), and every picture in the game was missing.
+  await inSession('/url', { url: 'about:blank' });
+  const drawn = await inPage(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 8;
+    const ctx = canvas.getContext('2d');
+    if (ctx === null) return 'no 2D context';
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(0, 0, 8, 8);
+    return [...ctx.getImageData(4, 4, 1, 1).data].join(',');
+  }).catch((err: unknown) => String(err));
+  expectThat(drawn === '255,0,0,255', `this ${name} cannot draw, whatever the page; try another machine (${drawn})`);
   await open();
 
   await step('the compiler downloads and starts', async () => {

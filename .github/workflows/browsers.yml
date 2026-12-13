@@ -1,7 +1,6 @@
 # Plays the parts that lean on the browser in Firefox and Safari (apps/web/e2e/other-browsers.ts).
 # Every pull request is checked in Edge (check.yml); this one is for before a release, started by hand
-# from the Actions page, and for changes to the check itself. The macOS minutes of a private repository
-# count ten times, so that job only opens the game the other one has built.
+# from the Actions page, and for changes to the check itself.
 name: browsers
 
 on:
@@ -54,8 +53,9 @@ jobs:
         include:
           - browser: firefox
             os: ubuntu-24.04
+          # On the Macs with Apple chips (macos-15, macos-26) Safari could draw on no canvas at all (2026-12-13).
           - browser: safari
-            os: macos-15
+            os: macos-15-intel
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
