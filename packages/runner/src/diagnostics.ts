@@ -1,4 +1,4 @@
-import { MAIN_FILE, RUN_LIMITS, type Diagnostic, type Language } from '@clg/core';
+import { MAIN_FILE, RUN_LIMITS, type Diagnostic, type Language, type SourceFile } from '@clg/core';
 import { hintFor } from './hints.ts';
 
 const CLANG_LINE = /^(?:\.\/)?([a-z][a-z0-9_]*\.[ch](?:pp)?):(\d+):(\d+): (fatal error|error|warning|note): (.*)$/;
@@ -21,8 +21,8 @@ function truncate(text: string, max: number): string {
 }
 
 // The hint is chosen from the full message; the message itself is cut to RUN_LIMITS.diagnosticMaxChars.
-export function diagnostic(line: number, column: number, severity: Diagnostic['severity'], message: string): Diagnostic {
-  const hint = hintFor(message);
+export function diagnostic(line: number, column: number, severity: Diagnostic['severity'], message: string, at?: () => string | undefined): Diagnostic {
+  const hint = hintFor(message, at);
   const text = truncate(message, diagnosticMaxChars);
   return hint === undefined ? { line, column, severity, message: text } : { line, column, severity, message: text, hint };
 }
@@ -31,6 +31,24 @@ interface Program {
   language: Language;
   /** It has several files, so each diagnostic names its own. */
   several: boolean;
+  /** Its files. A hint can then depend on what is written where the compiler points. */
+  sources: readonly Pick<SourceFile, 'name' | 'text'>[];
+}
+
+/** How much of the source a hint looks at before and after its place: one line can be the whole program. */
+const LOOK = { lines: 3, before: 200, after: 20 } as const;
+
+/** The statement a place in a C++ file is in, broken in two there. clang counts its columns in bytes. */
+function brokenAt({ language, sources }: Program, file: string, line: number, column: number): string | undefined {
+  if (language !== 'cpp') return undefined;
+  const lines = sources.find(({ name }) => name === file)?.text.split(/\r\n?|\n/) ?? [];
+  const bytes = new TextEncoder().encode(lines[line - 1]);
+  const at = column - 1;
+  if (at < 0 || at >= bytes.length) return undefined;
+  const part = (from: number, to: number): string => new TextDecoder().decode(bytes.subarray(from, to));
+  const above = lines.slice(Math.max(0, line - 1 - LOOK.lines), line - 1).map((text) => text.slice(-LOOK.before));
+  const before = [...above, part(Math.max(0, at - LOOK.before), at)].join(' ');
+  return `${before.slice(before.search(/[^;{}]*$/))}\n${part(at, at + LOOK.after)}`;
 }
 
 const sourceOf = (object: string | undefined, language: Language): string | undefined => {
@@ -79,13 +97,15 @@ function ledTo(lines: readonly string[], at: number): Origin | null {
   return null;
 }
 
-function parseLine(lines: readonly string[], at: number, { language, several }: Program): Diagnostic | null {
+function parseLine(lines: readonly string[], at: number, program: Program): Diagnostic | null {
+  const { language, several } = program;
   const raw = lines[at] ?? '';
   const c = CLANG_LINE.exec(raw);
   if (c) {
     if (!several && c[1] !== MAIN_FILE[language]) return null;
     const severity = c[4] === 'warning' || c[4] === 'note' ? c[4] : 'error';
-    return inFile(c[1], several, diagnostic(Number(c[2]), Number(c[3]), severity, c[5] ?? ''));
+    const [file = '', line, column] = [c[1], Number(c[2]), Number(c[3])];
+    return inFile(file, several, diagnostic(line, column, severity, c[5] ?? '', () => brokenAt(program, file, line, column)));
   }
   const l = LD_LINE.exec(raw);
   if (l) return inFile(sourceOf(l[1], language), several, diagnostic(0, 0, 'error', l[2] ?? ''));
@@ -95,7 +115,7 @@ function parseLine(lines: readonly string[], at: number, { language, several }: 
 // Keeps at most RUN_LIMITS.maxDiagnostics, in stderr order. A failed compile always includes an error:
 // the first one past the cap (or a fallback from the first stderr line) takes the last place.
 export function parseDiagnostics(stderr: string, compileOk: boolean, program: Partial<Program> = {}): Diagnostic[] {
-  const { language = 'c', several = false } = program;
+  const { language = 'c', several = false, sources = [] } = program;
   const out: Diagnostic[] = [];
   const seen = new Set<string>();
   const lines = stderr.split(/\r?\n/);
@@ -112,7 +132,7 @@ export function parseDiagnostics(stderr: string, compileOk: boolean, program: Pa
   };
   for (let at = 0; at < lines.length; at++) {
     const message = LIBRARY_ERROR.exec(lines[at] ?? '')?.[1];
-    const d = message === undefined ? parseLine(lines, at, { language, several }) : inLibrary(at, message);
+    const d = message === undefined ? parseLine(lines, at, { language, several, sources }) : inLibrary(at, message);
     if (d === null) continue;
     if (several || language === 'cpp') {
       // A header is compiled once for each file that includes it, a template for each thing it is asked for.
