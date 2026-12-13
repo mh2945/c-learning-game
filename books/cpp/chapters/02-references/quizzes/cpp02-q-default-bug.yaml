@@ -1,0 +1,45 @@
+id: cpp02-q-default-bug
+type: find-bug
+concepts: [cpp02.default-arg]
+prompt: |
+  하루에 {{s}}리씩 걷는 길입니다. 둘째 길에서는 하루를 쉬므로 그만큼 덜 갑니다. 그런데 둘째 길이 너무 짧게 나옵니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `travel({{d}}, 1)`의 1은 쉬는 날이 아니라 `speed`에 들어갑니다. 인자는 왼쪽부터 채우기 때문입니다. `rest`를 넘기려면 `travel({{d}}, {{s}}, 1)`처럼 `speed`도 적어야 합니다. 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int travel(int days, int speed = {{s}}, int rest = 0) {
+      return (days - rest) * speed;
+  }
+
+  int main() {
+      std::cout << "첫째 길 " << travel({{d}}) << "리\n";
+      std::cout << "둘째 길 " << travel({{d}}, 1) << "리\n";
+      std::cout << "달린 길 " << travel({{d}}, 90) << "리\n";
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  int travel(int days, int speed = {{s}}, int rest = 0) {
+      return (days - rest) * speed;
+  }
+
+  int main() {
+      std::cout << "첫째 길 " << travel({{d}}) << "리\n";
+      std::cout << "둘째 길 " << travel({{d}}, {{s}}, 1) << "리\n";
+      std::cout << "달린 길 " << travel({{d}}, 90) << "리\n";
+      return 0;
+  }
+params:
+  s: { pick: [30, 40, 50] }
+  d: { int: [4, 8] }
+variants: 8

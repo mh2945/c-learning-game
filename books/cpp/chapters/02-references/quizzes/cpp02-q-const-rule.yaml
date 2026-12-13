@@ -1,0 +1,51 @@
+id: cpp02-q-const-rule
+type: mcq
+concepts: [cpp02.const-ref]
+source: https://en.cppreference.com/w/cpp/language/reference_initialization
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <iostream>
+
+      struct Lamp {
+          int light;
+      };
+
+      void dim(const Lamp &lamp) {
+          lamp.light /= 2;
+      }
+
+      int main() {
+          Lamp mine = {80};
+          dim(mine);
+          std::cout << mine.light << '\n';
+          return 0;
+      }
+    explain: |
+      `const Lamp &`는 이 이름으로 바꾸지 않겠다는 약속입니다. 그런데 `lamp.light`를 바꾸려 하므로 컴파일 오류입니다. 실수를 실행하기 전에 잡아 줍니다. `const`가 아닌 변수를 넘기는 것은 괜찮습니다. 바꾸는 것이 목적이라면 `const`를 떼야 합니다.
+    options:
+      - '`const`로 받은 것을 바꾸려 해서 컴파일 오류가 납니다'
+      - '`40`이 찍힙니다'
+      - 사본만 바뀌어 `80`이 찍힙니다
+      - '`mine`이 `const`가 아니어서 넘길 수 없어 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: 큰 구조체를 읽기만 하는 함수가 매개변수를 `const Book &book`으로 받으면 무엇이 좋습니까?
+    explain: |
+      참조이므로 **복사하지 않고**, `const`이므로 함수가 실수로 바꾸지 못합니다. `Book book`으로 받으면 부를 때마다 통째로 복사하고, `Book &book`으로 받으면 바꾸지 않는다는 것이 선언에 드러나지 않습니다. 부른 쪽의 변수가 `const`로 변하지는 않고, `book`은 함수 안에서만 쓰는 이름입니다.
+    options:
+      - 복사하지 않고, 바꾸지 않는다는 것도 선언에 드러납니다
+      - 함수가 사본을 받으므로 마음껏 바꿀 수 있습니다
+      - 부른 쪽의 변수도 그 뒤로 바꿀 수 없게 됩니다
+      - 함수가 끝난 뒤에도 `book`이라는 이름을 쓸 수 있습니다
+    answer: 0
+  - prompt: |
+      `void show(int &n)`을 `void show(const int &n)`으로 고쳤습니다. 새로 할 수 있게 된 호출은 무엇입니까? `hp`는 `int` 변수입니다.
+    explain: |
+      `const` 참조는 바꾸지 않겠다고 약속했으므로 변수가 아닌 값도 받습니다. 그래서 계산한 값 `hp + 5`를 넘길 수 있습니다. `show(hp)`는 고치기 전에도 됐습니다. 주소 `&hp`나 문자열은 `int`가 아니라서 여전히 안 됩니다.
+    options:
+      - '`show(hp + 5)`'
+      - '`show(hp)`'
+      - '`show(&hp)`'
+      - '`show("hp")`'
+    answer: 0

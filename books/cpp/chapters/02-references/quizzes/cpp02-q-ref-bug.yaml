@@ -1,0 +1,60 @@
+id: cpp02-q-ref-bug
+type: find-bug
+concepts: [cpp02.reference]
+prompt: |
+  칼을 갈면 날카로움이 늘고 무게가 1 줄어야 합니다. 그런데 갈아도 칼이 그대로입니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `Blade blade`로 받으면 구조체를 통째로 복사합니다. 함수는 사본을 갈고, 사본은 함수가 끝나면 사라집니다. `Blade &blade`로 받으면 `mine`의 별명이 되어 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  struct Blade {
+      int edge;
+      int weight;
+  };
+
+  void sharpen(Blade blade, int strokes) {
+      blade.edge += strokes;
+      blade.weight -= 1;
+  }
+
+  int main() {
+      Blade mine = { {{e}}, {{w}} };
+      sharpen(mine, {{s}});
+      std::cout << mine.edge << ' ';
+      std::cout << mine.weight << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  struct Blade {
+      int edge;
+      int weight;
+  };
+
+  void sharpen(Blade &blade, int strokes) {
+      blade.edge += strokes;
+      blade.weight -= 1;
+  }
+
+  int main() {
+      Blade mine = { {{e}}, {{w}} };
+      sharpen(mine, {{s}});
+      std::cout << mine.edge << ' ';
+      std::cout << mine.weight << '\n';
+      return 0;
+  }
+params:
+  e: { int: [10, 50] }
+  w: { int: [5, 9] }
+  s: { int: [3, 20] }
+variants: 8

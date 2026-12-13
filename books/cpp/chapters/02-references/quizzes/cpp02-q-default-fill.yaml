@@ -1,0 +1,28 @@
+id: cpp02-q-default-fill
+type: fill-blank
+concepts: [cpp02.default-arg]
+prompt: |
+  때리는 횟수(`times`)는 기본값 그대로 두고, 덤(`bonus`)에만 {{b}}의 값을 주려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  인자는 왼쪽부터 채우므로 `times`를 건너뛸 수 없습니다. 기본값과 같은 2를 직접 적고 그 뒤에 덤을 적습니다. 수를 둘만 적으면 둘째 수가 횟수가 되어 버립니다. 쉼표 사이를 비우면 컴파일 오류입니다.
+template: |
+  #include <iostream>
+
+  int strike(int power, int times = 2, int bonus = 0) {
+      return power * times + bonus;
+  }
+
+  int main() {
+      std::cout << "피해 " << strike(____) << '\n';
+      return 0;
+  }
+params:
+  p: { int: [11, 30] }
+  b: { int: [4, 9] }
+options: ['{{p}}, 2, {{b}}', '{{p}}, {{b}}', '{{p}}, , {{b}}', '{{b}}, 2, {{p}}']
+answer: 0
+variants: 8

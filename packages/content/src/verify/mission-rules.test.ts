@@ -159,4 +159,26 @@ describe('mission rules', () => {
     }
     expect(brokenIn('cpp01-m-boss-namesake', ['main.cpp', 'int heroStrike(int power) {}\nint main() {}'])).toHaveLength(1);
   });
+
+  it('reads a reference wherever its sign stands', () => {
+    const pour = (signature: string): string[] => brokenIn('cpp02-m-pour', ['main.cpp', `${signature} { return 0; }\nint main() {}`]);
+    for (const good of ['int pour(int &from, int &to, int amount)', 'int pour(int& from, int& to, int amount)', 'int pour(int & a, int & b, int n)']) {
+      expect(pour(good)).toEqual([]);
+    }
+    expect(pour('int pour(int from, int to, int amount)')).toHaveLength(1);
+    expect(pour('int pour(int *from, int *to, int amount)')).toHaveLength(1);
+    const strongest = (signature: string): string[] => brokenIn('cpp02-m-boss-afterimage', ['main.cpp', `${signature} {}\nint main() {}`]);
+    expect(strongest('Shadow& strongest(Shadow all[], int n)')).toEqual([]);
+    expect(strongest('Shadow strongest(Shadow *all, int n)')).toHaveLength(1);
+    expect(strongest('Shadow *strongest(Shadow *all, int n)')).toHaveLength(1);
+  });
+
+  it('wants one tag for each type, and the defaults of line where they are written once', () => {
+    const tags = 'void tag(int n) {}\nvoid tag(const double w) {}\nvoid tag(char g) {}';
+    const program = (...parts: string[]): string[] => brokenIn('cpp02-m-tags', ['main.cpp', `${parts.join('\n')}\nint main() {}`]);
+    expect(program(tags, "void line(char mark = '-', int width = 10) {}")).toEqual([]);
+    expect(program(tags, "void line(char = '-', int = 10);", 'void line(char mark, int width) {}')).toEqual([]);
+    expect(program(tags, 'void line(char mark, int width) {}')).toHaveLength(1);
+    expect(program('void tag(double value) {}', "void line(char mark = '-', int width = 10) {}")).toHaveLength(1);
+  });
 });
