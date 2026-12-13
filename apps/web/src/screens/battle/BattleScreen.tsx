@@ -110,7 +110,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const faction = useGame((s) => s.save?.player.faction) ?? null;
   const cosmetics = useGame((s) => s.save?.player.cosmetics) ?? NO_COSMETICS;
   const mastery = useGame((s) => s.save?.progress.mastery);
-  const { state: compiler, runner, noteResponse } = useCompiler();
+  const { state: compiler, percent, runner, noteResponse } = useCompiler();
   const run = useRun(runner, noteResponse);
 
   // The cast's code is a draft like a map mission's: it outlasts a fight that is left and fought again.
@@ -350,7 +350,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
         onCodeChange={setCode}
         diagnostics={missed?.response.compile.diagnostics ?? NO_DIAGNOSTICS}
         fontPx={prefs.editorFontPx}
-        compilerReason={runDisabledReason(compiler)}
+        compilerReason={runDisabledReason(compiler, percent)}
         running={running}
         codeProblem={codeProblem}
         notice={run.state.error ?? (missed !== null && !running && isHeld(missed.judged) ? HELD : null)}

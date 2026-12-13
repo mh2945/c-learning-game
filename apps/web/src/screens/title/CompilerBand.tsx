@@ -13,26 +13,47 @@ const MESSAGE: Record<CompilerState['status'], { head: string; detail: string | 
 
 /**
  * The compiler status strip: a composing stick of 16 cells and what the state means for play.
- * Loading lights the cells one after another once, then holds them still (there is no progress to
- * show; still from the start when motion is reduced), ready fills them in verdigris, failed turns the
- * strip seal red and offers a retry.
- * The message is one live region that stays mounted, so screen readers hear each change. A retry that
- * ends ready hands its focus to the message, which then says so.
+ * Loading fills the cells with what has been downloaded and writes the percent beside them; until the
+ * first byte it lights them one after another once, then holds them still (still from the start when
+ * motion is reduced). Ready fills them in verdigris, failed turns the strip seal red and offers a retry.
+ * The message is one live region that stays mounted, so screen readers hear each change; the percent
+ * stays out of it, or they would read out every one. A retry that ends ready hands its focus to the
+ * message, which then says so.
  * `children` go at the right-hand end of the strip.
  */
 export function CompilerBand({ children }: { children?: ReactNode }) {
-  const { state } = useCompiler();
+  const { state, percent } = useCompiler();
   const still = useReducedMotion();
   const messageRef = useRef<HTMLParagraphElement>(null);
   const { head, detail } = MESSAGE[state.status];
 
   return (
     <div className="compiler-band slip" data-state={state.status}>
-      <span className="compiler-band__stick" data-still={still} aria-hidden="true">
-        {CELLS.map((i) => (
-          <i key={i} style={{ animationDelay: `${i * 100}ms` }} />
-        ))}
-      </span>
+      {percent === null ? (
+        <span className="compiler-band__stick" data-still={still} aria-hidden="true">
+          {CELLS.map((i) => (
+            <i key={i} style={{ animationDelay: `${i * 100}ms` }} />
+          ))}
+        </span>
+      ) : (
+        <>
+          <span
+            className="compiler-band__stick"
+            role="progressbar"
+            aria-label="컴파일러 내려받기"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
+            {CELLS.map((i) => (
+              <i key={i} data-lit={percent >= (100 * (i + 1)) / CELLS.length} />
+            ))}
+          </span>
+          <span className="compiler-band__percent" aria-hidden="true">
+            {percent}%
+          </span>
+        </>
+      )}
       <p
         ref={messageRef}
         className="compiler-band__message"

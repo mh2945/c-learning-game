@@ -65,6 +65,46 @@ describe('CompilerProvider', () => {
     await waitFor(() => expect(result.current.state).toEqual(READY));
   });
 
+  it('says how much of the compiler has been downloaded, only while it loads', async () => {
+    const runner = new FakeRunner();
+    const held = heldHealth();
+    vi.spyOn(runner, 'health').mockImplementationOnce((opts) => {
+      opts?.onProgress?.(0.099);
+      return held.promise;
+    });
+    const { result } = renderCompiler(runner);
+    // Whole percents, never more than there is.
+    expect(result.current.percent).toBe(9);
+    expect(result.current.state).toEqual({ status: 'loading' });
+    await act(async () => held.resolve(OK_HEALTH));
+    expect(result.current.state).toEqual(READY);
+    expect(result.current.percent).toBeNull();
+  });
+
+  it('starts a retry without the percent of the load before it', async () => {
+    const runner = new FakeRunner();
+    const first = heldHealth();
+    let tellFirst: ((fraction: number) => void) | undefined;
+    vi.spyOn(runner, 'health').mockImplementationOnce((opts) => {
+      tellFirst = opts?.onProgress;
+      return first.promise;
+    });
+    const { result } = renderCompiler(runner);
+    act(() => tellFirst?.(0.5));
+    expect(result.current.percent).toBe(50);
+    await act(async () => first.resolve(FAILED_HEALTH));
+    expect(result.current.percent).toBeNull();
+
+    runner.setHealth('never');
+    act(() => result.current.retry());
+    expect(result.current.percent).toBeNull();
+    // News for the load that failed is no news for this one.
+    act(() => tellFirst?.(0.6));
+    expect(result.current.percent).toBeNull();
+    act(() => runner.download(0.25));
+    expect(result.current.percent).toBe(25);
+  });
+
   it('treats a rejected health check as a failed load', async () => {
     const runner = new FakeRunner();
     vi.spyOn(runner, 'health').mockRejectedValue(new Error('worker died'));
@@ -162,6 +202,7 @@ describe('runDisabledReason', () => {
   it('explains why a run cannot start, or returns null when it can', () => {
     expect(runDisabledReason(READY)).toBeNull();
     expect(runDisabledReason({ status: 'loading' })).toBe('컴파일러 준비 중이라 아직 실행할 수 없습니다.');
+    expect(runDisabledReason({ status: 'loading' }, 43)).toBe('컴파일러 준비 중(43%)이라 아직 실행할 수 없습니다.');
     expect(runDisabledReason({ status: 'failed' })).toBe('컴파일러를 불러오지 못해 실행할 수 없습니다.');
   });
 

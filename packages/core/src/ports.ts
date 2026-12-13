@@ -12,9 +12,14 @@ export interface RunOptions {
   signal?: AbortSignalLike;
 }
 
+export interface HealthOptions {
+  /** How much of the compiler has been downloaded, from 0 to 1. Never called when there is no download. */
+  onProgress?: ((fraction: number) => void) | undefined;
+}
+
 export interface CodeRunner {
   run(req: RunRequest, opts?: RunOptions): Promise<RunResponse>;
-  health(): Promise<RunnerHealth>;
+  health(opts?: HealthOptions): Promise<RunnerHealth>;
 }
 
 export interface HintContext {

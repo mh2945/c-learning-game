@@ -2,6 +2,7 @@ import { argsOf, compareOutput, dataFiles, runRequestSchema, runResponseSchema, 
 import type {
   AbortSignalLike,
   CodeRunner,
+  HealthOptions,
   OptLevel,
   RunOptions,
   RunRequest,
@@ -85,13 +86,28 @@ function checkExecuted(msg: unknown): Checked<ExecOutcome> {
   return result.success ? { ok: true, value: result.data } : { ok: false, detail: result.error };
 }
 
+// How much of its download a compiler worker says it has, from 0 to 1, or null for any other message.
+function progressOf(msg: unknown): number | null {
+  if (!isRecord(msg) || msg.type !== 'progress') return null;
+  const { done, total } = msg;
+  if (typeof done !== 'number' || typeof total !== 'number') return null;
+  const fraction = done / total;
+  return fraction >= 0 && fraction <= 1 ? fraction : null;
+}
+
+interface Waiter {
+  finish(outcome: Outcome): void;
+  /** The worker is still downloading what the request needs. */
+  progress(fraction: number): void;
+}
+
 // A lazily spawned worker and the requests waiting on it. Every request settles exactly once:
 // on its reply, its timeout, an abort (which kills the worker), or the worker being killed.
 // A `failed` outcome's message is always fixed text, safe to show to learners.
 class WorkerSlot<Req extends { id: number }> {
   readonly #name: string;
   readonly #spawn: () => WorkerPort;
-  readonly #pending = new Map<number, (outcome: Outcome) => void>();
+  readonly #pending = new Map<number, Waiter>();
   #port: WorkerPort | null = null;
   #closed = false;
 
@@ -102,7 +118,13 @@ class WorkerSlot<Req extends { id: number }> {
 
   // Resolves with the reply, 'timeout' (the caller decides whether to kill), or 'failed'.
   // Rejects only with AbortError, after terminating this worker.
-  request(msg: Req, timeoutMs: number, signal?: AbortSignalLike): Promise<Outcome> {
+  // A download says nothing of how slow the worker is, so the time limit starts over as long as one goes on.
+  request(
+    msg: Req,
+    timeoutMs: number,
+    signal?: AbortSignalLike,
+    onProgress?: (fraction: number) => void,
+  ): Promise<Outcome> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(abortError());
@@ -134,8 +156,14 @@ class WorkerSlot<Req extends { id: number }> {
         this.kill(ABORT_MESSAGE);
         reject(abortError());
       };
-      const timer = setTimeout(() => finish({ kind: 'timeout' }), timeoutMs);
-      this.#pending.set(msg.id, finish);
+      const limit = (): ReturnType<typeof setTimeout> => setTimeout(() => finish({ kind: 'timeout' }), timeoutMs);
+      let timer = limit();
+      const progress = (fraction: number): void => {
+        clearTimeout(timer);
+        timer = limit();
+        onProgress?.(fraction);
+      };
+      this.#pending.set(msg.id, { finish, progress });
       signal?.addEventListener('abort', onAbort);
       try {
         port.postMessage(msg);
@@ -151,7 +179,7 @@ class WorkerSlot<Req extends { id: number }> {
     const port = this.#port;
     this.#port = null;
     port?.terminate();
-    for (const finish of [...this.#pending.values()]) finish({ kind: 'failed', message: reason });
+    for (const { finish } of [...this.#pending.values()]) finish({ kind: 'failed', message: reason });
   }
 
   close(): void {
@@ -166,9 +194,14 @@ class WorkerSlot<Req extends { id: number }> {
     // Ignore events from a port that was already killed: its late error must not kill its replacement,
     // and (ids being unique) its late replies have no waiter left anyway.
     port.onMessage((raw) => {
+      if (this.#port !== port) return;
+      const fraction = progressOf(raw);
+      if (fraction !== null) {
+        for (const { progress } of [...this.#pending.values()]) progress(fraction);
+        return;
+      }
       const id = isRecord(raw) ? raw.id : undefined;
-      if (this.#port !== port || typeof id !== 'number') return;
-      this.#pending.get(id)?.({ kind: 'reply', msg: raw });
+      if (typeof id === 'number') this.#pending.get(id)?.finish({ kind: 'reply', msg: raw });
     });
     port.onError((err) => {
       if (this.#port !== port) return;
@@ -271,10 +304,15 @@ export class WasmCodeRunner implements CodeRunner {
     }
   }
 
-  // Not queued, so it answers even while a run is busy. Waits at most compileTimeoutMs and never
-  // kills the compiler, since a run may be using it.
-  async health(): Promise<RunnerHealth> {
-    const outcome = await this.#compiler.request({ type: 'version', id: this.#id() }, this.#healthTimeoutMs);
+  // Not queued, so it answers even while a run is busy. Waits at most healthTimeoutMs after the last
+  // byte of the compiler's download and never kills the compiler, since a run may be using it.
+  async health({ onProgress }: HealthOptions = {}): Promise<RunnerHealth> {
+    const outcome = await this.#compiler.request(
+      { type: 'version', id: this.#id() },
+      this.#healthTimeoutMs,
+      undefined,
+      onProgress,
+    );
     if (outcome.kind !== 'reply') return { ok: false, compiler: null };
     const { msg } = outcome;
     if (isRecord(msg) && msg.type === 'version' && typeof msg.version === 'string') {

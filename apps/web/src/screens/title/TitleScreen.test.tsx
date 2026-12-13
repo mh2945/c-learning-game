@@ -1,5 +1,5 @@
 import { fixedClock, newSave, parseSave, serializeSave, type SaveData } from '@clg/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { COMPILER_TEXT } from '../../runner/CompilerProvider.tsx';
@@ -354,6 +354,22 @@ describe('CompilerBand', () => {
     runner.setHealth('never');
     renderApp(<App />, { runner, save: setReducedMotion(saveFrom(0), 'on') });
     expect(document.querySelector('.compiler-band__stick')).toHaveAttribute('data-still', 'true');
+  });
+
+  it('fills the stick with what has been downloaded', () => {
+    const runner = new FakeRunner();
+    runner.setHealth('never');
+    renderApp(<App />, { runner });
+    expect(screen.queryByRole('progressbar')).toBeNull();
+
+    act(() => runner.download(0.43));
+    const bar = screen.getByRole('progressbar', { name: '컴파일러 내려받기' });
+    expect(bar).toHaveAttribute('aria-valuenow', '43');
+    expect(screen.getByText('43%')).toBeInTheDocument();
+    // 16 cells: 6 whole ones stand for 37.5%, the seventh would say 43.75%.
+    expect(bar.querySelectorAll('[data-lit="true"]')).toHaveLength(6);
+    // The live region would read every percent aloud: the number stays out of it.
+    expect(screen.getByText(COMPILER_TEXT.loading).closest('[aria-live]')).not.toHaveTextContent('43');
   });
 
   it('animates the loading cells otherwise', () => {
