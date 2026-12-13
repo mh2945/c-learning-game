@@ -1,6 +1,7 @@
 import { FACTION_IDS, type BossId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { bossFigure, heroFigure } from '../art/frames.ts';
+import { bossSprite } from '../art/sprites.ts';
 import { actorFromSprite, packColor } from '../fx/actor.ts';
 import { clearFrame, createFrame, type Frame } from '../fx/pixelfx.ts';
 import { poseActor } from '../fx/pose.ts';
@@ -11,6 +12,8 @@ import { postureOf, type ActName } from './motion.ts';
 const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
 const TRAIL = packColor('#2B8CE3');
+/** The bosses whose blow is drawn (art/frames.ts). */
+const DRAWN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 
 const hero = (act: ActName | null = null, over: Partial<Fighter> = {}): Fighter => ({
   figure: heroFigure('mudang', []),
@@ -108,8 +111,8 @@ describe('drawFighter', () => {
 
   it('never takes a hand or a weapon off the body it belongs to, at any moment of any act', () => {
     /** How many separate pieces a picture is in, corners joined: a hand, a foot, a weapon, not a stray cell of cloth. */
-    const pieces = ({ pixels, w }: { pixels: Uint32Array; w: number }): number => {
-      const left = new Set([...pixels.keys()].filter((i) => pixels[i] !== 0));
+    const pieces = ({ pixels, w }: { pixels: Uint32Array; w: number }, ignored: ReadonlySet<number>): number => {
+      const left = new Set([...pixels.keys()].filter((i) => pixels[i] !== 0 && !ignored.has(pixels[i] ?? 0)));
       let count = 0;
       for (const start of left) {
         const piece = [start];
@@ -121,11 +124,13 @@ describe('drawFighter', () => {
       }
       return count;
     };
+    // 분영마's double is broken lines of light, with no joints to keep. The palm that strikes is in one piece.
+    const light = new Set(['#41E0A8', '#D8FFEF', '#2E9474', '#2A6657'].map(packColor));
     const heroActs: (ActName | null)[] = [null, 'attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
     const bossActs: (ActName | null)[] = [null, 'claw', 'hurt', 'guard', 'smitten'];
     const cast = [
       ...FACTION_IDS.map((who) => ({ who: who as string, figure: heroFigure(who, []), spot: heroX, acts: heroActs })),
-      ...[1, 2, 3, 4, 5, 6].map((n) => ({ who: `c0${n}`, figure: bossFigure(`c0${n}-boss` as BossId), spot: bossX, acts: bossActs })),
+      ...DRAWN.map((id) => ({ who: id as string, figure: bossFigure(id), spot: bossX, acts: bossActs })),
     ];
     const apart: string[] = [];
     for (const { who, figure, spot, acts } of cast) {
@@ -141,7 +146,8 @@ describe('drawFighter', () => {
             if (seen.has(key)) continue;
             seen.add(key);
             const drawing = figure.frames[held.frame];
-            if (pieces(poseActor(drawing, figure.rig, held)) > pieces(drawing)) apart.push(`${who} ${act ?? stance} ${held.frame} at ${t.toFixed(2)} s, sunk ${held.crouch.toFixed(1)}`);
+            const ignored = who === 'c09-boss' && held.frame === 'stand' ? light : new Set<number>();
+            if (pieces(poseActor(drawing, figure.rig, held), ignored) > pieces(drawing, ignored)) apart.push(`${who} ${act ?? stance} ${held.frame} at ${t.toFixed(2)} s, sunk ${held.crouch.toFixed(1)}`);
           }
         }
       }
@@ -149,12 +155,24 @@ describe('drawFighter', () => {
     expect(apart).toEqual([]);
   });
 
+  it('never crosses the eyes of a boss with the arm it strikes with, at any moment of the blow', () => {
+    for (const id of DRAWN) {
+      const { frames, rig } = bossFigure(id);
+      const colour = packColor(bossSprite(id).pal['e'] ?? '');
+      const eyes = ({ pixels }: { pixels: Uint32Array }): number => pixels.filter((c) => c === colour).length;
+      for (let t = 0; t < 1.1; t += 1 / 120) {
+        const held = { ...postureOf({ stance: 'idle', act: 'claw', since: 0 }, t, { reducedMotion: false }), sway: 0 };
+        expect(eyes(poseActor(frames[held.frame], rig, held)), `${id} ${held.frame} at ${t.toFixed(3)} s`).toBe(eyes(frames[held.frame]));
+      }
+    }
+  });
+
   it('keeps every act of every fighter on the stage', () => {
     const heroActs: ActName[] = ['attack', 'attackBlocked', 'hurt', 'smite', 'fizzle', 'cheer', 'kneel'];
     const bossActs: ActName[] = ['claw', 'hurt', 'guard', 'smitten'];
     const cast = [
       ...FACTION_IDS.map((who) => ({ who: who as string, figure: heroFigure(who, ['cape-red']), spot: heroX, acts: heroActs })),
-      ...[1, 2, 3, 4, 5, 6].map((n) => ({ who: `c0${n}`, figure: bossFigure(`c0${n}-boss` as BossId), spot: bossX, acts: bossActs })),
+      ...DRAWN.map((id) => ({ who: id as string, figure: bossFigure(id), spot: bossX, acts: bossActs })),
     ];
     // The cells of the top row and of both side columns: only these are read, as hundreds of pictures are drawn.
     const edge = [

@@ -11,7 +11,7 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'knee
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
-const DRAWN_BLOWS = [1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId);
+const DRAWN_BLOWS = BOSSES.slice(0, 11);
 const VERDIGRIS = packColor('#41E0A8');
 const NEON: Readonly<Record<FactionId, number>> = {
   mudang: packColor('#6FC3FF'),
@@ -243,14 +243,19 @@ describe('bossFigure', () => {
     };
     for (const id of VALLEY) {
       const { rig, frames } = bossFigure(id);
-      expect(strips(frames.stand), id).toBe(1);
-      // As far as motion.ts bends a boss: sunk and thrown back, the arm drawn in, then out with the blow.
-      for (const pose of [
+      const blow = [...new Set([frames.windup, frames.swing, frames.strike])];
+      for (const d of blow) expect(strips(d), id).toBe(1);
+      // As far as motion.ts bends a boss: through its own blow, then struck down by the finisher.
+      const claw = [
         { crouch: 4, lean: -4, reach: -3, sway: 2 },
         { crouch: 3, lean: 5, reach: 4, sway: 2 },
-        { crouch: 7, lean: -5, reach: 0, sway: 2 },
-      ]) {
-        for (const phase of [0, 1.6, 3.1, 4.7]) expect(strips(poseActor(frames.stand, rig, { ...STILL, ...pose, phase })), `${id} reach ${pose.reach}`).toBe(1);
+        { crouch: 5, lean: 6, reach: 4, sway: 2 },
+      ];
+      for (const phase of [0, 1.6, 3.1, 4.7]) {
+        for (const pose of claw) {
+          for (const d of [frames.stand, ...blow]) expect(strips(poseActor(d, rig, { ...STILL, ...pose, phase })), `${id} reach ${pose.reach}`).toBe(1);
+        }
+        expect(strips(poseActor(frames.stand, rig, { ...STILL, crouch: 7, lean: -5, sway: 2, phase })), `${id} struck down`).toBe(1);
       }
     }
   });
