@@ -42,6 +42,7 @@ const BOSS_CUTS: Readonly<Record<BossId, readonly string[]>> = {
   'c13-boss': ['#3F6A74', '#5A8A93', '#8FBFC2', '#D3ECEA', '#FFFFFF'], // the coolant
   'c14-boss': ['#6E5530', '#A87F3E', '#A9BACF', '#E9F0F6', '#FFFFFF'], // a mirror's glare in its gold frame
   'c16-boss': ['#2E2A38', '#4A4558', '#41E0A8', '#F0E9DC', '#FFFFFF'], // both souls, and the neon between them
+  'cpp01-boss': ['#2F4A12', '#6E9420', '#C6F24E', '#EDFBC2', '#FFFFFF'], // a hero's cut in 만상공방's lime
 };
 
 /** One effect to play, `atMs` after the events arrive. `role: 'casting'` marks the cast's looping effects. */
