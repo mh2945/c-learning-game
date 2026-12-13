@@ -1,4 +1,4 @@
-import { compareOutput, judgeMission, normalizeOutput, unmetRules } from '@clg/core';
+import { compareOutput, judgeMission, normalizeOutput, strayMarks, unmetRules } from '@clg/core';
 import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunResponse, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
@@ -19,9 +19,17 @@ export interface Evaluation {
 
 type Results = ReadonlyMap<string, RunResponse>;
 
-/** 실행 결과를 보기 전에 거르는 코드 문제: 실행기가 받지 않는 크기(planJobs가 계획하지 않음), 금지 구문(P1). */
+/** 파일 표시처럼 생겼지만 여러 파일로 읽히지 않는 줄(core의 files.ts). 그대로 두면 전체가 main.c 하나로 컴파일된다. */
+function markProblem(code: string): string | undefined {
+  const line = strayMarks(code)[0];
+  return line === undefined
+    ? undefined
+    : `${line}번째 줄의 파일 표시가 파일이 되지 않습니다. 표시는 첫 줄부터 두고, 이름은 gate.h처럼 소문자로 적고, main.c가 있어야 합니다`;
+}
+
+/** 실행 결과를 보기 전에 거르는 코드 문제: 실행기가 받지 않는 크기(planJobs가 계획하지 않음), 금지 구문(P1), 잘못된 파일 표시. */
 function codeProblem(code: string): string | undefined {
-  return unrunnableReason(code) ?? forbiddenReason(code);
+  return unrunnableReason(code) ?? forbiddenReason(code) ?? markProblem(code);
 }
 
 function need(results: Results, id: string): RunResponse {
