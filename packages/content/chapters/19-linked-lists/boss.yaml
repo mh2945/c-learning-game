@@ -1,0 +1,27 @@
+id: c19-boss
+name: 등롱행자(燈籠行者)
+hp: 260
+attack: 45
+templateIds:
+  - c19-q-node-rule
+  - c19-q-link-trace
+  - c19-q-next-fill
+  - c19-q-walk-fill
+  - c19-q-until-trace
+  - c19-q-walk-bug
+  - c19-q-insert-rule
+  - c19-q-push-trace
+  - c19-q-push-fill
+  - c19-q-append-bug
+  - c19-q-free-rule
+  - c19-q-remove-trace
+  - c19-q-remove-fill
+  - c19-q-remove-bug
+  - c19-q-stack-rule
+  - c19-q-stack-trace
+  - c19-q-queue-trace
+  - c19-q-queue-bug
+finisherMissionId: c19-m-boss-lanterns
+reward:
+  title: 등불을 이은 자
+  cosmetic: null

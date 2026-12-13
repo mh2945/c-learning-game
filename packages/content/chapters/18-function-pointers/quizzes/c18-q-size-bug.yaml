@@ -1,0 +1,56 @@
+id: c18-q-size-bug
+type: find-bug
+concepts: [c18.qsort, c18.void-ptr]
+prompt: |
+  다음 프로그램은 배열을 작은 수부터 정렬해 아래와 같이 출력해야 합니다. 그런데 정렬하다가 배열 범위를 넘었다며 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `qsort`의 셋째 인자는 원소 **하나**의 크기입니다. `sizeof(cells)`는 배열 전체의 크기인 16이라, 다음 원소가 16바이트 뒤에 있다고 믿고 배열 밖의 주소를 비교 함수에 넘깁니다. 멈춘 곳은 비교 함수이지만 원인은 크기를 잘못 알려 준 줄입니다. `qsort(cells, 4, sizeof(cells[0]), byValue);`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int byValue(const void *a, const void *b) {
+      const int *x = a;
+      const int *y = b;
+      return (*x > *y) - (*x < *y);
+  }
+
+  int main(void) {
+      int cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells), byValue);
+      for (int i = 0; i < 4; i++) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int byValue(const void *a, const void *b) {
+      const int *x = a;
+      const int *y = b;
+      return (*x > *y) - (*x < *y);
+  }
+
+  int main(void) {
+      int cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells[0]), byValue);
+      for (int i = 0; i < 4; i++) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{5, 3, 9, 1}', '{8, 2, 6, 7}', '{4, 9, 1, 5}', '{7, 6, 3, 8}', '{2, 5, 8, 4}', '{9, 1, 7, 3}', '{6, 4, 2, 9}', '{3, 8, 5, 2}'] }
+variants: 8

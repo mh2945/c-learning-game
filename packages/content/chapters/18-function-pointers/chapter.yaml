@@ -1,0 +1,74 @@
+id: c18
+order: 18
+title: 함수 포인터
+concepts:
+  - id: c18.declare
+    name: 함수 포인터
+  - id: c18.callback
+    name: 함수 넘기기와 함수표
+  - id: c18.void-ptr
+    name: void 포인터
+  - id: c18.qsort
+    name: qsort와 비교 함수
+syntax: [qsort]
+nodes:
+  - id: c18-lesson-declare
+    kind: lesson
+    title: 함수를 가리키기
+    requires: [c17-boss-node]
+    file: lessons/01-declare.md
+  - id: c18-lesson-callback
+    kind: lesson
+    title: 함수를 넘기고 고르기
+    requires: [c18-lesson-declare]
+    file: lessons/02-callback.md
+  - id: c18-quiz-callback
+    kind: quiz
+    title: 함수 포인터 연습
+    requires: [c18-lesson-callback]
+    templateIds:
+      - c18-q-declare-rule
+      - c18-q-call-trace
+      - c18-q-declare-fill
+      - c18-q-null-rule
+      - c18-q-total-trace
+      - c18-q-pass-fill
+      - c18-q-table-trace
+      - c18-q-table-bug
+      - c18-q-callback-bug
+      - c18-q-member-fill
+    setSize: 5
+  - id: c18-mission-moves
+    kind: mission
+    title: 초식표
+    requires: [c18-quiz-callback]
+    missionId: c18-m-moves
+  - id: c18-lesson-qsort
+    kind: lesson
+    title: qsort로 줄 세우기
+    requires: [c18-quiz-callback]
+    file: lessons/03-qsort.md
+  - id: c18-quiz-qsort
+    kind: quiz
+    title: 비교 함수 연습
+    requires: [c18-lesson-qsort]
+    templateIds:
+      - c18-q-void-rule
+      - c18-q-void-trace
+      - c18-q-void-fill
+      - c18-q-cmp-rule
+      - c18-q-cmp-fill
+      - c18-q-sort-trace
+      - c18-q-size-bug
+      - c18-q-key-bug
+    setSize: 5
+  - id: c18-mission-ranks
+    kind: mission
+    title: 두 기준으로 세우기
+    requires: [c18-quiz-qsort]
+    missionId: c18-m-ranks
+  - id: c18-boss-node
+    kind: boss
+    title: 괴뢰사
+    requires: [c18-mission-moves, c18-mission-ranks]
+    bossId: c18-boss

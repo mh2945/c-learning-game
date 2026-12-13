@@ -1,0 +1,76 @@
+id: c19-q-append-bug
+type: find-bug
+concepts: [c19.insert, c19.traverse]
+prompt: |
+  다음 프로그램은 노드를 맨 뒤에 이어 아래와 같이 출력해야 합니다. 그런데 이으려는 순간 `NULL` 포인터로 멤버에 접근했다며 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  맨 뒤에 이으려면 **마지막 노드**에 서 있어야 합니다. `while (p != NULL)`은 마지막 노드까지 지나쳐 `p`가 `NULL`이 된 뒤에야 나옵니다. 멈춘 곳은 반복문 아래의 `p->next = fresh;`이지만 원인은 반복 조건입니다. `while (p->next != NULL) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  void append(struct Node *head, struct Node *fresh) {
+      struct Node *p = head;
+      while (p != NULL) {
+          p = p->next;
+      }
+      p->next = fresh;
+  }
+
+  int main(void) {
+      struct Node a = {{{x}}, NULL};
+      struct Node b = {{{y}}, NULL};
+      struct Node c = {{{z}}, NULL};
+      append(&a, &b);
+      append(&a, &c);
+      for (struct Node *p = &a; p != NULL; p = p->next) {
+          printf("%d ", p->value);
+      }
+      printf("\n");
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  void append(struct Node *head, struct Node *fresh) {
+      struct Node *p = head;
+      while (p->next != NULL) {
+          p = p->next;
+      }
+      p->next = fresh;
+  }
+
+  int main(void) {
+      struct Node a = {{{x}}, NULL};
+      struct Node b = {{{y}}, NULL};
+      struct Node c = {{{z}}, NULL};
+      append(&a, &b);
+      append(&a, &c);
+      for (struct Node *p = &a; p != NULL; p = p->next) {
+          printf("%d ", p->value);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  x: { int: [10, 39] }
+  y: { int: [40, 69] }
+  z: { int: [70, 99] }
+variants: 8

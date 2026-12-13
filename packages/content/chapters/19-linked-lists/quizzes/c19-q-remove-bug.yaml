@@ -1,0 +1,105 @@
+id: c19-q-remove-bug
+type: find-bug
+concepts: [c19.remove]
+prompt: |
+  다음 프로그램은 값이 {{first}}인 노드와 {{k}}인 노드를 차례로 찾아 빼고 아래와 같이 출력해야 합니다. 없는 값이면 아무것도 빼지 않습니다. 그런데 값이 {{k}}인 노드를 뺄 때 그 앞에 있던 노드까지 사라집니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `prev`는 `p`의 바로 앞 노드여야 합니다. `prev = head;`라고 쓰면 아무리 건너가도 첫 노드만 가리키므로, 첫 노드와 뺄 노드 사이가 통째로 건너뛰어집니다. 건너가기 전의 `p`를 적도록 `prev = p;`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  struct Node *drop(struct Node *head, int value) {
+      struct Node *prev = NULL;
+      struct Node *p = head;
+      while (p != NULL && p->value != value) {
+          prev = head;
+          p = p->next;
+      }
+      if (p == NULL) {
+          return head;
+      }
+      if (prev == NULL) {
+          return p->next;
+      }
+      prev->next = p->next;
+      return head;
+  }
+
+  int main(void) {
+      struct Node nodes[5];
+      struct Node *head = NULL;
+      for (int i = 4; i >= 0; i--) {
+          nodes[i].value = (i + 1) * 10;
+          nodes[i].next = head;
+          head = &nodes[i];
+      }
+      head = drop(head, {{first}});
+      head = drop(head, {{k}});
+      struct Node *p = head;
+      while (p != NULL) {
+          printf("%d ", p->value);
+          p = p->next;
+      }
+      printf("\n");
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  struct Node *drop(struct Node *head, int value) {
+      struct Node *prev = NULL;
+      struct Node *p = head;
+      while (p != NULL && p->value != value) {
+          prev = p;
+          p = p->next;
+      }
+      if (p == NULL) {
+          return head;
+      }
+      if (prev == NULL) {
+          return p->next;
+      }
+      prev->next = p->next;
+      return head;
+  }
+
+  int main(void) {
+      struct Node nodes[5];
+      struct Node *head = NULL;
+      for (int i = 4; i >= 0; i--) {
+          nodes[i].value = (i + 1) * 10;
+          nodes[i].next = head;
+          head = &nodes[i];
+      }
+      head = drop(head, {{first}});
+      head = drop(head, {{k}});
+      struct Node *p = head;
+      while (p != NULL) {
+          printf("%d ", p->value);
+          p = p->next;
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  first: { pick: ['10', '20', '70'] }
+  k: { pick: ['40', '50'] }
+variants: 6

@@ -1,0 +1,42 @@
+id: c19-q-push-trace
+type: predict-output
+concepts: [c19.insert]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  첫 수와 짝수는 맨 앞에 넣고, 나머지 홀수는 머리의 바로 뒤에 끼웁니다. 하나 넣을 때마다 리스트가 어떤 차례인지 적어 보십시오.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      int cells[4] = {{cells}};
+      struct Node nodes[4];
+      struct Node *head = NULL;
+      for (int i = 0; i < 4; i++) {
+          struct Node *fresh = &nodes[i];
+          fresh->value = cells[i];
+          if (head == NULL || cells[i] % 2 == 0) {
+              fresh->next = head;
+              head = fresh;
+          } else {
+              fresh->next = head->next;
+              head->next = fresh;
+          }
+      }
+      for (struct Node *p = head; p != NULL; p = p->next) {
+          printf("%d ", p->value);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{5, 2, 7, 4}', '{8, 3, 6, 1}', '{3, 9, 2, 5}', '{6, 4, 7, 9}', '{1, 8, 3, 2}', '{9, 5, 4, 7}', '{2, 7, 5, 8}', '{7, 6, 8, 3}'] }
+variants: 8

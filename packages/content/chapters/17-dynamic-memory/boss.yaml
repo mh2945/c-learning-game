@@ -1,0 +1,27 @@
+id: c17-boss
+name: 차용귀(借用鬼)
+hp: 240
+attack: 40
+templateIds:
+  - c17-q-malloc-rule
+  - c17-q-size-trace
+  - c17-q-size-fill
+  - c17-q-fill-trace
+  - c17-q-fail-rule
+  - c17-q-fail-trace
+  - c17-q-fail-fill
+  - c17-q-free-rule
+  - c17-q-leak-bug
+  - c17-q-dangling-rule
+  - c17-q-realloc-rule
+  - c17-q-grow-trace
+  - c17-q-grow-fill
+  - c17-q-grow-bug
+  - c17-q-old-bug
+  - c17-q-text-trace
+  - c17-q-text-bug
+  - c17-q-order-fill
+finisherMissionId: c17-m-boss-debt
+reward:
+  title: 빌린 것을 갚은 자
+  cosmetic: null

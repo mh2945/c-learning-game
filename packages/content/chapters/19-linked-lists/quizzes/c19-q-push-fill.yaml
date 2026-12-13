@@ -1,0 +1,50 @@
+id: c19-q-push-fill
+type: fill-blank
+concepts: [c19.insert]
+prompt: |
+  맨 앞에 넣는 함수 `pushFront`를 완성해 아래와 같이 출력하고 빌린 메모리를 모두 돌려주려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  맨 앞에 넣었으므로 새 머리는 `fresh`입니다. `head`를 내놓으면 옛 머리가 그대로라 새 노드를 잃고, `fresh->next`도 방금 넣은 옛 머리라서 결과가 같습니다. 둘 다 빈 리스트가 남고 빌린 노드는 모두 누수가 됩니다.
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  struct Node *pushFront(struct Node *head, int value) {
+      struct Node *fresh = malloc(sizeof(struct Node));
+      if (fresh == NULL) {
+          return head;
+      }
+      fresh->value = value;
+      fresh->next = head;
+      return ____;
+  }
+
+  int main(void) {
+      struct Node *head = NULL;
+      for (int i = 1; i <= {{n}}; i++) {
+          head = pushFront(head, i * {{k}});
+      }
+      while (head != NULL) {
+          struct Node *rest = head->next;
+          printf("%d ", head->value);
+          free(head);
+          head = rest;
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  n: { int: [2, 5] }
+  k: { int: [3, 9] }
+options: ['fresh', 'head', 'fresh->next']
+answer: 0
+variants: 8
