@@ -3,7 +3,7 @@ type: mcq
 concepts: [c22.eof]
 source: https://en.cppreference.com/w/c/io/feof
 variants:
-  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+  - prompt: '`steps.txt`의 `8` 뒤에는 개행이 있습니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?'
     expect: output
     code: |
       // === steps.txt ===

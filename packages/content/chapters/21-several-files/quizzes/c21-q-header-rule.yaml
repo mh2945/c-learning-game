@@ -1,7 +1,7 @@
 id: c21-q-header-rule
 type: mcq
 concepts: [c21.header]
-source: https://en.cppreference.com/w/c/language/declarations
+source: https://en.cppreference.com/w/c/language/extern
 variants:
   - prompt: 여러 `.c` 파일이 함께 포함하는 헤더에 두면 **안 되는** 것은 어느 것입니까?
     explain: |
@@ -17,7 +17,7 @@ variants:
       헤더의 원형과 정의가 한 번역에서 만나므로, 반환형이나 매개변수가 어긋나면 컴파일러가 그 자리에서 알려 줍니다. 포함하지 않아도 함수를 정의할 수는 있지만 어긋난 것을 뒤늦게 알게 됩니다. 실행 속도가 빨라지거나, `bell.c`가 프로그램에 저절로 더해지는 것은 아닙니다.
     options:
       - 원형과 정의가 어긋나면 컴파일러가 바로 알려 줍니다
-      - 함수를 정의하려면 헤더가 꼭 있어야 하기 때문입니다
+      - 헤더 없이는 정의할 수 없던 함수를 정의할 수 있습니다
       - 함수를 부를 때 더 빨리 실행됩니다
       - '`main.c`를 컴파일할 때 `bell.c`가 저절로 함께 번역됩니다'
     answer: 0

@@ -145,9 +145,9 @@ hints:
   - '전역 배열은 0으로 시작하므로 `seen`의 모든 칸이 0입니다. `addPage`는 그 칸이 이미 1인지 **먼저** 보고, 새 장일 때만 1로 바꾸고 셉니다.'
   - '`addPage`가 0을 내놓을 때마다 `main`에서 버린 장을 하나씩 셉니다. `strcmp`와 `strcpy`를 쓰는 곳은 이제 `book.c`이므로 `<string.h>`도 그쪽에서 포함합니다.'
 rules:
-  - text: '`book.h`에는 `extern` 선언과 원형을 둡니다.'
+  - text: '`book.h`에는 두 변수의 `extern` 선언과 `addPage`의 원형을 둡니다.'
     in: book.h
-    uses: ['extern struct Book books[', 'extern int bookCount;', ['struct Book *findBook(', 'findBook('], 'int addPage(']
+    uses: ['extern struct Book books[', 'extern int bookCount', 'int addPage(']
   - text: '정의는 `book.c`에 둡니다.'
     in: book.c
     uses: ['struct Book books[', 'int bookCount', 'struct Book *findBook(', 'int addPage(']

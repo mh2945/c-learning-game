@@ -2,7 +2,7 @@ id: c21-q-internal-fill
 type: fill-blank
 concepts: [c21.internal]
 prompt: |
-  `north.c`와 `south.c`는 이름이 같고 하는 일이 다른 도우미 함수 `scale`을 씁니다. 아래와 같이 출력하려면 두 빈칸 가운데 남은 하나에 무엇을 넣어야 합니까?
+  `north.c`와 `south.c`는 이름이 같고 하는 일이 다른 도우미 함수 `scale`을 씁니다. 아래와 같이 출력하려면 `north.c`의 빈칸에 무엇을 넣어야 합니까?
 
   ```text
   {{output}}

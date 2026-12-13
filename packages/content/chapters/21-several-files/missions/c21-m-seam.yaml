@@ -2,7 +2,7 @@ id: c21-m-seam
 concepts: [c21.link, c21.extern, c21.internal]
 title: 끊어진 이음매
 prompt: |
-  탑의 마당에는 30명까지 들어갈 수 있습니다. 드나드는 사람을 세는 프로그램을 세 파일로 나누었는데, 파일마다는 멀쩡해도 이을 때 오류가 납니다. **시작 코드는 일부러 컴파일되지 않게 되어 있습니다.** 제출해서 나오는 오류를 하나씩 읽고 고치십시오. 예를 들어 입력이 아래와 같으면
+  탑의 마당에는 30명까지 들어갈 수 있습니다. 드나드는 사람을 세는 프로그램을 세 파일로 나누었는데, 파일 하나하나는 멀쩡해도 이을 때 오류가 납니다. **시작 코드는 일부러 컴파일되지 않게 되어 있습니다.** 제출해서 나오는 오류를 하나씩 읽고 고치십시오. 예를 들어 입력이 아래와 같으면
 
   ```text
   in 20
@@ -155,8 +155,11 @@ rules:
     uses: ['extern int crowd;']
   - text: '`crowd`는 `enter.c`에서 정의합니다.'
     in: enter.c
-    uses: ['int crowd', 'static int fit(']
-  - text: '`leave.c`의 `fit`도 그 파일 안에 감춥니다.'
+    uses: ['int crowd']
+  - text: '`enter.c`의 `fit`을 그 파일 안에 감춥니다.'
+    in: enter.c
+    uses: ['static int fit(']
+  - text: '`leave.c`의 `fit`을 그 파일 안에 감춥니다.'
     in: leave.c
     uses: ['static int fit(']
 tests:

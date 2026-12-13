@@ -2,13 +2,13 @@ id: c21-q-link-fill
 type: fill-blank
 concepts: [c21.link, c21.extern]
 prompt: |
-  `gate.h`의 빈칸을 잘못 채우면 링크 오류가 나거나 엉뚱한 값이 나옵니다. 아래와 같이 출력하려면 무엇을 넣어야 합니까?
+  `gate.h`의 빈칸을 잘못 채우면 컴파일 오류나 링크 오류가 납니다. 아래와 같이 출력하려면 무엇을 넣어야 합니까?
 
   ```text
   {{output}}
   ```
 explain: |
-  정의는 이미 `gate.c`에 있으므로 헤더에는 선언만 둡니다. 헤더에 `int crowd = 0;`이나 `int crowd;`를 적으면 `main.c`에도 정의가 생겨 중복 정의가 됩니다. `extern char crowd;`는 형이 정의와 달라 `gate.c`에서 컴파일 오류가 납니다.
+  정의는 이미 `gate.c`에 있으므로 헤더에는 선언만 둡니다. 헤더에 `int crowd;`를 적으면 `main.c`에도 정의가 생겨 링크 오류가 납니다. `int crowd = 0;`은 `gate.c` 안에서부터 정의가 둘이 되고, `extern char crowd;`는 형이 정의와 달라 모두 컴파일 오류입니다.
 template: |
   // === gate.h ===
   #ifndef GATE_H

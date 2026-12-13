@@ -109,7 +109,7 @@ rules:
     uses: ['int ringCount(int', 'int watchCount(int']
   - text: '`main.c`는 `watchCount`를 부릅니다.'
     in: main.c
-    uses: ['= watchCount(']
+    uses: ['watchCount(']
 tests:
   - stdin: "9 11\n22 1\n"
     expected: "9시~11시: 30번\n22시~1시: 34번\n모두 64번\n"

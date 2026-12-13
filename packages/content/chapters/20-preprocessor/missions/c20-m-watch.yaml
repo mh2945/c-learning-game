@@ -94,10 +94,10 @@ hints:
   - '`#ifdef TRACE`는 `TRACE`가 0으로 정의되어 있어도 참입니다. 값을 보는 쪽을 쓰십시오.'
   - '`assert`는 `average`의 첫 줄에 둡니다. `count`가 0인 조는 `main`에서 `if`로 먼저 가려 `average`를 부르지 않게 하십시오.'
 rules:
-  - text: '중간 기록을 `#if`로 감싸 남겨 둡니다.'
-    uses: [['#if TRACE', '#if (TRACE', '#ifdef TRACE', '#if defined'], '#endif']
+  - text: '`TRACE`를 0으로 두고, 중간 기록을 `#if`로 감싸 남겨 둡니다.'
+    uses: [['#define TRACE 0', '#define TRACE (0)'], ['#if TRACE', '#if (TRACE', '#if !TRACE', '#if !(TRACE', '#if 0 != TRACE', '#if 0 < TRACE', '#if 0 == TRACE', '#if defined'], '#endif']
   - text: '`average`가 사람 수를 `assert`로 검사합니다.'
-    uses: [['assert(count', 'assert((count', 'assert(0 <', 'assert(1 <=', 'assert(marks']]
+    uses: ['assert(']
 tests:
   - stdin: "3 70 85 91\n0\n2 60 61\n"
     expected: "1조: 82\n2조: 없음\n3조: 60\n"
