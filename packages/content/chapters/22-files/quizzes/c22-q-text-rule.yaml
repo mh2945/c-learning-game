@@ -1,0 +1,46 @@
+id: c22-q-text-rule
+type: mcq
+concepts: [c22.text]
+source: https://en.cppreference.com/w/c/io/fprintf
+variants:
+  - prompt: '`FILE *out`으로 연 파일에 `power`의 값과 개행을 적으려 합니다. 알맞은 것은 어느 것입니까?'
+    explain: |
+      `fprintf`는 파일을 **맨 앞**에 받고 그다음은 `printf`와 같습니다. 파일을 뒤에 적으면 형이 맞지 않아 컴파일 오류가 납니다. `printf`는 언제나 화면으로 보내므로 파일을 넘길 자리가 없습니다. `fscanf`는 읽는 함수입니다.
+    options:
+      - '`fprintf(out, "%d\n", power);`'
+      - '`fprintf("%d\n", power, out);`'
+      - '`printf(out, "%d\n", power);`'
+      - '`fscanf(out, "%d\n", &power);`'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 **화면**에 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          FILE *out = fopen("note.txt", "w");
+          if (out == NULL) {
+              return 1;
+          }
+          fprintf(out, "hidden\n");
+          fprintf(stdout, "shown\n");
+          fclose(out);
+          return 0;
+      }
+    explain: |
+      `stdout`은 프로그램이 시작할 때부터 열려 있는 파일로, 화면으로 이어집니다. `printf`는 `stdout`에 적는 `fprintf`와 같습니다. `out`에 적은 글은 `note.txt`에만 남습니다. `stdout`은 미리 열려 있으므로 따로 `fopen`하지 않아도 됩니다.
+    options:
+      - '`shown`'
+      - '`hidden`'
+      - '`hidden` 다음 줄에 `shown`'
+      - 아무것도 출력되지 않습니다
+    answer: 0
+  - prompt: 파일의 한 줄이 `wind 3`입니다. 이름과 층을 변수 `name`과 `floor`에 담는 것은 어느 것입니까? `name`은 `char name[20]`, `floor`는 `int`입니다.
+    explain: |
+      `fscanf`도 `scanf`처럼 값을 담을 **주소**를 받습니다. 배열 `name`은 이름만 적으면 주소가 되고, `floor`에는 `&`를 붙입니다. `&`가 없으면 주소가 아닌 값을 넘기게 됩니다. `%s`는 빈칸에서 멈추므로 `"%19s"` 하나로는 층을 읽지 못합니다. 파일은 맨 앞에 적습니다.
+    options:
+      - '`fscanf(in, "%19s %d", name, &floor)`'
+      - '`fscanf(in, "%19s %d", name, floor)`'
+      - '`fscanf("%19s %d", name, &floor, in)`'
+      - '`fscanf(in, "%19s", name, &floor)`'
+    answer: 0

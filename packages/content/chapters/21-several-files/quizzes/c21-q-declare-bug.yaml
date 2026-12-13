@@ -1,0 +1,62 @@
+id: c21-q-declare-bug
+type: find-bug
+concepts: [c21.declare-define]
+prompt: |
+  `gold.h`의 원형이 약속한 대로, `change`는 **낸 돈**을 먼저, **값**을 나중에 받아 거스름돈을 내놓아야 합니다. 다음 프로그램은 아래와 같이 출력해야 하는데 부호가 뒤집혀 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `gold.c`의 정의가 매개변수의 차례를 뒤집어 적었습니다. 형이 둘 다 `int`라 컴파일러와 링커는 어긋난 것을 알지 못합니다. 원형과 정의는 형뿐 아니라 **차례와 뜻**까지 같아야 합니다. 정의의 첫 줄을 `int change(int paid, int price) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === gold.h ===
+  #ifndef GOLD_H
+  #define GOLD_H
+  int change(int paid, int price);
+  #endif
+  // === gold.c ===
+  #include "gold.h"
+
+  int change(int price, int paid) {
+      return paid - price;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "gold.h"
+
+  int main(void) {
+      printf("%d\n", change({{a}}, {{b}}));
+      printf("%d\n", change({{c}}, {{b}}));
+      return 0;
+  }
+fixed: |
+  // === gold.h ===
+  #ifndef GOLD_H
+  #define GOLD_H
+  int change(int paid, int price);
+  #endif
+  // === gold.c ===
+  #include "gold.h"
+
+  int change(int paid, int price) {
+      return paid - price;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "gold.h"
+
+  int main(void) {
+      printf("%d\n", change({{a}}, {{b}}));
+      printf("%d\n", change({{c}}, {{b}}));
+      return 0;
+  }
+params:
+  a: { pick: ['50', '70', '80'] }
+  b: { int: [11, 39] }
+  c: { pick: ['100', '200'] }
+variants: 8

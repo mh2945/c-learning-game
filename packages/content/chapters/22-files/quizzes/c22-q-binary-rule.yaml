@@ -1,0 +1,49 @@
+id: c22-q-binary-rule
+type: mcq
+concepts: [c22.binary]
+source: https://en.cppreference.com/w/c/io/fwrite
+variants:
+  - prompt: '`int`가 4바이트인 이 게임의 환경에서, 다음 프로그램이 남긴 `n.txt`와 `n.bin`의 크기는 각각 몇 바이트입니까?'
+    expect: runs
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int n = 123456;
+          FILE *text = fopen("n.txt", "w");
+          FILE *raw = fopen("n.bin", "wb");
+          if (text == NULL || raw == NULL) {
+              return 1;
+          }
+          fprintf(text, "%d", n);
+          fwrite(&n, sizeof(n), 1, raw);
+          fclose(text);
+          fclose(raw);
+          return 0;
+      }
+    explain: |
+      `fprintf`는 수를 글자 `1`부터 `6`까지로 바꾸어 적으므로 6바이트입니다. `fwrite`는 `int`의 바이트를 그대로 적으므로 수가 크든 작든 4바이트입니다. 개행은 적지 않았고, 문자열이 아니므로 널 문자도 파일에 들어가지 않습니다.
+    options:
+      - 6바이트와 4바이트입니다
+      - 4바이트와 4바이트입니다
+      - 7바이트와 4바이트입니다
+      - 6바이트와 6바이트입니다
+    answer: 0
+  - prompt: '`fread(cells, sizeof(cells[0]), 10, in)`이 `4`를 내놓았습니다. 무슨 뜻입니까?'
+    explain: |
+      `fread`는 실제로 읽은 **개수**를 내놓습니다. 바란 10개 가운데 4개만 읽었으니 끝을 만났거나 오류가 난 것이고, `feof`나 `ferror`로 가릴 수 있습니다. 바이트 수가 아니며, 읽은 네 칸은 쓸 수 있습니다. 남은 여섯 칸은 건드리지 않으므로 0으로 바뀌지도 않습니다.
+    options:
+      - 열 개를 바랐지만 네 개만 읽었습니다
+      - 4바이트를 읽었습니다
+      - 네 번째 칸에서 잘못되어 아무것도 읽지 못했습니다
+      - 네 개를 읽고 나머지 칸은 0으로 채웠습니다
+    answer: 0
+  - prompt: 이진 파일보다 **글로 적은 파일**이 나은 경우는 어느 것입니까?
+    explain: |
+      글은 사람이 바로 읽고 고칠 수 있고, 수의 크기나 바이트의 차례가 다른 컴퓨터에서도 뜻이 같습니다. 천 번째 기록으로 바로 가거나, 많은 수를 빠르게 옮기거나, 크기를 일정하게 맞추는 데에는 이진 파일이 낫습니다.
+    options:
+      - 다른 종류의 컴퓨터로 옮기고 사람도 읽어야 할 때
+      - 천 번째 기록으로 바로 건너가야 할 때
+      - 백만 개의 수를 되도록 빠르게 옮길 때
+      - 기록 하나의 크기를 똑같이 맞춰야 할 때
+    answer: 0

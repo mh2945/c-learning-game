@@ -1,7 +1,7 @@
 import { FACTION_IDS, allNodes, findMissingRefs, openNodes, validateGraph } from '@clg/core';
 import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
-import { findRawHtml, findTables, proseLength } from '../source/markdown.ts';
+import { findLooseMarks, findRawHtml, findTables, proseLength } from '../source/markdown.ts';
 
 export const CHAPTER_MINIMUMS = {
   lessonsMin: 2,
@@ -244,6 +244,7 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   const drawable = (where: string, md: string): void => {
     for (const hit of findRawHtml(md)) error(where, `${hit.line}행: HTML을 쓸 수 없습니다 (${hit.html})`);
     for (const line of findTables(md)) error(where, `${line}행: 표를 쓸 수 없습니다. 목록으로 바꾸십시오`);
+    for (const line of findLooseMarks(md)) error(where, `${line}행: \`**\`가 글자로 보입니다. 조사까지 감싸거나 굵은 글씨를 빼십시오`);
   };
   for (const chapter of bundle.chapters) {
     for (const n of chapter.nodes) if (n.kind === 'lesson') drawable(`${n.id} body`, n.body);

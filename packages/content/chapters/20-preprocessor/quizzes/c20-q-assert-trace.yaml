@@ -1,0 +1,29 @@
+id: c20-q-assert-trace
+type: predict-output
+concepts: [c20.assert]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  첫 줄이 정의하는 이름은 `{{name}}`입니다. `NDEBUG`를 정의했다면 두 assert가 모두 사라져 괄호 안에서 값을 바꾸는 일도 함께 사라집니다. 다른 이름이라면 assert가 살아 있어 값을 바꾼 뒤 조건을 봅니다.
+
+  ```text
+  {{output}}
+  ```
+
+  어느 쪽이든 같은 결과가 나오도록, 값을 바꾸는 일은 assert 밖에서 하십시오.
+template: |
+  #define {{name}}
+  #include <assert.h>
+  #include <stdio.h>
+
+  int main(void) {
+      int lamps = {{n}};
+      assert(++lamps < 100);
+      assert((lamps += {{k}}) < 100);
+      printf("%d\n", lamps);
+      return 0;
+  }
+params:
+  name: { pick: ['NDEBUG', 'DEBUG'] }
+  n: { int: [3, 20] }
+  k: { int: [2, 9] }
+variants: 8

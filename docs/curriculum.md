@@ -1,6 +1,6 @@
 # 커리큘럼
 
-C 1~19장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
+C 1~22장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [설계 문서](superpowers/specs/2026-12-06-c-learning-game-design.md) §8.2이고, 콘텐츠 원본은 `packages/content/chapters/<NN-slug>/`에 있다. 여기에 나오는 ID(챕터, 개념, 노드, 템플릿, 미션, 보스)는 세이브가 참조하므로 영구 고정이다. 이미 낸 ID를 바꾸거나 지우면 `packages/content/src/verify/published-ids.test.ts`가 실패한다.
 
 주제 순서만 「씹어먹는 C 언어」를 참고했고 본문은 새로 썼다. 레슨, 문항, 미션, 보스의 문장과 예제 코드는 모두 새로 쓴 것이다. 코드형 문항의 정답은 빌드할 때 실제로 컴파일·실행해 계산하고, 개념 문항(객관식)은 cppreference나 C11 초안(N1570)을 근거로 단다. 책 텍스트와 겹치는 부분이 없는지는 `npm run verify:originality`로 검사한다.
 
@@ -27,8 +27,11 @@ C 1~19장의 주제 순서와 장별 콘텐츠 구성을 적는다. 기준은 [�
 | 17 | 동적 메모리 | `malloc`과 할당 실패, `free`와 누수, `realloc`, 해제한 뒤의 포인터 | M15 완성 |
 | 18 | 함수 포인터 | 함수 포인터, 콜백과 함수표, `void *`, `qsort`와 비교 함수 | M15 완성 |
 | 19 | 연결 리스트 | 노드와 머리, 따라가기, 넣기와 빼기, 스택과 큐 | M15 완성 |
+| 20 | 전처리기 | 매크로 상수와 매크로 함수, `?:`, 조건부 컴파일, 인클루드 가드, `assert` | M16 완성 |
+| 21 | 여러 파일로 나누기 | 헤더, 선언과 정의, `extern`, 파일 안의 `static`, 링크 오류 | M16 완성 |
+| 22 | 파일 입출력 | 열기와 닫기, 글로 읽고 쓰기, 파일의 끝, 이진 읽기·쓰기, 명령줄 인자 | M16 완성 |
 
-장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 글에는 HTML과 마크다운 표를 쓸 수 없고(게임이 그리지 않는다), 미션 문제의 예시는 한 줄에 32칸까지다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
+장마다 §8.2 최소 구성(레슨 2~3개, 퀴즈 노드 2개 이상과 노드마다 템플릿 8개 이상·4종, 미션 2개 이상, 보스 1개, 개념마다 템플릿 3개 이상)을 따른다. `npm run verify:content`가 이 구성을 검사한다. 장을 쓰는 중에는 `chapter.yaml`에 `draft: true`를 두어 장 단위 최소 구성 검사(레슨·퀴즈 노드·미션·보스 개수, 노드별 템플릿 수와 4종, 레슨 분량)를 건너뛸 수 있다. 개념마다 템플릿 3개 이상인지는 draft여도 검사한다. 장을 완성하면 그 줄을 지운다. 글에는 HTML과 마크다운 표를 쓸 수 없고(게임이 그리지 않는다), 굵은 글씨가 되지 못해 화면에 남는 `**`도 검사가 막으며, 미션 문제의 예시는 한 줄에 32칸까지다. 7장 이후를 쓰면 아래 장들과 같은 모양의 절을 이 문서에 더한다. 7~22장에서 무엇을 다룰지는 [주제 목록](curriculum-7-22.md)에 있다.
 
 `chapter.yaml`의 `syntax`에는 그 장에서 **처음 가르치는** 키워드, 표준 라이브러리 이름, 헤더, 연산자, 서식 지정자를 적는다. 레슨, 문항(정답 코드), 미션의 코드가 그 장과 앞 장의 `syntax`에 없는 것을 쓰면 `verify:content`가 오류를 낸다. 적은 이름은 그 장의 레슨에 실제로 나와야 한다. 주소와 곱셈에 함께 쓰는 `*`, `&`와 캐스트처럼 글자만 보고 가릴 수 없는 문법은 이 검사가 알 수 없으므로 사람이 살핀다(`packages/content/src/verify/syntax.ts`)
 
@@ -1209,3 +1212,195 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
 - 필살기 미션 `c19-m-boss-lanterns`(보스 전용): 등불을 앞뒤로 더하고, 빼고, 행렬을 뒤집는다. 시작 코드는 하나를 빼면서 그 뒤를 모두 잃는다. 조건: 노드를 빌려 `next`로 잇고 모두 돌려준다
 - 보상: 칭호 "등불을 이은 자" (외형 없음)
+
+## 20장 전처리기 (`c20`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c20.define` | 매크로 상수 |
+| `c20.macro-fn` | 매크로 함수와 괄호 |
+| `c20.conditional` | 조건부 컴파일 |
+| `c20.include` | 헤더와 인클루드 가드 |
+| `c20.assert` | assert |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c19-boss-node<br/>19장 보스"]
+  N1["c20-lesson-define<br/>레슨: 글을 바꿔 쓰는 단계"]
+  N2["c20-lesson-choose<br/>레슨: 고르는 식과 assert"]
+  N3["c20-quiz-macro<br/>퀴즈: 바뀐 글 읽기"]
+  N4["c20-mission-charms<br/>미션: 괄호를 잃은 부적"]
+  N5["c20-lesson-conditional<br/>레슨: 골라 컴파일하기"]
+  N6["c20-quiz-conditional<br/>퀴즈: 고르고 감싸기"]
+  N7["c20-mission-watch<br/>미션: 기록은 끄고 검사는 켜고"]
+  N8["c20-boss-node<br/>보스: 대필귀"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c20-lesson-define` | 레슨 | `c19-boss-node` | `lessons/01-define.md`: 번역하기 전에 글이 바뀌는 것, `#define`과 낱말, 값이 아니라 글이라는 것, 매크로 함수와 괄호, 두 번 계산되는 인자 |
+| `c20-lesson-choose` | 레슨 | `c20-lesson-define` | `lessons/02-choose.md`: 조건 연산자 `?:`와 `LARGER` 매크로, `assert`로 약속을 검사하고 `NDEBUG`로 끄기, 입력 검사에는 쓰지 않는 까닭 |
+| `c20-quiz-macro` | 퀴즈 (5문항 세트) | `c20-lesson-choose` | 템플릿 13개: `c20-q-define-rule`, `c20-q-define-trace`, `c20-q-define-fill`, `c20-q-define-bug`, `c20-q-macro-rule`, `c20-q-macro-trace`, `c20-q-macro-fill`, `c20-q-macro-bug`, `c20-q-choose-trace`, `c20-q-twice-trace`, `c20-q-assert-rule`, `c20-q-assert-trace`, `c20-q-assert-fill` |
+| `c20-mission-charms` | 미션 | `c20-quiz-macro` | `c20-m-charms`: 괄호를 잃은 매크로 세 개를 고치기. 조건: `SQUARE`, `GAP`, `HALF`를 쓰고 `main`의 세 식은 그대로 둔다. 시작 코드는 매크로에 괄호가 없다 |
+| `c20-lesson-conditional` | 레슨 | `c20-quiz-macro` | `lessons/03-conditional.md`: `#if`, `#elif`, `#ifdef`로 골라 컴파일하기, `#include`가 글을 끼워 넣는 것, 인클루드 가드 |
+| `c20-quiz-conditional` | 퀴즈 (5문항 세트) | `c20-lesson-conditional` | 템플릿 8개: `c20-q-cond-rule`, `c20-q-cond-trace`, `c20-q-cond-fill`, `c20-q-cond-bug`, `c20-q-guard-rule`, `c20-q-guard-trace`, `c20-q-guard-fill`, `c20-q-guard-bug` |
+| `c20-mission-watch` | 미션 | `c20-quiz-conditional` | `c20-m-watch`: 중간 기록을 `#if`로 끄고 `average`의 약속을 `assert`로 검사하기. 시작 코드는 기록이 그대로 찍히고 0으로 나눈다 |
+| `c20-boss-node` | 보스 | `c20-mission-charms`, `c20-mission-watch` | `c20-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c20.define` | `c20-q-define-bug` (버그 찾기), `c20-q-define-fill` (빈칸 채우기), `c20-q-define-rule` (객관식), `c20-q-define-trace` (출력 예측) | 4 | 없음 |
+| `c20.macro-fn` | `c20-q-choose-trace` (출력 예측), `c20-q-macro-bug` (버그 찾기), `c20-q-macro-fill` (빈칸 채우기), `c20-q-macro-rule` (객관식), `c20-q-macro-trace` (출력 예측), `c20-q-twice-trace` (출력 예측) | 6 | `c20-m-boss-scribe`, `c20-m-charms` |
+| `c20.conditional` | `c20-q-cond-bug` (버그 찾기), `c20-q-cond-fill` (빈칸 채우기), `c20-q-cond-rule` (객관식), `c20-q-cond-trace` (출력 예측) | 4 | `c20-m-watch` |
+| `c20.include` | `c20-q-guard-bug` (버그 찾기), `c20-q-guard-fill` (빈칸 채우기), `c20-q-guard-rule` (객관식), `c20-q-guard-trace` (출력 예측) | 4 | `c20-m-boss-scribe` |
+| `c20.assert` | `c20-q-assert-fill` (빈칸 채우기), `c20-q-assert-rule` (객관식), `c20-q-assert-trace` (출력 예측) | 3 | `c20-m-watch` |
+
+### 보스
+
+- `c20-boss` 대필귀(代筆鬼): hp 270, attack 45
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 21개 전부
+- 필살기 미션 `c20-m-boss-scribe`(보스 전용): 두 힘으로 피해를 계산하는 매크로를 헤더로 옮겨 고친다. 시작 코드는 매크로에 괄호가 없고 인자가 두 번 계산되며, 식이 덜 되어 있다. 조건: `LARGER`와 `HALF`를 `brush.h`에 두고 인클루드 가드로 감싼다
+- 보상: 칭호 "글을 되읽은 자" (외형 없음)
+
+## 21장 여러 파일로 나누기 (`c21`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c21.header` | 헤더 파일 |
+| `c21.declare-define` | 선언과 정의 |
+| `c21.extern` | extern 변수 |
+| `c21.internal` | 파일 안에서만 쓰는 static |
+| `c21.link` | 링크 오류 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c20-boss-node<br/>20장 보스"]
+  N1["c21-lesson-split<br/>레슨: 헤더와 두 파일"]
+  N2["c21-quiz-split<br/>퀴즈: 나누고 잇기"]
+  N3["c21-mission-bell<br/>미션: 종지기에게 맡기기"]
+  N4["c21-lesson-names<br/>레슨: 나누어 쓰는 이름"]
+  N5["c21-lesson-link<br/>레슨: 링크 오류 읽기"]
+  N6["c21-quiz-link<br/>퀴즈: 감추고 찾기"]
+  N7["c21-mission-seam<br/>미션: 끊어진 이음매"]
+  N8["c21-boss-node<br/>보스: 파책객"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7
+  N3 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c21-lesson-split` | 레슨 | `c20-boss-node` | `lessons/01-split.md`: 헤더와 두 파일, 큰따옴표 `#include`, 선언과 정의, 헤더에 두는 것과 두지 않는 것 |
+| `c21-quiz-split` | 퀴즈 (5문항 세트) | `c21-lesson-split` | 템플릿 8개: `c21-q-header-rule`, `c21-q-header-trace`, `c21-q-header-fill`, `c21-q-header-bug`, `c21-q-declare-rule`, `c21-q-declare-trace`, `c21-q-declare-fill`, `c21-q-declare-bug` |
+| `c21-mission-bell` | 미션 | `c21-quiz-split` | `c21-m-bell`: 한 파일을 `bell.h`, `bell.c`, `main.c`로 나누고 `watchCount`를 더하기. 조건: 원형은 헤더에, 정의는 `bell.c`에 둔다 |
+| `c21-lesson-names` | 레슨 | `c21-quiz-split` | `lessons/02-names.md`: `extern` 선언과 정의 하나, 파일 안에만 두는 `static` 함수와 변수 |
+| `c21-lesson-link` | 레슨 | `c21-lesson-names` | `lessons/03-link.md`: 정의가 없을 때와 둘일 때의 링크 오류, 링크 오류에 줄 번호가 없는 까닭 |
+| `c21-quiz-link` | 퀴즈 (5문항 세트) | `c21-lesson-link` | 템플릿 10개: `c21-q-extern-rule`, `c21-q-extern-trace`, `c21-q-extern-fill`, `c21-q-extern-bug`, `c21-q-internal-rule`, `c21-q-internal-trace`, `c21-q-internal-fill`, `c21-q-link-rule`, `c21-q-link-cause`, `c21-q-link-fill` |
+| `c21-mission-seam` | 미션 | `c21-quiz-link` | `c21-m-seam`: 이어지지 않는 세 파일의 링크 오류를 차례로 고치기. 조건: `crowd`는 `enter.c`에서 정의하고 두 `fit`은 `static`으로 감춘다. 시작 코드는 일부러 컴파일되지 않는다 |
+| `c21-boss-node` | 보스 | `c21-mission-bell`, `c21-mission-seam` | `c21-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c21.header` | `c21-q-header-bug` (버그 찾기), `c21-q-header-fill` (빈칸 채우기), `c21-q-header-rule` (객관식), `c21-q-header-trace` (출력 예측) | 4 | `c21-m-bell`, `c21-m-boss-pages` |
+| `c21.declare-define` | `c21-q-declare-bug` (버그 찾기), `c21-q-declare-fill` (빈칸 채우기), `c21-q-declare-rule` (객관식), `c21-q-declare-trace` (출력 예측) | 4 | `c21-m-bell` |
+| `c21.extern` | `c21-q-extern-bug` (버그 찾기), `c21-q-extern-fill` (빈칸 채우기), `c21-q-extern-rule` (객관식), `c21-q-extern-trace` (출력 예측), `c21-q-link-fill` (빈칸 채우기) | 5 | `c21-m-boss-pages`, `c21-m-seam` |
+| `c21.internal` | `c21-q-extern-bug` (버그 찾기), `c21-q-internal-fill` (빈칸 채우기), `c21-q-internal-rule` (객관식), `c21-q-internal-trace` (출력 예측) | 4 | `c21-m-seam` |
+| `c21.link` | `c21-q-link-cause` (객관식), `c21-q-link-fill` (빈칸 채우기), `c21-q-link-rule` (객관식) | 3 | `c21-m-boss-pages`, `c21-m-seam` |
+
+### 보스
+
+- `c21-boss` 파책객(破冊客): hp 280, attack 50
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `c21-m-boss-pages`(보스 전용): 책마다 꽂힌 장을 세고 같은 장을 버린다. 시작 코드는 헤더에 변수를 정의해 일부러 이어지지 않는다. 조건: `book.h`에는 선언만, 정의는 `book.c`에 하나씩 둔다
+- 보상: 칭호 "흩어진 장을 묶은 자" (외형 없음)
+
+## 22장 파일 입출력 (`c22`)
+
+### 개념
+
+| ID | 이름 |
+|---|---|
+| `c22.open` | 열기와 닫기 |
+| `c22.text` | 글로 읽고 쓰기 |
+| `c22.eof` | 파일의 끝과 오류 |
+| `c22.binary` | 이진 읽기와 쓰기 |
+| `c22.args` | 명령줄 인자 |
+
+### 노드 그래프
+
+```mermaid
+flowchart TD
+  P["c21-boss-node<br/>21장 보스"]
+  N1["c22-lesson-open<br/>레슨: 파일에 남기기"]
+  N2["c22-lesson-end<br/>레슨: 끝까지 읽기"]
+  N3["c22-quiz-text<br/>퀴즈: 열고 읽고 닫기"]
+  N4["c22-mission-roster<br/>미션: 높은 층에 오를 사람"]
+  N5["c22-lesson-binary<br/>레슨: 그대로 담기와 인자"]
+  N6["c22-quiz-binary<br/>퀴즈: 바이트와 인자"]
+  N7["c22-mission-ledger<br/>미션: 장부를 고쳐 적기"]
+  N8["c22-boss-node<br/>보스: 백지신군"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `c22-lesson-open` | 레슨 | `c21-boss-node` | `lessons/01-open.md`: `fopen`과 여는 방식, `NULL` 확인, `fprintf`, `fclose`, `fgets`로 한 줄씩 읽기 |
+| `c22-lesson-end` | 레슨 | `c22-lesson-open` | `lessons/02-end.md`: `fscanf`가 내놓는 값으로 끝까지 읽기, `feof`로 돌지 않는 까닭, 안내는 `stderr`로 |
+| `c22-quiz-text` | 퀴즈 (5문항 세트) | `c22-lesson-end` | 템플릿 10개: `c22-q-open-rule`, `c22-q-open-trace`, `c22-q-open-fill`, `c22-q-open-bug`, `c22-q-text-rule`, `c22-q-text-trace`, `c22-q-text-fill`, `c22-q-end-rule`, `c22-q-end-trace`, `c22-q-end-fill` |
+| `c22-mission-roster` | 미션 | `c22-quiz-text` | `c22-m-roster`: `roster.txt`에서 힘이 60 이상인 사람만 `climb.txt`로 옮기기. 조건: 연 파일을 모두 닫는다. 시작 코드는 명부가 있는지 보지 않고, `feof`로 돌아 한 명을 더 센다 |
+| `c22-lesson-binary` | 레슨 | `c22-quiz-text` | `lessons/03-binary.md`: `fwrite`와 `fread`로 구조체를 그대로 담기, `argc`와 `argv`, 인자의 수 확인과 `strtol` |
+| `c22-quiz-binary` | 퀴즈 (5문항 세트) | `c22-lesson-binary` | 템플릿 9개: `c22-q-binary-rule`, `c22-q-binary-trace`, `c22-q-binary-fill`, `c22-q-seek-trace`, `c22-q-seek-bug`, `c22-q-args-rule`, `c22-q-args-trace`, `c22-q-args-fill`, `c22-q-args-bug` |
+| `c22-mission-ledger` | 미션 | `c22-quiz-binary` | `c22-m-ledger`: 명령줄 인자로 받은 장부 파일을 읽어 고치고 다시 적기. 조건: 연 파일을 모두 닫는다. 시작 코드는 인자의 수만 검사한다 |
+| `c22-boss-node` | 보스 | `c22-mission-roster`, `c22-mission-ledger` | `c22-boss`: 아래 "보스" 참고 |
+
+### 개념 → 문항 템플릿 매핑
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `c22.open` | `c22-q-open-bug` (버그 찾기), `c22-q-open-fill` (빈칸 채우기), `c22-q-open-rule` (객관식), `c22-q-open-trace` (출력 예측) | 4 | `c22-m-boss-record`, `c22-m-roster` |
+| `c22.text` | `c22-q-text-fill` (빈칸 채우기), `c22-q-text-rule` (객관식), `c22-q-text-trace` (출력 예측) | 3 | `c22-m-boss-record`, `c22-m-ledger`, `c22-m-roster` |
+| `c22.eof` | `c22-q-end-fill` (빈칸 채우기), `c22-q-end-rule` (객관식), `c22-q-end-trace` (출력 예측), `c22-q-text-fill` (빈칸 채우기) | 4 | `c22-m-boss-record`, `c22-m-roster` |
+| `c22.binary` | `c22-q-binary-fill` (빈칸 채우기), `c22-q-binary-rule` (객관식), `c22-q-binary-trace` (출력 예측), `c22-q-seek-bug` (버그 찾기), `c22-q-seek-trace` (출력 예측) | 5 | 없음 |
+| `c22.args` | `c22-q-args-bug` (버그 찾기), `c22-q-args-fill` (빈칸 채우기), `c22-q-args-rule` (객관식), `c22-q-args-trace` (출력 예측) | 4 | `c22-m-ledger` |
+
+### 보스
+
+- `c22-boss` 백지신군(白紙神君): hp 300, attack 50
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 19개 전부
+- 필살기 미션 `c22-m-boss-record`(보스 전용): 이름을 `roll.txt`에 적어 전원이 꺼져도 남긴다. 시작 코드는 명부가 메모리에만 있다. 조건: 파일에서 읽고 파일에 적고, 연 파일을 모두 닫는다
+- 보상: 칭호 "기록을 남긴 자" (외형 없음)

@@ -1,0 +1,74 @@
+id: c22-q-seek-bug
+type: find-bug
+concepts: [c22.binary]
+prompt: |
+  `floors.bin`에는 수 다섯 개가 차례로 담겨 있습니다. 다음 프로그램은 인덱스가 {{i}}인 수와 {{j}}인 수를 아래와 같이 출력해야 하는데 두 값이 모두 다릅니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `fseek`의 둘째 인자는 칸 수가 아니라 **바이트 수**입니다. `index`만 넘기면 앞에서 {{i}}바이트, {{j}}바이트 떨어진 엉뚱한 자리부터 읽습니다. 칸 하나의 크기를 곱해 `fseek(in, index * sizeof(int), SEEK_SET);`으로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  int pick(int index) {
+      int one = 0;
+      FILE *in = fopen("floors.bin", "rb");
+      if (in == NULL) {
+          return -1;
+      }
+      fseek(in, index, SEEK_SET);
+      fread(&one, sizeof(one), 1, in);
+      fclose(in);
+      return one;
+  }
+
+  int main(void) {
+      int floors[5] = {{floors}};
+      FILE *out = fopen("floors.bin", "wb");
+      if (out == NULL) {
+          return 1;
+      }
+      fwrite(floors, sizeof(int), 5, out);
+      fclose(out);
+      printf("%d\n", pick({{i}}));
+      printf("%d\n", pick({{j}}));
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  int pick(int index) {
+      int one = 0;
+      FILE *in = fopen("floors.bin", "rb");
+      if (in == NULL) {
+          return -1;
+      }
+      fseek(in, index * sizeof(int), SEEK_SET);
+      fread(&one, sizeof(one), 1, in);
+      fclose(in);
+      return one;
+  }
+
+  int main(void) {
+      int floors[5] = {{floors}};
+      FILE *out = fopen("floors.bin", "wb");
+      if (out == NULL) {
+          return 1;
+      }
+      fwrite(floors, sizeof(int), 5, out);
+      fclose(out);
+      printf("%d\n", pick({{i}}));
+      printf("%d\n", pick({{j}}));
+      return 0;
+  }
+params:
+  floors: { pick: ['{12, 5, 30, 8, 21}', '{7, 19, 2, 40, 11}', '{3, 14, 25, 9, 1}'] }
+  i: { int: [1, 2] }
+  j: { int: [3, 4] }
+variants: 8

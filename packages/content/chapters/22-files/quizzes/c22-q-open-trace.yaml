@@ -1,0 +1,41 @@
+id: c22-q-open-trace
+type: predict-output
+concepts: [c22.open]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  두 번째로 여는 방식이 `"{{mode}}"`입니다. `"w"`라면 여는 순간 앞에 적은 수가 사라져 나중 것만 남고, `"a"`라면 앞의 수 뒤에 이어집니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  void note(const char *mode, int n) {
+      FILE *out = fopen("log.txt", mode);
+      if (out != NULL) {
+          fprintf(out, "%d\n", n);
+          fclose(out);
+      }
+  }
+
+  int main(void) {
+      note("w", {{a}});
+      note("{{mode}}", {{b}});
+      FILE *in = fopen("log.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      int n;
+      while (fscanf(in, "%d", &n) == 1) {
+          printf("%d ", n);
+      }
+      printf("\n");
+      fclose(in);
+      return 0;
+  }
+params:
+  mode: { pick: ['w', 'a'] }
+  a: { int: [10, 40] }
+  b: { int: [50, 90] }
+variants: 8

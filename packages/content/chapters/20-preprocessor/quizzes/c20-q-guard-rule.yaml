@@ -1,0 +1,53 @@
+id: c20-q-guard-rule
+type: mcq
+concepts: [c20.include]
+source: https://en.cppreference.com/w/c/preprocessor/include
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      // === gate.h ===
+      struct Gate {
+          int floor;
+      };
+      // === tower.h ===
+      #include "gate.h"
+      struct Tower {
+          struct Gate top;
+      };
+      // === main.c ===
+      #include <stdio.h>
+      #include "gate.h"
+      #include "tower.h"
+
+      int main(void) {
+          struct Tower tower = {{9}};
+          printf("%d\n", tower.top.floor);
+          return 0;
+      }
+    explain: |
+      `#include`는 글을 붙여 넣습니다. `main.c`가 `gate.h`를 한 번, `tower.h`를 거쳐 또 한 번 붙여 넣으므로 `struct Gate`가 두 번 정의되어 컴파일 오류가 납니다. 컴파일러가 똑같은 정의를 하나로 합쳐 주지는 않습니다. `gate.h`를 인클루드 가드로 감싸면 `9`가 찍힙니다.
+    options:
+      - '`struct Gate`가 두 번 정의되어 컴파일 오류가 납니다'
+      - '똑같은 정의는 하나로 합쳐 `9`가 찍힙니다'
+      - '`main.c`가 포함했으므로 `tower.h`의 `#include`는 무시되어 `9`가 찍힙니다'
+      - '`gate.h`와 `tower.h`가 서로를 끝없이 포함합니다'
+    answer: 0
+  - prompt: 헤더 `gate.h`를 가드로 감쌌습니다. `main.c`가 이 헤더를 **두 번째로** 포함할 때는 어떻게 됩니까?
+    explain: |
+      첫 번째에 `GATE_H`를 정의했으므로 두 번째에는 `#ifndef GATE_H`가 거짓입니다. `#endif`까지의 글을 건너뛰어 아무것도 들어오지 않습니다. 앞에 들어온 글을 지우거나 새로 정의하지 않으며, 두 번 포함하는 것 자체는 오류가 아닙니다.
+    options:
+      - '`GATE_H`가 이미 정의되어 있어 `#endif`까지 건너뜁니다'
+      - 앞에 들어온 글을 지우고 새로 붙여 넣습니다
+      - '`GATE_H`가 두 번 정의되어 컴파일 오류가 납니다'
+      - 실행할 때 먼저 들어온 쪽을 고릅니다
+    answer: 0
+  - prompt: 내가 만든 헤더 `gate.h`가 `main.c`와 같은 폴더에 있습니다. 어떻게 포함합니까?
+    explain: |
+      큰따옴표로 적으면 지금 파일이 있는 곳부터 찾습니다. `<gate.h>`처럼 적으면 표준 라이브러리 같은 정해진 곳만 찾으므로 내 헤더를 찾지 못할 수 있습니다. `#define`은 이름을 다른 글로 바꾸는 지시문이고, 이름만 적으면 올바른 지시문이 아닙니다.
+    options:
+      - '`#include "gate.h"`'
+      - '`#include <gate.h>`'
+      - '`#define "gate.h"`'
+      - '`#include gate.h`'
+    answer: 0

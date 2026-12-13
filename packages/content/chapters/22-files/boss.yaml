@@ -1,0 +1,28 @@
+id: c22-boss
+name: 백지신군(白紙神君)
+hp: 300
+attack: 50
+templateIds:
+  - c22-q-open-rule
+  - c22-q-open-trace
+  - c22-q-open-fill
+  - c22-q-open-bug
+  - c22-q-text-rule
+  - c22-q-text-trace
+  - c22-q-text-fill
+  - c22-q-end-rule
+  - c22-q-end-trace
+  - c22-q-end-fill
+  - c22-q-binary-rule
+  - c22-q-binary-trace
+  - c22-q-binary-fill
+  - c22-q-seek-trace
+  - c22-q-seek-bug
+  - c22-q-args-rule
+  - c22-q-args-trace
+  - c22-q-args-fill
+  - c22-q-args-bug
+finisherMissionId: c22-m-boss-record
+reward:
+  title: 기록을 남긴 자
+  cosmetic: null

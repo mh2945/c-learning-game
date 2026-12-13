@@ -1,0 +1,47 @@
+id: c21-q-header-trace
+type: predict-output
+concepts: [c21.header]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  두 `.c` 파일은 헤더의 `FLOORS`와 `struct Climber`를 함께 씁니다. `climb`은 주소를 받아 층을 더하고, `FLOORS`({{f}})를 넘으면 맨 위층에 세웁니다. {{a}}층에서 시작해 두 번 오르는 동안 이 검사를 매번 합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === tower.h ===
+  #ifndef TOWER_H
+  #define TOWER_H
+  #define FLOORS {{f}}
+  struct Climber {
+      int floor;
+  };
+  void climb(struct Climber *who, int steps);
+  #endif
+  // === tower.c ===
+  #include "tower.h"
+
+  void climb(struct Climber *who, int steps) {
+      who->floor += steps;
+      if (who->floor > FLOORS) {
+          who->floor = FLOORS;
+      }
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "tower.h"
+
+  int main(void) {
+      struct Climber one = { {{a}} };
+      climb(&one, {{x}});
+      printf("%d ", one.floor);
+      climb(&one, {{y}});
+      printf("%d / %d\n", one.floor, FLOORS);
+      return 0;
+  }
+params:
+  f: { int: [9, 12] }
+  a: { int: [1, 4] }
+  x: { int: [2, 5] }
+  y: { int: [2, 8] }
+variants: 8

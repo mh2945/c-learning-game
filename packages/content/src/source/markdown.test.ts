@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cCodeBlocks, findRawHtml, findTables, proseLength } from './markdown.ts';
+import { cCodeBlocks, findLooseMarks, findRawHtml, findTables, proseLength } from './markdown.ts';
 
 describe('findRawHtml', () => {
   it('finds inline html with its line', () => {
@@ -30,6 +30,22 @@ describe('findTables', () => {
     'ignores %j',
     (md) => {
       expect(findTables(md)).toEqual([]);
+    },
+  );
+});
+
+describe('findLooseMarks', () => {
+  it.each([
+    ['값은 `char`가 아니라 **`int`**에 담습니다', [1]],
+    ['첫 줄\n\n이 값이 **"없음"**입니다', [3]],
+    ['**`fwrite`**는 적고,\n**`fread`**는 읽습니다', [1, 2]],
+  ])('finds the stars that stay on the screen in %j', (md, lines) => {
+    expect(findLooseMarks(md)).toEqual(lines);
+  });
+  it.each(['**굵게**는 됩니다', '**`p[i]`는 같은 뜻입니다.** 다음', '`**p`를 씁니다', '```c\nint **p;\n```', '2 * 3 * 4'])(
+    'ignores %j',
+    (md) => {
+      expect(findLooseMarks(md)).toEqual([]);
     },
   );
 });

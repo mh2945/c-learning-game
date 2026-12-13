@@ -1,0 +1,36 @@
+id: c22-q-end-fill
+type: fill-blank
+concepts: [c22.eof]
+prompt: |
+  다음 프로그램은 `steps.txt`의 수를 모두 {{k}}배로 만들어 출력합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  읽는 일과 멈출 때를 한꺼번에 정하는 것이 `fscanf(in, "%d", &n) == 1`입니다. `!feof(in)`이나 `!ferror(in)`만으로는 아무것도 읽지 않으므로 끝을 만날 일이 없어 멈추지 않습니다. `fscanf(in, "%d", &n) == 0`은 첫 수를 잘 읽자마자 거짓이 되어 아무것도 찍지 않습니다.
+template: |
+  // === steps.txt ===
+  {{steps}}
+  // === main.c ===
+  #include <stdio.h>
+
+  int main(void) {
+      FILE *in = fopen("steps.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      int n = 0;
+      while (____) {
+          printf("%d ", n * {{k}});
+      }
+      printf("\n");
+      fclose(in);
+      return 0;
+  }
+params:
+  steps: { pick: ['3 5', '2 4 9', '7 1', '6 2 3'] }
+  k: { int: [2, 4] }
+options: ['fscanf(in, "%d", &n) == 1', '!feof(in)', '!ferror(in)', 'fscanf(in, "%d", &n) == 0']
+answer: 0
+variants: 8

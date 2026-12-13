@@ -25,6 +25,10 @@
 | 위키백과, Quicksort (영어판) | https://en.wikipedia.org/wiki/Quicksort | History 절을 봤습니다. |
 | 위키백과, Linked list (영어판) | https://en.wikipedia.org/wiki/Linked_list | History 절을 봤습니다. |
 | 위키백과, Version 7 Unix (영어판) | https://en.wikipedia.org/wiki/Version_7_Unix | 첫 배포 연도만 봤습니다. |
+| 위키백과, C preprocessor (영어판) | https://en.wikipedia.org/wiki/C_preprocessor | History 절을 봤습니다. |
+| 위키백과, Make (영어판) | https://en.wikipedia.org/wiki/Make_(software) | Origin 절을 봤습니다. |
+| 위키백과, History of Unix (영어판) | https://en.wikipedia.org/wiki/History_of_Unix | 1970년대 부분을 봤습니다. |
+| 위키백과, C file input/output (영어판) | https://en.wikipedia.org/wiki/C_file_input/output | 첫 문단을 봤습니다. |
 
 ## 1장 — C의 세계로
 
@@ -285,6 +289,38 @@ f-list-turing | 1975 | 앨런 뉴얼과 허버트 사이먼은 1975년에 튜링
 
 - 네 사실 모두 영어판 위키백과 "Linked list" 문서의 "History" 절입니다. f-list-1956의 원문은 "The first implementation of linked listing in the computer-science context was developed in 1955–1956 by Allen Newell, Cliff Shaw, and Herbert A. Simon"이고, 두루마리와 인쇄본 이야기는 같은 절의 첫 문단입니다. f-list-figure는 "The now-classic diagram consisting of blocks representing list nodes with arrows pointing to successive list nodes appears in Programming the Logic Theory Machine by Newell and Shaw in Proc. WJCC, February 1957", f-lisp-1958은 "LISP, standing for list processor, was created by John McCarthy in 1958", f-list-turing은 "recognized with the ACM Turing Award in 1975 for having made basic contributions to artificial intelligence, the psychology of human cognition, and list processing"입니다.
 
+## 20장 — 전처리기
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-macro-1959 | 1959 | 벨 연구소에는 글을 다른 글로 바꿔 쓰는 매크로 언어의 오랜 전통이 있었습니다. 1959년에 더글러스 이스트우드와 더글러스 매킬로이가 시작한 것이며, C 전처리기도 이 전통 위에 있습니다. | https://en.wikipedia.org/wiki/C_preprocessor | 2026-12-13
+f-cpp-args | 1973 | 전처리기가 생긴 지 얼마 지나지 않아 먼저 마이크 레스크가, 이어서 존 라이저가 손을 보았습니다. 이때 인자를 받는 매크로와 조건부 컴파일이 더해졌습니다. | https://en.wikipedia.org/wiki/C_preprocessor | 2026-12-13
+
+- f-macro-1959, f-cpp-args: 영어판 위키백과 "C preprocessor" 문서의 "History" 절입니다. 원문은 "The C preprocessor was part of a long macro-language tradition at Bell Labs, which was started by Douglas Eastwood and Douglas McIlroy in 1959"와 "It was extended shortly after, firstly by Mike Lesk and then by John Reiser, to add arguments to macros and to support conditional compilation"입니다. f-cpp-args의 연도는 "shortly after"를 f-cpp-1972의 뒤로 보고 1973년으로 적었습니다.
+- 이 장은 8장의 f-cpp-1972, f-cpp-optional도 씁니다.
+
+## 21장 — 여러 파일로 나누기
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-unix-c-1973 | 1973 | 1973년, 유닉스 4판이 C 언어로 다시 쓰였습니다. 운영체제처럼 크고 복잡한 프로그램은 어셈블리 언어로 써야 한다는 것이 그때의 상식이었습니다. | https://en.wikipedia.org/wiki/History_of_Unix | 2026-12-13
+f-make-1976 | 1976 | 1976년 4월, 벨 연구소의 스튜어트 펠드먼이 make의 초기 판을 완성했습니다. 파일 사이의 관계와 바뀐 때를 보고, 다시 번역해야 할 것만 골라 주는 도구입니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
+f-make-morning | 1976 | 펠드먼이 make를 만든 계기는 동료 스티브 존슨의 하소연이었습니다. 존슨은 고친 파일을 다시 컴파일하지 않은 줄 모르고 올바른 프로그램을 디버깅하며 아침을 날렸습니다. 펠드먼도 전날 저녁 같은 일을 겪었습니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
+f-make-2003 | 2003 | 스튜어트 펠드먼은 make를 만든 공로로 2003년에 ACM 소프트웨어 시스템 상을 받았습니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
+
+- f-unix-c-1973: 영어판 위키백과 "History of Unix" 문서입니다. 원문은 "In 1973, Version 4 Unix was rewritten in the higher-level language C, contrary to the general notion at the time that an operating system's complexity and sophistication required it to be written in assembly language"입니다.
+- f-make-1976, f-make-2003: 영어판 위키백과 "Make (software)" 문서의 "Origin" 절입니다. 원문은 "An early version was completed in April 1976"와 "Feldman received the 2003 ACM Software System Award for authoring Make"입니다.
+- f-make-morning: 같은 절이 옮겨 실은 펠드먼의 말입니다. 원문은 "Make originated with a visit from Steve Johnson (author of yacc, etc.), storming into my office, cursing the Fates that had caused him to waste a morning debugging a correct program", "As I had spent a part of the previous evening coping with the same disaster", "turned into Make that weekend"입니다. 장면에는 두 사람의 이름을 쓰지 않았습니다.
+
+## 22장 — 파일 입출력
+
+id | 연도 | 사실 | 출처 URL | 확인일
+---|---|---|---|---
+f-stdio-v7 | 1979 | C의 파일 입출력 함수들은 마이크 레스크가 1970년대 초에 벨 연구소에서 만든 이식 가능한 입출력 꾸러미에서 이어졌고, 유닉스 7판에서 정식으로 유닉스의 일부가 되었습니다. | https://en.wikipedia.org/wiki/C_file_input/output | 2026-12-13
+
+- f-stdio-v7: 영어판 위키백과 "C file input/output" 문서의 첫 문단입니다. 원문은 "The functionality descends from a "portable I/O package" written by Mike Lesk at Bell Labs in the early 1970s, and officially became part of the Unix operating system in Version 7"입니다. 1979년은 f-malloc-v7 줄과 같은 근거입니다.
+- 이 장은 4장의 f-lesk-io, f-kr-stdio, 5장의 f-c89-1989, 6장의 f-c23-2024도 씁니다.
+
 ## 뺀 사실
 
 - **B 언어를 켄 톰슨, 데니스 리치 두 사람이 함께 만들었다는 설명:** 위키백과 B 문서의 첫 문단에 있는 설명입니다("developed at Bell Labs circa 1969 by Ken Thompson and Dennis Ritchie"). 하지만 리치 본인의 논문과 위키백과 C 문서에서는 B 언어가 켄 톰슨의 언어입니다. 출처끼리 엇갈리므로 공동 개발설은 쓰지 않고, f-b-thompson 줄만 씁니다.
@@ -316,6 +352,9 @@ f-list-turing | 1975 | 앨런 뉴얼과 허버트 사이먼은 1975년에 튜링
 | 17 | 4 | f-kr-calloc, f-malloc-v7, f-malloc-burden, f-no-gc |
 | 18 | 5 | f-quicksort-1959, f-qsort-v2, f-qsort-v4, f-qsort-c89, f-fp-pf |
 | 19 | 4 | f-list-1956, f-list-figure, f-lisp-1958, f-list-turing |
+| 20 | 4 | f-macro-1959, f-cpp-1972, f-cpp-args, f-cpp-optional |
+| 21 | 4 | f-unix-c-1973, f-make-1976, f-make-morning, f-make-2003 |
+| 22 | 5 | f-lesk-io, f-kr-stdio, f-stdio-v7, f-c89-1989, f-c23-2024 |
 
 모든 장에 쓸 수 있는 사실이 2개 이상입니다.
 

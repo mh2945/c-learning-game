@@ -1,0 +1,90 @@
+id: c21-q-link-cause
+type: mcq
+concepts: [c21.link]
+source: https://en.cppreference.com/w/c/language/extern
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      // === gate.h ===
+      #ifndef GATE_H
+      #define GATE_H
+      int crowd = 0;
+      void openGate(void);
+      #endif
+      // === gate.c ===
+      #include "gate.h"
+
+      void openGate(void) {
+          crowd++;
+      }
+      // === main.c ===
+      #include <stdio.h>
+      #include "gate.h"
+
+      int main(void) {
+          openGate();
+          printf("%d\n", crowd);
+          return 0;
+      }
+    explain: |
+      `int crowd = 0;`은 정의입니다. 헤더를 포함한 `gate.c`와 `main.c`에 하나씩 생겨 중복 정의 오류가 납니다. 인클루드 가드는 **한 파일을 번역하는 동안** 두 번 들어오는 것만 막습니다. 파일을 따로 번역할 때마다 `GATE_H`는 다시 정의되지 않은 상태에서 시작합니다.
+    options:
+      - '`crowd`의 정의가 두 파일에 생겨 링크 오류가 납니다'
+      - '가드가 두 번째를 막아 `1`이 찍힙니다'
+      - '파일마다 자기 `crowd`를 가져 `0`이 찍힙니다'
+      - '`gate.h`에 값을 적어 컴파일 오류가 납니다'
+    answer: 0
+  - prompt: '두 `.c` 파일을 모두 컴파일합니다. 다음 프로그램은 어떻게 됩니까?'
+    expect: compile-error
+    code: |
+      // === sum.c ===
+      int addUp(int a, int b) {
+          return a + b;
+      }
+      // === main.c ===
+      #include <stdio.h>
+      #include "sum.c"
+
+      int main(void) {
+          printf("%d\n", addUp(3, 4));
+          return 0;
+      }
+    explain: |
+      `#include "sum.c"`는 정의까지 `main.c`에 붙여 넣습니다. `sum.c`도 따로 번역하므로 `addUp`의 정의가 둘이 되어 링크 오류가 납니다. `.c` 파일을 포함하는 것 자체가 막혀 있지는 않아서 컴파일러가 먼저 알려 주지 않습니다. 원형만 적은 헤더를 포함하면 `7`이 찍힙니다.
+    options:
+      - '`addUp`의 정의가 둘이 되어 링크 오류가 납니다'
+      - '`7`이 찍힙니다'
+      - '`.c` 파일은 포함할 수 없어 컴파일 오류가 납니다'
+      - '`addUp`의 정의를 찾지 못해 링크 오류가 납니다'
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: output
+    code: |
+      // === gate.h ===
+      static int crowd = 0;
+      void openGate(void);
+      // === gate.c ===
+      #include "gate.h"
+
+      void openGate(void) {
+          crowd++;
+      }
+      // === main.c ===
+      #include <stdio.h>
+      #include "gate.h"
+
+      int main(void) {
+          openGate();
+          openGate();
+          printf("%d\n", crowd);
+          return 0;
+      }
+    explain: |
+      헤더의 `static`은 포함한 파일마다 자기만의 `crowd`를 하나씩 만듭니다. 이름이 파일 안에만 있으므로 링크 오류는 나지 않습니다. 그래서 더 위험합니다. `gate.c`의 것은 `2`가 되지만 `main.c`의 것은 `0` 그대로입니다. `extern`으로 선언하고 정의를 한 파일에만 두면 `2`가 찍힙니다.
+    options:
+      - '`0`'
+      - '`2`'
+      - '`1`'
+      - '`crowd`의 정의가 둘이 되어 링크 오류가 납니다'
+    answer: 0

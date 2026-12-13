@@ -1,0 +1,42 @@
+id: c22-q-text-trace
+type: predict-output
+concepts: [c22.text]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `fscanf`가 이름과 힘을 모두 채운 동안, 곧 `2`를 내놓는 동안 돕니다. 힘이 {{k}} 이상인 사람의 이름을 찍고 힘을 더합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === roster.txt ===
+  wind {{a}}
+  rain {{b}}
+  moon {{c}}
+  // === main.c ===
+  #include <stdio.h>
+
+  int main(void) {
+      FILE *in = fopen("roster.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      char name[20];
+      int power;
+      int sum = 0;
+      while (fscanf(in, "%19s %d", name, &power) == 2) {
+          if (power >= {{k}}) {
+              printf("%s ", name);
+              sum += power;
+          }
+      }
+      fclose(in);
+      printf("%d\n", sum);
+      return 0;
+  }
+params:
+  a: { int: [60, 90] }
+  b: { int: [20, 90] }
+  c: { int: [20, 90] }
+  k: { pick: ['40', '50', '60'] }
+variants: 8

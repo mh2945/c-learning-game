@@ -1,0 +1,28 @@
+id: c20-q-define-trace
+type: predict-output
+concepts: [c20.define]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `TOTAL`은 계산한 값이 아니라 `BASE + {{d}}`라는 글로 바뀝니다. 그래서 첫째 식은 `{{b}} + {{d}} * {{k}}`, 둘째 식은 `{{k}} * {{b}} + {{d}}`입니다. 곱셈을 먼저 합니다.
+
+  ```text
+  {{output}}
+  ```
+
+  더한 값에 곱하려면 `#define TOTAL (BASE + {{d}})`처럼 전체를 괄호로 감싸야 합니다.
+template: |
+  #include <stdio.h>
+
+  #define BASE {{b}}
+  #define TOTAL BASE + {{d}}
+
+  int main(void) {
+      printf("%d %d\n", TOTAL * {{k}}, {{k}} * TOTAL);
+      return 0;
+  }
+params:
+  b: { int: [2, 9] }
+  d: { int: [1, 9] }
+  k: { int: [2, 6] }
+constraints: ['b != d']
+variants: 8

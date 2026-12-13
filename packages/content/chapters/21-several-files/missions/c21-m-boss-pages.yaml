@@ -1,0 +1,165 @@
+id: c21-m-boss-pages
+concepts: [c21.link, c21.header, c21.extern]
+title: 같은 장을 한 권에만
+prompt: |
+  파책객은 책을 찢어 똑같은 장을 여러 권에 끼웁니다. 코드도 그렇게 해 놓아, 헤더에 적은 정의가 파일마다 하나씩 생겨 이어지지 않습니다. **시작 코드는 일부러 컴파일되지 않게 되어 있습니다.** 정의를 한 곳으로 모으고, 같은 장을 가려내는 함수를 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  wind 3
+  wind 3
+  rain 1
+  wind 5
+  rain 1
+  ```
+
+  다음 세 줄을 출력합니다.
+
+  ```text
+  wind: 2장
+  rain: 1장
+  버린 장 2장
+  ```
+
+  - 한 줄에 책 이름(영문 소문자 19글자 이하)과 쪽 번호(1 이상 50 이하)가 입력이 끝날 때까지 들어옵니다. 책은 20권 이하입니다.
+  - 같은 책에 같은 쪽이 또 나오면 버립니다. 다른 책의 같은 쪽은 버리지 않습니다.
+  - 책은 처음 나온 차례대로 남은 장의 수를 출력하고, 마지막 줄에 버린 장의 수를 출력합니다.
+  - `addPage`는 새로 꽂았으면 1, 이미 있던 장이면 0을 내놓습니다.
+  - 변수와 함수의 정의는 모두 `book.c`에 하나씩만 두고, `book.h`에는 선언과 구조체만 둡니다.
+starter: |
+  // === book.h ===
+  #ifndef BOOK_H
+  #define BOOK_H
+  #include <string.h>
+  struct Book {
+      char name[20];
+      int seen[51];
+      int count;
+  };
+  struct Book books[20];
+  int bookCount = 0;
+
+  // 파책객: 이 장은 어느 책에나 있다.
+  struct Book *findBook(const char *name) {
+      for (int i = 0; i < bookCount; i++) {
+          if (strcmp(books[i].name, name) == 0) {
+              return &books[i];
+          }
+      }
+      strcpy(books[bookCount].name, name);
+      bookCount++;
+      return &books[bookCount - 1];
+  }
+
+  int addPage(const char *name, int page);
+  #endif
+  // === book.c ===
+  #include "book.h"
+
+  int addPage(const char *name, int page) {
+      struct Book *book = findBook(name);
+      book->seen[page] = 1;
+      book->count++;
+      return 1;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "book.h"
+
+  int main(void) {
+      char name[20];
+      int page;
+      while (scanf("%19s %d", name, &page) == 2) {
+          addPage(name, page);
+      }
+      for (int i = 0; i < bookCount; i++) {
+          printf("%s: ", books[i].name);
+          printf("%d장\n", books[i].count);
+      }
+      return 0;
+  }
+starterBroken: true
+solution: |
+  // === book.h ===
+  #ifndef BOOK_H
+  #define BOOK_H
+  struct Book {
+      char name[20];
+      int seen[51];
+      int count;
+  };
+  extern struct Book books[20];
+  extern int bookCount;
+  struct Book *findBook(const char *name);
+  int addPage(const char *name, int page);
+  #endif
+  // === book.c ===
+  #include <string.h>
+  #include "book.h"
+
+  struct Book books[20];
+  int bookCount = 0;
+
+  // 이름이 같은 책을 찾고, 없으면 새로 꽂는다.
+  struct Book *findBook(const char *name) {
+      for (int i = 0; i < bookCount; i++) {
+          if (strcmp(books[i].name, name) == 0) {
+              return &books[i];
+          }
+      }
+      strcpy(books[bookCount].name, name);
+      bookCount++;
+      return &books[bookCount - 1];
+  }
+
+  int addPage(const char *name, int page) {
+      struct Book *book = findBook(name);
+      if (book->seen[page]) {
+          return 0;
+      }
+      book->seen[page] = 1;
+      book->count++;
+      return 1;
+  }
+  // === main.c ===
+  #include <stdio.h>
+  #include "book.h"
+
+  int main(void) {
+      char name[20];
+      int page;
+      int dropped = 0;
+      while (scanf("%19s %d", name, &page) == 2) {
+          if (addPage(name, page) == 0) {
+              dropped++;
+          }
+      }
+      for (int i = 0; i < bookCount; i++) {
+          printf("%s: ", books[i].name);
+          printf("%d장\n", books[i].count);
+      }
+      printf("버린 장 %d장\n", dropped);
+      return 0;
+  }
+hints:
+  - '`books`, `bookCount`, `findBook`은 모두 정의입니다. 헤더에는 `extern`을 붙인 선언과 원형만 남기고, 정의는 `book.c`로 옮기십시오.'
+  - '전역 배열은 0으로 시작하므로 `seen`의 모든 칸이 0입니다. `addPage`는 그 칸이 이미 1인지 **먼저** 보고, 새 장일 때만 1로 바꾸고 셉니다.'
+  - '`addPage`가 0을 내놓을 때마다 `main`에서 버린 장을 하나씩 셉니다. `strcmp`와 `strcpy`를 쓰는 곳은 이제 `book.c`이므로 `<string.h>`도 그쪽에서 포함합니다.'
+rules:
+  - text: '`book.h`에는 두 변수의 `extern` 선언과 `addPage`의 원형을 둡니다.'
+    in: book.h
+    uses: ['extern struct Book books[', 'extern int bookCount', 'int addPage(']
+  - text: '정의는 `book.c`에 둡니다.'
+    in: book.c
+    uses: ['struct Book books[', 'int bookCount', 'struct Book *findBook(', 'int addPage(']
+tests:
+  - stdin: "wind 3\nwind 3\nrain 1\nwind 5\nrain 1\n"
+    expected: "wind: 2장\nrain: 1장\n버린 장 2장\n"
+    visible: true
+  - stdin: "a 50\n"
+    expected: "a: 1장\n버린 장 0장\n"
+  - stdin: "a 1\nb 1\nc 1\na 1\nb 2\n"
+    expected: "a: 1장\nb: 2장\nc: 1장\n버린 장 1장\n"
+  - stdin: "moon 7\nmoo 7\nmoon 7\nmoon 8\nmoo 50\nmoo 50\nmoo 50\n"
+    expected: "moon: 2장\nmoo: 2장\n버린 장 3장\n"
+  - stdin: ""
+    expected: "버린 장 0장\n"

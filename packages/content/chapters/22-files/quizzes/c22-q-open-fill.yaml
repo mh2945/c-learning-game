@@ -1,0 +1,42 @@
+id: c22-q-open-fill
+type: fill-blank
+concepts: [c22.open]
+prompt: |
+  `roster.txt`에는 이미 한 사람이 적혀 있습니다. 한 사람을 더 적고 아래와 같이 모두 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  있던 내용 뒤에 이어 쓰는 방식은 `"a"`입니다. `"w"`는 여는 순간 첫 줄을 지워 새 사람만 남깁니다. `"r"`는 읽기만 하므로 `fprintf`가 실패하고 첫 줄만 나옵니다. `"rb"`도 읽기만 합니다.
+template: |
+  // === roster.txt ===
+  {{who}} {{f}}
+  // === main.c ===
+  #include <stdio.h>
+
+  int main(void) {
+      FILE *out = fopen("roster.txt", ____);
+      if (out == NULL) {
+          return 1;
+      }
+      fprintf(out, "%s %d\n", "moon", {{n}});
+      fclose(out);
+      FILE *in = fopen("roster.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      char line[40];
+      while (fgets(line, sizeof(line), in) != NULL) {
+          printf("%s", line);
+      }
+      fclose(in);
+      return 0;
+  }
+params:
+  who: { pick: ['wind', 'rain', 'star', 'snow'] }
+  f: { int: [1, 9] }
+  n: { int: [10, 30] }
+options: ['"a"', '"w"', '"r"', '"rb"']
+answer: 0
+variants: 8

@@ -1,0 +1,35 @@
+id: c20-q-guard-trace
+type: predict-output
+concepts: [c20.include]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `main.c`는 헤더를 포함하기 전에 `{{name}}`부터 정의합니다. 헤더는 `LAYERS`가 아직 정의되어 있지 않을 때만 제 값({{d}})을 넣습니다. 이름이 똑같이 `LAYERS`여야 `main.c`의 값이 쓰입니다. 두 번째 `#include`는 가드가 막습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === seal.h ===
+  #ifndef SEAL_H
+  #define SEAL_H
+  #ifndef LAYERS
+  #define LAYERS {{d}}
+  #endif
+  #define POWER {{p}}
+  #endif
+  // === main.c ===
+  #include <stdio.h>
+  #define {{name}} {{m}}
+  #include "seal.h"
+  #include "seal.h"
+
+  int main(void) {
+      printf("%d\n", LAYERS * POWER);
+      return 0;
+  }
+params:
+  name: { pick: ['LAYERS', 'LAYER'] }
+  m: { int: [6, 9] }
+  d: { int: [2, 5] }
+  p: { pick: ['7', '11', '13', '17'] }
+variants: 8

@@ -1,0 +1,41 @@
+id: c22-q-text-fill
+type: fill-blank
+concepts: [c22.text, c22.eof]
+prompt: |
+  다음 프로그램은 `roster.txt`의 층을 모두 더합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `fscanf`는 **채운 변수의 수**를 내놓습니다. 이름과 층을 모두 읽으면 `2`입니다. `1`이나 `0`과 비교하면 첫 줄에서 바로 멈춰 0이 나옵니다. `EOF`와 같을 때 돌게 해도 첫 줄을 읽자마자 멈춥니다.
+template: |
+  // === roster.txt ===
+  wind {{a}}
+  rain {{b}}
+  moon {{c}}
+  // === main.c ===
+  #include <stdio.h>
+
+  int main(void) {
+      FILE *in = fopen("roster.txt", "r");
+      if (in == NULL) {
+          return 1;
+      }
+      char name[20];
+      int floor;
+      int sum = 0;
+      while (fscanf(in, "%19s %d", name, &floor) == ____) {
+          sum += floor;
+      }
+      fclose(in);
+      printf("%d\n", sum);
+      return 0;
+  }
+params:
+  a: { int: [1, 20] }
+  b: { int: [1, 20] }
+  c: { int: [1, 20] }
+options: ['2', '1', '0', 'EOF']
+answer: 0
+variants: 8

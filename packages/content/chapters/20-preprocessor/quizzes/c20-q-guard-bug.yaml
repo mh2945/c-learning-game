@@ -1,0 +1,65 @@
+id: c20-q-guard-bug
+type: find-bug
+concepts: [c20.include]
+prompt: |
+  층의 수 `FLOORS`는 `tower.h`에 적혀 있고, 헤더에 없을 때만 1층으로 칩니다. 다음 프로그램은 아래와 같이 출력해야 하는데 `tower.h`에 적은 {{f}}층이 쓰이지 않습니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `tower.h`의 가드가 `gate.h`의 이름을 봅니다. `gate.h`를 먼저 포함해 `GATE_H`가 정의되었으므로 `tower.h`의 글은 처음부터 통째로 건너뜁니다. 헤더를 베껴 만들 때 흔히 나는 실수입니다. 헤더마다 이름이 다르도록 `#ifndef TOWER_H`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  // === gate.h ===
+  #ifndef GATE_H
+  #define GATE_H
+  #define GATES {{g}}
+  #endif
+  // === tower.h ===
+  #ifndef GATE_H
+  #define TOWER_H
+  #define FLOORS {{f}}
+  #endif
+  // === main.c ===
+  #include <stdio.h>
+  #include "gate.h"
+  #include "tower.h"
+  #ifndef FLOORS
+  #define FLOORS 1
+  #endif
+
+  int main(void) {
+      printf("%d\n", GATES * FLOORS);
+      return 0;
+  }
+fixed: |
+  // === gate.h ===
+  #ifndef GATE_H
+  #define GATE_H
+  #define GATES {{g}}
+  #endif
+  // === tower.h ===
+  #ifndef TOWER_H
+  #define TOWER_H
+  #define FLOORS {{f}}
+  #endif
+  // === main.c ===
+  #include <stdio.h>
+  #include "gate.h"
+  #include "tower.h"
+  #ifndef FLOORS
+  #define FLOORS 1
+  #endif
+
+  int main(void) {
+      printf("%d\n", GATES * FLOORS);
+      return 0;
+  }
+params:
+  g: { int: [2, 6] }
+  f: { int: [3, 9] }
+variants: 8

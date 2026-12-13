@@ -1,0 +1,45 @@
+id: c21-q-header-rule
+type: mcq
+concepts: [c21.header]
+source: https://en.cppreference.com/w/c/language/extern
+variants:
+  - prompt: 여러 `.c` 파일이 함께 포함하는 헤더에 두면 **안 되는** 것은 어느 것입니까?
+    explain: |
+      함수의 몸통까지 적은 정의를 헤더에 두면 포함한 파일마다 하나씩 생겨, 이을 때 중복 정의 오류가 납니다. 원형은 선언이라 여러 번 나와도 되고, 구조체와 매크로는 변수나 함수를 만들지 않으므로 헤더에 두어도 됩니다.
+    options:
+      - '`int twice(int n) { return n * 2; }`'
+      - '`int twice(int n);`'
+      - '`struct Gate { int floor; };`'
+      - '`#define FLOORS 9`'
+    answer: 0
+  - prompt: '`bell.c`가 자기 헤더 `bell.h`를 포함하면 무엇이 좋습니까?'
+    explain: |
+      헤더의 원형과 정의가 한 번역에서 만나므로, 반환형이나 매개변수가 어긋나면 컴파일러가 그 자리에서 알려 줍니다. 포함하지 않아도 함수를 정의할 수는 있지만 어긋난 것을 뒤늦게 알게 됩니다. 실행 속도가 빨라지거나, `bell.c`가 프로그램에 저절로 더해지는 것은 아닙니다.
+    options:
+      - 원형과 정의가 어긋나면 컴파일러가 바로 알려 줍니다
+      - 헤더 없이는 정의할 수 없던 함수를 정의할 수 있습니다
+      - 함수를 부를 때 더 빨리 실행됩니다
+      - '`main.c`를 컴파일할 때 `bell.c`가 저절로 함께 번역됩니다'
+    answer: 0
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      // === bell.c ===
+      int ringCount(int hour) {
+          return hour % 12;
+      }
+      // === main.c ===
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", ringCount(15));
+          return 0;
+      }
+    explain: |
+      `main.c`는 따로 번역하므로 컴파일러는 `bell.c`에 무엇이 있는지 모릅니다. 선언이 없는 이름을 불렀으니 `main.c`에서 컴파일 오류가 납니다. 헤더에 `int ringCount(int hour);`를 적고 `main.c`가 포함하면 `3`이 찍힙니다. 정의는 있으므로 링크까지 갔다면 찾을 수 있었겠지만, 그 앞에서 멈춥니다.
+    options:
+      - '`main.c`에 `ringCount`의 선언이 없어 컴파일 오류가 납니다'
+      - '함께 번역하므로 `3`이 찍힙니다'
+      - '`bell.c`에 `main`이 없어 컴파일 오류가 납니다'
+      - 실행하다가 함수를 찾지 못해 멈춥니다
+    answer: 0

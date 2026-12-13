@@ -26,14 +26,24 @@ export function compareOutput(
   return normalizeOutput(actual, mode) === normalizeOutput(expected, mode);
 }
 
-/** The files a run should have left (made or changed) and did not, or left with another text. */
+/** What a test says about files: those there at the start and those that must be there at the end. */
+export interface FileTest {
+  files?: Readonly<Record<string, string>> | undefined;
+  leaves?: Readonly<Record<string, string>> | undefined;
+  mode?: CompareMode | undefined;
+}
+
+/**
+ * The files that should be there after a run and are not, or hold another text. `left` has only those the run
+ * made or changed: any other is as the test gave it (one the program removed counts as that, too).
+ */
 export function wrongFiles(
-  leaves: Readonly<Record<string, string>> | undefined,
+  { files = {}, leaves = {}, mode = 'lenient' }: FileTest,
   left: readonly { name: string; text?: string | undefined }[] | undefined,
-  mode: CompareMode = 'lenient',
 ): string[] {
-  return Object.entries(leaves ?? {}).flatMap(([name, expected]) => {
-    const text = left?.find((file) => file.name === name)?.text;
+  return Object.entries(leaves).flatMap(([name, expected]) => {
+    const changed = left?.find((file) => file.name === name);
+    const text = changed === undefined ? files[name] : changed.text;
     return text !== undefined && compareOutput(text, expected, mode) ? [] : [name];
   });
 }

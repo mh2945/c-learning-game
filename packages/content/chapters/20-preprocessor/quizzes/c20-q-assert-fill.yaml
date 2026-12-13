@@ -1,0 +1,36 @@
+id: c20-q-assert-fill
+type: fill-blank
+concepts: [c20.assert]
+prompt: |
+  `best`는 칸이 하나 이상인 배열만 받기로 한 함수입니다. 그 약속을 검사하고 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  assert에는 **참이어야 하는** 조건을 적습니다. 칸이 하나 이상이라는 약속은 `count > 0`입니다. `count == 0`이나 `count < 0`처럼 잘못된 경우를 적으면 올바르게 부른 이 프로그램이 멈춥니다. `count = 1`은 검사가 아니라 대입이라 칸 수를 1로 바꿔 버립니다.
+template: |
+  #include <assert.h>
+  #include <stdio.h>
+
+  int best(const int *blows, int count) {
+      assert(____);
+      int top = blows[0];
+      for (int i = 1; i < count; i++) {
+          if (blows[i] > top) {
+              top = blows[i];
+          }
+      }
+      return top;
+  }
+
+  int main(void) {
+      int blows[4] = {{blows}};
+      printf("%d\n", best(blows, 4));
+      return 0;
+  }
+params:
+  blows: { pick: ['{3, 9, 5, 2}', '{8, 2, 7, 11}', '{6, 1, 14, 9}', '{4, 10, 8, 3}', '{5, 6, 2, 7}', '{1, 12, 3, 4}'] }
+options: ['count > 0', 'count == 0', 'count < 0', 'count = 1']
+answer: 0
+variants: 6

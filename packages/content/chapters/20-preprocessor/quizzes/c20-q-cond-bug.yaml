@@ -1,0 +1,53 @@
+id: c20-q-cond-bug
+type: find-bug
+concepts: [c20.conditional]
+prompt: |
+  `TRACE`를 1로 두면 중간 기록을 찍고, 0으로 두면 찍지 않기로 했습니다. 지금은 0인데도 중간 기록이 찍힙니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `#ifdef TRACE`는 `TRACE`가 정의되어 있는지만 봅니다. `0`으로 정의해도 정의한 것이므로 중간 기록이 남습니다. 값을 보도록 `#if TRACE`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define GUARDS {{g}}
+  #define TRACE 0
+
+  int main(void) {
+      int sum = 0;
+      for (int i = 1; i <= GUARDS; i++) {
+          sum += i * {{k}};
+  #ifdef TRACE
+          printf("중간 %d\n", sum);
+  #endif
+      }
+      printf("%d\n", sum);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  #define GUARDS {{g}}
+  #define TRACE 0
+
+  int main(void) {
+      int sum = 0;
+      for (int i = 1; i <= GUARDS; i++) {
+          sum += i * {{k}};
+  #if TRACE
+          printf("중간 %d\n", sum);
+  #endif
+      }
+      printf("%d\n", sum);
+      return 0;
+  }
+params:
+  g: { int: [3, 5] }
+  k: { int: [2, 9] }
+variants: 8

@@ -1,0 +1,53 @@
+id: c20-q-define-rule
+type: mcq
+concepts: [c20.define]
+source: https://en.cppreference.com/w/c/preprocessor/replace
+variants:
+  - prompt: 다음 프로그램은 어떻게 됩니까?
+    expect: compile-error
+    code: |
+      #include <stdio.h>
+
+      #define SIZE 5;
+
+      int main(void) {
+          int cells[SIZE] = {0};
+          printf("%d\n", cells[0]);
+          return 0;
+      }
+    explain: |
+      `SIZE`는 `5;`라는 글로 바뀌므로 배열 선언이 `int cells[5;] = {0};`처럼 됩니다. 대괄호 안에 세미콜론이 올 수 없어 컴파일 오류가 납니다. 전처리기는 세미콜론을 빼 주지 않습니다. 컴파일이 되지 않으므로 `0`이 찍히지도 않습니다. `#define SIZE 5`로 고치십시오.
+    options:
+      - '대괄호 안에 세미콜론까지 들어가 컴파일 오류가 납니다'
+      - '세미콜론은 빼고 바꾸므로 `0`이 찍힙니다'
+      - '칸이 없는 배열이 되어 실행하다가 멈춥니다'
+      - '`#define` 줄이 무시되어 `SIZE`를 모르는 이름이라고 합니다'
+    answer: 0
+  - prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+    expect: output
+    code: |
+      #include <stdio.h>
+
+      #define FLOORS 9
+
+      int main(void) {
+          printf("FLOORS %d\n", FLOORS);
+          return 0;
+      }
+    explain: |
+      전처리기는 큰따옴표 안의 글자를 바꾸지 않습니다. 그래서 앞의 `FLOORS`는 글자 그대로 찍히고, 뒤의 `FLOORS`만 `9`로 바뀝니다. 정의한 이름을 문자열에 적는 것은 잘못이 아니므로 컴파일 오류도 나지 않습니다.
+    options:
+      - '`FLOORS 9`'
+      - '`9 9`'
+      - '`FLOORS FLOORS`'
+      - 컴파일 오류가 납니다
+    answer: 0
+  - prompt: 전처리기가 매크로의 이름을 바꿔 쓰는 때는 언제입니까?
+    explain: |
+      전처리기는 컴파일러가 코드를 번역하기 전에 글을 바꿉니다. 번역이 끝난 프로그램에는 매크로의 이름이 남지 않으므로, 실행하는 동안이나 끝날 때 바꾸는 일은 없습니다.
+    options:
+      - 컴파일러가 코드를 번역하기 전입니다
+      - 프로그램이 그 줄을 실행할 때마다입니다
+      - '`main` 함수가 시작하기 바로 전입니다'
+      - 프로그램이 끝날 때입니다
+    answer: 0

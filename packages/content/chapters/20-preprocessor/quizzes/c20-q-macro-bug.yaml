@@ -1,0 +1,44 @@
+id: c20-q-macro-bug
+type: find-bug
+concepts: [c20.macro-fn]
+prompt: |
+  `GAP`은 두 수가 얼마나 떨어져 있는지(0 이상) 구하는 매크로입니다. 다음 프로그램은 아래와 같이 출력해야 하는데 두 줄 모두 틀린 값이 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  마지막의 `a`에 괄호가 없습니다. `GAP(low + 1, high)`에서 그 자리는 `(high) - low + 1`이라는 글이 되어, 1을 빼야 할 것을 더합니다. 매개변수가 나오는 자리마다 괄호로 감싸 `(b) - (a)`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define GAP(a, b) ((a) > (b) ? (a) - (b) : (b) - a)
+
+  int main(void) {
+      int low = {{l}};
+      int high = {{h}};
+      printf("%d\n", GAP(low + 1, high));
+      printf("%d\n", GAP(low - {{d}}, high));
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  #define GAP(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+
+  int main(void) {
+      int low = {{l}};
+      int high = {{h}};
+      printf("%d\n", GAP(low + 1, high));
+      printf("%d\n", GAP(low - {{d}}, high));
+      return 0;
+  }
+params:
+  l: { int: [1, 9] }
+  h: { int: [12, 30] }
+  d: { int: [2, 5] }
+variants: 8

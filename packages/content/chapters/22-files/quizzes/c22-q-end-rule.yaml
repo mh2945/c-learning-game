@@ -1,0 +1,52 @@
+id: c22-q-end-rule
+type: mcq
+concepts: [c22.eof]
+source: https://en.cppreference.com/w/c/io/feof
+variants:
+  - prompt: '`steps.txt`의 `8` 뒤에는 개행이 있습니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?'
+    expect: output
+    code: |
+      // === steps.txt ===
+      4 8
+      // === main.c ===
+      #include <stdio.h>
+
+      int main(void) {
+          FILE *in = fopen("steps.txt", "r");
+          if (in == NULL) {
+              return 1;
+          }
+          int n = 0;
+          while (!feof(in)) {
+              fscanf(in, "%d", &n);
+              printf("%d ", n);
+          }
+          fclose(in);
+          return 0;
+      }
+    explain: |
+      `8`을 읽었을 때 뒤에 개행이 남아 있어 아직 끝을 만나지 않았습니다. 그래서 한 바퀴 더 돌고, 이번에는 읽지 못해 `n`에 옛 값 `8`이 남은 채 또 찍힙니다. `while (fscanf(in, "%d", &n) == 1)`로 돌면 `4 8`이 나옵니다. 읽지 못했다고 `n`이 `0`이 되지는 않습니다.
+    options:
+      - '`4 8 8`'
+      - '`4 8`'
+      - '`4 8 0`'
+      - '`4`'
+    answer: 0
+  - prompt: '`feof(in)`이 참이 되는 때는 언제입니까?'
+    explain: |
+      `feof`는 앞서 읽으려다 **끝을 만났는지**를 알려 줍니다. 마지막 글자를 막 읽은 것만으로는 아직 참이 아니고, 그다음을 읽으려 해야 참이 됩니다. 파일이 없으면 `fopen`이 `NULL`을 내놓으므로 `feof`에 넘길 파일이 없습니다. 읽다가 잘못된 것은 `ferror`가 알려 줍니다.
+    options:
+      - 더 읽으려다가 파일의 끝을 만난 다음입니다
+      - 마지막 글자를 읽은 바로 그 순간입니다
+      - 읽다가 오류가 났을 때입니다
+      - 파일이 없어 열지 못했을 때입니다
+    answer: 0
+  - prompt: '`fgetc`가 내놓은 값을 `char`가 아니라 `int` 변수에 담는 까닭은 무엇입니까?'
+    explain: |
+      `fgetc`는 글자의 값(0 이상)이나, 어떤 글자와도 겹치지 않는 음수 `EOF`를 내놓습니다. `char`에 담으면 값이 잘려 어떤 글자가 `EOF`와 같아지거나, 부호 없는 환경에서는 `EOF`와 영영 같아지지 않을 수 있습니다. 한 번에 네 글자를 읽는 것은 아니고, `char`에 담아도 컴파일은 됩니다.
+    options:
+      - '글자와 겹치지 않는 값 `EOF`까지 구별하려는 것입니다'
+      - 한 번에 네 글자씩 읽기 때문입니다
+      - '`char`에 담으면 컴파일 오류가 나기 때문입니다'
+      - 파일의 위치를 함께 담기 때문입니다
+    answer: 0

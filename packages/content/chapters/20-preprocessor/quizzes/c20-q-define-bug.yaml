@@ -1,0 +1,46 @@
+id: c20-q-define-bug
+type: find-bug
+concepts: [c20.define]
+prompt: |
+  배 한 척에는 한 줄에 {{s}}명씩 {{r}}줄이 앉습니다. 다음 프로그램은 손님 {{g}}명으로 배를 몇 척까지 가득 채우고 몇 명이 남는지 아래와 같이 출력해야 하는데 다른 값이 나옵니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `guests / SEATS`는 `guests / {{s}} * ROWS`라는 글이 됩니다. 나눗셈과 곱셈은 왼쪽부터 하므로, 한 줄의 사람 수로 나눈 값에 줄의 수를 다시 곱합니다. 나머지를 구하는 줄도 마찬가지입니다. 매크로 전체를 괄호로 감싸 `#define SEATS (IN_ROW * ROWS)`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  #define IN_ROW {{s}}
+  #define ROWS {{r}}
+  #define SEATS IN_ROW * ROWS
+
+  int main(void) {
+      int guests = {{g}};
+      printf("%d\n", guests / SEATS);
+      printf("%d\n", guests % SEATS);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+
+  #define IN_ROW {{s}}
+  #define ROWS {{r}}
+  #define SEATS (IN_ROW * ROWS)
+
+  int main(void) {
+      int guests = {{g}};
+      printf("%d\n", guests / SEATS);
+      printf("%d\n", guests % SEATS);
+      return 0;
+  }
+params:
+  s: { pick: ['4', '6', '7'] }
+  r: { int: [3, 5] }
+  g: { pick: ['95', '130', '173', '206'] }
+variants: 8
