@@ -139,6 +139,7 @@ describe('mission rules', () => {
     const weigh = 'int weigh(int geun) { return geun * 600; }';
     expect(scales(`namespace gangho\n{\n  ${weigh}\n}`, `namespace workshop { ${weigh} }`)).toEqual([]);
     expect(scales(`namespace gangho{${weigh}}`, 'namespace workshop{ int weigh (long g); }')).toEqual([]);
+    expect(scales('namespace gangho { long weigh(int geun); }', 'namespace workshop { auto weigh(int geun) { return geun * 500; } }')).toEqual([]);
     expect(scales('int weighOurs(int geun) {}', 'int weighTheirs(int geun) {}')).toHaveLength(1);
     expect(scales(`namespace gangho { ${weigh} }`, `// namespace workshop\n${weigh}`)).toHaveLength(1);
   });

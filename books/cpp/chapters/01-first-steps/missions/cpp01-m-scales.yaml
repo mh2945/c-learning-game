@@ -79,7 +79,7 @@ hints:
   - '견준 결과를 흘려보낼 때는 `(a == b)`처럼 괄호로 감쌉니다. 괄호가 없으면 `<<`가 먼저 묶여 컴파일 오류가 납니다.'
 rules:
   - text: '이름이 `weigh`인 함수를 `gangho`와 `workshop` 이름 공간에 하나씩 둡니다.'
-    uses: ['namespace gangho', 'namespace workshop', 'int weigh(']
+    uses: ['namespace gangho', 'namespace workshop', 'weigh(']
 tests:
   - stdin: "3 4\n5 6\n"
     expected: "1800 2000 0\n3000 3000 1\n같은 짐 1\n"
