@@ -156,6 +156,9 @@ async function castUnderFakeTimeouts(): Promise<void> {
   });
 }
 
+/** For tests that wait out real effects (about three seconds), which a busy machine can double. */
+const WITH_MOTION = { timeout: 20_000 };
+
 describe('BattleScreen', () => {
   it('keeps the hp a fight started with', () => {
     const { store } = renderBattle({ save: readySave({ totalXp: 191 }) });
@@ -379,7 +382,7 @@ describe('BattleScreen', () => {
     expect(store.getState().screen).toEqual({ name: 'epilogue', chapterId: 'c01' });
   });
 
-  it('saves the win at once but holds the level-up dialog until the boss has fallen, when motion is on', async () => {
+  it('saves the win at once but holds the level-up dialog until the boss has fallen, when motion is on', WITH_MOTION, async () => {
     const runner = new FakeRunner();
     const { user, store } = await readyToWinWithMotion(runner);
     try {
@@ -408,7 +411,7 @@ describe('BattleScreen', () => {
     ).toHaveFocus();
   });
 
-  it('shows a held level-up on the map when the learner leaves during the victory effects', async () => {
+  it('shows a held level-up on the map when the learner leaves during the victory effects', WITH_MOTION, async () => {
     const runner = new FakeRunner();
     const { store } = await readyToWinWithMotion(runner);
     try {
