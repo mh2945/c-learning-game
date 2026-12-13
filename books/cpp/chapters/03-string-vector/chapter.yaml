@@ -1,0 +1,76 @@
+id: cpp03
+order: 3
+title: 문자열과 벡터
+concepts:
+  - id: cpp03.string
+    name: 문자열
+  - id: cpp03.getline
+    name: 낱말과 한 줄 읽기
+  - id: cpp03.vector
+    name: 벡터
+  - id: cpp03.range-for
+    name: 범위 for
+  - id: cpp03.capacity
+    name: 크기와 용량
+syntax: ['<string>', 'std::string', 'std::getline', 'std::to_string', '.size', '.empty', '<vector>', 'std::vector', '.push_back', '.pop_back', '.back', '.capacity', '.reserve']
+nodes:
+  - id: cpp03-lesson-string
+    kind: lesson
+    title: 제 길이를 아는 글
+    requires: [cpp02-boss-node]
+    file: lessons/01-string.md
+  - id: cpp03-lesson-vector
+    kind: lesson
+    title: 자라는 배열
+    requires: [cpp03-lesson-string]
+    file: lessons/02-vector.md
+  - id: cpp03-quiz-string
+    kind: quiz
+    title: 글과 줄
+    requires: [cpp03-lesson-vector]
+    templateIds:
+      - cpp03-q-string-rule
+      - cpp03-q-string-trace
+      - cpp03-q-string-fill
+      - cpp03-q-string-bug
+      - cpp03-q-line-rule
+      - cpp03-q-line-trace
+      - cpp03-q-line-fill
+      - cpp03-q-vector-rule
+      - cpp03-q-vector-trace
+      - cpp03-q-vector-fill
+    setSize: 5
+  - id: cpp03-mission-roll
+    kind: mission
+    title: 문 앞의 명부
+    requires: [cpp03-quiz-string]
+    missionId: cpp03-m-roll
+  - id: cpp03-lesson-move
+    kind: lesson
+    title: 집을 옮기는 벡터
+    requires: [cpp03-quiz-string]
+    file: lessons/03-move.md
+  - id: cpp03-quiz-move
+    kind: quiz
+    title: 옛 주소와 새 주소
+    requires: [cpp03-lesson-move]
+    templateIds:
+      - cpp03-q-range-rule
+      - cpp03-q-range-trace
+      - cpp03-q-range-fill
+      - cpp03-q-range-bug
+      - cpp03-q-grow-rule
+      - cpp03-q-grow-trace
+      - cpp03-q-grow-fill
+      - cpp03-q-grow-bug
+    setSize: 5
+  - id: cpp03-mission-yard
+    kind: mission
+    title: 쌓이는 상자
+    requires: [cpp03-quiz-move]
+    missionId: cpp03-m-yard
+  - id: cpp03-boss-node
+    kind: boss
+    title: 이거마
+    requires: [cpp03-mission-roll, cpp03-mission-yard]
+    bossId: cpp03-boss

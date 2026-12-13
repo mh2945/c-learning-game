@@ -1,0 +1,128 @@
+id: cpp03-m-yard
+concepts: [cpp03.vector, cpp03.range-for]
+title: 쌓이는 상자
+prompt: |
+  공방의 뒤뜰에 상자가 쌓입니다. 맨 위에 올리고 맨 위부터 치우며, 비가 오면 모든 상자가 젖어 무거워집니다. 그런데 비가 와도 장부의 무게가 그대로이고, 빈 뜰에서 상자를 치우다 멈춥니다. 바르게 고치십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  in 30
+  in 12
+  rain 3
+  out
+  out
+  out
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  1개 30
+  2개 42
+  2개 48
+  1개 33
+  0개 0
+  빈 뜰
+  ```
+
+  - 명령은 입력이 끝날 때까지 한 줄에 하나씩, 1000개 이하로 들어옵니다.
+  - `in` 다음의 수(1 이상 1000 이하)는 새 상자의 무게입니다. 맨 위에 올립니다.
+  - `out`은 맨 위의 상자를 치웁니다. 상자가 없으면 `빈 뜰`만 출력합니다.
+  - `rain` 다음의 수(1 이상 10 이하)만큼 **모든** 상자가 무거워집니다.
+  - `빈 뜰`을 출력한 때만 빼고, 명령을 마칠 때마다 상자의 수와 무게의 합을 출력합니다. 상자가 없으면 `0개 0`입니다.
+  - `rain`은 뜰의 벡터를 참조로 받는 함수입니다. 매개변수의 차례는 그대로 둡니다.
+starter: |
+  #include <iostream>
+  #include <string>
+  #include <vector>
+
+  void rain(std::vector<int> yard, int water) {
+      for (int box : yard) {
+          box += water;
+      }
+  }
+
+  int total(std::vector<int> yard) {
+      int sum = 0;
+      for (int box : yard) {
+          sum += box;
+      }
+      return sum;
+  }
+
+  int main() {
+      std::vector<int> yard;
+      std::string order;
+      while (std::cin >> order) {
+          int n;
+          if (order == "in") {
+              std::cin >> n;
+              yard.push_back(n);
+          } else if (order == "rain") {
+              std::cin >> n;
+              rain(yard, n);
+          } else {
+              yard.pop_back();
+          }
+          std::cout << yard.size() << "개 ";
+          std::cout << total(yard) << '\n';
+      }
+      return 0;
+  }
+solution: |
+  #include <iostream>
+  #include <string>
+  #include <vector>
+
+  void rain(std::vector<int> &yard, int water) {
+      for (int &box : yard) {
+          box += water;
+      }
+  }
+
+  int total(const std::vector<int> &yard) {
+      int sum = 0;
+      for (int box : yard) {
+          sum += box;
+      }
+      return sum;
+  }
+
+  int main() {
+      std::vector<int> yard;
+      std::string order;
+      while (std::cin >> order) {
+          int n;
+          if (order == "in") {
+              std::cin >> n;
+              yard.push_back(n);
+          } else if (order == "rain") {
+              std::cin >> n;
+              rain(yard, n);
+          } else if (yard.empty()) {
+              std::cout << "빈 뜰\n";
+              continue;
+          } else {
+              yard.pop_back();
+          }
+          std::cout << yard.size() << "개 ";
+          std::cout << total(yard) << '\n';
+      }
+      return 0;
+  }
+hints:
+  - '`rain`이 받은 벡터는 사본입니다. 게다가 `int box`도 칸의 사본입니다. 두 곳에 모두 `&`가 있어야 뜰의 상자가 젖습니다.'
+  - '치우기 전에 `yard.empty()`로 살피십시오. 비었으면 `빈 뜰`을 찍고 `continue`로 다음 명령으로 넘어갑니다.'
+  - '`total`은 읽기만 하므로 `const std::vector<int> &yard`로 받으면 부를 때마다 벡터를 복사하지 않습니다. 고치지 않아도 답은 맞습니다.'
+rules:
+  - text: '`rain`은 뜰의 벡터를 참조로 받습니다.'
+    uses: [['rain(std::vector<int> &', 'rain(vector<int> &']]
+tests:
+  - stdin: "in 30\nin 12\nrain 3\nout\nout\nout\n"
+    expected: "1개 30\n2개 42\n2개 48\n1개 33\n0개 0\n빈 뜰\n"
+    visible: true
+  - stdin: "out\nrain 5\nin 7\n"
+    expected: "빈 뜰\n0개 0\n1개 7\n"
+  - stdin: "in 1\nrain 1\nrain 2\nin 1\nrain 10\nout\nin 5\n"
+    expected: "1개 1\n1개 2\n1개 4\n2개 5\n2개 25\n1개 14\n2개 19\n"
+  - stdin: "in 1000\nin 1000\nin 1000\nin 1000\nin 1000\nrain 10\nout\n"
+    expected: "1개 1000\n2개 2000\n3개 3000\n4개 4000\n5개 5000\n5개 5050\n4개 4040\n"
