@@ -111,7 +111,7 @@ hints:
   - '`move`는 앞 통에서 꺼낸 양을 뒤 통에 붓고, 들어가지 못한 나머지를 앞 통에 되돌려 붓습니다. 꺼낸 양은 `front.draw(n)`이, 들어간 양은 `back.pour(...)`가 알려 줍니다.'
 rules:
   - text: '`Tank`에 든 기름은 `private`입니다.'
-    uses: [['private:', 'class Tank { int']]
+    uses: [['private:', 'class Tank { int', 'class Tank { const', 'class Tank { bool', 'class Tank { std']]
 tests:
   - stdin: "fill 70\nmove 30\nfill 90\nmove 200\ndraw 45\n"
     expected: "앞 70 뒤 0\n앞 40 뒤 30\n앞 100 뒤 30\n앞 30 뒤 100\n앞 30 뒤 55\n"

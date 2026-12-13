@@ -17,9 +17,9 @@
 | f-string-1994 | 1994 | 1994년, 샌디에이고에서 열린 회의가 string을 C++ 표준에 넣기로 정했습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
 | f-stl-1994 | 1994 | 1994년 7월, 표준화 회의가 벡터가 든 라이브러리 STL을 최종 승인했습니다. | https://en.wikipedia.org/wiki/History_of_the_Standard_Template_Library | 2026-12-13 |
 | f-stl-paper-2007 | 2007 | 2007년, 스트롭스트룹은 STL이 표준이 된 과정을 논문에 적었습니다. 스테파노프의 청으로 글의 3분의 2쯤을 펜으로 지웠고, 스테파노프는 가슴이 아팠다고 했습니다. 스테파노프는 그 전에 십 년 넘게 Scheme과 Ada 같은 언어로 같은 생각을 다듬었습니다. | https://www.stroustrup.com/hopl-almost-final.pdf | 2026-12-13 |
-| f-simula-1967 | 1967 | 객체와 클래스, 상속을 들여온 언어 Simula 67이 나왔습니다. 올레요한 달과 크리스텐 뉘고르가 노르웨이 계산 센터에서 만들었습니다. | https://en.wikipedia.org/wiki/Simula | 2026-12-13 |
-| f-cpre-1979 | 1979 | 1979년 10월, 스트롭스트룹이 C에 Simula를 닮은 클래스를 더해 주는 전처리기 Cpre를 돌렸습니다. 케임브리지에서 Simula로 시뮬레이터를 짜며, 프로그램이 커져도 작은 프로그램 여럿처럼 읽히는 데 놀랐다고 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
-| f-private-1980 | 1980 | 1980년의 첫 C with Classes에 public과 private이 들어 있었습니다. 이 보호 방식은 프로그래밍 언어가 아니라, 케임브리지의 CAP 컴퓨터 같은 시스템이 접근 권한을 다루던 생각에서 왔습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
+| f-simula-1967 | 1967 | 1967년, 객체와 클래스, 상속을 들여온 언어 Simula 67의 첫 정식 정의가 발표되었습니다. 올레요한 달과 크리스텐 뉘고르가 노르웨이 계산 센터에서 만들었습니다. | https://en.wikipedia.org/wiki/Simula | 2026-12-13 |
+| f-cpre-1979 | 1979 | 1979년 10월, 스트롭스트룹이 C에 Simula를 닮은 클래스를 더해 주는 전처리기 Cpre를 돌렸습니다. 케임브리지에서 Simula로 시뮬레이터를 짜며, 프로그램이 커져도 작은 프로그램 여럿처럼 다룰 수 있는 데 놀랐다고 적었습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
+| f-private-1980 | 1980 | 1980년의 첫 C with Classes에 공개한 것과 닫은 것을 가르는 접근 제어가 들어 있었습니다. 이 보호 방식은 프로그래밍 언어가 아니라, 케임브리지의 CAP 컴퓨터 같은 시스템이 접근 권한을 다루던 생각에서 왔습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 | f-const-member-1989 | 1989 | 1989년 6월에 나온 Cfront 2.0에 const 멤버 함수가 들어왔습니다. | https://www.stroustrup.com/hopl2.pdf | 2026-12-13 |
 
 ## 원문

@@ -200,10 +200,14 @@ describe('mission rules', () => {
     expect(tank('class Tank {\npublic:\n    int oil = 0;\n};')).toHaveLength(1);
   });
 
-  it('wants the three blows in one chain', () => {
-    const chain = (blows: string): string[] => brokenIn('cpp04-m-chain', ['main.cpp', `void report(int no, const Combo& combo) {}\nint main() { ${blows} }`]);
-    expect(chain('combo.hit(a).hit(b).hit(c);')).toEqual([]);
-    expect(chain('combo\n    .hit(a)\n    .hit(b)\n    .hit(c);')).toEqual([]);
-    expect(chain('combo.hit(a); combo.hit(b); combo.hit(c);')).toHaveLength(1);
+  it('wants a chain of blows on the combo itself, not on copies of it', () => {
+    const chain = (hit: string, blows: string, report = 'void report(int no, const Combo& combo) {}'): string[] =>
+      brokenIn('cpp04-m-chain', ['main.cpp', `class Combo { public: ${hit}(int n); bool beats(const Combo &other) const; };\n${report}\nint main() { ${blows} }`]);
+    expect(chain('Combo &hit', 'combo.hit(a).hit(b).hit(c);')).toEqual([]);
+    expect(chain('Combo& hit', 'combo\n    .hit(a)\n    .hit(b)\n    .hit(c);')).toEqual([]);
+    expect(chain('Combo &hit', 'combo.hit(a); combo.hit(b); combo.hit(c);')).toHaveLength(1);
+    expect(chain('Combo hit', 'combo = combo.hit(a).hit(b).hit(c);')).toHaveLength(1);
+    // Another function that takes a const reference does not stand in for report.
+    expect(chain('Combo &hit', 'combo.hit(a).hit(b).hit(c);', 'void report(int no, Combo &combo) {}')).toHaveLength(1);
   });
 });

@@ -70,5 +70,5 @@ variants:
       - 아무것도 적지 않았을 때 `struct`는 열려 있고 `class`는 닫혀 있습니다
       - '`struct`에는 멤버 함수를 넣을 수 없습니다'
       - '`class`의 멤버 변수는 `public`으로 열 수 없습니다'
-      - '`struct`의 객체만 함수에 넘길 수 있습니다'
+      - 아무것도 적지 않았을 때 `struct`는 닫혀 있고 `class`는 열려 있습니다
     answer: 0
