@@ -186,7 +186,9 @@ try {
       (source) => (window as unknown as RunnerWindow).__clg.runner.run({ code: source, language: 'cpp' }),
       '#include <iostream>\n#include <stdexcept>\nint main() {\n  try { throw std::runtime_error("독"); }\n  catch (const std::exception& e) { std::cout << "잡음 " << e.what(); }\n  throw 1;\n}\n',
     );
-    expectThat(cpp.results[0]?.stdout === '잡음 독' && /6번째 줄에서 던진/.test(cpp.results[0].crashReason ?? ''), JSON.stringify(cpp));
+    // Safari says which function a program stopped in but not where in it, so there the line stays out.
+    const uncaught = name === 'safari' ? /^잡지 않은 예외: 던진 .* int입니다/ : /^잡지 않은 예외: 6번째 줄에서 던진 .* int입니다/;
+    expectThat(cpp.results[0]?.stdout === '잡음 독' && uncaught.test(cpp.results[0].crashReason ?? ''), JSON.stringify(cpp));
     const endless = await run('int main(void){for(;;){}}');
     expectThat(endless.results[0]?.outcome === 'timeout', JSON.stringify(endless));
     const wild = await run('int main(void){int a[2]={0};int i=5;return a[i];}');
