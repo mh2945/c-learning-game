@@ -13,9 +13,9 @@ int byValue(const void *a, const void *b) {
 }
 
 int main(void) {
-    int cells[5] = {5, 3, 9, 1, 4};
-    qsort(cells, 5, sizeof(cells[0]), byValue);
-    for (int i = 0; i < 5; i++) {
+    int cells[6] = {5, 3, 9, 1, 4, 7};
+    qsort(cells, 6, sizeof(cells[0]), byValue);
+    for (int i = 0; i < 6; i++) {
         printf("%d ", cells[i]);
     }
     printf("\n");
@@ -23,7 +23,7 @@ int main(void) {
 }
 ```
 
-`1 3 4 5 9`가 찍힙니다. `qsort`에는 배열, 원소 수, 원소 **하나**의 크기, 비교 함수를 차례로 넘깁니다.
+`1 3 4 5 7 9`가 찍힙니다. `qsort`에는 배열, 원소 수, 원소 **하나**의 크기, 비교 함수를 차례로 넘깁니다.
 
 ## void 포인터
 

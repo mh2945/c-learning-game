@@ -8,7 +8,7 @@ prompt: |
   {{output}}
   ```
 explain: |
-  `qsort`의 셋째 인수는 원소 **하나**의 크기입니다. `sizeof(cells)`는 배열 전체의 크기인 20이라, 다음 원소가 20바이트 뒤에 있다고 믿고 배열 밖의 주소를 비교 함수에 넘깁니다. 멈춘 곳은 비교 함수이지만 원인은 크기를 잘못 알려 준 줄입니다. `qsort(cells, 5, sizeof(cells[0]), byValue);`로 고치면 다음과 같이 출력됩니다.
+  `qsort`의 셋째 인수는 원소 **하나**의 크기입니다. `sizeof(cells)`는 배열 전체의 크기인 16이라, 다음 원소가 16바이트 뒤에 있다고 믿고 배열 밖의 주소를 비교 함수에 넘깁니다. 멈춘 곳은 비교 함수이지만 원인은 크기를 잘못 알려 준 줄입니다. `qsort(cells, 4, sizeof(cells[0]), byValue);`로 고치면 다음과 같이 출력됩니다.
 
   ```text
   {{output}}
@@ -24,9 +24,9 @@ template: |
   }
 
   int main(void) {
-      int cells[5] = {{cells}};
-      qsort(cells, 5, sizeof(cells), byValue);
-      for (int i = 0; i < 5; i++) {
+      int cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells), byValue);
+      for (int i = 0; i < 4; i++) {
           printf("%d ", cells[i]);
       }
       printf("\n");
@@ -43,14 +43,14 @@ fixed: |
   }
 
   int main(void) {
-      int cells[5] = {{cells}};
-      qsort(cells, 5, sizeof(cells[0]), byValue);
-      for (int i = 0; i < 5; i++) {
+      int cells[4] = {{cells}};
+      qsort(cells, 4, sizeof(cells[0]), byValue);
+      for (int i = 0; i < 4; i++) {
           printf("%d ", cells[i]);
       }
       printf("\n");
       return 0;
   }
 params:
-  cells: { pick: ['{5, 3, 9, 1, 4}', '{8, 2, 6, 7, 3}', '{4, 9, 1, 5, 2}', '{7, 6, 3, 8, 1}', '{2, 5, 8, 4, 9}', '{9, 1, 7, 3, 6}', '{6, 4, 2, 9, 5}', '{3, 8, 5, 2, 7}'] }
+  cells: { pick: ['{5, 3, 9, 1}', '{8, 2, 6, 7}', '{4, 9, 1, 5}', '{7, 6, 3, 8}', '{2, 5, 8, 4}', '{9, 1, 7, 3}', '{6, 4, 2, 9}', '{3, 8, 5, 2}'] }
 variants: 8
