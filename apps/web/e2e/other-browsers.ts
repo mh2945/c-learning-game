@@ -75,9 +75,11 @@ const button = (label: string): Promise<string> =>
   until(`the button ${label}`, async () => {
     const found = await inPage(
       (text) =>
-        ([...document.querySelectorAll('button')].find(
-          (b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim() === text && b.getAttribute('aria-disabled') !== 'true' && !b.disabled,
-        ) ?? null) as unknown as ElementRef | null,
+        ([...document.querySelectorAll('button')].find((b) => {
+          const named = document.getElementById(b.getAttribute('aria-labelledby') ?? '');
+          const label = b.getAttribute('aria-label') ?? (named ?? b).textContent ?? '';
+          return label.trim() === text && b.getAttribute('aria-disabled') !== 'true' && !b.disabled;
+        }) ?? null) as unknown as ElementRef | null,
       label,
     );
     return found?.[ELEMENT] ?? null;

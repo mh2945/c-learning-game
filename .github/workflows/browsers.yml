@@ -54,6 +54,8 @@ jobs:
         include:
           - browser: firefox
             os: ubuntu-24.04
+          - browser: safari
+            os: macos-15
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
