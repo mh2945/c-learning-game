@@ -40,8 +40,8 @@ export function describeAssert(stderr: string, several: boolean): string | undef
   return `assert 실패: ${several ? `${file}의 ` : ''}${line}번째 줄에 적은 조건이 거짓입니다. 그 조건은 ${shown}입니다. 어느 값이 잘못되었는지 여기에서부터 거슬러 올라가 보십시오.`;
 }
 
-/** `where` says where it stopped, empty when unknown (placeText). */
-export function describeTrap(err: unknown, stack?: StackState, where = ''): string {
+/** `where` says where it stopped, empty when unknown (placeText); `cpp`, whether it is a program in C++. */
+export function describeTrap(err: unknown, stack?: StackState, where = '', cpp = false): string {
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof RangeError && /call stack/i.test(message)) return STACK_OVERFLOW_REASON;
   if (
@@ -53,7 +53,7 @@ export function describeTrap(err: unknown, stack?: StackState, where = ''): stri
     return STACK_OVERFLOW_REASON;
   }
   if (err instanceof WebAssembly.RuntimeError && BAD_CALL.test(message)) {
-    return `잘못된 함수 포인터: ${where}함수 포인터로 함수를 부를 수 없습니다. 포인터가 NULL인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.`;
+    return `잘못된 함수 포인터: ${where}함수 포인터로 함수를 부를 수 없습니다. 포인터가 ${cpp ? 'nullptr' : 'NULL'}인지, 가리키는 함수의 반환형과 매개변수가 포인터의 형과 같은지 확인하십시오.`;
   }
   for (const [pattern, reason] of RULES) {
     if (pattern.test(message)) return reason;

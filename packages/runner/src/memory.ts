@@ -13,6 +13,7 @@ import {
   type ReportKind,
 } from './memory-runtime.ts';
 import { STACK_OVERFLOW_REASON } from './trap.ts';
+import { NULL_WORDS } from './undefined.ts';
 
 export interface MemoryReport {
   kind: ReportKind;
@@ -101,7 +102,6 @@ const C_WORDS = {
   onlyOnce: 'free 함수는 할당 한 번에 한 번만 부르십시오.',
   sameAddress: 'malloc 함수가 준 주소를 그대로 넘기십시오.',
   notAfter: 'free나 realloc에 넘긴 뒤에는 그 포인터를 쓰지 마십시오.',
-  nullCheck: '포인터가 NULL인지 먼저 확인하십시오.',
 } as const;
 const CPP_WORDS: Readonly<Record<keyof typeof C_WORDS, string>> = {
   giveBack: 'new로 받은 것은 delete로, new[]로 받은 것은 delete[]로 돌려주십시오.',
@@ -109,7 +109,6 @@ const CPP_WORDS: Readonly<Record<keyof typeof C_WORDS, string>> = {
   sameAddress: 'new가 준 주소를 그대로 delete하십시오.',
   notAfter:
     'delete한 뒤에는 그 포인터를 쓰지 마십시오. 벡터나 문자열의 값을 가리키던 참조라면, 그 컨테이너가 자라면서 자리를 옮긴 것입니다.',
-  nullCheck: '포인터가 nullptr인지 먼저 확인하십시오.',
 };
 
 const POINTER_CHECK = '포인터에 올바른 주소를 넣었는지 확인하십시오.';
@@ -167,7 +166,10 @@ export function describeMemory(report: MemoryReport, place: Place, cpp = false):
     if (callee !== undefined && SCANF.has(callee) && writes) {
       return `잘못된 포인터: ${who}변수가 없는 주소에 값을 쓰려 했습니다. 변수 앞에 &를 붙였는지 확인하십시오.`;
     }
-    if (at === 0) return `NULL 포인터 접근: ${who}NULL 포인터${writes ? '로 값을 쓰려' : '로 값을 읽으려'} 했습니다. ${words.nullCheck}`;
+    if (at === 0) {
+      const { nothing, by, check } = NULL_WORDS[cpp ? 'cpp' : 'c'];
+      return `${nothing} 접근: ${who}${by} 값을 ${writes ? '쓰려' : '읽으려'} 했습니다. ${check}`;
+    }
     return `잘못된 포인터: ${who}변수도 할당받은 메모리도 없는 주소${use} ${POINTER_CHECK}`;
   }
 
