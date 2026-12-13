@@ -153,7 +153,8 @@ describe('drawFighter', () => {
       }
     }
     expect(apart).toEqual([]);
-  });
+    // Every moment of every act: two seconds on an idle machine, over five on a busy one.
+  }, 30_000);
 
   it('never crosses the eyes of a boss with the arm it strikes with, at any moment of the blow', () => {
     for (const id of DRAWN) {
