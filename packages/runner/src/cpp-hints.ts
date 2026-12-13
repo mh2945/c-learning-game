@@ -95,6 +95,8 @@ export const CPP_HINTS_AT: readonly (readonly [RegExp, RegExp | ((message: strin
     /\.(size|length)\(\)\s*\n|\n[=!<>]+\s*[\w.]+\.(size|length)\(\)/,
     'size()의 값은 부호 없는 정수이므로, 인덱스를 std::size_t로 선언하거나 범위 for를 쓰십시오.',
   ],
+  [/^no viable conversion from '(.+) \*' to '\1'/, /=\s*new\b/, 'new는 객체의 주소를 주므로, 포인터로 받거나 new를 빼고 객체를 바로 만드십시오.'],
+  [/ cannot bind to |^no viable conversion from returned value/, /\breturn\s+\nthis\b/, 'this는 객체의 주소이므로, 객체를 돌려주려면 *this라고 적으십시오.'],
   [/^base of member reference is a function/, /\n/, '객체가 아니라 함수이므로, 객체를 선언한 줄에서 빈 괄호를 빼십시오.'],
   [/^expected ';' in 'for' statement specifier/, /\nin\b/, '범위 for에서는 for (int x : v)처럼 in이 아니라 콜론(:)을 쓰십시오.'],
   [/^address of function '.*' will always evaluate/, /\n/, '함수를 부르지 않고 이름만 적었으므로, 뒤에 ()를 붙이십시오.'],
@@ -163,7 +165,7 @@ export const CPP_HINTS: readonly (readonly [RegExp, string])[] = [
     'bool에는 참과 거짓만 담기므로, 개수를 세려면 int로 선언하십시오.',
   ],
   [/^default initialization of an object of const type/, 'const 변수에는 나중에 값을 넣을 수 없으므로, 선언할 때 값을 넣으십시오.'],
-  [/^no viable conversion from '(.+) \*' to '\1'/, 'new는 객체의 주소를 주므로, 포인터로 받거나 new를 빼고 객체를 바로 만드십시오.'],
+  [/^no viable conversion from '(.+) \*' to '\1'/, '주소를 객체에 넣으려 했으므로, 앞에 별표(*)를 붙여 포인터가 가리키는 객체를 쓰십시오.'],
   [
     /^no viable conversion from (?!.*string)/,
     '저절로 바뀌지 않는 형이므로, 받는 형에 맞는 값을 넣거나 A(3)처럼 생성자를 직접 부르십시오.',
