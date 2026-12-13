@@ -1,4 +1,4 @@
-import type { ContentBundle, Mission, Prologue, QuizTemplate } from '@clg/core';
+import type { ContentBundle, Epilogue, Mission, Prologue, QuizTemplate } from '@clg/core';
 
 const HELLO = '#include <stdio.h>\nint main(void) {\n  printf("hello\\n");\n  return 0;\n}';
 
@@ -226,4 +226,22 @@ export function makeBundleWithPrologues(): ContentBundle {
       { ...second, prologue: chapterTwoPrologue },
     ],
   };
+}
+
+/** `makeBundleWithPrologues()` with an ending after chapter 1's boss. Every call returns a new object. */
+export function makeBundleWithEnding(): ContentBundle {
+  const bundle = makeBundleWithPrologues();
+  const [first, ...rest] = bundle.chapters;
+  if (first === undefined) throw new Error('the test bundle has two chapters');
+  const epilogue: Epilogue = {
+    title: '남은 기록',
+    scenes: [
+      { for: 'shared', text: '불이 다시 켜집니다.' },
+      { for: 'mudang', speaker: '청운 검선', text: '잘 적었네.' },
+      { for: 'sorim', speaker: '혜각 대사', text: '잘 적었소.' },
+      { for: 'magyo', speaker: '흑염 장로', text: '잘 적었다.' },
+      { for: 'shared', text: '마지막 장은 비어 있습니다.' },
+    ],
+  };
+  return { ...bundle, chapters: [{ ...first, epilogue }, ...rest] };
 }

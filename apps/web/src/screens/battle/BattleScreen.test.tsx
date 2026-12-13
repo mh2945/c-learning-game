@@ -9,7 +9,7 @@ import { STAGE_LAYOUT } from '../../battle/choreography.ts';
 import type { Fighter } from '../../battle/fighters.ts';
 import type { Screen } from '../../state/store.ts';
 import { FakeRunner, okResponse } from '../../test/fake-runner.ts';
-import { makeTestBundle } from '../../test/fixture-bundle.ts';
+import { makeBundleWithEnding, makeTestBundle } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 import * as seed from '../../util/seed.ts';
 
@@ -360,6 +360,23 @@ describe('BattleScreen', () => {
     expect(within(banner).getByRole('button', { name: '지도로' })).toHaveFocus();
     await user.click(within(banner).getByRole('button', { name: '지도로' }));
     expect(store.getState().screen).toEqual({ name: 'map' });
+  });
+
+  it('leads from the win to the ending when the chapter has one', async () => {
+    const runner = new FakeRunner();
+    const { user, store, bundle } = renderBattle({ runner, bundle: makeBundleWithEnding() });
+    await compilerReady();
+    await attack(user, bundle, true);
+    await attack(user, bundle, true);
+    await user.click(button(FINISHER));
+    runner.respondWith(okResponse(['boss\n'], { passed: [true] }));
+    await user.click(button(CAST));
+    await user.click(await screen.findByRole('button', { name: '계속하기' }));
+    const banner = screen.getByRole('region', { name: '전투에서 이겼습니다.' });
+    expect(within(banner).getByRole('button', { name: '맺음말 읽기' })).toHaveFocus();
+    expect(within(banner).getByRole('button', { name: '지도로' })).toBeInTheDocument();
+    await user.click(within(banner).getByRole('button', { name: '맺음말 읽기' }));
+    expect(store.getState().screen).toEqual({ name: 'epilogue', chapterId: 'c01' });
   });
 
   it('saves the win at once but holds the level-up dialog until the boss has fallen, when motion is on', async () => {

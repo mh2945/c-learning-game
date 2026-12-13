@@ -7,22 +7,24 @@ export interface VictoryBannerProps {
   boss: Boss;
   /** This win's reward, or null when the boss was beaten before (nothing more to give). */
   reward: Reward | null;
+  /** Opens the chapter's ending; undefined when it has none. */
+  onEnding?: (() => void) | undefined;
   onMap(): void;
 }
 
 /**
  * The win, on a page that takes the action panel's place (not a dialog): the experience, then the boss's
- * title and, when it has one, its cosmetic (R11b; a cosmetic with no name shows its id). "지도로" carries
- * `data-autofocus`: it takes focus as the banner shows, unless the level-up dialog is open, which hands
- * focus to it when it closes.
+ * title and, when it has one, its cosmetic (R11b; a cosmetic with no name shows its id). The way on is
+ * "지도로", or "맺음말 읽기" first where the chapter has an ending. It carries `data-autofocus`: it takes
+ * focus as the banner shows, unless the level-up dialog is open, which hands focus to it when it closes.
  */
-export function VictoryBanner({ boss, reward, onMap }: VictoryBannerProps) {
+export function VictoryBanner({ boss, reward, onEnding, onMap }: VictoryBannerProps) {
   const store = useGameStore();
   const titleId = useId();
-  const mapRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (store.getState().levelUp === null) mapRef.current?.focus();
+    if (store.getState().levelUp === null) nextRef.current?.focus();
   }, [store]);
 
   const { title, cosmetic } = boss.reward;
@@ -41,9 +43,16 @@ export function VictoryBanner({ boss, reward, onMap }: VictoryBannerProps) {
           {cosmetic !== null && <li>{`외형: ${COSMETIC_NAMES[cosmetic] ?? cosmetic}`}</li>}
         </ul>
       )}
-      <button ref={mapRef} type="button" className="btn btn--ink" data-autofocus onClick={onMap}>
-        지도로
-      </button>
+      <div className="battle-result__actions">
+        <button ref={nextRef} type="button" className="btn btn--ink" data-autofocus onClick={onEnding ?? onMap}>
+          {onEnding === undefined ? '지도로' : '맺음말 읽기'}
+        </button>
+        {onEnding !== undefined && (
+          <button type="button" className="btn" onClick={onMap}>
+            지도로
+          </button>
+        )}
+      </div>
     </section>
   );
 }

@@ -1,8 +1,8 @@
 import { fixedClock, newSave, type SaveData } from '@clg/core';
-import { act, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
-import { makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
+import { makeBundleWithEnding, makeBundleWithPrologues } from '../../test/fixture-bundle.ts';
 import { TEST_NOW, TEST_PLAYER, renderApp } from '../../test/render.tsx';
 
 const C01_ALL = ['c01-lesson-a', 'c01-quiz-a', 'c01-mission-a', 'c01-boss-node'];
@@ -71,6 +71,21 @@ describe('WorldMapScreen', () => {
     await user.click(screen.getByRole('button', { name: '건너뛰기' }));
     expect(store.getState().screen).toEqual({ name: 'map' });
     expect(store.getState().save?.progress).toEqual(before?.progress);
+  });
+
+  it("offers a chapter's ending only once its boss is beaten", async () => {
+    const open = { seenPrologues: ['c01'] };
+    const bundle = makeBundleWithEnding();
+    renderApp(<App />, { save: saveWith(C01_ALL.slice(0, 3), open), screen: { name: 'map' }, bundle });
+    expect(screen.queryByRole('button', { name: '맺음말 다시 보기' })).toBeNull();
+    cleanup();
+
+    const { user, store } = renderApp(<App />, { save: saveWith(C01_ALL, open), screen: { name: 'map' }, bundle });
+    // Chapter 2 is the open one now; chapter 1 opens from the contents.
+    expect(screen.queryByRole('button', { name: '맺음말 다시 보기' })).toBeNull();
+    await user.click(within(index()).getByRole('button', { name: /^1장/ }));
+    await user.click(screen.getByRole('button', { name: '맺음말 다시 보기' }));
+    expect(store.getState().screen).toEqual({ name: 'epilogue', chapterId: 'c01' });
   });
 
   it('offers no prologue replay for a chapter without one', () => {

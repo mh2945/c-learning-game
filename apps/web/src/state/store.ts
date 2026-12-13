@@ -26,7 +26,9 @@ export type Screen =
   | { name: 'review' }
   | { name: 'lesson' | 'quiz' | 'mission' | 'battle'; nodeId: NodeId }
   /** A chapter's prologue, then `next`. A replay (from the map) records nothing. */
-  | { name: 'prologue'; chapterId: ChapterId; next: NodeId | 'map'; replay: boolean };
+  | { name: 'prologue'; chapterId: ChapterId; next: NodeId | 'map'; replay: boolean }
+  /** The closing scroll after a chapter's boss, then the map. */
+  | { name: 'epilogue'; chapterId: ChapterId };
 
 export type SaveStatus = 'saved' | 'pending' | 'error' | 'unavailable';
 

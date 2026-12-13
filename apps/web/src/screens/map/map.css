@@ -49,9 +49,13 @@
   color: var(--ink-soft);
 }
 
-/* Read the prologue again: at the far end of the heading line. */
-.map-chapter__prologue {
+/* Read the prologue and the ending again: together at the far end of the heading line. */
+.map-chapter__stories {
+  display: flex;
+  flex-wrap: wrap;
   align-self: center;
+  justify-content: flex-end;
+  gap: var(--s-1) var(--s-2);
   margin-left: auto;
 }
 

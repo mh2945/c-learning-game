@@ -332,7 +332,8 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       />
     );
   } else if (state.phase === 'victory' && !locked) {
-    panel = <VictoryBanner boss={boss} reward={battle.reward} onMap={toMap} />;
+    const ending = chapter?.epilogue === undefined ? undefined : () => store.go({ name: 'epilogue', chapterId: chapter.id });
+    panel = <VictoryBanner boss={boss} reward={battle.reward} onEnding={ending} onMap={toMap} />;
   } else if (state.phase === 'defeat' && !locked) {
     panel = (
       <DefeatPanel

@@ -32,8 +32,8 @@ function progressText(chapter: Chapter, statuses: ReadonlyMap<NodeId, NodeStatus
 }
 
 /**
- * The open chapter: its heading (with a way to read its prologue again, when it has one), the node
- * graph and the mastery of each of its concepts.
+ * The open chapter: its heading (with ways to read its prologue and, once its boss is beaten, its ending
+ * again, when it has them), the node graph and the mastery of each of its concepts.
  */
 function ChapterPage({
   chapter,
@@ -55,6 +55,8 @@ function ChapterPage({
   focusOnMount: boolean;
 }) {
   const store = useGameStore();
+  // The ending is told once the boss is beaten.
+  const ending = chapter.epilogue !== undefined && chapter.nodes.some((n) => n.kind === 'boss' && statuses.get(n.id) === 'done');
   const headingId = useId();
   const masteryId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -71,14 +73,27 @@ function ChapterPage({
           {chapterName(chapter)}
         </h2>
         <p className="map-chapter__progress">{progressText(chapter, statuses)}</p>
-        {chapter.prologue !== undefined && (
-          <button
-            type="button"
-            className="btn map-chapter__prologue"
-            onClick={() => store.openPrologue(chapter.id, 'map', true)}
-          >
-            서막 다시 보기
-          </button>
+        {(chapter.prologue !== undefined || ending) && (
+          <div className="map-chapter__stories">
+            {chapter.prologue !== undefined && (
+              <button
+                type="button"
+                className="btn map-chapter__prologue"
+                onClick={() => store.openPrologue(chapter.id, 'map', true)}
+              >
+                서막 다시 보기
+              </button>
+            )}
+            {ending && (
+              <button
+                type="button"
+                className="btn map-chapter__epilogue"
+                onClick={() => store.go({ name: 'epilogue', chapterId: chapter.id })}
+              >
+                맺음말 다시 보기
+              </button>
+            )}
+          </div>
         )}
       </header>
       {allDone && (
