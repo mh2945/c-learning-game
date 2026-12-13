@@ -1,5 +1,6 @@
 import {
   MAIN_FILE,
+  inLanguage,
   isSeveralFiles,
   languageOf,
   XP,
@@ -30,7 +31,7 @@ import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { COMPILER_TEXT, runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { CompilerRetry } from '../../runner/CompilerRetry.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
-import { argsProblem, inLanguage, limitProblem, missionRunRequest } from '../../runner/results.ts';
+import { argsProblem, limitProblem, missionRunRequest } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import { nextNodeId } from '../map/layout.ts';

@@ -1,6 +1,7 @@
 import {
   allNodes,
   completeLesson,
+  inLanguage,
   nodeStatus,
   type ContentBundle,
   type MapNode,
@@ -14,7 +15,6 @@ import { useOpenNode } from '../../app/useOpenNode.ts';
 import { MarkdownView } from '../../markdown/MarkdownView.tsx';
 import { runDisabledReason, useCompiler } from '../../runner/CompilerProvider.tsx';
 import { RunOutput } from '../../runner/RunOutput.tsx';
-import { inLanguage } from '../../runner/results.ts';
 import { useRun } from '../../runner/useRun.ts';
 import { useGame, useGameStore } from '../../state/GameProvider.tsx';
 import './lesson.css';

@@ -1,4 +1,4 @@
-import { OPT_LEVELS, RUN_LIMITS, languageOf } from '@clg/core';
+import { OPT_LEVELS, RUN_LIMITS, inLanguage } from '@clg/core';
 import type { MissionId, NodeId, OptLevel, RunRequest, TemplateId } from '@clg/core';
 import { LIMITS } from '@clg/runner';
 import type { ExpandedTemplate } from '../expand/expand.ts';
@@ -48,9 +48,6 @@ export function unrunnableReason(code: string): string | undefined {
 export function fillBlank(code: string, option: string): string {
   return code.replace('____', () => option);
 }
-
-/** C++ 장의 프로그램이라는 표시. C에는 아무 키도 더하지 않는다(저장된 결과의 캐시 키가 그대로 남는다). */
-const inLanguage = (id: string): Pick<RunRequest, 'language'> => (languageOf(id) === 'c' ? {} : { language: languageOf(id) });
 
 export function missionRequest(m: MissionSource, code: string): RunRequest {
   return {

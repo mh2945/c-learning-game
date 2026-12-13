@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataFiles, fileMark, filesOf, isSeveralFiles, languageOf, lineName, replaceFile, sourceText, strayMarks } from './files.ts';
+import { dataFiles, fileMark, filesOf, inLanguage, isSeveralFiles, languageOf, lineName, replaceFile, sourceText, strayMarks } from './files.ts';
 import { tokenize } from './c-text.ts';
 
 const PROGRAM = `// === gate.h ===
@@ -60,6 +60,13 @@ describe('languageOf', () => {
   it('is what the id of a chapter, or of anything in it, says', () => {
     for (const id of ['cpp01', 'cpp12-m-own', 'cpp03-q-size', 'cpp16-boss-node']) expect(languageOf(id), id).toBe('cpp');
     for (const id of ['c01', 'c22-m-boss-record', 'c10-lesson-null']) expect(languageOf(id), id).toBe('c');
+  });
+});
+
+describe('inLanguage', () => {
+  it('adds no key to a request in C, so that its kept result still answers it', () => {
+    expect(Object.keys({ ...inLanguage('c10-m-boss') })).toEqual([]);
+    expect(inLanguage('cpp01-m-hello')).toEqual({ language: 'cpp' });
   });
 });
 
