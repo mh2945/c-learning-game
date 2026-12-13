@@ -30,6 +30,7 @@ describe('argsOf', () => {
   it('reads the command in the first line of main.c', () => {
     expect(argsOf('// $ ./main 3 "홍 길동"\nint main(void) { return 0; }\n')).toEqual(['3', '홍 길동']);
     expect(argsOf('// === a.txt ===\n// $ ./main 1\n// === main.c ===\n// $ ./main 2\r\nint x;\n')).toEqual(['2']);
+    expect(argsOf('// === hero.hpp ===\n// === main.cpp ===\n// $ ./main 5\nint x;\n')).toEqual(['5']);
   });
   it('finds none anywhere else', () => {
     for (const code of ['int x;\n// $ ./main 3\n', '// $ ./main\n', '// $ ./mainly 3\n', '// ./main 3\n', '']) {

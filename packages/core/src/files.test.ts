@@ -55,6 +55,25 @@ describe('filesOf', () => {
   });
 });
 
+describe('filesOf a C++ program', () => {
+  const CPP = '// === hero.hpp ===\nclass Hero;\n// === hero.cpp ===\n#include "hero.hpp"\n// === main.cpp ===\nint main() {}\n';
+
+  it('is main.cpp alone without marks', () => {
+    expect(filesOf('int main() {}\n', 'cpp')).toEqual([{ name: 'main.cpp', text: 'int main() {}\n', firstLine: 1 }]);
+  });
+
+  it('takes C++ names beside main.cpp, whoever asks', () => {
+    for (const language of ['c', 'cpp'] as const) {
+      expect(filesOf(CPP, language).map((f) => f.name)).toEqual(['hero.hpp', 'hero.cpp', 'main.cpp']);
+    }
+    expect(filesOf(CPP.replaceAll('.hpp', '.h'), 'cpp').map((f) => f.name)).toEqual(['hero.h', 'hero.cpp', 'main.cpp']);
+  });
+
+  it('is one language: a .c file beside main.cpp makes it one file', () => {
+    expect(filesOf(CPP.replace('hero.cpp', 'hero.c'), 'cpp').map((f) => f.name)).toEqual(['main.cpp']);
+  });
+});
+
 describe('replaceFile', () => {
   it('changes one file and leaves the others', () => {
     const next = replaceFile(PROGRAM, 'gate.h', 'int open(void);\n');
