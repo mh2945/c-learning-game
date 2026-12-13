@@ -3,7 +3,7 @@ import type { Mission, MissionId, OptLevel, QuizTemplate, QuizVariant, RunRespon
 import type { ContentIssue } from '../issues.ts';
 import { fillOutput } from '../expand/expand.ts';
 import type { DraftVariant, ExpandedTemplate, ParamValues } from '../expand/expand.ts';
-import { cCodeBlocks } from '../source/markdown.ts';
+import { programBlocks } from '../source/markdown.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import { readsInput } from '../source/schema.ts';
 import { forbiddenReason } from './forbidden.ts';
@@ -371,7 +371,7 @@ export function evaluate(
     for (const node of ch.chapter.nodes) {
       if (node.kind !== 'lesson') continue;
       const file = ch.lessonFiles[node.id] ?? ch.file;
-      cCodeBlocks(node.body).forEach((block, k) => {
+      programBlocks(node.body).forEach((block, k) => {
         const where = `${file} 코드 블록 ${k + 1} (${block.line}행)`;
         const problem = codeProblem(block.code);
         if (problem !== undefined) return void issues.push({ level: 'error', where, message: problem });

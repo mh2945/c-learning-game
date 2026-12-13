@@ -5,6 +5,15 @@
 export const LANGUAGES = ['c', 'cpp'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+/** What the programs of a chapter are written in, from its id or that of anything in it: `cpp01`, `cpp01-m-hello`. */
+export const languageOf = (id: string): Language => (/^cpp\d/.test(id) ? 'cpp' : 'c');
+
+/**
+ * What a run request says of its program's language, from the same ids. Nothing for C: the results of programs in C
+ * are kept under their requests, and those stay as they were.
+ */
+export const inLanguage = (id: string): { language?: Language } => (languageOf(id) === 'c' ? {} : { language: languageOf(id) });
+
 export interface SourceFile {
   name: string;
   text: string;

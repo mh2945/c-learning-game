@@ -1,3 +1,4 @@
+import type { Language } from '@clg/core';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { Nodes } from 'mdast';
 
@@ -56,9 +57,9 @@ export function codeBlocks(md: string): { line: number; lang: string; code: stri
   return out;
 }
 
-/** lang이 c인 코드 블록. */
-export function cCodeBlocks(md: string): { line: number; code: string }[] {
-  return codeBlocks(md).flatMap(({ line, lang, code }) => (lang === 'c' ? [{ line, code }] : []));
+/** 실행할 수 있는 코드 블록: lang이 c나 cpp인 것. */
+export function programBlocks(md: string): { line: number; lang: Language; code: string }[] {
+  return codeBlocks(md).flatMap(({ line, lang, code }) => (lang === 'c' || lang === 'cpp' ? [{ line, lang, code }] : []));
 }
 
 /** 인라인 코드 전부. */

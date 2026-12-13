@@ -2,6 +2,8 @@ import { Worker } from 'node:worker_threads';
 import { WasmCodeRunner, type RunnerLimits } from '../host.ts';
 import type { WorkerPort } from '../protocol.ts';
 
+export { buildCppParts } from './cpp-parts.ts';
+
 // Node's worker files run under native type stripping (no bundler), so every module they load must be strippable.
 function nodeWorkerPort(worker: Worker): WorkerPort {
   let terminating = false;

@@ -70,6 +70,14 @@ describe('planJobs', () => {
     ]);
   });
 
+  it('says that the programs of a C++ chapter are in C++, and adds nothing to those in C', () => {
+    expect(jobs.filter((j) => 'language' in j.req)).toEqual([]);
+    const rename = <T,>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('c01', 'cpp01').replaceAll('```c\\n', '```cpp\\n')) as T;
+    const cpp = planJobs(rename(contentFixture()), rename(expandedFixture()));
+    expect(cpp.map((j) => j.id)).toEqual(jobs.map((j) => j.id.replace('c01', 'cpp01')));
+    expect(cpp.map((j) => j.req)).toEqual(jobs.map((j) => ({ ...j.req, language: 'cpp' })));
+  });
+
   it('substitutes the option literally into the blank', () => {
     const req = jobs.find((j) => j.id === 'c01-q-f#0/option1/O0')?.req;
     expect(req?.code).toBe('x = B$&;');

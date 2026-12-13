@@ -20,12 +20,12 @@ function textOf(node: HastContent): string {
 
 const HEADING = /^h[1-6]$/;
 
-/** A fenced block whose language is exactly `c` (the M3 verifier's rule): `<pre><code class="language-c">`. */
-function isCBlock(node: HastElement): boolean {
+/** A fenced block whose language is exactly `c` or `cpp` (the verifier's rule): `<pre><code class="language-c">`. */
+function isProgram(node: HastElement): boolean {
   const code = node.children.find(isElement);
   if (node.tagName !== 'pre' || code?.tagName !== 'code') return false;
   const className = code.properties.className;
-  return Array.isArray(className) && className.includes('language-c');
+  return Array.isArray(className) && (className.includes('language-c') || className.includes('language-cpp'));
 }
 
 function walk(nodes: readonly HastContent[], visit: (node: HastElement) => void): void {
@@ -38,7 +38,7 @@ function walk(nodes: readonly HastContent[], visit: (node: HastElement) => void)
 
 /**
  * A rehype plugin, run before react-markdown's own filters: leaves out the first heading when its text
- * is `omitHeading`, then numbers the c blocks (`example`, from 1) and stamps each with the count.
+ * is `omitHeading`, then numbers the programs (`example`, from 1) and stamps each with the count.
  */
 function rehypeLesson(options: { omitHeading: string | null }) {
   return (tree: { children: HastContent[] }): void => {
@@ -50,7 +50,7 @@ function rehypeLesson(options: { omitHeading: string | null }) {
     }
     const blocks: HastElement[] = [];
     walk(tree.children, (node) => {
-      if (isCBlock(node)) blocks.push(node);
+      if (isProgram(node)) blocks.push(node);
     });
     blocks.forEach((pre, i) => {
       pre.properties.example = i + 1;
@@ -68,7 +68,7 @@ interface RunApi {
 // component made during render would be a new type each time and remount the button that has focus.
 const RunContext = createContext<RunApi>({ onRunCode: undefined, reason: null });
 
-/** One c example: its code on a plate and, when something can run it, the run button below. */
+/** One example program: its code on a plate and, when something can run it, the run button below. */
 function Example({ code, example, examples }: { code: string; example: number; examples: number }) {
   const { onRunCode, reason } = useContext(RunContext);
   const reasonId = useId();

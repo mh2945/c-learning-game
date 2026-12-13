@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { MissionId, TemplateId } from '@clg/core';
-import { createNodeRunner } from '@clg/runner/node';
+import { buildCppParts, createNodeRunner } from '@clg/runner/node';
 import { buildContent } from './pipeline.ts';
 import { openRunCache } from './verify/cache.ts';
 import { PARTICLE_MESSAGE } from './verify/particles.ts';
@@ -13,7 +13,7 @@ const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${n
 const tmp = mkdtempSync(join(tmpdir(), 'clg-pipeline-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-const base = { createRunner: createNodeRunner, concurrency: 2 };
+const base = { createRunner: createNodeRunner, concurrency: 2, beforeCpp: buildCppParts };
 
 describe('buildContent (good fixture)', () => {
   it('builds a clean bundle', async () => {
@@ -63,6 +63,23 @@ describe('buildContent (good fixture)', () => {
     expect(second.stats.executed).toBe(0);
     expect(second.bundle?.contentHash).toBe(first.bundle?.contentHash);
   });
+});
+
+describe('buildContent (a chapter in C++)', () => {
+  it('runs its lesson, questions and mission as C++', async () => {
+    const r = await buildContent({ ...base, chaptersDir: fixture('cpp') });
+    expect(r.issues).toEqual([]);
+    for (const v of r.bundle!.templates['cpp01-q-size' as TemplateId]!.variants) {
+      if (v.type !== 'predict-output') throw new Error('type');
+      const a = Number(/v\((\d+)\)/.exec(v.code)![1]);
+      expect(v.expected).toBe(`${a + 1}\n`);
+    }
+    for (const v of r.bundle!.templates['cpp01-q-index' as TemplateId]!.variants) {
+      if (v.type !== 'find-bug') throw new Error('type');
+      expect(v.bugLine).toBe(5);
+    }
+    // Where nothing is compiled ahead yet, as in a fresh checkout, that comes first.
+  }, 240_000);
 });
 
 describe('buildContent (bad fixture)', () => {

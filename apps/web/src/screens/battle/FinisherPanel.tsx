@@ -1,4 +1,4 @@
-import type { Diagnostic, Mission } from '@clg/core';
+import { languageOf, type Diagnostic, type Mission } from '@clg/core';
 import { useEffect, useId, useRef } from 'react';
 import { ReasonButton } from '../../app/ReasonButton.tsx';
 import { ProgramEditor } from '../../editor/ProgramEditor.tsx';
@@ -64,6 +64,7 @@ export function FinisherPanel(props: FinisherPanelProps) {
           onChange={props.onCodeChange}
           diagnostics={props.diagnostics}
           fontPx={props.fontPx}
+          language={languageOf(mission.id)}
         />
       </div>
       <div className="battle-finisher__actions">

@@ -1,6 +1,7 @@
 import {
   allNodes,
   completeLesson,
+  inLanguage,
   nodeStatus,
   type ContentBundle,
   type MapNode,
@@ -44,7 +45,7 @@ function Lesson({ node }: { node: LessonNode }) {
   const { start } = run;
   const running = run.state.status === 'running';
 
-  const onRunCode = useCallback((code: string) => void start('input', { code }), [start]);
+  const onRunCode = useCallback((code: string) => void start('input', { code, ...inLanguage(node.id) }), [start, node.id]);
 
   const quizId = useMemo(() => (save === null ? null : quizAfter(node.id, bundle, save)), [node.id, bundle, save]);
 

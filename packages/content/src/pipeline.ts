@@ -18,6 +18,8 @@ export interface BuildOptions {
   chaptersDir: string;
   createRunner: () => DisposableRunner;
   concurrency: number;
+  /** Makes what C++ programs need compiled ahead. Without it each one takes seconds, and many at once run out of time. */
+  beforeCpp: () => Promise<unknown>;
   cache?: RunCache;
   onProgress?: (done: number, total: number) => void;
 }
@@ -43,6 +45,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
   const { results, executed, cached } = await runJobs(jobs, {
     createRunner: opts.createRunner,
     concurrency: opts.concurrency,
+    beforeCpp: opts.beforeCpp,
     ...(opts.cache === undefined ? {} : { cache: opts.cache }),
     ...(opts.onProgress === undefined ? {} : { onProgress: opts.onProgress }),
   });

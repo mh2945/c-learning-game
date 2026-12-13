@@ -1,5 +1,8 @@
 import {
+  MAIN_FILE,
+  inLanguage,
   isSeveralFiles,
+  languageOf,
   XP,
   allNodes,
   applyMissionResult,
@@ -182,6 +185,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const runRef = useRef<HTMLButtonElement>(null);
   const run = useRun(runner, noteResponse);
 
+  const language = languageOf(mission.id);
   const [code, onCodeChange] = useDraft(mission.id, mission.starter);
   const [stdin, setStdin] = useState('');
   const [args, setArgs] = useState(() => argsToTry(mission));
@@ -223,7 +227,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const runBlockers = inputProblem === null ? blockers : [...blockers, inputProblemId];
 
   const runWithInput = (): void => {
-    void run.start('input', { code, stdin, ...(args === null ? {} : { args: words }) }).then((resp) => {
+    void run.start('input', { code, ...inLanguage(mission.id), stdin, ...(args === null ? {} : { args: words }) }).then((resp) => {
       if (resp !== null) setLatest(resp);
     });
   };
@@ -304,7 +308,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
         <section className="plate mission-editor" aria-label="코드 편집기">
           <div className="mission-editor__bar">
             {/* Several files have their names on tabs of their own. */}
-            {!isSeveralFiles(code) && <span className="mission-editor__file">main.c</span>}
+            {!isSeveralFiles(code) && <span className="mission-editor__file">{MAIN_FILE[language]}</span>}
             <span className="mission-editor__compiler" data-status={compiler.status}>
               {COMPILER_TEXT[compiler.status]}
             </span>
@@ -337,6 +341,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
             onChange={onCodeChange}
             diagnostics={latest?.compile.diagnostics ?? NO_DIAGNOSTICS}
             fontPx={prefs.editorFontPx}
+            language={language}
           />
           <ProofSlips diagnostics={latest?.compile.diagnostics ?? null} />
         </section>

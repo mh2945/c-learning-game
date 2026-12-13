@@ -1,10 +1,10 @@
-import { OPT_LEVELS, RUN_LIMITS } from '@clg/core';
+import { OPT_LEVELS, RUN_LIMITS, inLanguage } from '@clg/core';
 import type { MissionId, NodeId, OptLevel, RunRequest, TemplateId } from '@clg/core';
 import { LIMITS } from '@clg/runner';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { LoadedContent, Located } from '../source/load.ts';
 import type { MissionSource } from '../source/schema.ts';
-import { cCodeBlocks } from '../source/markdown.ts';
+import { programBlocks } from '../source/markdown.ts';
 
 export interface RunJob {
   id: string;
@@ -51,6 +51,7 @@ export function fillBlank(code: string, option: string): string {
 
 export function missionRequest(m: MissionSource, code: string): RunRequest {
   return {
+    ...inLanguage(m.id),
     code,
     tests: m.tests.map(({ visible: _visible, ...test }) => test),
   };
@@ -62,7 +63,7 @@ export function planJobs(
 ): RunJob[] {
   const jobs: RunJob[] = [];
   const add = (id: string, req: RunRequest): void => {
-    if (unrunnableReason(req.code) === undefined) jobs.push({ id, req });
+    if (unrunnableReason(req.code) === undefined) jobs.push({ id, req: { ...inLanguage(id), ...req } });
   };
   /**
    * 테스트 없이 한 번 실행하는 요청. 퀴즈 변형의 입력(`stdin`)이 있으면 넣고, 없으면 키를 두지 않는다
@@ -111,7 +112,7 @@ export function planJobs(
   for (const ch of content.chapters) {
     for (const node of ch.chapter.nodes) {
       if (node.kind !== 'lesson') continue;
-      cCodeBlocks(node.body).forEach((block, k) => everyLevel((level) => jobId.lessonBlock(node.id, k, level), block.code));
+      programBlocks(node.body).forEach((block, k) => everyLevel((level) => jobId.lessonBlock(node.id, k, level), block.code));
     }
   }
   return jobs;

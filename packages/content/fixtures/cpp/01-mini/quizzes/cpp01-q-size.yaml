@@ -1,0 +1,16 @@
+id: cpp01-q-size
+type: predict-output
+concepts: [cpp01.basics]
+prompt: 다음 프로그램의 출력은 무엇입니까?
+explain: 값을 {{a}}개 넣은 벡터에 하나를 더 넣었으므로 크기는 {{output}}입니다.
+template: |
+  #include <iostream>
+  #include <vector>
+  int main() {
+    std::vector<int> v({{a}});
+    v.push_back(1);
+    std::cout << v.size() << "\n";
+  }
+params:
+  a: { int: [1, 50] }
+variants: 6

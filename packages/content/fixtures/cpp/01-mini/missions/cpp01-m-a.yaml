@@ -1,0 +1,21 @@
+id: cpp01-m-a
+concepts: [cpp01.basics]
+title: 인사하기
+prompt: hi를 한 줄 출력하는 프로그램을 작성하십시오.
+starter: |
+  #include <iostream>
+
+  int main() {
+  }
+solution: |
+  #include <iostream>
+
+  int main() {
+    std::cout << "hi\n";
+  }
+hints:
+  - std::cout을 사용합니다.
+tests:
+  - expected: hi
+    visible: true
+rules: []
