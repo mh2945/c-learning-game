@@ -99,6 +99,8 @@ const files: Array<[string, ...RegExp[]]> = [
   [`f(int a) { return a; }\nint main(void) { return f(0); }\n`, /자료형/],
   [`int f(a) { return a; }\nint main(void) { return f(0); }\n`, /자료형/, /자료형/],
   [`int f(int a);\ndouble f(int a) { return a; }\nint main(void) { return f(0) > 1; }\n`, /원형/],
+  [`#include <stdio.h>\nvoid remove(void) {}\n${NO_MAIN}`, /겹치는 이름/],
+  [`int round(int a) { return a; }\nint main(void) { return round(0); }\n`, /다른 이름/],
   [`int f(int a, int b) { return a; }\nint main(void) { return f(0, 1); }\n`, /매개변수/],
   [`int f(void) { return; }\nint main(void) { return f(); }\n`, /return/],
   [`void f(void) { return 1; }\nint main(void) { f(); return 0; }\n`, /void/],

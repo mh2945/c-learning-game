@@ -51,7 +51,7 @@ const mistakes: Array<[string, string, string, string?]> = [
   ],
   [
     'a number read past an array',
-    'void read(int *p,int n){\nfor(int i=0;i<n;i++)scanf("%d",&p[i]);}\nint main(void){int a[2]; read(a,3); printf("%d\\n",a[0]);}',
+    'void fill(int *p,int n){\nfor(int i=0;i<n;i++)scanf("%d",&p[i]);}\nint main(void){int a[2]; fill(a,3); printf("%d\\n",a[0]);}',
     '배열 범위 초과: 6번째 줄에서 scanf 함수가 4바이트를 쓰려 했는데, 쓸 수 있는 자리는 0바이트입니다.',
     '1 2 3',
   ],

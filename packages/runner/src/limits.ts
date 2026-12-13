@@ -17,6 +17,16 @@ export const CLANG_PACKAGE_VERSION = '22.0.0-git20695-13';
 /** The compiled memory-runtime.ts, linked into every checked program. */
 export const MEMORY_OBJECT = 'memory.o';
 
+/**
+ * Included before main.c. The C library reads and writes through functions named read and writev, so a program with
+ * its own function of that name would break scanf and printf. The pragma gives the program's another name in the object
+ * file only: messages still show what the learner wrote.
+ */
+export const NAMES_FILE = {
+  name: 'names.h',
+  text: ['read', 'writev'].map((name) => `#pragma redefine_extname ${name} clg_own_${name}\n`).join(''),
+} as const;
+
 const stackArg = (bytes: number): string => `-Wl,-z,stack-size=${bytes}`;
 
 const CHECK_ARGS = [
@@ -51,6 +61,10 @@ export function clangArgs(opt: OptLevel): string[] {
     '-Wall',
     '-Wextra',
     '-fno-color-diagnostics',
+    '-include',
+    NAMES_FILE.name,
+    // Or the pragma would warn about a static function or a local variable of such a name.
+    '-Wno-pragmas',
     ...LEVEL_ARGS[opt],
     `-Wl,--max-memory=${LIMITS.maxMemoryBytes}`,
     // The stack grows down towards address 0. The executor reads where it is and where it began after a trap,

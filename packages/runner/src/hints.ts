@@ -67,7 +67,8 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
 
   // Functions
   [/^function definition is not allowed here/, '함수 안에는 함수를 정의할 수 없으므로 밖으로 옮기고, 위 함수의 닫는 중괄호가 빠지지 않았는지 확인하십시오.'],
-  [/^conflicting types for/, '같은 함수의 원형과 정의가 서로 다르므로, 반환형과 매개변수의 자료형을 똑같이 맞추십시오.'],
+  [/^conflicting types for/, '같은 이름의 함수가 이미 다른 모양으로 선언되어 있으므로, 원형과 정의를 똑같이 맞추고 라이브러리 함수와 겹치는 이름이면 바꾸십시오.'],
+  [/^incompatible redeclaration of library function/, '표준 라이브러리에 같은 이름의 함수가 있으므로 다른 이름을 쓰십시오.'],
   [/^unused parameter/, '받기만 하고 쓰지 않은 매개변수이므로, 빠뜨린 계산이 없는지 확인하고 필요 없다면 지우십시오.'],
   [/^unused function/, '정의만 하고 부르지 않은 함수입니다.'],
   [/^non-void function .* should return a value/, '반환형이 void가 아니므로 return 뒤에 돌려줄 값을 적으십시오.'],

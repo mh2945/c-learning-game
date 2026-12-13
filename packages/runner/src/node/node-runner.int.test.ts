@@ -41,6 +41,21 @@ describe('createNodeRunner (real worker_threads + clang)', () => {
     expect(res.results).toEqual([]);
   });
 
+  // The C library reads and writes through functions with these names, so a program's own would take their place.
+  const ASKS = 'if(scanf("%d",&a)!=1)return 1; printf("%d %.1f\\n",';
+  it.each([
+    ['a function', `int read(int *p){return *p+1;}\nint writev(void){return 2;}\nint main(void){int a=0; ${ASKS}read(&a)+writev(),0.5);}`, '8 0.5\n'],
+    ['a static function', `static int read(int *p){return *p+1;}\nint main(void){int a=0; ${ASKS}read(&a),0.5);}`, '6 0.5\n'],
+    ['a local variable', `int main(void){int a=0; int read=3; ${ASKS}read+a,0.5);}`, '8 0.5\n'],
+    ['a global variable', `int read=3;\nint main(void){int a=0; ${ASKS}read+a,0.5);}`, '8 0.5\n'],
+  ])('keeps the C library whole when %s is named read', async (_what, code, stdout) => {
+    for (const optLevel of ['O0', 'O2', 'trap'] as const) {
+      const res = await runner.run({ code: `#include <stdio.h>\n${code}\n`, stdin: '5', optLevel });
+      expect(res.compile).toMatchObject({ ok: true, diagnostics: [] });
+      expect(res.results).toMatchObject([{ outcome: 'ok', stdout }]);
+    }
+  });
+
   it('reports the bundled compiler version', async () => {
     await expect(runner.health()).resolves.toEqual({ ok: true, compiler: 'clang 22.0.0-git20695-13' });
   });
