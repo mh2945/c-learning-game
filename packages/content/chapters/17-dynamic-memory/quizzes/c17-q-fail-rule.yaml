@@ -1,0 +1,44 @@
+id: c17-q-fail-rule
+type: mcq
+concepts: [c17.failure]
+source: https://en.cppreference.com/w/c/memory/malloc
+variants:
+  - prompt: 메모리가 모자라 `malloc`이 빌리지 못하면 어떻게 됩니까?
+    explain: |
+      빌리지 못하면 `malloc`은 `NULL`을 돌려줍니다. 프로그램은 멈추지 않고 다음 줄로 넘어가므로, 돌아온 주소를 쓰기 전에 직접 확인해야 합니다. 빌릴 수 있는 만큼만 빌려 주는 일은 없고, 컴파일할 때는 메모리가 모자랄지 알 수 없습니다.
+    options:
+      - '`NULL`을 돌려주고, 프로그램은 다음 줄로 넘어갑니다'
+      - 프로그램이 그 자리에서 멈춥니다
+      - 빌릴 수 있는 만큼만 빌리고 그 주소를 돌려줍니다
+      - 컴파일 오류가 나서 실행되지 않습니다
+    answer: 0
+  - prompt: 이 게임에서 쓸 수 있는 메모리는 모두 64MB쯤입니다. 다음 프로그램을 실행하면 어떻게 됩니까?
+    expect: undefined
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int main(void) {
+          int *cells = malloc(100000000);
+          cells[0] = 7;
+          printf("%d\n", cells[0]);
+          free(cells);
+          return 0;
+      }
+    explain: |
+      1억 바이트는 빌릴 수 없으므로 `cells`는 `NULL`입니다. 확인하지 않고 `cells[0]`에 값을 넣으면 `NULL`을 따라가는 미정의 동작이고, 이 게임은 그 줄에서 멈춥니다. `printf`까지 가지 못하므로 `7`도 `0`도 찍히지 않습니다. `free(NULL)`은 괜찮지만 거기까지 가지도 못합니다.
+    options:
+      - '`NULL`에 값을 쓰려다 멈춥니다'
+      - '첫 칸만 쓰므로 `7`이 찍힙니다'
+      - '`0`이 찍힙니다'
+      - '`free(cells)`에서 멈춥니다'
+    answer: 0
+  - prompt: '`int *cells = malloc(n * sizeof(int));` 다음에 **가장 먼저** 할 일은 무엇입니까?'
+    explain: |
+      돌아온 주소가 `NULL`이면 어떤 칸도 쓸 수 없습니다. 그래서 값을 넣기 전에 먼저 확인합니다. 0으로 채우는 일도 주소를 따라가는 일이라 확인한 뒤에 해야 합니다. `sizeof(cells)`는 빌렸든 못 빌렸든 포인터의 크기라서 확인이 되지 않습니다. 돌려주는 것은 다 쓴 뒤의 일입니다.
+    options:
+      - '`cells`가 `NULL`인지 확인합니다'
+      - '`cells[0]`에 0을 넣습니다'
+      - '`sizeof(cells)`가 0인지 확인합니다'
+      - '`free(cells)`를 부릅니다'
+    answer: 0

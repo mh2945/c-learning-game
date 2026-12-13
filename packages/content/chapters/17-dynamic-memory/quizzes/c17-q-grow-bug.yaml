@@ -1,0 +1,73 @@
+id: c17-q-grow-bug
+type: find-bug
+concepts: [c17.realloc]
+prompt: |
+  다음 프로그램은 칸이 차면 두 배로 늘리며 수 {{n}}개를 담고, 아래와 같이 출력해야 합니다. 그런데 셋째 수를 담다가 할당 범위를 넘었다며 멈춥니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `count`는 담은 개수이면서 다음에 쓸 칸의 인덱스입니다. `count`가 `cap`과 같으면 이미 다 찬 것인데, `count > cap`은 하나를 더 쓴 뒤에야 참이 됩니다. 담기 **전에** 늘리도록 `if (count == cap) {`로 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      int cap = 2;
+      int *cells = malloc(cap * sizeof(int));
+      if (cells == NULL) {
+          return 1;
+      }
+      for (int count = 0; count < {{n}}; count++) {
+          if (count > cap) {
+              int size = 2 * cap * sizeof(int);
+              int *more = realloc(cells, size);
+              if (more == NULL) {
+                  free(cells);
+                  return 1;
+              }
+              cells = more;
+              cap *= 2;
+          }
+          cells[count] = {{a}} + count;
+      }
+      printf("%d칸, 끝 %d\n", cap, cells[{{n}} - 1]);
+      free(cells);
+      return 0;
+  }
+fixed: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      int cap = 2;
+      int *cells = malloc(cap * sizeof(int));
+      if (cells == NULL) {
+          return 1;
+      }
+      for (int count = 0; count < {{n}}; count++) {
+          if (count == cap) {
+              int size = 2 * cap * sizeof(int);
+              int *more = realloc(cells, size);
+              if (more == NULL) {
+                  free(cells);
+                  return 1;
+              }
+              cells = more;
+              cap *= 2;
+          }
+          cells[count] = {{a}} + count;
+      }
+      printf("%d칸, 끝 %d\n", cap, cells[{{n}} - 1]);
+      free(cells);
+      return 0;
+  }
+params:
+  n: { int: [3, 9] }
+  a: { int: [10, 50] }
+variants: 8

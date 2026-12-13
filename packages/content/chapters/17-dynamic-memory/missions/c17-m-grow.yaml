@@ -1,0 +1,113 @@
+id: c17-m-grow
+concepts: [c17.realloc, c17.free]
+title: 끝을 모르는 장부
+prompt: |
+  저장고의 장부에는 수가 몇 개나 적혀 있는지 나와 있지 않습니다. 두 칸에서 시작해 칸이 찰 때마다 두 배로 늘리며 모두 담는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  7 3 8 1 9
+  ```
+
+  다음 네 줄을 출력합니다.
+
+  ```text
+  2칸 -> 4칸
+  4칸 -> 8칸
+  5개를 담음
+  9 1 8 3 7
+  ```
+
+  - 정수가 입력이 끝날 때까지 들어옵니다. 몇 개인지는 미리 알 수 없습니다.
+  - 수를 담으려는데 칸이 다 찼으면 두 배로 늘리고 `옛 칸 수 -> 새 칸 수`를 출력합니다. 늘릴 필요가 생기기 전에는 늘리지 않습니다.
+  - 다 읽으면 담은 개수를 출력하고, 다음 줄에 **나중에 들어온 수부터** 거꾸로 출력합니다. 하나도 없으면 `0개를 담음`만 출력합니다.
+  - 늘리는 일은 `int *grow(int *cells, int cap)` 함수로 합니다. 배열을 `cap`칸으로 바꾸고 새 주소를 내놓습니다. 늘리지 못하면 `NULL`을 내놓고, 옛 배열은 그대로 둡니다.
+  - 시작 코드의 `grow`는 새 자리만 빌려 놓고, 들어 있던 수도 옛 주소도 잃어버립니다.
+starter: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int *grow(int *cells, int cap) {
+      cells = malloc(cap * sizeof(int));
+      return cells;
+  }
+
+  int main(void) {
+      int cap = 2;
+      int count = 0;
+      int *cells = malloc(cap * sizeof(int));
+      int value = 0;
+      while (cells != NULL && scanf("%d", &value) == 1) {
+          if (count == cap) {
+              printf("%d칸 -> %d칸\n", cap, 2 * cap);
+              cap *= 2;
+              cells = grow(cells, cap);
+          }
+          cells[count] = value;
+          count++;
+      }
+      printf("%d개를 담음\n", count);
+      for (int i = count - 1; i >= 0; i--) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int *grow(int *cells, int cap) {
+      return realloc(cells, cap * sizeof(int));
+  }
+
+  int main(void) {
+      int cap = 2;
+      int count = 0;
+      int *cells = malloc(cap * sizeof(int));
+      if (cells == NULL) {
+          return 1;
+      }
+      int value = 0;
+      while (scanf("%d", &value) == 1) {
+          if (count == cap) {
+              int *more = grow(cells, 2 * cap);
+              if (more == NULL) {
+                  free(cells);
+                  return 1;
+              }
+              printf("%d칸 -> %d칸\n", cap, 2 * cap);
+              cells = more;
+              cap *= 2;
+          }
+          cells[count] = value;
+          count++;
+      }
+      printf("%d개를 담음\n", count);
+      for (int i = count - 1; i >= 0; i--) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      free(cells);
+      return 0;
+  }
+hints:
+  - '`realloc(cells, 새 바이트 수)`는 값을 지키면서 크기를 바꿔 줍니다. 칸 수가 아니라 바이트 수를 넘겨야 합니다.'
+  - '`main`에서는 `grow`가 내놓은 주소를 새 변수로 받으십시오. `NULL`이 아닌지 본 뒤에 `cells`로 옮깁니다.'
+  - '마지막으로 거꾸로 출력한 뒤에 `free(cells);`로 돌려줍니다. 도중에 끝내는 길에서도 옛 배열을 돌려주어야 합니다.'
+rules:
+  - text: '배열은 `grow` 함수에서 `realloc`으로 늘립니다.'
+    uses: ['int *grow(int *', 'realloc']
+  - text: '빌린 메모리를 모두 돌려줍니다.'
+    freesAll: true
+tests:
+  - stdin: "7 3 8 1 9\n"
+    expected: "2칸 -> 4칸\n4칸 -> 8칸\n5개를 담음\n9 1 8 3 7\n"
+    visible: true
+  - stdin: ""
+    expected: "0개를 담음\n"
+  - stdin: "1 2 3 4\n"
+    expected: "2칸 -> 4칸\n4개를 담음\n4 3 2 1\n"
+  - stdin: "-5\n"
+    expected: "1개를 담음\n-5\n"
+  - stdin: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17\n"
+    expected: "2칸 -> 4칸\n4칸 -> 8칸\n8칸 -> 16칸\n16칸 -> 32칸\n17개를 담음\n17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n"

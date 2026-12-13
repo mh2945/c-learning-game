@@ -1,0 +1,30 @@
+id: c17-q-size-trace
+type: predict-output
+concepts: [c17.malloc]
+prompt: 이 게임에서 `int`는 4바이트, `double`은 8바이트, 포인터는 4바이트입니다. 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `*cells`의 형은 `{{t}}`입니다. 그래서 `sizeof *cells`는 한 칸의 크기이고, 여기에 {{n}}칸을 곱한 것이 빌린 바이트 수입니다. `sizeof(cells)`는 빌린 크기가 아니라 **포인터**의 크기라서, 몇 칸을 빌렸든 4입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int main(void) {
+      int bytes = {{n}} * sizeof({{t}});
+      {{t}} *cells = malloc(bytes);
+      if (cells == NULL) {
+          return 1;
+      }
+      int one = sizeof *cells;
+      int pointer = sizeof(cells);
+      printf("%d %d %d\n", bytes, one, pointer);
+      free(cells);
+      return 0;
+  }
+params:
+  n: { int: [3, 12] }
+  t: { pick: ['int', 'double'] }
+variants: 8
