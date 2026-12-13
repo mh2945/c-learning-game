@@ -13,7 +13,7 @@ const { width, height, groundY, heroX, bossX } = STAGE_LAYOUT;
 const VERDIGRIS = packColor('#41E0A8');
 const TRAIL = packColor('#2B8CE3');
 /** The bosses whose blow is drawn (art/frames.ts). */
-const DRAWN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
+const DRAWN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 
 const hero = (act: ActName | null = null, over: Partial<Fighter> = {}): Fighter => ({
   figure: heroFigure('mudang', []),
@@ -164,6 +164,23 @@ describe('drawFighter', () => {
         const held = { ...postureOf({ stance: 'idle', act: 'claw', since: 0 }, t, { reducedMotion: false }), sway: 0 };
         expect(eyes(poseActor(frames[held.frame], rig, held)), `${id} ${held.frame} at ${t.toFixed(3)} s`).toBe(eyes(frames[held.frame]));
       }
+    }
+  });
+
+  it("never runs 봉합사's needles into the pins on the head, however far it leans into the rush", () => {
+    const { frames, rig } = bossFigure('c15-boss' as BossId);
+    for (let t = 0; t < 1.1; t += 1 / 120) {
+      const held = { ...postureOf({ stance: 'idle', act: 'claw', since: 0 }, t, { reducedMotion: false }), sway: 0 };
+      const { under, ...drawing } = frames[held.frame];
+      if (under === undefined) continue;
+      const whole = poseActor(frames[held.frame], rig, held);
+      const body = poseActor({ ...drawing, pixels: under, rigid: new Uint8Array(under.length) }, rig, held);
+      // The face's lowest row is 15 of 38: what is over it is the head with its pins.
+      const covered = [...body.pixels.keys()].filter((i) => {
+        const [x, y] = [body.x + (i % body.w), body.y + Math.floor(i / body.w)];
+        return y < 15 - rig.h && body.pixels[i] !== 0 && whole.pixels[(y - whole.y) * whole.w + x - whole.x] !== body.pixels[i];
+      });
+      expect(covered, `${held.frame} at ${t.toFixed(3)} s`).toEqual([]);
     }
   });
 

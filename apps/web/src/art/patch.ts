@@ -58,9 +58,10 @@ function behind(grid: readonly (readonly string[])[], { x, y, rows }: Block): Bl
 /**
  * A fighter's rows with `patches` on: every cut first, then the clothes under an arm, then what is worn over them
  * (a space in `worn` is a cell it hides), then the new cells. `rigid` marks the new cells but the legs', so a staff
- * that crosses the scarf does not wave with it, and an arm sinks with its shoulder.
+ * that crosses the scarf does not wave with it, and an arm sinks with its shoulder. `under` is the fighter without
+ * them: what shows where the arm moves off the body it lay on.
  */
-export function patched(rows: readonly string[], worn: readonly string[], patches: readonly Patch[]): { rows: string[]; rigid: Uint8Array } {
+export function patched(rows: readonly string[], worn: readonly string[], patches: readonly Patch[]): { rows: string[]; under: string[]; rigid: Uint8Array } {
   const grid = widened(rows);
   for (const { cut } of patches) {
     for (const [x0, y0, x1, y1] of cut) {
@@ -69,15 +70,18 @@ export function patched(rows: readonly string[], worn: readonly string[], patche
   }
   for (const { under = [] } of patches) for (const block of under) lay(grid, behind(grid, block));
   lay(grid, { x: 0, y: 0, rows: worn });
+  const below = grid.map((row) => [...row]);
   const fresh = grid.map((row) => row.map(() => '.'));
   for (const { draw, legs } of patches) {
     for (const block of draw) {
       lay(grid, block);
-      if (legs !== true) lay(fresh, block);
+      lay(legs === true ? below : fresh, block);
     }
   }
+  const read = (cells: readonly (readonly string[])[]): string[] => cells.map((row) => row.join('').replaceAll(' ', '.'));
   return {
-    rows: grid.map((row) => row.join('').replaceAll(' ', '.')),
+    rows: read(grid),
+    under: read(below),
     rigid: Uint8Array.from(fresh.flat(), (cell) => (cell === '.' ? 0 : 1)),
   };
 }
