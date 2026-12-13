@@ -106,20 +106,14 @@ test('rejects tampered compiler files', async ({ page, context }) => {
     if (tamper) servedValidWasm = WebAssembly.validate(new Uint8Array(body));
     await route.fulfill({ status: 200, contentType: 'application/wasm', body });
   });
-  // The browser reports the rejection in its log, not through console calls, so Playwright's console
-  // events miss it; a DevTools session (Edge is Chromium) sees the workers' log entries too.
+  // The learner sees fixed words; what went wrong goes to the console.
   const log: string[] = [];
-  const devtools = await context.newCDPSession(page);
-  devtools.on('Log.entryAdded', ({ entry }) => log.push(entry.text));
-  await devtools.send('Log.enable');
+  page.on('console', (message) => log.push(message.text()));
 
   await page.goto('/');
   await expectLoadFailure(page);
   expect(servedValidWasm).toBe(true);
-  expect(
-    log.some((text) => text.includes("'integrity'") && text.includes('llvm.core4')),
-    log.join('\n'),
-  ).toBe(true);
+  expect(log.join('\n')).toContain('llvm.core4.wasm does not match its integrity hash');
 
   // The same route with the bytes as they were loads: what failed was the changed file.
   tamper = false;
@@ -144,4 +138,27 @@ test('recovers after retry', async ({ page, context }) => {
   await compilerBand(page).getByRole('button', { name: '다시 시도', exact: true }).click();
   await expect(compilerBand(page)).toHaveAttribute('data-state', 'ready', { timeout: COMPILER_TIMEOUT_MS });
   await expect(compilerBand(page)).toContainText('컴파일러 준비 완료');
+});
+
+test('shows how much of the compiler has arrived', async ({ page, context }) => {
+  // Everything but the resource tar (29.6 of 104.1 MB) comes at once; the tar waits for the test.
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await routeClangDownloads(context, /llvm-resources[^/]*\.tar/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  const bar = compilerBand(page).getByRole('progressbar', { name: '컴파일러 내려받기' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '71', { timeout: COMPILER_TIMEOUT_MS });
+  await expect(compilerBand(page)).toContainText('71%');
+
+  // The same number stands beside the buttons that wait for it.
+  await newGame(page);
+  await openFromMap(page, bundle, 'c01-lesson-first-program');
+  const run = page.getByRole('button', { name: /^직접 실행해 보기/ }).first();
+  await expect(run).toHaveAccessibleDescription('컴파일러 준비 중(71%)이라 아직 실행할 수 없습니다.');
+
+  release();
+  await expect(run).toBeEnabled({ timeout: COMPILER_TIMEOUT_MS });
 });

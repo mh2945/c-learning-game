@@ -178,7 +178,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const store = useGameStore();
   const save = useGame((s) => s.save);
   const [prefs] = usePrefs();
-  const { state: compiler, runner, noteResponse } = useCompiler();
+  const { state: compiler, percent, runner, noteResponse } = useCompiler();
   const runRef = useRef<HTMLButtonElement>(null);
   const run = useRun(runner, noteResponse);
 
@@ -210,7 +210,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
   const busyId = useId();
   const codeProblemId = useId();
   const inputProblemId = useId();
-  const compilerReason = runDisabledReason(compiler);
+  const compilerReason = runDisabledReason(compiler, percent);
   const running = run.state.status === 'running';
   const codeProblem = limitProblem(code);
   const words = splitArgs(args ?? '');

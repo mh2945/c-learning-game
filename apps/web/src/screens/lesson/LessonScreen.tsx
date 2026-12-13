@@ -39,7 +39,7 @@ function Lesson({ node }: { node: LessonNode }) {
   const store = useGameStore();
   const save = useGame((s) => s.save);
   const { bundle } = store.context();
-  const { state: compiler, runner, noteResponse } = useCompiler();
+  const { state: compiler, percent, runner, noteResponse } = useCompiler();
   const run = useRun(runner, noteResponse);
   const { start } = run;
   const running = run.state.status === 'running';
@@ -62,7 +62,7 @@ function Lesson({ node }: { node: LessonNode }) {
             source={node.body}
             omitHeading={node.title}
             onRunCode={onRunCode}
-            runDisabledReason={runDisabledReason(compiler) ?? (running ? RUN_BUSY : null)}
+            runDisabledReason={runDisabledReason(compiler, percent) ?? (running ? RUN_BUSY : null)}
           />
           <footer className="lesson-page__end">
             <button type="button" className="btn btn--ink" onClick={finish}>
