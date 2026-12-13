@@ -1,4 +1,4 @@
-import { chaptersInOrder, heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
+import { bookOf, chaptersInOrder, heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
 import { setFaction, type FactionId } from '@clg/core';
 import { useId, useMemo, useState } from 'react';
 import { FACTIONS, titleText } from '../../app/factions.ts';
@@ -125,13 +125,18 @@ function CharacterCard({ save, bundle }: { save: SaveData; bundle: ContentBundle
   );
 }
 
-const chapterName = (chapter: Chapter): string => `${chapter.order}장 ${chapter.title}`;
+/** A chapter's number and title, after its book's letters where there is more than one book. */
+function chapterName(chapter: Chapter, bundle: ContentBundle): string {
+  const name = `${chapter.order}장 ${chapter.title}`;
+  const book = bundle.books.length > 1 ? bookOf(bundle, chapter.id) : undefined;
+  return book === undefined ? name : `${book.mark} ${name}`;
+}
 
 /** One chapter's concepts: name, a ten-cell meter and the number (0 to 100). */
-function MasteryTable({ chapter, mastery }: { chapter: Chapter; mastery: SaveData['progress']['mastery'] }) {
+function MasteryTable({ name, chapter, mastery }: { name: string; chapter: Chapter; mastery: SaveData['progress']['mastery'] }) {
   return (
     <table className="mastery-table">
-      <caption className="mastery-table__caption">{chapterName(chapter)}</caption>
+      <caption className="mastery-table__caption">{name}</caption>
       <thead>
         <tr>
           <th scope="col">개념</th>
@@ -209,7 +214,7 @@ function GrowthPage({ save, bundle }: { save: SaveData; bundle: ContentBundle })
           개념 숙련도
         </h3>
         {chapters.map((chapter) => (
-          <MasteryTable key={chapter.id} chapter={chapter} mastery={save.progress.mastery} />
+          <MasteryTable key={chapter.id} name={chapterName(chapter, bundle)} chapter={chapter} mastery={save.progress.mastery} />
         ))}
       </section>
     </section>

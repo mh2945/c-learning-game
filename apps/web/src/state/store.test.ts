@@ -9,7 +9,7 @@ import {
   type SaveData,
 } from '@clg/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeBundleWithPrologues, makeTestBundle } from '../test/fixture-bundle.ts';
+import { makeBundleWithPrologues, makeTestBundle, makeTwoBookBundle } from '../test/fixture-bundle.ts';
 import { MemorySaves } from '../test/memory-saves.ts';
 import { setReducedMotion } from './save-actions.ts';
 import { createGameStore, type GameStore } from './store.ts';
@@ -57,6 +57,7 @@ describe('createGameStore: start', () => {
     expect(store.getState()).toEqual({
       save: null,
       screen: { name: 'title' },
+      bookId: 'c',
       storedSaveError: null,
       unreadableBackupKey: null,
       staleTab: false,
@@ -614,5 +615,53 @@ describe('title aliases', () => {
     stores.push(store);
     store.replaceSave(oldTitleSave());
     expect(store.getState().save?.player.titles).toEqual(['새 칭호']);
+  });
+});
+
+describe('createGameStore: the open book', () => {
+  const bundle = makeTwoBookBundle();
+  const bookId = (store: GameStore): string => store.getState().bookId;
+
+  it('starts at the book of the stored save, and follows a save that replaces it', () => {
+    const { store } = setup({ bundle, raw: serializeSave(saveWith(['c01-lesson-a', 'cpp01-lesson-a'])) });
+    expect(bookId(store)).toBe('cpp');
+    store.replaceSave(saveWith(['c01-lesson-a']));
+    expect(bookId(store)).toBe('c');
+    store.newGame('견습생', 'mudang');
+    expect(bookId(store)).toBe('c');
+  });
+
+  it('is the book of the node or chapter opened, and stays so back on the map', () => {
+    const { store } = setup({ bundle, raw: serializeSave(saveWith()) });
+    expect(store.openNode('cpp01-lesson-a')).toBe(true);
+    store.go({ name: 'map' });
+    expect(bookId(store)).toBe('cpp');
+    store.go({ name: 'review' });
+    expect(bookId(store)).toBe('cpp');
+    store.openPrologue('c01', 'map', true);
+    expect(bookId(store)).toBe('c');
+  });
+
+  it('is the chapter\'s book when a chapter without a prologue leads straight to the map', () => {
+    const { store } = setup({ bundle, raw: serializeSave(saveWith()) });
+    store.openPrologue('cpp01', 'map', false);
+    expect(store.getState()).toMatchObject({ bookId: 'cpp', screen: { name: 'map' } });
+  });
+
+  it('opens the map of a book, and leaves things alone for one it does not have', () => {
+    const { store } = setup({ bundle, raw: serializeSave(saveWith()) });
+    store.openBook('cpp');
+    expect(store.getState()).toMatchObject({ bookId: 'cpp', screen: { name: 'map' } });
+    store.openBook('py');
+    expect(bookId(store)).toBe('cpp');
+  });
+
+  it('takes the book of the other tab\'s save when the game is taken over', () => {
+    const { store, saves } = setup({ bundle, raw: serializeSave(saveWith(['c01-lesson-a'])) });
+    store.go({ name: 'map' });
+    saves.raw = serializeSave(saveWith(['c01-lesson-a', 'cpp01-lesson-a']));
+    saves.emitExternalChange();
+    store.resumeHere();
+    expect(store.getState()).toMatchObject({ bookId: 'cpp', staleTab: false });
   });
 });

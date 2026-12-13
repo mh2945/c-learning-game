@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bookOf, booksInOrder, chaptersInOrder, chaptersOf } from './books.ts';
+import { bookOf, booksInOrder, chaptersInOrder, chaptersOf, latestBook } from './books.ts';
+import { fixedClock } from './ports.ts';
+import { newSave } from './save/save.ts';
+import type { SaveData } from './save/schema.ts';
 import { contentBundleSchema } from './schema/content.ts';
 import { bookIdOf } from './schema/ids.ts';
 import { makeBundle, makeTwoBooks } from './test-fixtures.ts';
@@ -54,5 +57,27 @@ describe('the bundle schema', () => {
     const [cpp, c] = two.books;
     expect(messages({ ...two, books: [cpp, c, { ...c, order: 3 }] })).toEqual(['권의 id가 겹칩니다: c']);
     expect(messages({ ...two, books: [cpp, { ...c, order: 2 }] })).toEqual(['같은 order를 쓰는 권이 있습니다: 2']);
+  });
+});
+
+describe('latestBook', () => {
+  const saveWith = (progress: Partial<SaveData['progress']>): SaveData => {
+    const save = newSave('견습생', 'mudang', fixedClock('2026-12-13T09:00:00.000Z'));
+    return { ...save, progress: { ...save.progress, ...progress } };
+  };
+
+  it('is the book of the node finished last', () => {
+    expect(latestBook(two, saveWith({ completedNodes: ['cpp01-lesson-1', 'c01-lesson-1'] })).id).toBe('c');
+    expect(latestBook(two, saveWith({ completedNodes: ['c01-lesson-1', 'cpp01-lesson-1'] })).id).toBe('cpp');
+  });
+
+  it('passes over a book the bundle does not have', () => {
+    expect(latestBook(two, saveWith({ completedNodes: ['cpp01-lesson-1', 'py01-lesson-1'] })).id).toBe('cpp');
+  });
+
+  it('goes by the prologue seen last while no node is done, and else is the first book', () => {
+    expect(latestBook(two, saveWith({ seenPrologues: ['c01', 'cpp01'] })).id).toBe('cpp');
+    expect(latestBook(two, saveWith({})).id).toBe('c');
+    expect(latestBook(two, null).id).toBe('c');
   });
 });

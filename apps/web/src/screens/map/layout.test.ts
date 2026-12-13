@@ -106,18 +106,18 @@ describe('neighbor', () => {
 
 describe('nextNodeId', () => {
   it('is the first lesson for a new save', () => {
-    expect(nextNodeId(bundle, new Set())).toBe('c01-lesson-a');
+    expect(nextNodeId(bundle, new Set(), 'c')).toBe('c01-lesson-a');
   });
 
   it('moves on to the quiz once the lesson is done', () => {
-    expect(nextNodeId(bundle, new Set(['c01-lesson-a']))).toBe('c01-quiz-a');
+    expect(nextNodeId(bundle, new Set(['c01-lesson-a']), 'c')).toBe('c01-quiz-a');
   });
 
   it('crosses into the next chapter once the first is done', () => {
-    expect(nextNodeId(bundle, new Set(C01_ALL))).toBe('c02-lesson-a');
+    expect(nextNodeId(bundle, new Set(C01_ALL), 'c')).toBe('c02-lesson-a');
   });
 
   it('is null when every node is done', () => {
-    expect(nextNodeId(bundle, new Set([...C01_ALL, 'c02-lesson-a']))).toBeNull();
+    expect(nextNodeId(bundle, new Set([...C01_ALL, 'c02-lesson-a']), 'c')).toBeNull();
   });
 });

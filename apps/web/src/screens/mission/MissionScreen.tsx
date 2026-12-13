@@ -6,11 +6,13 @@ import {
   XP,
   allNodes,
   applyMissionResult,
+  bookIdOf,
   commandLine,
   judgeMission,
   missionXp,
   splitArgs,
   suppressesDiagnostics,
+  type BookId,
   type ContentBundle,
   type MapNode,
   type Mission,
@@ -71,8 +73,8 @@ function nodesBeforeBoss(nodeId: NodeId, bundle: ContentBundle, save: SaveData):
 }
 
 /** The node to offer after a pass, from the save as it stands then (so the node just finished is never it). */
-function nextNodeOf(bundle: ContentBundle, save: SaveData): { id: NodeId; title: string } | null {
-  const id = nextNodeId(bundle, new Set(save.progress.completedNodes));
+function nextNodeOf(bundle: ContentBundle, save: SaveData, bookId: BookId): { id: NodeId; title: string } | null {
+  const id = nextNodeId(bundle, new Set(save.progress.completedNodes), bookId);
   const node = id === null ? undefined : allNodes(bundle).find((n) => n.id === id);
   return node === undefined ? null : { id: node.id, title: node.title };
 }
@@ -254,7 +256,7 @@ function MissionView({ node, mission }: { node: MissionNode; mission: Mission })
       reward: firstPass && result !== null ? { xp: result.reward.xp, base: result.reward.xp - bonus, bonus } : null,
       sealBonus: firstPass ? 0 : (result?.reward.xp ?? 0),
       bossLeft: after === null ? null : nodesBeforeBoss(node.id, store.context().bundle, after),
-      next: judged.passed && after !== null ? nextNodeOf(store.context().bundle, after) : null,
+      next: judged.passed && after !== null ? nextNodeOf(store.context().bundle, after, bookIdOf(mission.id)) : null,
     };
   };
 

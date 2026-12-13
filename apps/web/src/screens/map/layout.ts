@@ -1,4 +1,4 @@
-import { allNodes, nodeStatus, type ContentBundle, type MapNode, type NodeId } from '@clg/core';
+import { chaptersOf, nodeStatus, type BookId, type ContentBundle, type MapNode, type NodeId } from '@clg/core';
 
 /** Where a node sits in its chapter's grid, both counted from 0. */
 export interface NodeCell {
@@ -95,8 +95,8 @@ export function neighbor(
   }
 }
 
-/** The node to do next: the first open one in map order, or null when nothing is open. */
-export function nextNodeId(bundle: ContentBundle, completed: ReadonlySet<NodeId>): NodeId | null {
-  const nodes = allNodes(bundle);
+/** The node to do next in a book: the first open one in map order, or null when nothing is open. */
+export function nextNodeId(bundle: ContentBundle, completed: ReadonlySet<NodeId>, bookId: BookId): NodeId | null {
+  const nodes = chaptersOf(bundle, bookId).flatMap((chapter) => chapter.nodes);
   return nodes.find((node) => nodeStatus(node.id, nodes, completed) === 'open')?.id ?? null;
 }
