@@ -56,7 +56,7 @@ export function CreditsDialog({ onClose, returnFocus }: { onClose: () => void; r
         ))}
       </dl>
       <p className="modal__text">
-        배우는 차례는 C 교재를 참고했고, 글과 문제, 이야기, 그림은 이 게임을 위해 새로 만들었습니다.
+        배우는 차례는 「씹어먹는 C 언어」(modoocode)를 참고했고, 글과 문제, 이야기, 그림은 이 게임을 위해 새로 만들었습니다.
       </p>
       <div className="modal__actions">
         <button type="button" className="btn btn--ink" onClick={onClose}>
