@@ -46,6 +46,7 @@ const BOSS_CUTS: Readonly<Record<BossId, readonly string[]>> = {
   'cpp02-boss': ['#34397A', '#6370BC', '#8798EE', '#DDE7FF', '#FFFFFF'], // the light the outline is drawn in
   'cpp03-boss': ['#3B2216', '#8A5A3C', '#D6A044', '#F8DC8C', '#FFFFFF'], // the shutters' wood and brass
   'cpp04-boss': ['#4A403A', '#968C83', '#D2C9BF', '#FFF4D6', '#FFFFFF'], // a screwdriver's iron, in the light of his lamp
+  'cpp05-boss': ['#6E6156', '#4A8A9C', '#7DBBC8', '#F4EBD8', '#FFFFFF'], // a stroke of fresh paint over bare plate
 };
 
 /** One effect to play, `atMs` after the events arrive. `role: 'casting'` marks the cast's looping effects. */
