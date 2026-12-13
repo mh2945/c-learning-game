@@ -1,9 +1,9 @@
 # 제2권 C++ 비급서의 주제 목록
 
 - 작성일: 2026-12-13
-- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 **제안이고 확인을 기다린다.** 확정하기 전에는 장을 쓰지 않는다.
-- 줄거리는 [제2권 줄거리](story/cpp-outline.md)에 있다. 장을 완성하면 그 장의 절을 [커리큘럼](curriculum.md)에 더한다.
-- 장과 개념 ID는 제안이다. 장을 main에 합치는 순간부터 영구 고정된다.
+- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 같은 날 사용자가 "우선 C++ 먼저 합시다"라고 해서 이대로 쓰기 시작했다. **1장을 썼다.** 2장부터는 아직 제안이라 쓰기 전에 고칠 수 있다.
+- 줄거리는 [제2권 줄거리](story/cpp-outline.md)에 있다. 장을 완성하면 그 장의 절을 이 문서의 끝에 더한다.
+- 아직 쓰지 않은 장의 ID는 제안이다. 장을 main에 합치는 순간부터 영구 고정된다.
 
 C 22장은 값과 메모리를 손으로 다루는 법을 가르쳤다. C++은 그 일을 **형(type)에게 맡기는 법**을 가르친다. 빌린 것을 돌려주는 일을 사람이 기억하지 않고 소멸자가 한다. 그래서 제2권의 중심은 "누가 이것의 주인인가"이다.
 
@@ -43,11 +43,9 @@ C 22장은 값과 메모리를 손으로 다루는 법을 가르쳤다. C++은 �
 - **정규식, 파일 시스템, 코루틴, 모듈, 템플릿 메타프로그래밍:** 처음 배우는 사람에게 급하지 않다.
 - **C++20 이후의 문법:** 기준은 C++17이다. 컴파일러가 처음 받을 파일도 C++20보다 작다(8.6MB와 11.1MB).
 
-## 사용자가 정할 일
+## 언제 열리는가
 
-1. **주제와 순서:** 위의 16장.
-2. **줄거리:** [제2권 줄거리](story/cpp-outline.md).
-3. **언제 열리는가:** C를 이미 아는 사람이 C++부터 시작할 수 있게 할지. *추천: 처음부터 열어 둔다.* 지금 규칙대로면 C 22장을 모두 끝내야 C++을 볼 수 있다. 지도에 C와 C++을 따로 고르는 자리를 두고, C++ 1장을 고르면 "C의 포인터까지 안다면 여기서 시작해도 됩니다"라고 알린다.
+처음부터 열려 있다. 만권루에서 C와 C++을 따로 고르고, C++의 이름표가 C를 먼저 배우면 좋다고 알린다. C의 포인터까지 안다면 C 22장을 끝내지 않아도 시작할 수 있다. 다 쓸 때까지는 `book.yaml`의 `draft: true`가 게임에서 가린다.
 
 ## 쓰기 전에 준비할 것
 
@@ -60,3 +58,63 @@ C 22장은 값과 메모리를 손으로 다루는 법을 가르쳤다. C++은 �
 | Q3 | 3장 | `v[3]`처럼 라이브러리 안에서 멈출 때 까닭과 줄을 알리기 | 끝냄. `sort`에 준 잘못된 비교 함수도 알린다 |
 | Q4 | 13장 | 예외 | 끝냄. 잡지 않은 예외는 던진 줄과 형, 담긴 글까지 알린다. |
 | Q5 | 1장 | 문항과 편집기가 C++을 알기 | 끝냄. ID가 `cpp`로 시작하는 장은 실행, 예제(`` ```cpp ``), 편집기의 파일 이름이 모두 C++이다. `syntax`에는 `class` 같은 키워드, `std::vector`처럼 `std::`를 붙인 이름, `<vector>` 같은 헤더, `.push_back`처럼 점을 붙인 라이브러리 멤버 함수를 적는다 |
+
+## 장별 구성
+
+완성한 장을 [C 커리큘럼](curriculum.md)의 장과 같은 모양으로 적는다. 여기에 나오는 ID는 세이브가 참조하므로 영구 고정이다.
+
+### 1장 C++의 첫걸음 (`cpp01`)
+
+| 개념 ID | 이름 |
+|---|---|
+| `cpp01.iostream` | 흐름으로 읽고 쓰기 |
+| `cpp01.namespace` | 이름 공간 |
+| `cpp01.bool` | 참과 거짓 |
+| `cpp01.auto` | 형 추론 |
+| `cpp01.nullptr` | 없음을 가리키기 |
+
+```mermaid
+flowchart TD
+  N1["cpp01-lesson-stream<br/>레슨: 흘려보내는 출력"]
+  N2["cpp01-lesson-names<br/>레슨: 이름에도 집이 있다"]
+  N3["cpp01-quiz-stream<br/>퀴즈: 흐름과 이름"]
+  N4["cpp01-mission-scales<br/>미션: 이름이 같은 두 저울"]
+  N5["cpp01-lesson-types<br/>레슨: 참, 추론, 없음"]
+  N6["cpp01-quiz-types<br/>퀴즈: 형이 말해 주는 것"]
+  N7["cpp01-mission-lamps<br/>미션: 꺼져 가는 등"]
+  N8["cpp01-boss-node<br/>보스: 동명객"]
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `cpp01-lesson-stream` | 레슨 | 없음 | `lessons/01-stream.md`: `std::cout`과 `<<`, `std::cin`과 `>>`, 다 읽을 때까지 되풀이하기, 견준 결과를 흘려보낼 때의 괄호 |
+| `cpp01-lesson-names` | 레슨 | `cpp01-lesson-stream` | `lessons/02-names.md`: 이름 공간을 짓고 `::`로 부르기, `std`라는 집, `using`이 빌려 오는 것과 `using namespace`의 값, 집 밖의 이름 `::` |
+| `cpp01-quiz-stream` | 퀴즈 (5문항 세트) | `cpp01-lesson-names` | 템플릿 10개: `cpp01-q-stream-rule`, `cpp01-q-stream-trace`, `cpp01-q-stream-fill`, `cpp01-q-stream-bug`, `cpp01-q-input-trace`, `cpp01-q-name-rule`, `cpp01-q-name-trace`, `cpp01-q-name-fill`, `cpp01-q-name-bug`, `cpp01-q-outer-trace` |
+| `cpp01-mission-scales` | 미션 | `cpp01-quiz-stream` | `cpp01-m-scales`: 이름이 같은 두 `weigh`를 저마다의 이름 공간에 두고, 입력이 끝날 때까지 두 저울을 견주기. 조건: `gangho`와 `workshop`에 `weigh`를 하나씩 둔다. 시작 코드는 일부러 컴파일되지 않는다 |
+| `cpp01-lesson-types` | 레슨 | `cpp01-quiz-stream` | `lessons/03-types.md`: `bool`과 `std::boolalpha`, `auto`가 정하는 형, `nullptr`와 `NULL`의 다른 점 |
+| `cpp01-quiz-types` | 퀴즈 (5문항 세트) | `cpp01-lesson-types` | 템플릿 12개: `cpp01-q-bool-rule`, `cpp01-q-bool-trace`, `cpp01-q-bool-fill`, `cpp01-q-bool-bug`, `cpp01-q-auto-rule`, `cpp01-q-auto-trace`, `cpp01-q-auto-fill`, `cpp01-q-auto-bug`, `cpp01-q-null-rule`, `cpp01-q-null-trace`, `cpp01-q-null-fill`, `cpp01-q-null-bug` |
+| `cpp01-mission-lamps` | 미션 | `cpp01-quiz-types` | `cpp01-m-lamps`: 기준보다 어두운 첫 등을 포인터로 찾고 평균 밝기를 구하기. 조건: `findDim`은 찾지 못하면 `nullptr`를 돌려준다. 시작 코드는 못 찾아도 첫 등을 돌려주고, 평균을 정수로 나눈다 |
+| `cpp01-boss-node` | 보스 | `cpp01-mission-scales`, `cpp01-mission-lamps` | `cpp01-boss`: 아래 "보스" 참고 |
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `cpp01.iostream` | `cpp01-q-input-trace` (출력 예측), `cpp01-q-stream-bug` (버그 찾기), `cpp01-q-stream-fill` (빈칸 채우기), `cpp01-q-stream-rule` (객관식), `cpp01-q-stream-trace` (출력 예측) | 5 | `cpp01-m-scales` |
+| `cpp01.namespace` | `cpp01-q-name-bug` (버그 찾기), `cpp01-q-name-fill` (빈칸 채우기), `cpp01-q-name-rule` (객관식), `cpp01-q-name-trace` (출력 예측), `cpp01-q-outer-trace` (출력 예측) | 5 | `cpp01-m-boss-namesake`, `cpp01-m-scales` |
+| `cpp01.bool` | `cpp01-q-bool-bug` (버그 찾기), `cpp01-q-bool-fill` (빈칸 채우기), `cpp01-q-bool-rule` (객관식), `cpp01-q-bool-trace` (출력 예측) | 4 | `cpp01-m-boss-namesake` |
+| `cpp01.auto` | `cpp01-q-auto-bug` (버그 찾기), `cpp01-q-auto-fill` (빈칸 채우기), `cpp01-q-auto-rule` (객관식), `cpp01-q-auto-trace` (출력 예측) | 4 | `cpp01-m-lamps` |
+| `cpp01.nullptr` | `cpp01-q-null-bug` (버그 찾기), `cpp01-q-null-fill` (빈칸 채우기), `cpp01-q-null-rule` (객관식), `cpp01-q-null-trace` (출력 예측) | 4 | `cpp01-m-lamps` |
+
+**보스**
+
+- `cpp01-boss` 동명객(同名客): hp 80, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 22개 전부
+- 필살기 미션 `cpp01-m-boss-namesake`(보스 전용): 이름이 같은 두 `strike`를 집까지 불러 합마다 견주고, 가장 크게 이긴 합과 이름을 되찾았는지를 알린다. 시작 코드는 `using namespace impostor` 때문에 두 타격을 모두 동명객이 한다. 조건: `hero`와 `impostor`에 `strike`를 하나씩 둔다
+- 보상: 칭호 "제 이름을 되찾은 자" (외형 없음)
