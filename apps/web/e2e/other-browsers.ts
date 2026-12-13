@@ -189,6 +189,12 @@ try {
     // Safari says which function a program stopped in but not where in it, so there the line stays out.
     const uncaught = name === 'safari' ? /^잡지 않은 예외: 던진 .* int입니다/ : /^잡지 않은 예외: 6번째 줄에서 던진 .* int입니다/;
     expectThat(cpp.results[0]?.stdout === '잡음 독' && uncaught.test(cpp.results[0].crashReason ?? ''), JSON.stringify(cpp));
+    // The program ends in a trap, which the clean-up code of C++ must not catch: no destructor runs, and the reason stays.
+    const alive = await inPage(
+      (source) => (window as unknown as RunnerWindow).__clg.runner.run({ code: source, language: 'cpp' }),
+      '#include <iostream>\nstruct Loud { ~Loud() { std::cout << "gone" << std::endl; } };\nint main() {\n  Loud a;\n  int *p = nullptr;\n  std::cout << "in" << std::endl;\n  std::cout << *p;\n}\n',
+    );
+    expectThat(alive.results[0]?.stdout === 'in\n' && /^nullptr 접근: /.test(alive.results[0].crashReason ?? ''), JSON.stringify(alive));
     const endless = await run('int main(void){for(;;){}}');
     expectThat(endless.results[0]?.outcome === 'timeout', JSON.stringify(endless));
     const wild = await run('int main(void){int a[2]={0};int i=5;return a[i];}');

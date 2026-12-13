@@ -16,6 +16,12 @@ import { HEADROOM_MS } from './jobs.ts';
  */
 export const CACHE_VERSION = 4;
 
+/**
+ * The same for what only a program in C++ notices, so that the runs in C stay.
+ * 2: a stopped program ends at once; its destructors no longer run.
+ */
+const CPP_VERSION = 2;
+
 /** Everything about the runner, besides the request, that decides a run's outcome. */
 export interface RunnerFingerprint {
   compiler: string;
@@ -39,7 +45,7 @@ export function runnerFingerprint(): RunnerFingerprint {
     args: { O0: clangArgs('O0'), O2: clangArgs('O2'), trap: clangArgs('trap') },
     memoryRuntime: MEMORY_RUNTIME,
     names: NAMES_FILE.text,
-    cpp: JSON.stringify([cppPartsRecipe(), OPT_LEVELS.map((opt) => clangArgs(opt, undefined, 'cpp'))]),
+    cpp: JSON.stringify([CPP_VERSION, cppPartsRecipe(), OPT_LEVELS.map((opt) => clangArgs(opt, undefined, 'cpp'))]),
   };
 }
 

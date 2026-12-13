@@ -156,10 +156,90 @@ describe('exceptions', () => {
   });
 });
 
-const MOVED =
-  '벡터나 문자열의 값을 가리키던 참조나 포인터라면, 그 벡터나 문자열이 자라면서 자리를 옮긴 것입니다. delete한 메모리라면, 그 뒤에는 그 포인터를 쓰지 마십시오.';
+const NOT_AFTER =
+  'delete한 뒤에는 그 포인터를 쓰지 마십시오. 직접 delete하지 않았다면, 벡터나 문자열이 자라면서 자리를 옮겼거나, 복사한 다른 객체가 같은 메모리를 먼저 delete한 것입니다.';
 const NULLPTR_CHECK = '포인터가 nullptr인지 먼저 확인하십시오.';
 const CATCH_IT = '던지는 곳을 try로 감싸고 catch로 받으십시오.';
+
+// A stopped program is over: an object still alive has no more say, though its destructor waits on the way out.
+describe('a C++ program stopped with an object alive', () => {
+  const LOUD = 'struct Loud { ~Loud() { std::cout << "gone" << std::endl; } };';
+  const BOX = [
+    'class Box {',
+    'public:',
+    '  Box(int f) : d_(new int(f)) {}',
+    '  ~Box() { delete d_; }',
+    '  int f() const { return *d_; }',
+    'private:',
+    '  int *d_;',
+    '};',
+  ];
+
+  const cases: Array<[string, string, RegExp]> = [
+    [
+      'reads what it deleted, assigning an object to itself',
+      lines(
+        'struct Box {',
+        '  int *d;',
+        '  Box(int f) : d(new int(f)) {}',
+        '  Box &operator=(const Box &o) {',
+        '    delete d;',
+        '    d = new int(*o.d);',
+        '    return *this;',
+        '  }',
+        '  ~Box() { delete d; }',
+        '};',
+        'int main() {',
+        '  Box a(1);',
+        '  Box &b = a;',
+        '  a = b;',
+        '}',
+      ),
+      /^해제한 메모리 접근: 6번째 줄에서 /,
+    ],
+    [
+      'reads a copy in a vector whose original is gone',
+      lines('#include <iostream>', '#include <vector>', ...BOX, 'int main() {', '  std::vector<Box> v;', '  v.push_back(Box(3));', '  std::cout << v[0].f();', '}'),
+      /^해제한 메모리 접근: 7번째 줄에서 /,
+    ],
+    [
+      'deletes a copy in a vector whose original is gone',
+      lines('#include <iostream>', '#include <vector>', ...BOX, 'int main() {', '  std::vector<Box> v;', '  v.push_back(Box(3));', '}'),
+      /^두 번 해제: 6번째 줄에서 /,
+    ],
+  ];
+  it.each(cases)('says what came first: it %s', async (_name, code, reason) => {
+    for (const opt of ['O0', 'trap'] as const) {
+      const result = await run(code, opt);
+      expect(result.outcome, opt).toBe('crash');
+      expect(result.crashReason, opt).toMatch(reason);
+    }
+  });
+
+  const silent: Array<[string, string, RegExp]> = [
+    ['a nullptr read', 'int *p = nullptr; std::cout << *p;', /^nullptr 접근: 5번째 줄에서 /],
+    ['an index past a vector', 'std::vector<int> v(3); std::cout << v[3];', /^라이브러리 오류: 5번째 줄에서 벡터의 범위를/],
+    ['a deleted object read', 'int *p = new int(1); delete p; std::cout << *p;', /^해제한 메모리 접근: 5번째 줄에서 /],
+  ];
+  it.each(silent)('runs no destructor after %s', async (_name, code, reason) => {
+    const result = await run(lines('#include <iostream>', '#include <vector>', LOUD, 'int main() {', `  Loud a; std::cout << "in\\n"; ${code}`, '}'));
+    expect(result).toMatchObject({ outcome: 'crash', stdout: 'in\n' });
+    expect(result.crashReason).toMatch(reason);
+  });
+
+  it.each(['O0', 'O2', 'trap'] as const)('has printed too much at %s', async (opt) => {
+    const result = await run(lines('#include <iostream>', LOUD, 'int main() {', '  Loud a;', '  while (true) std::cout << "again\\n";', '}'), opt);
+    expect(result.outcome).toBe('output-limit');
+    expect(result.crashReason).toBeUndefined();
+  });
+
+  it('has called exit', async () => {
+    const result = await run(
+      lines('#include <cstdlib>', '#include <iostream>', LOUD, 'void leave() { Loud b; std::exit(3); }', 'int main() {', '  Loud a;', '  leave();', '  std::cout << "never";', '}'),
+    );
+    expect(result).toMatchObject({ outcome: 'ok', exitCode: 3, stdout: '' });
+  });
+});
 
 describe('why a C++ program stopped', () => {
   const cases: Array<[string, string, string]> = [
@@ -201,12 +281,12 @@ describe('why a C++ program stopped', () => {
     [
       'an object used after delete',
       lines('#include <iostream>', 'int main() {', '  int* p = new int(5);', '  delete p;', '  std::cout << *p << "\\n";', '}'),
-      `해제한 메모리 접근: 5번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${MOVED}`,
+      `해제한 메모리 접근: 5번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${NOT_AFTER}`,
     ],
     [
       'a reference into a vector that moved',
       lines('#include <iostream>', '#include <vector>', 'int main() {', '  std::vector<int> v{1};', '  int& first = v[0];', '  for (int i = 0; i < 9; i++) v.push_back(i);', '  std::cout << first << "\\n";', '}'),
-      `해제한 메모리 접근: 7번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${MOVED}`,
+      `해제한 메모리 접근: 7번째 줄에서 이미 돌려준 메모리의 값을 읽으려 했습니다. ${NOT_AFTER}`,
     ],
     [
       'two objects that delete one pointer',
