@@ -91,7 +91,7 @@ describe('cuesFor', () => {
 
   it('bossAttack: the mark on the hero is the weapon\'s own: claws and nails rake, what is swung cuts', () => {
     const markOf = (bossId?: BossId): Cue | undefined => cuesFor([{ type: 'bossAttack', damage: 20 }], { reducedMotion: false, bossActor, bossId }).cues[0];
-    const slashers = ['c01-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c07-boss', 'c09-boss', 'c10-boss', 'c11-boss', 'c12-boss', 'c13-boss', 'c14-boss', 'c16-boss', 'cpp01-boss', 'cpp02-boss', 'cpp03-boss', 'cpp04-boss', 'cpp05-boss'] as BossId[];
+    const slashers = ['c01-boss', 'c03-boss', 'c04-boss', 'c05-boss', 'c07-boss', 'c09-boss', 'c10-boss', 'c11-boss', 'c12-boss', 'c13-boss', 'c14-boss', 'c16-boss', 'cpp01-boss', 'cpp02-boss', 'cpp03-boss', 'cpp04-boss', 'cpp05-boss', 'cpp06-boss'] as BossId[];
     for (const id of slashers) {
       const mark = markOf(id);
       // The same place and moment as the claw, toward the hero, in the weapon's own colours and sparks.
