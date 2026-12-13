@@ -2,44 +2,67 @@
  * Battle (design §7): at the left the 조판대 plate with the 320 x 180 stage, whole-number scaled and
  * pixelated, its numbers (HUD), words and the compiling notice in the DOM over it, and the battle log on
  * a sewn page under it; at the right, the page that holds the step in hand (the actions, a question, the
- * finisher mission, the result): 384px wide, and wider for a question's code or the finisher's editor.
- * At 1023px and below it is one column: stage, step, log.
+ * finisher mission, the result). The stage takes its size from the window alone, so it stays where it is while
+ * the step beside it changes. At 1023px and below it is one column: stage, step, log.
  * Two classes where a frame class (.page, .plate, .btn) is overridden: App, and so this file, loads
  * before frames.css.
  */
 
+/*
+ * The stage's width (--stage-w) is a whole number of 320s, so its pixels stay square, and it is the largest of
+ * them that meets all of these:
+ *   - it is all in view between the top bar and the window's foot, with 96px for the newest of the log under it
+ *     (--stage-tall, the height that leaves, as a width);
+ *   - the step page keeps 832px, which shows the widest question's code (62 columns of 24px code, 12px each, and
+ *     88px of paddings, borders and binding) and the finisher's 56 columns whole. A window too narrow for that
+ *     beside a 2x stage keeps the 2x stage while 460px are left, where the same 62 columns show at 12px.
+ * 100vw counts the scrollbar, which a long question may bring: 16px are kept for it.
+ * The step page is 868px wide at most; a window with more to spare has the two columns in its middle, moved
+ * by whole pixels (between two, the stage's own pixels would come out uneven).
+ */
 .battle {
+  --plate-edge: calc(2 * var(--s-2) + 2 * var(--bw));
+  --room: calc(100vw - 16px - 3 * var(--s-4) - var(--plate-edge));
+  --main-tall: calc(100vh - var(--topbar-h, 0px) - 3 * var(--s-4));
+  --stage-tall: calc((var(--main-tall) - var(--plate-edge) - var(--s-4) - 96px) * 16 / 9);
+  --stage-w: round(down, min(var(--stage-tall), max(var(--room) - 832px, min(640px, var(--room) - 460px))), 320px);
+  /* At least 372px: a narrower plate has no room for the HUD's two plates, and the canvas is 1x there. */
+  --main-w: max(372px, calc(var(--stage-w) + var(--plate-edge)));
   display: grid;
-  /* A question's code shows whole: --code-cols columns (set by BattleScreen; a column is half the code
-     size) beside the plate's and the page's paddings, borders and binding (88px). The stage keeps the rest,
-     at least 372px, where the canvas still shows whole (at 1x). */
-  grid-template-columns:
-    minmax(372px, 1fr)
-    minmax(0, max(384px, calc(var(--code-cols, 0) * var(--fs-editor) / 2 + 88px)));
+  grid-template-columns: var(--main-w) minmax(0, 868px);
   grid-template-areas: 'main side';
   align-items: start;
   gap: var(--s-4);
+  margin-inline-start: max(0px, round(down, (100% - var(--main-w) - var(--s-4) - 868px) / 2, 1px));
+}
+/* The scrollbar comes and goes with the question; its strip is kept, so nothing in the fight moves for it. */
+html:has(.battle) {
+  scrollbar-gutter: stable;
 }
 
-/* The stage and the log stay in view below the sticky top bar while a long question or the finisher's
-   editor scrolls the side page: its measured height (--topbar-h, set by TopBar, wrapped lines included)
-   and the 24px gap the app keeps under it, as on the lesson screen. */
+/* The stage and the log stay exactly where they are while a long question or the finisher's editor scrolls the
+   side page: an answer moves the focus, and so the page, just as its blow plays. So they stick where the page puts
+   them: below the top bar's measured height (--topbar-h, set by TopBar, wrapped lines included) and the 24px the
+   app keeps above and below it. They can only hold there while they fit in the window, so the log gives way. */
 .battle__main {
   grid-area: main;
   position: sticky;
-  top: calc(var(--topbar-h, 0px) + var(--s-4));
-  display: grid;
+  top: calc(var(--topbar-h, 0px) + 2 * var(--s-4));
+  display: flex;
+  flex-direction: column;
   gap: var(--s-4);
   min-width: 0;
+  max-height: var(--main-tall);
 }
 
-/* Casting (T11-r3): the code is the work now, so the step page takes the room. 820px holds 56 columns of
-   24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the
-   plate's border and the page's padding and binding (56px): 815px, and a little to spare. The stage
-   keeps the rest and grows back the moment the cast ends, in time for the blow. */
+/* Casting (T11-r3): the code is the work now, so the step page always gets the 820px that hold 56 columns of
+   24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the plate's
+   border and the page's padding and binding (56px): 815px, and a little to spare. Only in a window too narrow
+   for that beside the stage does the stage give way; it grows back the moment the cast ends, in time for the
+   blow. */
 @media (min-width: 1024px) {
   .battle[data-phase='casting'] {
-    grid-template-columns: minmax(372px, 1fr) minmax(0, 820px);
+    --stage-w: round(down, min(var(--stage-tall), var(--room) - 820px), 320px);
   }
 }
 
@@ -47,6 +70,7 @@
 @media (max-width: 1023px) {
   .battle {
     grid-template-columns: minmax(0, 1fr);
+    margin-inline-start: 0;
     grid-template-areas:
       'stage'
       'side'
@@ -73,6 +97,7 @@
 /* --- The stage ---------------------------------------------------------------------------------- */
 
 .plate.battle-stage {
+  flex: none;
   min-width: 0;
   padding: var(--s-2);
 }
@@ -363,8 +388,11 @@
 
 .page.battle-log {
   display: grid;
+  /* The lines scroll inside the page when the window leaves it less than it needs; the newest is on top. */
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--s-2);
   min-width: 0;
+  min-height: 96px;
 }
 
 .battle-log__title {
@@ -374,11 +402,14 @@
 
 .battle-log__list {
   display: grid;
+  align-content: start;
   gap: 2px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
   font: var(--fs-body)/var(--lh-body) var(--font-body);
+  scrollbar-color: var(--ink-soft) transparent;
 }
 
 /* The newest line in full ink; the rest softer, so the eye lands on what just happened. */
@@ -398,6 +429,9 @@
 /* --- The side page ------------------------------------------------------------------------------ */
 
 .battle__side {
+  /* The code size the learner chose, kept under a name of its own for the rule below. */
+  --fs-chosen: var(--fs-editor);
+  container: battle-side / inline-size;
   grid-area: side;
   display: grid;
   align-content: start;
@@ -409,6 +443,16 @@
   display: grid;
   gap: var(--s-3);
   min-width: 0;
+}
+
+/* Beside the stage, a question's code shows whole: at the chosen size when its widest line (--code-cols columns,
+   set by BattleScreen; a column is half the code size) has the room, and otherwise at the face's other sharp
+   size, 12px. The page's and the plate's paddings, borders and binding take 88px. */
+@media (min-width: 1024px) {
+  .battle-side :is(.question__code, .question__lines) {
+    --fs-editor: clamp(12px, round(down, (100cqi - 88px) * 2 / max(1, var(--code-cols, 0)), 12px), var(--fs-chosen));
+    --lh-editor: calc(var(--fs-editor) * 4 / 3 + 4px);
+  }
 }
 
 /* A question in the step page: one option to a row, so a long answer is not broken a syllable a line. */
