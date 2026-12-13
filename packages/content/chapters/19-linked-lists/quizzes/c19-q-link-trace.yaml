@@ -1,0 +1,33 @@
+id: c19-q-link-trace
+type: predict-output
+concepts: [c19.node]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  노드의 차례는 선언한 차례가 아니라 `next`가 정합니다. `b`의 다음은 `a`이고, `a`의 다음은 나중에 이은 `c`입니다. 그래서 머리가 `&b`인 리스트를 따라가면 `b`, `a`, `c`의 차례입니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <stdio.h>
+
+  struct Node {
+      int value;
+      struct Node *next;
+  };
+
+  int main(void) {
+      struct Node a = {{{x}}, NULL};
+      struct Node b = {{{y}}, &a};
+      struct Node c = {{{z}}, NULL};
+      a.next = &c;
+      struct Node *head = &b;
+      printf("%d\n", head->next->value);
+      printf("%d\n", head->next->next->value);
+      return 0;
+  }
+params:
+  x: { int: [10, 39] }
+  y: { int: [40, 69] }
+  z: { int: [70, 99] }
+variants: 8

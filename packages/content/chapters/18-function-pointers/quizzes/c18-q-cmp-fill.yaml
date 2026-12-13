@@ -1,0 +1,35 @@
+id: c18-q-cmp-fill
+type: fill-blank
+concepts: [c18.qsort]
+prompt: |
+  **큰 수부터** 정렬해 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `*x`가 더 크면 앞에 와야 하므로 음수가 나와야 합니다. `(*y > *x) - (*y < *x)`는 `*x`가 클 때 `0 - 1`입니다. `(*x > *y) - (*x < *y)`는 작은 수부터 세웁니다. `*y > *x`는 1과 0만 나옵니다. `*x`가 더 커도 음수가 아니라 0이 되어 같다고 알려 주는 셈이라, 약속을 어겨 차례가 엉킵니다.
+template: |
+  #include <stdio.h>
+  #include <stdlib.h>
+
+  int byDown(const void *a, const void *b) {
+      const int *x = a;
+      const int *y = b;
+      return ____;
+  }
+
+  int main(void) {
+      int cells[6] = {{cells}};
+      qsort(cells, 6, sizeof(cells[0]), byDown);
+      for (int i = 0; i < 6; i++) {
+          printf("%d ", cells[i]);
+      }
+      printf("\n");
+      return 0;
+  }
+params:
+  cells: { pick: ['{5, 3, 9, 1, 4, 7}', '{2, 8, 6, 3, 9, 1}', '{4, 1, 7, 5, 2, 8}', '{6, 9, 2, 8, 3, 5}', '{1, 7, 3, 9, 5, 2}', '{8, 4, 1, 6, 9, 3}', '{3, 6, 8, 2, 7, 4}', '{9, 2, 5, 7, 1, 6}'] }
+options: ['(*y > *x) - (*y < *x)', '(*x > *y) - (*x < *y)', '*y > *x']
+answer: 0
+variants: 8

@@ -1,0 +1,126 @@
+id: c18-m-moves
+concepts: [c18.declare, c18.callback]
+title: 초식표
+prompt: |
+  저장고 앞의 연습용 인형은 글자 하나를 들으면 그에 맞는 초식을 펼칩니다. 글자와 함수를 짝지은 표를 만들어 인형을 움직이십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  10
+  + 5
+  * 3
+  ? 1
+  - 8
+  ```
+
+  다음 다섯 줄을 출력합니다.
+
+  ```text
+  + 15
+  * 45
+  ? 모르는 초식
+  - 37
+  남은 힘 37
+  ```
+
+  - 첫 줄은 처음 힘입니다. 이어서 글자와 수가 입력이 끝날 때까지 한 줄에 하나씩 들어옵니다.
+  - 초식은 넷입니다. `+`는 힘에 수를 더하고, `-`는 빼고, `*`는 곱하고, `>`는 힘과 수 가운데 **큰 쪽**을 새 힘으로 삼습니다.
+  - 초식을 펼치면 글자와 새 힘을 출력합니다. 표에 없는 글자면 글자와 `모르는 초식`을 출력하고 힘은 그대로 둡니다.
+  - 입력이 끝나면 `남은 힘`을 출력합니다. 모든 계산은 `int`의 범위를 넘지 않습니다.
+  - 초식마다 `int` 두 개를 받아 `int`를 돌려주는 함수를 만들고, 표에서 찾은 함수 포인터로 부르십시오.
+starter: |
+  #include <stdio.h>
+
+  int add(int a, int b) {
+      return a + b;
+  }
+
+  int main(void) {
+      int power = 0;
+      if (scanf("%d", &power) != 1) {
+          return 1;
+      }
+      char key = ' ';
+      int n = 0;
+      while (scanf(" %c %d", &key, &n) == 2) {
+          // 무엇을 들어도 더하기만 한다.
+          power = add(power, n);
+          printf("%c %d\n", key, power);
+      }
+      printf("남은 힘 %d\n", power);
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+
+  struct Order {
+      char key;
+      int (*move)(int, int);
+  };
+
+  int add(int a, int b) {
+      return a + b;
+  }
+
+  int sub(int a, int b) {
+      return a - b;
+  }
+
+  int mul(int a, int b) {
+      return a * b;
+  }
+
+  int larger(int a, int b) {
+      if (a > b) {
+          return a;
+      }
+      return b;
+  }
+
+  int main(void) {
+      struct Order table[] = {
+          {'+', add},
+          {'-', sub},
+          {'*', mul},
+          {'>', larger},
+      };
+      int size = sizeof(table) / sizeof(table[0]);
+      int power = 0;
+      if (scanf("%d", &power) != 1) {
+          return 1;
+      }
+      char key = ' ';
+      int n = 0;
+      while (scanf(" %c %d", &key, &n) == 2) {
+          int at = 0;
+          while (at < size && table[at].key != key) {
+              at++;
+          }
+          if (at == size) {
+              printf("%c 모르는 초식\n", key);
+              continue;
+          }
+          power = table[at].move(power, n);
+          printf("%c %d\n", key, power);
+      }
+      printf("남은 힘 %d\n", power);
+      return 0;
+  }
+hints:
+  - '글자 하나와 함수 포인터 `int (*move)(int, int)`를 담는 구조체를 만드십시오. 표는 이 구조체의 배열입니다. 나머지 초식의 함수 셋은 `add`와 같은 꼴입니다.'
+  - '표의 줄 수는 `sizeof(table) / sizeof(table[0])`입니다. 첫 줄부터 `table[at].key`가 `key`와 같은지 봅니다.'
+  - '끝까지 갔는데(`at == size`) 찾지 못했으면 모르는 초식입니다. 찾았으면 `power = table[at].move(power, n);`으로 부릅니다.'
+rules:
+  - text: '초식은 함수로 만들고 함수 포인터로 부릅니다.'
+    uses: ['int (*']
+tests:
+  - stdin: "10\n+ 5\n* 3\n? 1\n- 8\n"
+    expected: "+ 15\n* 45\n? 모르는 초식\n- 37\n남은 힘 37\n"
+    visible: true
+  - stdin: "7\n"
+    expected: "남은 힘 7\n"
+  - stdin: "3\n> 9\n> 4\n> 9\n"
+    expected: "> 9\n> 9\n> 9\n남은 힘 9\n"
+  - stdin: "-6\n- -10\n* -2\n> -20\n< 1\n+ 8\n"
+    expected: "- 4\n* -8\n> -8\n< 모르는 초식\n+ 0\n남은 힘 0\n"
+  - stdin: "1\n/ 2\nx 3\n"
+    expected: "/ 모르는 초식\nx 모르는 초식\n남은 힘 1\n"

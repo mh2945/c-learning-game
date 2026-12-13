@@ -1,0 +1,29 @@
+id: c18-q-declare-fill
+type: fill-blank
+concepts: [c18.declare]
+prompt: |
+  `move`를 함수 포인터로 선언해 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `grow`는 `int` 하나를 받아 `int`를 돌려주는 함수이므로, 가리키는 포인터는 `int (*move)(int)`입니다. `int *move(int)`는 `int *`를 돌려주는 함수의 선언이고 `int move(int)`도 함수의 선언이라, `= grow`로 초기화할 수 없어 컴파일 오류가 납니다.
+template: |
+  #include <stdio.h>
+
+  int grow(int x) {
+      return x * {{k}} + 1;
+  }
+
+  int main(void) {
+      ____ = grow;
+      printf("%d\n", move({{n}}));
+      return 0;
+  }
+params:
+  k: { int: [2, 6] }
+  n: { int: [3, 12] }
+options: ['int (*move)(int)', 'int *move(int)', 'int move(int)']
+answer: 0
+variants: 8

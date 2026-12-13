@@ -1,0 +1,138 @@
+id: c19-m-undo
+concepts: [c19.insert, c19.remove, c19.stack-queue]
+title: 되돌리는 기록
+prompt: |
+  탑을 오르내린 발자취를 노드로 쌓아 두면 몇 번이든 되돌릴 수 있습니다. 움직일 때마다 떠나는 층을 적어 두고, 되돌릴 때 꺼내 쓰는 프로그램을 완성하십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  up 3
+  up 4
+  undo
+  down 5
+  undo
+  undo
+  undo
+  ```
+
+  다음 여덟 줄을 출력합니다.
+
+  ```text
+  3층
+  7층
+  3층
+  -2층
+  3층
+  0층
+  기록 없음
+  남은 기록 0개
+  ```
+
+  - 0층에서 시작합니다. 명령은 한 줄에 하나씩, 입력이 끝날 때까지 들어옵니다.
+  - `up n`은 `n`층 올라가고 `down n`은 `n`층 내려갑니다. 움직인 뒤의 층을 출력합니다.
+  - `undo`는 가장 최근에 움직인 것 하나를 없던 일로 하고 층을 출력합니다. 되돌린 기록은 사라집니다. 남은 기록이 없으면 `기록 없음`을 출력합니다.
+  - 입력이 끝나면 되돌리지 않은 기록이 몇 개인지 출력합니다.
+  - 기록은 몇 개가 쌓일지 모릅니다. 기록마다 노드를 하나씩 빌려 `next`로 잇고, 쓰고 난 노드는 모두 돌려주십시오.
+  - 시작 코드는 바로 앞의 층 하나만 기억합니다.
+starter: |
+  #include <stdio.h>
+  #include <string.h>
+
+  int main(void) {
+      int floor = 0;
+      int before = 0;
+      char word[8];
+      while (scanf("%7s", word) == 1) {
+          if (strcmp(word, "undo") == 0) {
+              floor = before;
+              printf("%d층\n", floor);
+              continue;
+          }
+          int n = 0;
+          if (scanf("%d", &n) != 1) {
+              break;
+          }
+          before = floor;
+          if (strcmp(word, "down") == 0) {
+              n = -n;
+          }
+          floor += n;
+          printf("%d층\n", floor);
+      }
+      printf("남은 기록 0개\n");
+      return 0;
+  }
+solution: |
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <string.h>
+
+  struct Node {
+      int floor;
+      struct Node *next;
+  };
+
+  int main(void) {
+      struct Node *top = NULL;
+      int floor = 0;
+      char word[8];
+      while (scanf("%7s", word) == 1) {
+          if (strcmp(word, "undo") == 0) {
+              if (top == NULL) {
+                  printf("기록 없음\n");
+                  continue;
+              }
+              struct Node *rest = top->next;
+              floor = top->floor;
+              free(top);
+              top = rest;
+              printf("%d층\n", floor);
+              continue;
+          }
+          int n = 0;
+          if (scanf("%d", &n) != 1) {
+              break;
+          }
+          struct Node *fresh = malloc(sizeof(struct Node));
+          if (fresh == NULL) {
+              break;
+          }
+          fresh->floor = floor;
+          fresh->next = top;
+          top = fresh;
+          if (strcmp(word, "down") == 0) {
+              n = -n;
+          }
+          floor += n;
+          printf("%d층\n", floor);
+      }
+      int count = 0;
+      while (top != NULL) {
+          struct Node *rest = top->next;
+          free(top);
+          top = rest;
+          count++;
+      }
+      printf("남은 기록 %d개\n", count);
+      return 0;
+  }
+hints:
+  - '가장 최근 것부터 꺼내므로 스택입니다. 맨 앞에 넣고 맨 앞에서 뺍니다. 층과 `next`를 담는 구조체를 만드십시오.'
+  - '움직이기 **전**의 층을 새 노드에 담아 맨 앞에 넣은 뒤 층을 바꿉니다. `undo`는 맨 앞 노드의 층으로 돌아가는 일입니다.'
+  - '꺼낼 때는 `struct Node *rest = top->next;`로 다음 주소를 적어 두고, 층을 읽고, `free(top);`, `top = rest;`의 순서입니다. `top`이 `NULL`인지 먼저 보십시오. 끝난 뒤에도 남은 노드를 세면서 돌려주어야 합니다.'
+rules:
+  - text: '기록마다 노드를 빌려 `next`로 잇습니다.'
+    uses: [['malloc', 'calloc'], '*next']
+  - text: '빌린 메모리를 모두 돌려줍니다.'
+    freesAll: true
+tests:
+  - stdin: "up 3\nup 4\nundo\ndown 5\nundo\nundo\nundo\n"
+    expected: "3층\n7층\n3층\n-2층\n3층\n0층\n기록 없음\n남은 기록 0개\n"
+    visible: true
+  - stdin: ""
+    expected: "남은 기록 0개\n"
+  - stdin: "undo\nup 2\ndown 2\nup 9\n"
+    expected: "기록 없음\n2층\n0층\n9층\n남은 기록 3개\n"
+  - stdin: "up 1\nup 1\nup 1\nup 1\nundo\nundo\nup 5\nundo\nundo\n"
+    expected: "1층\n2층\n3층\n4층\n3층\n2층\n7층\n2층\n1층\n남은 기록 1개\n"
+  - stdin: "down 0\nundo\nundo\ndown 6\n"
+    expected: "0층\n0층\n기록 없음\n-6층\n남은 기록 1개\n"
