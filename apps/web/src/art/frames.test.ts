@@ -10,7 +10,7 @@ const FRAMES: FrameName[] = ['stand', 'windup', 'dash', 'swing', 'strike', 'knee
 /** 망각곡's bosses, who wear its strip of eight lights. */
 const VALLEY = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((n) => `c${String(n).padStart(2, '0')}-boss` as BossId);
 /** 만상공방's bosses, who wear its owner's plate. */
-const WORKS = ['cpp01-boss', 'cpp02-boss', 'cpp03-boss'] as BossId[];
+const WORKS = ['cpp01-boss', 'cpp02-boss', 'cpp03-boss', 'cpp04-boss', 'cpp05-boss', 'cpp06-boss'] as BossId[];
 const BOSSES = [...[1, 2, 3, 4, 5, 6].map((n) => `c0${n}-boss` as BossId), ...VALLEY, ...WORKS];
 /** The bosses whose blow is drawn; the others strike with the one drawing they stand in, bent by the rig. */
 const DRAWN_BLOWS = [...BOSSES.slice(0, 16), ...WORKS];
@@ -21,7 +21,7 @@ const NEON: Readonly<Record<FactionId, number>> = {
   magyo: packColor('#FF4A5C'),
 };
 
-const BOSS_NEONS = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE'];
+const BOSS_NEONS = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE', '#FF5CC8'];
 
 /** As far as motion.ts bends a boss: through its own blow, then struck down by the finisher. */
 const BLOW_POSES = [
@@ -44,6 +44,18 @@ function found(d: Drawing, pattern: readonly string[], colours: Readonly<Record<
   return cells(d).filter(([x, y]) =>
     pattern.every((line, j) => [...line].every((key, i) => packed.get(key)?.includes(d.pixels[(y + j - d.y) * d.w + x + i - d.x] ?? 0))),
   );
+}
+
+/** The empty cells with the fighter all round them, as [x, y] from the feet: what one sees between a frame's bars. */
+function windows(d: Drawing): [number, number][] {
+  const outside = new Set<number>();
+  const open = [...d.pixels.keys()].filter((i) => i % d.w === 0 || i % d.w === d.w - 1 || i < d.w || i >= d.pixels.length - d.w);
+  for (let i = open.pop(); i !== undefined; i = open.pop()) {
+    if (d.pixels[i] !== 0 || outside.has(i)) continue;
+    outside.add(i);
+    open.push(...[i - d.w, i + d.w, ...(i % d.w > 0 ? [i - 1] : []), ...(i % d.w < d.w - 1 ? [i + 1] : [])]);
+  }
+  return [...d.pixels.keys()].filter((i) => d.pixels[i] === 0 && !outside.has(i)).map((i) => [d.x + (i % d.w), d.y + Math.floor(i / d.w)]);
 }
 
 /** Under a moved arm the drawing has the same body without it, for when the two bend apart. */
@@ -367,6 +379,67 @@ describe('bossFigure', () => {
       expect(apart(d)).toEqual(standing);
       for (const pose of [...BLOW_POSES, STRUCK_DOWN]) expect(apart(poseActor(d, rig, { ...STILL, ...pose }))).toEqual(standing);
     }
+  });
+
+  it("keeps 개복사's chest open on its hinges whatever he does, and turns the needle in it with his blow", () => {
+    const { frames, rig } = bossFigure('cpp04-boss' as BossId);
+    const colours = { x: ['#100C0B'], Y: ['#F8DC8C'], d: ['#5E3D1C'], m: ['#94662A'] };
+    /** From the hub of the gear in the case to the lock on the open door, in columns and rows. */
+    const open = (d: Drawing): number[][] =>
+      found(d, ['xYx'], colours).flatMap(([x, y]) => found(d, ['dddd', 'dmmd', 'dmmd', 'dddd'], colours).map(([i, j]) => [i - x, j - y]));
+    const standing = open(frames.stand);
+    expect(standing).toHaveLength(1);
+    expect(standing[0]?.[0]).toBeGreaterThan(12);
+    const drawings = [frames.stand, frames.windup, frames.swing, frames.strike];
+    for (const d of drawings) for (const pose of [STILL, ...BLOW_POSES, STRUCK_DOWN]) expect(open(poseActor(d, rig, { ...STILL, ...pose }))).toEqual(standing);
+    // The dial is the one ivory face on his chest: where its needle lies, cell by cell.
+    const needle = (d: Drawing): string =>
+      cells(d).filter(([x, y]) => x >= 0 && x < 7 && y >= -24 && y < -17 && d.pixels[(y - d.y) * d.w + x - d.x] === packColor('#1D1615')).join(' ');
+    expect(new Set(drawings.map(needle)).size).toBe(drawings.length);
+  });
+
+  it("leaves 미완객 half made whatever he does: paint before one line, bare struts and an empty socket behind it", () => {
+    const { frames, rig } = bossFigure('cpp05-boss' as BossId);
+    const paint = ['#7DBBC8', '#4A8A9C', '#2E5C6C', '#E8944A', '#B8642C', '#EBC7A6', '#B98C6C'].map(packColor);
+    const plate = ['#CFC2B1', '#A29382', '#6E6156'].map(packColor);
+    const drawings = [frames.stand, frames.windup, frames.swing, frames.strike];
+    for (const d of drawings) {
+      // Row by row over the head and the body, every painted cell lies before every bare one.
+      const at = (kind: readonly number[], y: number): number[] => cells(d).filter(([i, j]) => j === y && kind.includes(d.pixels[(j - d.y) * d.w + i - d.x] ?? 0)).map(([i]) => i);
+      for (let y = -38; y < -5; y++) {
+        const [painted, bare] = [at(paint, y), at(plate, y)];
+        if (painted.length > 0 && bare.length > 0) expect(Math.max(...painted), `row ${y}`).toBeLessThan(Math.min(...bare));
+      }
+      for (const pose of [STILL, ...BLOW_POSES, STRUCK_DOWN]) {
+        const posed = poseActor(d, rig, { ...STILL, ...pose });
+        expect(found(posed, ['xxx', 'xxx'], { x: ['#100C0B'] }).filter(([x]) => x >= 0).length, 'the socket').toBeGreaterThan(0);
+        expect(windows(posed).filter(([x]) => x >= 8).length, 'the street between the bars').toBeGreaterThan(3);
+      }
+    }
+  });
+
+  it("draws 공심쌍마 as one body twice, and between the two one core, which the second pulls to himself in the blow", () => {
+    const { frames, rig } = bossFigure('cpp06-boss' as BossId);
+    const at = (d: Drawing, x: number, y: number): number => d.pixels[(y - d.y) * d.w + x - d.x] ?? 0;
+    // The second is the first, cell for cell, 21 columns on: their heads and legs whole, and their fronts where the core,
+    // its pipes and the hands on it leave them bare.
+    for (let y = -38; y < 0; y++) {
+      const [from, to] = y < -29 || y >= -8 ? [-20, -2] : [-13, -9];
+      for (let x = from; x <= to; x++) expect(at(frames.stand, x + 21, y), `(${x}, ${y})`).toBe(at(frames.stand, x, y));
+    }
+    const heart = (d: Drawing): [number, number][] => found(d, ['ooo', 'ooo'], { o: ['#FFF6FC'] });
+    const pipe = ['#C87848', '#7E4224'].map(packColor);
+    const drawings = [frames.stand, frames.windup, frames.swing, frames.strike];
+    for (const d of drawings) {
+      for (const pose of [STILL, ...BLOW_POSES, STRUCK_DOWN]) expect(heart(poseActor(d, rig, { ...STILL, ...pose }))).toHaveLength(1);
+      // One pipe from the belly of the one to the belly of the other.
+      const copper = cells(d).filter(([x, y]) => pipe.includes(at(d, x, y))).map(([x]) => x);
+      expect(Math.min(...copper)).toBeLessThanOrEqual(-7);
+      expect(Math.max(...copper)).toBeGreaterThanOrEqual(4);
+    }
+    const [standing, , swung, pulled] = drawings.map((d) => heart(d)[0]?.[0] ?? 0);
+    expect(swung).toBeGreaterThan(standing ?? 0);
+    expect(pulled).toBeGreaterThan(swung ?? 0);
   });
 
   it("moves a boss not drawn yet like the first chapter's (R11b)", () => {

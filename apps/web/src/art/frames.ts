@@ -20,6 +20,9 @@ import { BLOW as C16_BLOW } from './bosses/c16.ts';
 import { BLOW as CPP01_BLOW } from './bosses/cpp01.ts';
 import { BLOW as CPP02_BLOW } from './bosses/cpp02.ts';
 import { BLOW as CPP03_BLOW } from './bosses/cpp03.ts';
+import { BLOW as CPP04_BLOW } from './bosses/cpp04.ts';
+import { BLOW as CPP05_BLOW } from './bosses/cpp05.ts';
+import { BLOW as CPP06_BLOW } from './bosses/cpp06.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
@@ -397,11 +400,11 @@ const MOVES: Readonly<Record<FactionId, HeroMoves>> = {
 };
 
 /**
- * Each faction's neon, and the bosses': their verdigris, the seal neon of 쌍갈래 검마's near sword (direction §11.1) and
- * the lime of 만상공방 and the inner stroke of 잔영귀's outline (§13.6).
+ * Each faction's neon, and the bosses': their verdigris, the seal neon of 쌍갈래 검마's near sword (direction §11.1), and
+ * the lime of 만상공방, the inner stroke of 잔영귀's outline and the one core of 공심쌍마 (§13.6).
  */
 const HERO_NEON: Readonly<Record<FactionId, readonly string[]>> = { mudang: ['#6FC3FF'], sorim: ['#FFB938'], magyo: ['#FF4A5C'] };
-const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE'];
+const BOSS_NEON: readonly string[] = ['#41E0A8', '#FF4A5C', '#C6F24E', '#8798EE', '#FF5CC8'];
 
 const HERO_RIG = { w: HERO_GRID.w, h: HERO_GRID.h, facing: 1, waist: HERO_GRID.waist } as const;
 /** What flies back at the near shoulder: the scarf's tail, or with the cape on (it hides the tail) the whole cape. */
@@ -511,6 +514,14 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   // shutters and the board under its floor.
   // Nothing waves: he is all weight.
   'cpp03-boss': { ...BOSS_RIG, waist: 30, stride: true, arm: { top: 0, bottom: 12, joint: 12 }, cloth: [], held: [[[13, 26, 20, 29]], [[3, 28, 7, 32], [8, 28, 8, 31]], [[0, 0, 39, 12], [16, 13, 39, 21], [30, 22, 38, 27]]] },
+  // The hand of tools. Held: the owner's plate; and the case with its open door, so that the door never bends on its hinges.
+  // Nothing waves: he is an old man at his bench.
+  'cpp04-boss': { ...BOSS_RIG, waist: 30, arm: { top: 9, bottom: 23, joint: 8 }, cloth: [], held: [[[12, 28, 19, 31]], [[11, 13, 27, 26], [28, 11, 38, 26]]] },
+  // The finished arm. The bare one belongs to the body: a frame does not bend. Held: the owner's plate.
+  'cpp05-boss': { ...BOSS_RIG, waist: 30, stride: true, arm: { top: 14, bottom: 23, joint: 8 }, cloth: [], held: [[[13, 26, 20, 29]]] },
+  // The first one's near hand. Held: the core with the hands on it and the owner's plate under it, in one piece between the
+  // two. The legs fold from the trousers down.
+  'cpp06-boss': { ...BOSS_RIG, waist: 25, stride: true, arm: { top: 15, bottom: 20, joint: 3 }, cloth: [], held: [[[16, 9, 22, 12], [16, 13, 23, 29]]] },
 };
 
 /** The blows drawn so far. The other bosses strike with the drawing they stand in, bent by their rig. */
@@ -534,6 +545,9 @@ const BLOWS: Readonly<Record<BossId, Blow>> = {
   'cpp01-boss': CPP01_BLOW,
   'cpp02-boss': CPP02_BLOW,
   'cpp03-boss': CPP03_BLOW,
+  'cpp04-boss': CPP04_BLOW,
+  'cpp05-boss': CPP05_BLOW,
+  'cpp06-boss': CPP06_BLOW,
 };
 
 /** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
