@@ -1,0 +1,37 @@
+id: cpp01-q-name-fill
+type: fill-blank
+concepts: [cpp01.namespace]
+prompt: |
+  소림의 타격을 불러 아래와 같이 출력하려 합니다. 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  집과 이름은 `::`로 잇습니다. `sorim::strike`가 "소림의 `strike`"입니다. 집을 적지 않은 `strike`는 바깥에 없는 이름이라 컴파일 오류가 납니다. 점(`.`)은 구조체의 멤버를 고를 때 쓰는 것이라 이름 공간에는 쓸 수 없습니다.
+template: |
+  #include <iostream>
+
+  namespace mudang {
+  int strike(int n) {
+      return n * {{m}};
+  }
+  }
+
+  namespace sorim {
+  int strike(int n) {
+      return n + {{p}};
+  }
+  }
+
+  int main() {
+      std::cout << ____({{n}}) << '\n';
+      return 0;
+  }
+params:
+  m: { int: [2, 4] }
+  p: { int: [50, 90] }
+  n: { int: [3, 9] }
+options: ['sorim::strike', 'mudang::strike', 'strike', 'sorim.strike']
+answer: 0
+variants: 8

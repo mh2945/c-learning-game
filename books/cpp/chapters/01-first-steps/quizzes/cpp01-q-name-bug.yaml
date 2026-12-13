@@ -1,0 +1,53 @@
+id: cpp01-q-name-bug
+type: find-bug
+concepts: [cpp01.namespace]
+prompt: |
+  오늘 들어온 물건을 세고, 장부에 이미 적힌 수와 더하려 합니다. 장부의 수가 틀리게 나옵니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `main` 안에서 `count`라고만 적으면 가까운 지역 변수를 씁니다. 장부의 수는 `ledger`에 든 다른 `count`이므로 `ledger::count`라고 적어야 합니다. 고치면 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  namespace ledger {
+  int count = {{n}};
+  }
+
+  int main() {
+      int count = 0;
+      for (int box = 1; box <= 3; box++) {
+          count += box * {{k}};
+      }
+      std::cout << "오늘 " << count << '\n';
+      std::cout << "장부 " << count << '\n';
+      std::cout << "합 " << count + ledger::count << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  namespace ledger {
+  int count = {{n}};
+  }
+
+  int main() {
+      int count = 0;
+      for (int box = 1; box <= 3; box++) {
+          count += box * {{k}};
+      }
+      std::cout << "오늘 " << count << '\n';
+      std::cout << "장부 " << ledger::count << '\n';
+      std::cout << "합 " << count + ledger::count << '\n';
+      return 0;
+  }
+params:
+  n: { int: [40, 90] }
+  k: { int: [2, 5] }
+variants: 8

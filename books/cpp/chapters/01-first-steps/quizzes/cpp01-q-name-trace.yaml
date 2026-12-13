@@ -1,0 +1,35 @@
+id: cpp01-q-name-trace
+type: predict-output
+concepts: [cpp01.namespace]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  함수 안에서 `power`라고만 적으면 가장 가까운 집의 것을 씁니다. `sorim`에 든 `twice`는 `sorim`의 `power`인 {{s}}을 두 배로 하고, 바깥의 `twice`는 바깥의 `power`인 {{g}}을 두 배로 합니다. 어디에서 불렀는지는 상관없습니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int power = {{g}};
+
+  namespace sorim {
+  int power = {{s}};
+
+  int twice() {
+      return power * 2;
+  }
+  }
+
+  int twice() {
+      return power * 2;
+  }
+
+  int main() {
+      std::cout << twice() << ' ' << sorim::twice() << '\n';
+      return 0;
+  }
+params:
+  g: { pick: [3, 6, 10, 13] }
+  s: { pick: [20, 33, 40, 53] }
+variants: 8
