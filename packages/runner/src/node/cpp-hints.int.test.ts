@@ -8,6 +8,9 @@ const runner = createNodeRunner();
 afterAll(() => runner.dispose());
 
 const IO = '#include <iostream>\n';
+const TEXT = '#include <iostream>\n#include <string>\n#include <vector>\n';
+const LAMP =
+  'class Lamp { public: Lamp(int w) : watt_(w) {} void on() { lit_ = true; } int watt() const; private: int watt_; bool lit_ = false; };\nint Lamp::watt() const { return watt_; }\n';
 // Two namespaces that have one name in common.
 const HOUSES = 'namespace a { int strike(int n) { return n; } struct Hero { int hp; }; int power = 3; }\nnamespace b { int strike(int n) { return n + 1; } int kick() { return 1; } }\n';
 
@@ -55,6 +58,33 @@ const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
   ['a value compared while it is read', `${IO}int main() { int a = 0; if (std::cin >> a == 3) return 1; }`, [2, /먼저 읽은 다음/], [2, /먼저 읽은 다음/]],
   ['a number added to a text', `${IO}int main() { std::cout << "점수" + 1; }`, [2, /std::to_string/]],
   ['reading into a number', `${IO}int main() { std::cin >> 5; }`, [2, /변수/]],
+  // References and the values of parameters
+  ['a reference to a temporary returned', `${TEXT}const std::string& f() { return "abc"; }\nint main() { std::cout << f(); }`, [4, /&를 떼고/]],
+  ['a default given twice', 'int f(int a = 1);\nint f(int a = 1) { return a; }\nint main() { return f(); }', [2, /원형에 한 번만/]],
+  ['a default that is not the last', 'int f(int a = 1, int b) { return a + b; }\nint main() { return f(1, 2); }', [1, /오른쪽 끝/]],
+  ['a const without its value', 'int main() { const int a; return 0; }', [1, /선언할 때/]],
+  ['a function printed, not called', `${IO}int f() { return 1; }\nint main() { std::cout << f; }`, [3, /뒤에 \(\)를/]],
+  ['nothing printed', `${IO}void f() {}\nint main() { std::cout << f(); }`, [3, /값을 돌려주지 않는 함수/]],
+  ['nothing put in a variable', 'void f() {}\nint main() { int a = f(); return a; }', [2, /값을 돌려주지 않는 함수/]],
+  // Strings and vectors
+  ['two literals added', `${TEXT}int main() { std::string s = "red" + "gate"; std::cout << s; }`, [4, /한쪽을 std::string으로/]],
+  ['a character added to a literal', `${TEXT}int main() { std::string s = 'a' + "gate"; std::cout << s; }`, [4, /글자나 정수/], [4, /글자나 정수/]],
+  ['a number added to a string', `${TEXT}int main() { std::string s = "x"; s = s + 3; std::cout << s; }`, [4, /std::to_string/]],
+  ['a string compared with a number', `${TEXT}int main() { std::string s = "3"; if (s == 3) std::cout << 1; }`, [4, /std::stoi/]],
+  ['a string in a character', `${TEXT}int main() { char c = "a"; std::cout << c; }`, [4, /작은따옴표/]],
+  ['a character compared with a string', `${TEXT}int main() { std::string s = "a"; if (s[0] == "a") std::cout << 1; }`, [4, /작은따옴표/], [4, /작은따옴표/]],
+  ['size without its parentheses', `${TEXT}int main() { std::string s = "x"; std::cout << s.size; }`, [4, /size\(\)처럼/]],
+  ['a member of a literal', `${TEXT}int main() { std::cout << "abc".size(); }`, [4, /std::string 변수/]],
+  ['strlen of a string', `${TEXT}#include <cstring>\nint main() { std::string s = "abc"; std::cout << strlen(s); }`, [5, /size\(\)/]],
+  ['printf of a string', `${TEXT}#include <cstdio>\nint main() { std::string s = "abc"; printf("%s", s); }`, [5, /c_str\(\)/]],
+  ['a member a vector does not have', `${TEXT}int main() { std::vector<int> v; v.add(1); }`, [4, /push_back/]],
+  ['a whole vector printed', `${TEXT}int main() { std::vector<int> v{1}; std::cout << v; }`, [4, /통째로/]],
+  ['a vector from a number', `${TEXT}int main() { std::vector<int> v = 3; std::cout << v.size(); }`, [4, /v\(3\)/]],
+  ['a vector with brackets', `${TEXT}int main() { std::vector<int> v[3]; v.push_back(1); }`, [4, /v\(3\)/]],
+  ['an index that has a sign', `${TEXT}int main() { std::vector<int> v{1}; for (int i = 0; i < v.size(); i++) std::cout << v[i]; }`, [4, /std::size_t/]],
+  ['a value cut by braces', `${TEXT}int main() { std::vector<int> v{1.5}; std::cout << v[0]; }`, [4, /중괄호/], [4, /범위/]],
+  ['a bool that counts', `${IO}int main() { bool b = false; b++; std::cout << b; }`, [2, /int로 선언/]],
+  ['a bool that counts down', `${IO}int main() { bool b = true; b--; std::cout << b; }`, [2, /int로 선언/]],
   // Types
   ['auto alone', 'int main() { auto x; }', [1, /처음 넣는 값/]],
   ['nullptr in a number', 'int main() { int n = nullptr; return n; }', [1, /포인터에만/]],
@@ -66,8 +96,29 @@ const programs: Array<[string, string, ...Array<[number, RegExp]>]> = [
   ['a reference without a variable', 'int main() { int& r; }', [1, /선언할 때/]],
   ['a const value behind a plain reference', 'int main() { const int a = 1; int& r = a; return r; }', [1, /const/]],
   ['too few arguments', 'int add(int a, int b) { return a + b; }\nint main() { return add(1); }', [2, /개수와 형/]],
-  ['a reference to a local', 'int& f() { int x = 1; return x; }\nint main() { return f(); }', [1, /값으로/]],
+  ['a reference to a local', 'int& f() { int x = 1; return x; }\nint main() { return f(); }', [1, /남는 변수/]],
+  ['an own function whose name begins with str', 'int strike(int a, int b) { return a + b; }\nint main() { return strike(1); }', [2, /개수와 형/]],
+  // Statements where none can be
+  ['a print outside every function', `${IO}std::cout << 1;\nint main() {}`, [2, /닫는 중괄호가 너무 일찍/], [2, /함수 밖/]],
+  ['an assignment outside every function', 'int a = 1;\na = 2;\nint main() {}', [2, /함수 안으로/]],
+  ['a return outside every function', 'int main() {}\nreturn 0;', [2, /함수 밖/]],
+  ['a type without its name', 'int main() { int = 3; }', [1, /이름을 빠뜨렸/]],
   // Classes
+  ['the class left out of a definition', 'class A { int n = 0; public: int f(); };\nint f() { return n; }\nint main() { return A().f(); }', [2, /Lamp::처럼/]],
+  ['a name of an enum class by itself', 'enum class Color { Red, Blue };\nint main() { Color c = Red; return c == Color::Red; }', [2, /Color::Red처럼/]],
+  ['a member without an object', `${LAMP}int main() { on(); }`, [3, /점\(\.\)/]],
+  ['a member function called through the class', `${LAMP}int main() { Lamp::on(); }`, [3, /객체에 점/]],
+  ['a definition that does not match', 'class A { int n = 0; public: int f(); };\nint A::f() const { return n; }\nint main() { return A().f(); }', [2, /const까지 똑같이/]],
+  ['a change in a const function', 'class A { int n = 0; public: void f() const { n = 1; } };\nint main() { A().f(); }', [1, /const를 떼/]],
+  ['a private constructor', 'class A { A() {} };\nint main() { A a; }', [2, /public: 아래/]],
+  ['a constructor that returns', 'class A { public: void A() {} };\nint main() {}', [1, /반환형을 적지 않/]],
+  ['a constructor with another name', 'class Lamp { public: lamp() {} };\nint main() {}', [1, /클래스와 대소문자까지/]],
+  ['an object with empty parentheses', 'struct B { int f() { return 1; } };\nint main() { B b(); return b.f(); }', [2, /괄호를 빼/], [2, /빈 괄호를 빼/]],
+  ['public without its colon', 'class A { public int f() { return 1; } };\nint main() {}', [1, /콜론\(:\)/]],
+  ['a type for a value', 'struct A { int n = 1; };\nint main() { A a = A; return a.n; }', [2, /A\{\}처럼/]],
+  ['new into an object', `${LAMP}int main() { Lamp a = new Lamp(1); }`, [3, /new를 빼고/]],
+  ['a number in an object', 'struct A { explicit A(int) {} };\nint main() { A a = 3; }', [2, /생성자를 직접/]],
+  ['a parameter put in itself', 'class A { int n = 0; public: A(int n) { n = n; } int f() { return n; } };\nint main() { return A(1).f(); }', [1, /this->/]],
   ['no semicolon after a class', 'class A { int x; }\nint main() { A a; (void)a; }', [1, /중괄호 뒤/], [1, /쓰지 않은/]],
   ['a private member', `${IO}class A { int x = 1; };\nint main() { A a; std::cout << a.x; }`, [3, /public/]],
   ['no constructor for that', 'struct A { explicit A(int n) : x(n) {} int x; };\nint main() { A a; return a.x; }', [2, /생성자/]],
@@ -109,6 +160,18 @@ describe('hints for real mistakes in C++', () => {
     const { compile } = await runner.run({ code: `${code}\n`, language: 'cpp', stdin: '' });
     const shown = compile.diagnostics.filter((d) => d.severity !== 'note');
     expect(shown.map((d) => [d.line, d.hint ?? d.message])).toEqual(wanted.map(([line, word]) => [line, expect.stringMatching(word)]));
+  });
+
+  it('say colon for in, above the errors that follow from it', async () => {
+    const { compile } = await runner.run({ code: `${TEXT}int main() { std::vector<int> v{1}; for (int x in v) std::cout << x; }\n`, language: 'cpp', stdin: '' });
+    expect(compile.diagnostics[0]).toMatchObject({ line: 4, hint: expect.stringMatching(/콜론\(:\)/) });
+  });
+
+  it('tell whether a function takes a variable or its address', async () => {
+    const noteOf = async (code: string): Promise<(string | undefined)[]> =>
+      (await runner.run({ code: `${code}\n`, language: 'cpp', stdin: '' })).compile.diagnostics.filter((d) => d.severity === 'note').map((d) => d.hint);
+    expect(await noteOf('void twice(int& n) { n *= 2; }\nint main() { int a = 1; twice(&a); }')).toEqual([expect.stringMatching(/&를 붙이지 않고/)]);
+    expect(await noteOf('void twice(int* n) { *n *= 2; }\nint main() { int a = 1; twice(a); }')).toEqual([expect.stringMatching(/앞에 &를 붙이/)]);
   });
 
   it('are one whole sentence each', () => {

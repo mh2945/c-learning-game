@@ -121,6 +121,13 @@ describe('parseDiagnostics with the source', () => {
     expect(parseDiagnostics(says(3, operands), false, { language: 'cpp' })[0]?.hint).toContain('operator<<를 정의하십시오');
   });
 
+  it('is not held up by a program of nothing but classes', () => {
+    const started = performance.now();
+    hintOf('struct a{'.repeat(3500), 1, "use of undeclared identifier 'hp'");
+    hintOf('struct a '.repeat(3500), 1, "use of undeclared identifier 'hp'");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it('is not held up by one long line', () => {
     const text = '<'.repeat(31_000);
     const started = performance.now();

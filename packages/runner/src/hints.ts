@@ -1,4 +1,4 @@
-import { CPP_HINTS, CPP_HINTS_AT } from './cpp-hints.ts';
+import { CPP_HINTS, CPP_HINTS_AT, type Place } from './cpp-hints.ts';
 
 const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^expected ';'/, '문장 끝에 세미콜론(;)이 빠졌습니다. 해당 줄 끝을 확인하십시오.'],
@@ -155,10 +155,10 @@ const HINTS: readonly (readonly [RegExp, string])[] = [
   [/^expression is not assignable/, '등호(=)의 왼쪽에는 값을 담을 수 있는 변수나 칸이 와야 합니다.'],
 ];
 
-/** `at` gives the statement in C++ that the message is about, broken in two at its place; undefined when that is not known. */
-export function hintFor(message: string, at?: () => string | undefined): string | undefined {
+/** `at` gives the place in a program in C++ that the message is about; undefined when that is not known. */
+export function hintFor(message: string, at?: () => Place | undefined): string | undefined {
   const said = at === undefined ? [] : CPP_HINTS_AT.filter(([says]) => says.test(message));
   const place = said.length === 0 ? undefined : at?.();
-  const here = place === undefined ? undefined : said.find(([, stands]) => stands.test(place))?.[2];
+  const here = place === undefined ? undefined : said.find(([, stands]) => (stands instanceof RegExp ? stands.test(place.statement) : stands(message, place)))?.[2];
   return here ?? (CPP_HINTS.find(([re]) => re.test(message)) ?? HINTS.find(([re]) => re.test(message)))?.[1];
 }
