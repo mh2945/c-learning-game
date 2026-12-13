@@ -19,6 +19,7 @@ import { BLOW as C15_BLOW } from './bosses/c15.ts';
 import { BLOW as C16_BLOW } from './bosses/c16.ts';
 import { BLOW as CPP01_BLOW } from './bosses/cpp01.ts';
 import { BLOW as CPP02_BLOW } from './bosses/cpp02.ts';
+import { BLOW as CPP03_BLOW } from './bosses/cpp03.ts';
 import { HERO_GRID, SCARF_TAIL } from './heroes.ts';
 import { patched, type Blow, type Patch } from './patch.ts';
 import { bossSprite, heroSprite } from './sprites.ts';
@@ -506,6 +507,10 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'cpp01-boss': { ...BOSS_RIG, waist: 29, stride: true, arm: { top: 15, bottom: 26, joint: 7 }, cloth: [{ top: 0, bottom: 5, root: 23, dir: 1 }, { top: 11, bottom: 22, root: 30, dir: 1 }], held: [[[12, 28, 19, 31]]] },
   // The calling hand. The owner's plate is held, as on every boss of 만상공방. Nothing waves: a wave would break the lines.
   'cpp02-boss': { ...BOSS_RIG, waist: 29, stride: true, arm: { top: 13, bottom: 25, joint: 6 }, cloth: [], held: [[[11, 25, 18, 28]]] },
+  // The open shutters. Held: the owner's plate; the hand that hangs past the waist; and the house in one piece, with its
+  // shutters and the board under its floor.
+  // Nothing waves: he is all weight.
+  'cpp03-boss': { ...BOSS_RIG, waist: 30, stride: true, arm: { top: 0, bottom: 12, joint: 12 }, cloth: [], held: [[[13, 26, 20, 29]], [[3, 28, 7, 32], [8, 28, 8, 31]], [[0, 0, 39, 12], [16, 13, 39, 21], [30, 22, 38, 27]]] },
 };
 
 /** The blows drawn so far. The other bosses strike with the drawing they stand in, bent by their rig. */
@@ -528,6 +533,7 @@ const BLOWS: Readonly<Record<BossId, Blow>> = {
   'c16-boss': C16_BLOW,
   'cpp01-boss': CPP01_BLOW,
   'cpp02-boss': CPP02_BLOW,
+  'cpp03-boss': CPP03_BLOW,
 };
 
 /** The boss as a fighter: its drawing, and its blow's, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */

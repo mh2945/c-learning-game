@@ -25,6 +25,7 @@ import * as C21 from './bosses/c21.ts';
 import * as C22 from './bosses/c22.ts';
 import * as CPP01 from './bosses/cpp01.ts';
 import * as CPP02 from './bosses/cpp02.ts';
+import * as CPP03 from './bosses/cpp03.ts';
 import { HERO_GRID, HEROES } from './heroes.ts';
 import { BOSS_SPRITES, CAPE_ROWS, bossSprite, heroSprite, trimColumns } from './sprites.ts';
 
@@ -53,7 +54,7 @@ const VALLEY_MODULES = {
   'c22-boss': C22,
 };
 /** The bosses of 만상공방 (book 2, C++), each drawn in its own module. */
-const WORKS_MODULES = { 'cpp01-boss': CPP01, 'cpp02-boss': CPP02 };
+const WORKS_MODULES = { 'cpp01-boss': CPP01, 'cpp02-boss': CPP02, 'cpp03-boss': CPP03 };
 const BOSS_MODULES = { ...CHAOS_MODULES, ...VALLEY_MODULES, ...WORKS_MODULES };
 
 type ChaosKey = keyof typeof CHAOS_MODULES;
