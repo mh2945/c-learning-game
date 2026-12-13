@@ -1,0 +1,54 @@
+id: cpp03-q-line-rule
+type: mcq
+concepts: [cpp03.getline]
+source: https://en.cppreference.com/w/cpp/string/basic_string/getline
+variants:
+  - prompt: |
+      수를 읽은 다음 한 줄을 읽습니다. 입력이 아래와 같을 때 무엇이 출력됩니까?
+
+      ```text
+      3
+      red lamp
+      ```
+    expect: output
+    stdin: "3\nred lamp\n"
+    code: |
+      #include <iostream>
+      #include <string>
+
+      int main() {
+          int n;
+          std::string line;
+          std::cin >> n;
+          std::getline(std::cin, line);
+          std::cout << n << '[' << line << "]\n";
+          return 0;
+      }
+    explain: |
+      `std::cin >> n`은 `3`만 꺼내고 그 뒤의 줄바꿈을 남깁니다. `std::getline`은 줄바꿈 앞까지 읽으므로 **빈 줄**을 읽고 끝납니다. `red lamp`는 아직 남아 있습니다. 수를 읽은 다음 `std::getline`을 한 번 더 불러 남은 줄을 버려야 합니다.
+    options:
+      - '`3[]`'
+      - '`3[red lamp]`'
+      - '`3[red]`'
+      - '`3[3]`'
+    answer: 0
+  - prompt: |
+      `std::cin >> word`와 `std::getline(std::cin, line)`은 무엇이 다릅니까?
+    explain: |
+      `>>`는 앞의 빈칸과 줄바꿈을 건너뛰고 **낱말 하나**를 읽습니다. `std::getline`은 빈칸을 포함해 **줄 끝까지** 읽습니다. 줄 끝의 줄바꿈은 읽어서 버리므로 `line`에 남지 않습니다. 둘 다 글의 길이에 맞게 자리를 스스로 넓힙니다.
+    options:
+      - '`>>`는 낱말 하나를, `std::getline`은 빈칸이 든 한 줄을 읽습니다'
+      - '`>>`는 한 줄을, `std::getline`은 입력 전부를 읽습니다'
+      - '`>>`는 자리를 미리 잡아야 하고, `std::getline`은 그렇지 않습니다'
+      - '`std::getline`으로 읽은 글의 끝에는 줄바꿈이 들어 있습니다'
+    answer: 0
+  - prompt: |
+      이름표가 `blue gate keeper`처럼 빈칸이 든 한 줄로 들어옵니다. 통째로 `tag`에 담는 줄은 무엇입니까?
+    explain: |
+      빈칸까지 담으려면 `std::getline(std::cin, tag);`입니다. `std::cin >> tag`는 `blue`에서 멈춥니다. `std::getline`은 읽을 흐름과 담을 변수를 차례로 받으므로, 흐름을 빠뜨리거나 차례를 바꾸면 컴파일 오류입니다.
+    options:
+      - '`std::getline(std::cin, tag);`'
+      - '`std::cin >> tag;`'
+      - '`std::getline(tag);`'
+      - '`std::getline(tag, std::cin);`'
+    answer: 0

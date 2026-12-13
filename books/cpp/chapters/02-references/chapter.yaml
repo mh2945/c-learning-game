@@ -1,0 +1,77 @@
+id: cpp02
+order: 2
+title: 참조와 함수
+concepts:
+  - id: cpp02.reference
+    name: 참조
+  - id: cpp02.const-ref
+    name: const 참조
+  - id: cpp02.return-ref
+    name: 참조를 돌려주기
+  - id: cpp02.overload
+    name: 함수 오버로딩
+  - id: cpp02.default-arg
+    name: 기본 인자
+syntax: []
+nodes:
+  - id: cpp02-lesson-alias
+    kind: lesson
+    title: 별명으로 부르기
+    requires: [cpp01-boss-node]
+    file: lessons/01-alias.md
+  - id: cpp02-lesson-lend
+    kind: lesson
+    title: 빌린 것을 돌려주기
+    requires: [cpp02-lesson-alias]
+    file: lessons/02-lend.md
+  - id: cpp02-quiz-alias
+    kind: quiz
+    title: 누구의 별명인가
+    requires: [cpp02-lesson-lend]
+    templateIds:
+      - cpp02-q-ref-rule
+      - cpp02-q-ref-trace
+      - cpp02-q-ref-fill
+      - cpp02-q-ref-bug
+      - cpp02-q-const-rule
+      - cpp02-q-const-trace
+      - cpp02-q-const-fill
+      - cpp02-q-return-rule
+      - cpp02-q-return-trace
+      - cpp02-q-return-bug
+    setSize: 5
+  - id: cpp02-mission-pour
+    kind: mission
+    title: 기운을 옮기다
+    requires: [cpp02-quiz-alias]
+    missionId: cpp02-m-pour
+  - id: cpp02-lesson-overload
+    kind: lesson
+    title: 이름 하나에 초식 여럿
+    requires: [cpp02-quiz-alias]
+    file: lessons/03-overload.md
+  - id: cpp02-quiz-overload
+    kind: quiz
+    title: 어느 초식이 나오는가
+    requires: [cpp02-lesson-overload]
+    templateIds:
+      - cpp02-q-over-rule
+      - cpp02-q-over-trace
+      - cpp02-q-over-fill
+      - cpp02-q-over-bug
+      - cpp02-q-default-rule
+      - cpp02-q-default-trace
+      - cpp02-q-default-fill
+      - cpp02-q-default-bug
+      - cpp02-q-mixed-trace
+    setSize: 5
+  - id: cpp02-mission-tags
+    kind: mission
+    title: 이름표 다는 손
+    requires: [cpp02-quiz-overload]
+    missionId: cpp02-m-tags
+  - id: cpp02-boss-node
+    kind: boss
+    title: 잔영귀
+    requires: [cpp02-mission-pour, cpp02-mission-tags]
+    bossId: cpp02-boss

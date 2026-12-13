@@ -1,0 +1,55 @@
+id: cpp02-q-return-bug
+type: find-bug
+concepts: [cpp02.return-ref]
+prompt: |
+  둘 가운데 센 쪽의 힘을 {{k}}만큼 늘리려 합니다. 그런데 경고가 나오고, 실행하면 사라진 변수를 건드렸다며 멈춥니다. 아래와 같이 출력해야 합니다. 원인이 있는 줄을 찾으십시오.
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `a`와 `b`를 값으로 받으면 둘 다 함수가 끝날 때 사라지는 사본입니다. 사본의 별명을 돌려주니 주인이 없습니다. `int &a, int &b`로 받으면 부른 쪽 변수의 별명이 돌아가 다음과 같이 출력됩니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int &stronger(int a, int b) {
+      if (a > b) {
+          return a;
+      }
+      return b;
+  }
+
+  int main() {
+      int mine = {{x}};
+      int his = {{y}};
+      stronger(mine, his) += {{k}};
+      std::cout << mine << ' ' << his << '\n';
+      return 0;
+  }
+fixed: |
+  #include <iostream>
+
+  int &stronger(int &a, int &b) {
+      if (a > b) {
+          return a;
+      }
+      return b;
+  }
+
+  int main() {
+      int mine = {{x}};
+      int his = {{y}};
+      stronger(mine, his) += {{k}};
+      std::cout << mine << ' ' << his << '\n';
+      return 0;
+  }
+params:
+  x: { int: [11, 39] }
+  y: { int: [10, 40] }
+  k: { int: [3, 9] }
+constraints: ['x != y']
+variants: 8

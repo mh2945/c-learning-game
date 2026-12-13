@@ -1,0 +1,121 @@
+id: cpp02-m-tags
+concepts: [cpp02.overload, cpp02.default-arg]
+title: 이름표 다는 손
+prompt: |
+  공방에서 온 물건에 이름표를 답니다. 개수에는 `개`, 무게에는 `근`, 등급에는 `등급`을 붙여야 하는데, 지금은 무엇이든 `근`이 붙습니다. 이름이 같은 함수 `tag`를 형마다 하나씩 두어 고치십시오. 예를 들어 입력이 아래와 같으면
+
+  ```text
+  c 3
+  w 2.5
+  g A
+  ```
+
+  다음 여섯 줄을 출력합니다.
+
+  ```text
+  ==========
+  3개
+  2.5근
+  A등급
+  ----------
+  ***
+  ```
+
+  - 한 줄에 물건의 종류와 값이 입력이 끝날 때까지 들어옵니다. 물건은 하나 이상 30개 이하입니다.
+  - 종류 `c`는 개수(정수), `w`는 무게(소수점이 있을 수 있는 수), `g`는 등급(글자 하나)입니다.
+  - 맨 위에는 `=`를 10개, 이름표를 모두 찍은 다음에는 `-`를 10개 찍습니다. 마지막 줄에는 물건의 수만큼 `*`를 찍습니다.
+  - `tag`는 `int`, `double`, `char`를 하나씩 받는 함수 셋입니다.
+  - 줄을 긋는 `line`은 `line()`으로 부르면 `-`를 10개, `line('=')`로 부르면 `=`를 10개 찍도록 기본 인자를 둡니다.
+starter: |
+  #include <iostream>
+
+  void tag(double value) {
+      std::cout << value << "근\n";
+  }
+
+  void line(char mark, int width) {
+      for (int i = 0; i < width; i++) {
+          std::cout << mark;
+      }
+      std::cout << '\n';
+  }
+
+  int main() {
+      line('=', 10);
+      char kind;
+      while (std::cin >> kind) {
+          double value;
+          std::cin >> value;
+          tag(value);
+      }
+      line('-', 10);
+      return 0;
+  }
+solution: |
+  #include <iostream>
+
+  void tag(int count) {
+      std::cout << count << "개\n";
+  }
+
+  void tag(double weight) {
+      std::cout << weight << "근\n";
+  }
+
+  void tag(char grade) {
+      std::cout << grade << "등급\n";
+  }
+
+  void line(char mark = '-', int width = 10) {
+      for (int i = 0; i < width; i++) {
+          std::cout << mark;
+      }
+      std::cout << '\n';
+  }
+
+  int main() {
+      line('=');
+      int items = 0;
+      char kind;
+      while (std::cin >> kind) {
+          if (kind == 'c') {
+              int count;
+              std::cin >> count;
+              tag(count);
+          } else if (kind == 'w') {
+              double weight;
+              std::cin >> weight;
+              tag(weight);
+          } else {
+              char grade;
+              std::cin >> grade;
+              tag(grade);
+          }
+          items++;
+      }
+      line();
+      line('*', items);
+      return 0;
+  }
+hints:
+  - '어느 `tag`가 불릴지는 **변수의 형**이 정합니다. 종류를 먼저 보고, `int`, `double`, `char` 변수 가운데 알맞은 것에 읽으십시오.'
+  - '무게가 `3`처럼 들어와도 `double` 변수에 읽었으면 `double`을 받는 `tag`가 불립니다. 값이 아니라 형을 보기 때문입니다.'
+  - '`line`의 매개변수에 `char mark = ''-''`와 `int width = 10`을 적으십시오. 마지막 줄은 `line(''*'', items)`처럼 둘 다 넘깁니다.'
+rules:
+  - text: '`tag`는 `int`, `double`, `char`를 하나씩 받는 함수 셋입니다.'
+    uses:
+      - ['void tag(int', 'void tag(const int']
+      - ['void tag(double', 'void tag(const double']
+      - ['void tag(char', 'void tag(const char']
+  - text: '`line`은 기본 인자로 `-`와 10을 둡니다.'
+    uses: ["= '-'", '= 10']
+tests:
+  - stdin: "c 3\nw 2.5\ng A\n"
+    expected: "==========\n3개\n2.5근\nA등급\n----------\n***\n"
+    visible: true
+  - stdin: "g Z\n"
+    expected: "==========\nZ등급\n----------\n*\n"
+  - stdin: "w 3\nc 3\nw 0.25\n"
+    expected: "==========\n3근\n3개\n0.25근\n----------\n***\n"
+  - stdin: "g B\ng C\nc 120\nw 10.5\nc 0\ng c\n"
+    expected: "==========\nB등급\nC등급\n120개\n10.5근\n0개\nc등급\n----------\n******\n"

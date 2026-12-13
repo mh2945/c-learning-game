@@ -1,7 +1,7 @@
 # 제2권 C++ 비급서의 주제 목록
 
 - 작성일: 2026-12-13
-- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 같은 날 사용자가 "우선 C++ 먼저 합시다"라고 해서 이대로 쓰기 시작했다. **1장을 썼다.** 2장부터는 아직 제안이라 쓰기 전에 고칠 수 있다.
+- 상태: C++을 **제2권**으로 나누는 것은 사용자가 정했다(2026-12-13). 주제와 순서는 같은 날 사용자가 "우선 C++ 먼저 합시다"라고 해서 이대로 쓰기 시작했다. **1~3장을 썼다.** 4장부터는 아직 제안이라 쓰기 전에 고칠 수 있다.
 - 줄거리는 [제2권 줄거리](story/cpp-outline.md)에 있다. 장을 완성하면 그 장의 절을 이 문서의 끝에 더한다.
 - 아직 쓰지 않은 장의 ID는 제안이다. 장을 main에 합치는 순간부터 영구 고정된다.
 
@@ -118,3 +118,119 @@ flowchart TD
 - 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 22개 전부
 - 필살기 미션 `cpp01-m-boss-namesake`(보스 전용): 이름이 같은 두 `strike`를 집까지 불러 합마다 견주고, 가장 크게 이긴 합과 이름을 되찾았는지를 알린다. 시작 코드는 `using namespace impostor` 때문에 두 타격을 모두 동명객이 한다. 조건: `hero`와 `impostor`에 `strike`를 하나씩 둔다
 - 보상: 칭호 "제 이름을 되찾은 자" (외형 없음)
+
+### 2장 참조와 함수 (`cpp02`)
+
+| 개념 ID | 이름 |
+|---|---|
+| `cpp02.reference` | 참조 |
+| `cpp02.const-ref` | const 참조 |
+| `cpp02.return-ref` | 참조를 돌려주기 |
+| `cpp02.overload` | 함수 오버로딩 |
+| `cpp02.default-arg` | 기본 인자 |
+
+```mermaid
+flowchart TD
+  P["cpp01-boss-node<br/>1장 보스"]
+  N1["cpp02-lesson-alias<br/>레슨: 별명으로 부르기"]
+  N2["cpp02-lesson-lend<br/>레슨: 빌린 것을 돌려주기"]
+  N3["cpp02-quiz-alias<br/>퀴즈: 누구의 별명인가"]
+  N4["cpp02-mission-pour<br/>미션: 기운을 옮기다"]
+  N5["cpp02-lesson-overload<br/>레슨: 이름 하나에 초식 여럿"]
+  N6["cpp02-quiz-overload<br/>퀴즈: 어느 초식이 나오는가"]
+  N7["cpp02-mission-tags<br/>미션: 이름표 다는 손"]
+  N8["cpp02-boss-node<br/>보스: 잔영귀"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `cpp02-lesson-alias` | 레슨 | `cpp01-boss-node` | `lessons/01-alias.md`: 참조는 변수의 별명이고 주인을 바꿀 수 없다는 것, 매개변수로 받는 참조, `const` 참조와 값·참조 고르기, `struct` 없이 적는 형 이름 |
+| `cpp02-lesson-lend` | 레슨 | `cpp02-lesson-alias` | `lessons/02-lend.md`: 참조를 돌려주는 함수, 돌려받을 때 복사되는 경우와 별명이 이어지는 경우, 사라진 변수의 참조 |
+| `cpp02-quiz-alias` | 퀴즈 (5문항 세트) | `cpp02-lesson-lend` | 템플릿 10개: `cpp02-q-ref-rule`, `cpp02-q-ref-trace`, `cpp02-q-ref-fill`, `cpp02-q-ref-bug`, `cpp02-q-const-rule`, `cpp02-q-const-trace`, `cpp02-q-const-fill`, `cpp02-q-return-rule`, `cpp02-q-return-trace`, `cpp02-q-return-bug` |
+| `cpp02-mission-pour` | 미션 | `cpp02-quiz-alias` | `cpp02-m-pour`: 두 기운통 사이에 기운을 옮기기. 조건: `pour`는 두 통을 참조로 받는다. 시작 코드는 값으로 받아 통이 그대로이고, 방향과 한도를 보지 않는다 |
+| `cpp02-lesson-overload` | 레슨 | `cpp02-quiz-alias` | `lessons/03-overload.md`: 매개변수가 다른 같은 이름의 함수, 컴파일러가 고르는 기준, 기본 인자와 적는 자리, 둘이 겹칠 때 |
+| `cpp02-quiz-overload` | 퀴즈 (5문항 세트) | `cpp02-lesson-overload` | 템플릿 9개: `cpp02-q-over-rule`, `cpp02-q-over-trace`, `cpp02-q-over-fill`, `cpp02-q-over-bug`, `cpp02-q-default-rule`, `cpp02-q-default-trace`, `cpp02-q-default-fill`, `cpp02-q-default-bug`, `cpp02-q-mixed-trace` |
+| `cpp02-mission-tags` | 미션 | `cpp02-quiz-overload` | `cpp02-m-tags`: 개수, 무게, 등급에 저마다 다른 이름표를 달고 줄을 긋기. 조건: `tag`는 `int`, `double`, `char`를 하나씩 받는 함수 셋이고, `line`은 기본 인자를 둔다. 시작 코드는 무엇이든 무게로 찍는다 |
+| `cpp02-boss-node` | 보스 | `cpp02-mission-pour`, `cpp02-mission-tags` | `cpp02-boss`: 아래 "보스" 참고 |
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `cpp02.reference` | `cpp02-q-ref-bug` (버그 찾기), `cpp02-q-ref-fill` (빈칸 채우기), `cpp02-q-ref-rule` (객관식), `cpp02-q-ref-trace` (출력 예측) | 4 | `cpp02-m-boss-afterimage`, `cpp02-m-pour` |
+| `cpp02.const-ref` | `cpp02-q-const-fill` (빈칸 채우기), `cpp02-q-const-rule` (객관식), `cpp02-q-const-trace` (출력 예측) | 3 | 없음 |
+| `cpp02.return-ref` | `cpp02-q-return-bug` (버그 찾기), `cpp02-q-return-rule` (객관식), `cpp02-q-return-trace` (출력 예측) | 3 | `cpp02-m-boss-afterimage` |
+| `cpp02.overload` | `cpp02-q-mixed-trace` (출력 예측), `cpp02-q-over-bug` (버그 찾기), `cpp02-q-over-fill` (빈칸 채우기), `cpp02-q-over-rule` (객관식), `cpp02-q-over-trace` (출력 예측) | 5 | `cpp02-m-tags` |
+| `cpp02.default-arg` | `cpp02-q-default-bug` (버그 찾기), `cpp02-q-default-fill` (빈칸 채우기), `cpp02-q-default-rule` (객관식), `cpp02-q-default-trace` (출력 예측), `cpp02-q-mixed-trace` (출력 예측) | 5 | `cpp02-m-tags` |
+
+**보스**
+
+- `cpp02-boss` 잔영귀(殘影鬼): hp 90, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 19개 전부
+- 필살기 미션 `cpp02-m-boss-afterimage`(보스 전용): 그때마다 가장 센 그림자를 찾아 그 힘을 절반으로 줄인다. 시작 코드는 지역 변수의 참조를 돌려주어 경고가 나오고, 실행하면 멈춘다. 조건: `strongest`는 가장 센 그림자의 참조를 돌려준다
+- 보상: 칭호 "별명의 주인을 찾은 자" (외형 없음)
+
+### 3장 문자열과 벡터 (`cpp03`)
+
+| 개념 ID | 이름 |
+|---|---|
+| `cpp03.string` | 문자열 |
+| `cpp03.getline` | 낱말과 한 줄 읽기 |
+| `cpp03.vector` | 벡터 |
+| `cpp03.range-for` | 범위 for |
+| `cpp03.capacity` | 크기와 용량 |
+
+```mermaid
+flowchart TD
+  P["cpp02-boss-node<br/>2장 보스"]
+  N1["cpp03-lesson-string<br/>레슨: 제 길이를 아는 글"]
+  N2["cpp03-lesson-vector<br/>레슨: 자라는 배열"]
+  N3["cpp03-quiz-string<br/>퀴즈: 글과 줄"]
+  N4["cpp03-mission-roll<br/>미션: 문 앞의 명부"]
+  N5["cpp03-lesson-move<br/>레슨: 집을 옮기는 벡터"]
+  N6["cpp03-quiz-move<br/>퀴즈: 옛 주소와 새 주소"]
+  N7["cpp03-mission-yard<br/>미션: 쌓이는 상자"]
+  N8["cpp03-boss-node<br/>보스: 이거마"]
+  P --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N3 --> N5
+  N5 --> N6
+  N6 --> N7
+  N4 --> N8
+  N7 --> N8
+```
+
+| 노드 | 종류 | 해금 조건 | 내용 |
+|---|---|---|---|
+| `cpp03-lesson-string` | 레슨 | `cpp02-boss-node` | `lessons/01-string.md`: `std::string`의 복사, 이어 붙이기, 길이와 견주기, `std::to_string`, 낱말과 한 줄 읽기, 수를 읽은 다음 남는 줄바꿈 |
+| `cpp03-lesson-vector` | 레슨 | `cpp03-lesson-string` | `lessons/02-vector.md`: `std::vector`에 넣고 빼기, 빈 벡터, 범위 `for`와 사본·별명, 함수에 넘기기, 부호 없는 크기 |
+| `cpp03-quiz-string` | 퀴즈 (5문항 세트) | `cpp03-lesson-vector` | 템플릿 10개: `cpp03-q-string-rule`, `cpp03-q-string-trace`, `cpp03-q-string-fill`, `cpp03-q-string-bug`, `cpp03-q-line-rule`, `cpp03-q-line-trace`, `cpp03-q-line-fill`, `cpp03-q-vector-rule`, `cpp03-q-vector-trace`, `cpp03-q-vector-fill` |
+| `cpp03-mission-roll` | 미션 | `cpp03-quiz-string` | `cpp03-m-roll`: 빈칸이 든 별호를 한 줄씩 읽어 번호와 길이를 적고 가장 긴 것을 찾기. 시작 코드는 낱말마다 잘라 읽는다 |
+| `cpp03-lesson-move` | 레슨 | `cpp03-quiz-string` | `lessons/03-move.md`: 크기와 용량, 자라면서 옮겨 가는 자리, 옛 자리를 가리키는 참조와 포인터, 인덱스로 찾아가기 |
+| `cpp03-quiz-move` | 퀴즈 (5문항 세트) | `cpp03-lesson-move` | 템플릿 8개: `cpp03-q-range-rule`, `cpp03-q-range-trace`, `cpp03-q-range-fill`, `cpp03-q-range-bug`, `cpp03-q-grow-rule`, `cpp03-q-grow-trace`, `cpp03-q-grow-fill`, `cpp03-q-grow-bug` |
+| `cpp03-mission-yard` | 미션 | `cpp03-quiz-move` | `cpp03-m-yard`: 상자를 쌓고 치우고 적시며 수와 무게의 합을 알리기. 조건: `rain`은 벡터를 참조로 받는다. 시작 코드는 사본만 적시고, 빈 뜰에서 치우다 멈춘다 |
+| `cpp03-boss-node` | 보스 | `cpp03-mission-roll`, `cpp03-mission-yard` | `cpp03-boss`: 아래 "보스" 참고 |
+
+| 개념 | 문항 템플릿 (종류) | 개수 | 미션 |
+|---|---|---|---|
+| `cpp03.string` | `cpp03-q-string-bug` (버그 찾기), `cpp03-q-string-fill` (빈칸 채우기), `cpp03-q-string-rule` (객관식), `cpp03-q-string-trace` (출력 예측) | 4 | `cpp03-m-roll` |
+| `cpp03.getline` | `cpp03-q-line-fill` (빈칸 채우기), `cpp03-q-line-rule` (객관식), `cpp03-q-line-trace` (출력 예측) | 3 | `cpp03-m-roll` |
+| `cpp03.vector` | `cpp03-q-vector-fill` (빈칸 채우기), `cpp03-q-vector-rule` (객관식), `cpp03-q-vector-trace` (출력 예측) | 3 | `cpp03-m-boss-address`, `cpp03-m-yard` |
+| `cpp03.range-for` | `cpp03-q-range-bug` (버그 찾기), `cpp03-q-range-fill` (빈칸 채우기), `cpp03-q-range-rule` (객관식), `cpp03-q-range-trace` (출력 예측) | 4 | `cpp03-m-yard` |
+| `cpp03.capacity` | `cpp03-q-grow-bug` (버그 찾기), `cpp03-q-grow-fill` (빈칸 채우기), `cpp03-q-grow-rule` (객관식), `cpp03-q-grow-trace` (출력 예측) | 4 | `cpp03-m-boss-address` |
+
+**보스**
+
+- `cpp03-boss` 이거마(移居魔): hp 100, attack 20
+- 기본 공격 문항 풀: 두 퀴즈 노드의 템플릿 18개 전부
+- 필살기 미션 `cpp03-m-boss-address`(보스 전용): 집이 늘어나는 마을에서 편지를 나르고, 마지막으로 편지를 받은 집에 한 통 더 보낸다. 시작 코드는 그 집의 주소를 들고 다녀, 벡터가 옮겨 가면 멈춘다
+- 보상: 칭호 "새 주소를 찾아간 자" (외형 없음)

@@ -1,0 +1,33 @@
+id: cpp02-q-over-fill
+type: fill-blank
+concepts: [cpp02.overload]
+prompt: |
+  개수와 무게에 저마다 다른 이름표를 달려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  무게 `{{w}}`에 꼭 맞는 `double`을 받아야 합니다. `int`는 앞의 함수와 매개변수가 같아 컴파일 오류입니다. `char`를 받으면 `tag({{w}})`에 두 함수가 똑같이 어중간해서 고르지 못합니다. `const int &`도 `int`와 겹쳐, 개수를 찍는 줄에서 고르지 못합니다.
+template: |
+  #include <iostream>
+
+  void tag(int count) {
+      std::cout << count << "개 ";
+  }
+
+  void tag(____ weight) {
+      std::cout << weight << "근\n";
+  }
+
+  int main() {
+      tag({{c}});
+      tag({{w}});
+      return 0;
+  }
+params:
+  c: { int: [2, 30] }
+  w: { pick: [2.5, 3.25, 7.5, 12.75] }
+options: ['double', 'int', 'char', 'const int &']
+answer: 0
+variants: 8

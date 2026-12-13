@@ -1,0 +1,35 @@
+id: cpp02-q-return-trace
+type: predict-output
+concepts: [cpp02.return-ref]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  `lower`는 둘 가운데 작은 쪽의 **별명**을 돌려줍니다. 처음에는 `left`가 작으므로 `left`가 늘어납니다. 두 번째에는 바뀐 값으로 다시 견줍니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+
+  int &lower(int &a, int &b) {
+      if (a <= b) {
+          return a;
+      }
+      return b;
+  }
+
+  int main() {
+      int left = {{a}};
+      int right = {{b}};
+      lower(left, right) += {{k}};
+      lower(left, right) += {{m}};
+      std::cout << left << ' ' << right << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 9] }
+  b: { int: [10, 20] }
+  k: { pick: [3, 20] }
+  m: { pick: [5, 7] }
+constraints: ['a + k != b']
+variants: 8

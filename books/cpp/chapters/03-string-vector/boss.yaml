@@ -1,0 +1,27 @@
+id: cpp03-boss
+name: 이거마(移居魔)
+hp: 100
+attack: 20
+templateIds:
+  - cpp03-q-string-rule
+  - cpp03-q-string-trace
+  - cpp03-q-string-fill
+  - cpp03-q-string-bug
+  - cpp03-q-line-rule
+  - cpp03-q-line-trace
+  - cpp03-q-line-fill
+  - cpp03-q-vector-rule
+  - cpp03-q-vector-trace
+  - cpp03-q-vector-fill
+  - cpp03-q-range-rule
+  - cpp03-q-range-trace
+  - cpp03-q-range-fill
+  - cpp03-q-range-bug
+  - cpp03-q-grow-rule
+  - cpp03-q-grow-trace
+  - cpp03-q-grow-fill
+  - cpp03-q-grow-bug
+finisherMissionId: cpp03-m-boss-address
+reward:
+  title: 새 주소를 찾아간 자
+  cosmetic: null

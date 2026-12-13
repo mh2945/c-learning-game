@@ -1,0 +1,33 @@
+id: cpp03-q-vector-fill
+type: fill-blank
+concepts: [cpp03.vector]
+prompt: |
+  맨 뒤에 든 상자부터 하나씩 꺼내며 무게를 찍으려 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  `back()`은 값을 보여 주기만 하고 빼지 않습니다. 찍은 다음 `pop_back()`으로 빼야 그 앞의 상자가 맨 뒤가 됩니다. `push_back`은 늘리는 함수이고, 벡터에는 `pop`이라는 함수가 없습니다.
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> box = { {{a}}, {{b}}, {{c}} };
+      int left = box.size();
+      while (left > 0) {
+          std::cout << box.back() << ' ';
+          box.____;
+          left--;
+      }
+      std::cout << "끝\n";
+      return 0;
+  }
+params:
+  a: { int: [1, 9] }
+  b: { int: [10, 19] }
+  c: { int: [20, 29] }
+options: ['pop_back()', 'push_back(0)', 'pop()', 'size()']
+answer: 0
+variants: 8

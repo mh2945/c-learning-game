@@ -1,0 +1,30 @@
+id: cpp02-q-ref-fill
+type: fill-blank
+concepts: [cpp02.reference]
+prompt: |
+  약을 먹은 만큼 `main`의 `hp`가 늘어야 합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+
+  ```text
+  {{output}}
+  ```
+explain: |
+  부른 쪽의 변수를 바꾸려면 참조 `int &hp`로 받습니다. `int hp`는 사본만 바꿉니다. `const int &hp`는 바꾸지 않겠다는 약속이라 `hp += amount`가 컴파일 오류입니다. `int *hp`로 받으려면 부를 때 주소를 넘겨야 합니다.
+template: |
+  #include <iostream>
+
+  void heal(____, int amount) {
+      hp += amount;
+  }
+
+  int main() {
+      int hp = {{h}};
+      heal(hp, {{a}});
+      std::cout << "체력 " << hp << '\n';
+      return 0;
+  }
+params:
+  h: { int: [20, 70] }
+  a: { int: [5, 30] }
+options: ['int &hp', 'int hp', 'const int &hp', 'int *hp']
+answer: 0
+variants: 8

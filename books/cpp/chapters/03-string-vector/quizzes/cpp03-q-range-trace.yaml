@@ -1,0 +1,34 @@
+id: cpp03-q-range-trace
+type: predict-output
+concepts: [cpp03.range-for]
+prompt: 다음 프로그램을 실행하면 무엇이 출력됩니까?
+explain: |
+  첫 반복은 `int &p`라서 {{k}}보다 작은 칸을 실제로 바꿉니다. 둘째 반복은 바뀐 벡터를 읽기만 합니다.
+
+  ```text
+  {{output}}
+  ```
+template: |
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> power = { {{a}}, {{b}}, {{c}} };
+      for (int &p : power) {
+          if (p < {{k}}) {
+              p *= 2;
+          }
+      }
+      for (int p : power) {
+          std::cout << p << ' ';
+      }
+      std::cout << '\n';
+      return 0;
+  }
+params:
+  a: { int: [2, 12] }
+  b: { int: [2, 12] }
+  c: { int: [2, 12] }
+  k: { pick: [6, 8] }
+constraints: ['a < k || b < k || c < k', 'a >= k || b >= k || c >= k', 'a != b', 'b != c']
+variants: 8
