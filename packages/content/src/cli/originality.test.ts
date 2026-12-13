@@ -21,13 +21,17 @@ function run(args: string[]): { status: number; stdout: string } {
   }
 }
 
+const BOOK = 'id: c\norder: 1\ntitle: C언어 비급서\nmark: C\nsmall: null\ngreat: null\n';
+
 describe('originality CLI', () => {
   // Invalid content stops the CLI before it looks for reference PDFs.
   it('reports schema errors in Korean', () => {
-    const chapters = join(tmp, 'chapters');
+    const books = join(tmp, 'books');
+    const chapters = join(books, 'c', 'chapters');
     mkdirSync(join(chapters, '01-x'), { recursive: true });
+    writeFileSync(join(books, 'c', 'book.yaml'), BOOK);
     writeFileSync(join(chapters, '01-x', 'chapter.yaml'), 'id: c01\norder: first\ntitle: t\nconcepts: []\nnodes: []\n');
-    const r = run(['--chapters', chapters]);
+    const r = run(['--books', books]);
     expect(r.status).toBe(1);
     const message = r.stdout.split('\n').find((line) => line.includes(' order: '))?.split(' order: ')[1] ?? '';
     expect(message).toMatch(/[가-힣]/);
@@ -47,11 +51,13 @@ describe('originality CLI against a planted reference', () => {
   const fillerSlice = filler.slice(3, 23);
   const MARKER = '참고문헌에만있는표식';
   const root = join(tmp, 'planted');
-  const chapters = join(root, 'chapters');
+  const books = join(root, 'books');
+  const chapters = join(books, 'c', 'chapters');
   const pdf = join(root, 'ref.pdf');
 
   beforeAll(() => {
     mkdirSync(join(chapters, '01-x', 'lessons'), { recursive: true });
+    writeFileSync(join(books, 'c', 'book.yaml'), BOOK);
     writeFileSync(
       join(chapters, '01-x', 'chapter.yaml'),
       [
@@ -85,25 +91,25 @@ describe('originality CLI against a planted reference', () => {
   }
 
   it('exits 0 and says it skipped when no reference is usable', () => {
-    const r = run(['--chapters', chapters, '--pdf', join(root, 'none.pdf'), '--cache-dir', join(root, 'c0')]);
+    const r = run(['--books', books, '--pdf', join(root, 'none.pdf'), '--cache-dir', join(root, 'c0')]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('독창성 검사를 건너뛰었습니다');
   });
 
   it('exits 1 for the same skip with --require', () => {
-    const r = run(['--chapters', chapters, '--pdf', join(root, 'none.pdf'), '--cache-dir', join(root, 'c0'), '--require']);
+    const r = run(['--books', books, '--pdf', join(root, 'none.pdf'), '--cache-dir', join(root, 'c0'), '--require']);
     expect(r.status).toBe(1);
   });
 
   it('exits 0 when nothing overlaps', () => {
-    const r = run(['--chapters', chapters, '--pdf', pdf, '--cache-dir', plantCache('c1', filler)]);
+    const r = run(['--books', books, '--pdf', pdf, '--cache-dir', plantCache('c1', filler)]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('일치 0건 (참고 1개)');
   });
 
   it('prints only our excerpt on overlap', () => {
     expect(normalizeForOriginality(S)).not.toContain(fillerSlice);
-    const r = run(['--chapters', chapters, '--pdf', pdf, '--cache-dir', plantCache('c2', `${filler}\n${S}\n${MARKER}`)]);
+    const r = run(['--books', books, '--pdf', pdf, '--cache-dir', plantCache('c2', `${filler}\n${S}\n${MARKER}`)]);
     expect(r.status).toBe(1);
     const line = r.stdout.split('\n').find((l) => l.startsWith('일치  ') && l.includes('lessons/a.md'));
     expect(line).toBeDefined();

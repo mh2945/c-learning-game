@@ -21,6 +21,7 @@ export function assembleBundle(
   const draft = {
     formatVersion: 1 as const,
     contentHash: '',
+    books: content.books.map((b) => b.book),
     chapters: content.chapters.map((c) => c.chapter),
     templates: evaluation.templates,
     missions: evaluation.missions,

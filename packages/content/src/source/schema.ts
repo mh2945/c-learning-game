@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   RUN_LIMITS,
+  bookIdSchema,
+  bookSchema,
   bossIdSchema,
   chapterIdSchema,
   conceptIdSchema,
@@ -216,6 +218,13 @@ const nodeSourceSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...nodeBase, kind: z.literal('boss'), bossId: bossIdSchema }),
 ]);
 export type NodeSource = z.infer<typeof nodeSourceSchema>;
+
+/** book.yaml: one 비급서. */
+export const bookSourceSchema = z.strictObject({
+  ...bookSchema.shape,
+  /** Source-only: the books a learner is taken to know, whose syntax this one may use (verify/syntax.ts). */
+  assumes: z.array(bookIdSchema).default([]),
+});
 
 export const chapterSourceSchema = z.strictObject({
   id: chapterIdSchema,

@@ -2,9 +2,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { z } from 'zod';
-import type { BossId, Chapter, MapNode, MissionId, NodeId, TemplateId } from '@clg/core';
+import { bookIdOf } from '@clg/core';
+import type { Book, BookId, BossId, Chapter, MapNode, MissionId, NodeId, TemplateId } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import {
+  bookSourceSchema,
   bossSourceSchema,
   chapterSourceSchema,
   missionSourceSchema,
@@ -16,7 +18,7 @@ import type { BossSource, MissionSource, TemplateSource } from './schema.ts';
 import { normalizeNewlines, stripTrailingNewlines } from './text.ts';
 
 export interface Located<T> {
-  /** chaptersDir 기준 상대 경로. 구분자는 `/`다. */
+  /** 책 폴더(`books/`) 기준 상대 경로. 구분자는 `/`다. */
   file: string;
   value: T;
 }
@@ -27,14 +29,23 @@ export interface LoadedChapter {
   /** 이 장에서 처음 가르치는 문법(chapter.yaml의 syntax). */
   syntax: string[];
   chapter: Chapter;
-  /** chaptersDir 기준 상대 경로. 서막이 없으면 null이다. */
+  /** 책 폴더 기준 상대 경로. 서막이 없으면 null이다. */
   prologueFile: string | null;
   epilogueFile: string | null;
   lessonFiles: Record<NodeId, string>;
 }
 
+export interface LoadedBook {
+  file: string;
+  book: Book;
+  /** The books a learner is taken to know (book.yaml's `assumes`). */
+  assumes: BookId[];
+}
+
 export interface LoadedContent {
   /** order 순 */
+  books: LoadedBook[];
+  /** 권의 순서대로, 권 안에서는 order 순 */
   chapters: LoadedChapter[];
   templates: Record<TemplateId, Located<TemplateSource>>;
   missions: Record<MissionId, Located<MissionSource>>;
@@ -91,20 +102,46 @@ function stripMission(m: MissionSource): MissionSource {
   return { ...m, starter: stripTrailingNewlines(m.starter), solution: stripTrailingNewlines(m.solution) };
 }
 
-export function loadContent(chaptersDir: string): { content: LoadedContent; issues: ContentIssue[] } {
-  const content: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
+const isDirectory = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
+
+/** Every book in `booksDir`: a folder each, named by the book's id, with its `book.yaml` and `chapters/`. */
+export function loadBooks(booksDir: string): { content: LoadedContent; issues: ContentIssue[] } {
+  const content: LoadedContent = { books: [], chapters: [], templates: {}, missions: {}, bosses: {} };
   const issues: ContentIssue[] = [];
   const error = (where: string, message: string): void => {
     issues.push({ level: 'error', where, message });
   };
 
-  if (!existsSync(chaptersDir) || !statSync(chaptersDir).isDirectory()) {
-    error(chaptersDir, '챕터 디렉터리를 찾을 수 없습니다');
+  if (!isDirectory(booksDir)) {
+    error(booksDir, '책 폴더를 찾을 수 없습니다');
     return { content, issues };
   }
+  const bookDirs = listEntries(booksDir).filter((name) => isDirectory(join(booksDir, name)));
+  if (bookDirs.length === 0) error(booksDir, '책이 하나도 없습니다');
+
+  const placeOwner = new Map<number, string>();
+  for (const dirName of bookDirs) {
+    const file = `${dirName}/book.yaml`;
+    const abs = join(booksDir, dirName, 'book.yaml');
+    if (!existsSync(abs)) {
+      error(file, 'book.yaml이 없습니다');
+      continue;
+    }
+    const source = readYaml(abs, file, bookSourceSchema, issues);
+    if (source === undefined) continue;
+    if (source.id !== dirName) {
+      error(file, `폴더 이름과 id가 다릅니다: ${dirName} ≠ ${source.id}`);
+      continue;
+    }
+    const owner = placeOwner.get(source.order);
+    if (owner !== undefined) error(file, `같은 order를 ${owner}에서도 씁니다: ${source.order}`);
+    else placeOwner.set(source.order, file);
+    const { assumes, ...book } = source;
+    content.books.push({ file, book, assumes });
+  }
+  content.books.sort((a, b) => a.book.order - b.book.order);
 
   const seenIds = new Map<string, string>();
-  const seenOrders = new Map<number, string>();
 
   const addRecord = <T extends { id: string }>(
     record: Record<string, Located<T>>,
@@ -119,10 +156,17 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     record[value.id] = { file, value };
   };
 
-  for (const dirName of listEntries(chaptersDir)) {
-    const dirAbs = join(chaptersDir, dirName);
+  // Book by book, and within a book by folder number, which is the chapter's order: so `content.chapters` is in reading order.
+  // A book may have no chapter yet. Two books share chapter numbers, so each counts its own.
+  const chapterDirs = content.books.flatMap(({ book }) => {
+    const chaptersDir = join(booksDir, book.id, 'chapters');
+    const names = isDirectory(chaptersDir) ? listEntries(chaptersDir) : [];
+    const seenOrders = new Map<number, string>();
+    return names.map((name) => ({ book, seenOrders, name, dirName: `${book.id}/chapters/${name}`, dirAbs: join(chaptersDir, name) }));
+  });
+  for (const { book, seenOrders, name: folder, dirName, dirAbs } of chapterDirs) {
     if (!statSync(dirAbs).isDirectory()) continue;
-    const match = DIR_PATTERN.exec(dirName);
+    const match = DIR_PATTERN.exec(folder);
     if (match === null) {
       error(dirName, '챕터 디렉터리 이름은 <두 자리 번호>-<이름> 형식이어야 합니다');
       continue;
@@ -229,6 +273,7 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     if (dirNumber !== source.order) {
       reject(`디렉터리 번호(${dirNumber})와 order(${source.order})가 다릅니다`);
     }
+    if (bookIdOf(source.id) !== book.id) reject(`권 '${book.id}'의 장 id는 ${book.id}01처럼 써야 합니다: ${source.id}`);
     const idOwner = seenIds.get(source.id);
     if (idOwner !== undefined) reject(`챕터 id '${source.id}'가 ${idOwner}와 겹칩니다`);
     const orderOwner = seenOrders.get(source.order);
@@ -298,6 +343,13 @@ export function loadContent(chaptersDir: string): { content: LoadedContent; issu
     });
   }
 
-  content.chapters.sort((a, b) => a.chapter.order - b.chapter.order);
+  content.books.forEach(({ file, book, assumes }, i) => {
+    for (const key of ['small', 'great'] as const) {
+      const id = book[key];
+      if (id !== null && (bookIdOf(id) !== book.id || !seenIds.has(id))) error(file, `${key}의 장이 이 권에 없습니다: ${id}`);
+    }
+    const before = content.books.slice(0, i).map((b) => b.book.id);
+    for (const id of assumes) if (!before.includes(id)) error(file, `assumes에는 앞에 오는 권만 적을 수 있습니다: ${id}`);
+  });
   return { content, issues };
 }

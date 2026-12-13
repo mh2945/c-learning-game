@@ -39,7 +39,7 @@ const T = (id: string) => id as TemplateId;
 const tpl = (id: string, type: ExpandedTemplate['type'], variants: DraftVariant[]): Record<TemplateId, Located<ExpandedTemplate>> => ({
   [T(id)]: { file: `${id}.yaml`, value: { id: T(id), type, concepts: [], variants } },
 });
-const emptyContent = (): LoadedContent => ({ chapters: [], templates: {}, missions: {}, bosses: {} });
+const emptyContent = (): LoadedContent => ({ books: [], chapters: [], templates: {}, missions: {}, bosses: {} });
 const predict = (code: string, a = 5): DraftVariant => ({
   type: 'predict-output', params: { a }, prompt: 'p', explain: '출력: {{output}}', code,
 });

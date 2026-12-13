@@ -67,6 +67,7 @@ function validBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'x',
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null }],
     chapters: [
       {
         id: 'c01',
@@ -103,7 +104,7 @@ function nodeOf(b: ContentBundle, id: string): MapNode {
 }
 
 /** validBundle()의 c01 장(개념, 템플릿, 미션, 보스, 노드)을 ID의 c01을 바꿔 복제해 더한다. */
-function addChapterCopy(b: ContentBundle, id: 'c02' | 'c03', order: number): void {
+function addChapterCopy(b: ContentBundle, id: 'c02' | 'c03' | 'cpp01', order: number): void {
   const rename = <T>(x: T): T => JSON.parse(JSON.stringify(x).replaceAll('c01', id)) as T;
   const c01 = b.chapters.find((c) => c.id === 'c01');
   if (c01 === undefined) throw new Error('c01');
@@ -269,6 +270,18 @@ describe('checkStructure', () => {
     ]);
     nodeOf(b, 'c03-lesson-a').requires = ['c02-boss'];
     expect(errors(b)).toEqual([]);
+  });
+
+  it('opens a second book without the first, and lets no node cross between them', () => {
+    const b = twoChapterBundle();
+    b.books.push({ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null });
+    addChapterCopy(b, 'cpp01', 1);
+    expect(errors(b)).toEqual([]);
+
+    nodeOf(b, 'cpp01-lesson-a').requires = ['c02-boss'];
+    expect(errors(b)).toEqual([
+      { level: 'error', where: 'cpp01-lesson-a requires', message: '다른 장의 노드는 바로 앞 장의 보스 노드만 해금 조건에 넣을 수 있습니다: c02-boss' },
+    ]);
   });
 
   it('asks nothing of a start node when the previous chapter has no boss node', () => {

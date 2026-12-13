@@ -1,4 +1,5 @@
 import {
+  chaptersInOrder,
   ensureDailyQuest,
   toLocalDate,
   type Chapter,
@@ -215,7 +216,7 @@ function Contents({
 /** The map for a loaded save. */
 function WorldMap({ save, bundle, today }: { save: SaveData; bundle: ContentBundle; today: LocalDate }) {
   const completedNodes = save.progress.completedNodes;
-  const chapters = useMemo(() => [...bundle.chapters].sort((a, b) => a.order - b.order), [bundle]);
+  const chapters = useMemo(() => chaptersInOrder(bundle), [bundle]);
   const statuses = useMemo(() => statusesOf(bundle, save), [bundle, save]);
   const nextId = useMemo(() => nextNodeId(bundle, new Set(completedNodes)), [bundle, completedNodes]);
   const [opened, setOpened] = useState<string | null>(null);

@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** The letters every id in a book begins with: `c` for c01, `cpp` for cpp01-lesson-first. */
+export const bookIdSchema = z.string().regex(/^[a-z]+$/, '권 ID 형식이 올바르지 않습니다');
+
 export const chapterIdSchema = z.string().regex(/^[a-z]+\d{2}$/, '챕터 ID 형식이 올바르지 않습니다');
 export const conceptIdSchema = z
   .string()
@@ -19,9 +22,13 @@ export const FACTION_IDS = ['mudang', 'sorim', 'magyo'] as const;
 export const factionIdSchema = z.enum(FACTION_IDS);
 
 export type FactionId = z.infer<typeof factionIdSchema>;
+export type BookId = z.infer<typeof bookIdSchema>;
 export type ChapterId = z.infer<typeof chapterIdSchema>;
 export type ConceptId = z.infer<typeof conceptIdSchema>;
 export type TemplateId = z.infer<typeof templateIdSchema>;
 export type MissionId = z.infer<typeof missionIdSchema>;
 export type BossId = z.infer<typeof bossIdSchema>;
 export type NodeId = z.infer<typeof nodeIdSchema>;
+
+/** The book an id of any kind belongs to. */
+export const bookIdOf = (id: string): BookId => /^[a-z]*/.exec(id)?.[0] ?? '';

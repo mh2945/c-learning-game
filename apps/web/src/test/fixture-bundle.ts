@@ -105,6 +105,7 @@ export function makeTestBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'web-test-bundle',
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: 'c02' }],
     chapters: [
       {
         id: 'c01',

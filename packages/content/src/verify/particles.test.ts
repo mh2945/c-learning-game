@@ -85,6 +85,7 @@ describe('placeholderParticles', () => {
 describe('checkParticles', () => {
   const located = (file: string, value: unknown): Located<TemplateSource> => ({ file, value: value as TemplateSource });
   const content = (templates: Record<string, Located<TemplateSource>>): LoadedContent => ({
+    books: [],
     chapters: [],
     templates: templates as Record<TemplateId, Located<TemplateSource>>,
     missions: {},

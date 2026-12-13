@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,11 @@ import { contentBundleSchema } from '@clg/core';
 const cliPath = fileURLToPath(new URL('./content.ts', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'clg-cli-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+/** A books folder with one book and no chapter. */
+const empty = join(tmp, 'books');
+mkdirSync(join(empty, 'c'), { recursive: true });
+writeFileSync(join(empty, 'c', 'book.yaml'), 'id: c\norder: 1\ntitle: C언어 비급서\nmark: C\nsmall: null\ngreat: null\n');
 
 function run(args: string[]): { status: number; stdout: string } {
   try {
@@ -24,31 +29,32 @@ function run(args: string[]): { status: number; stdout: string } {
 }
 
 describe('content CLI', () => {
-  it('verifies an empty chapters directory', () => {
-    const r = run(['verify', '--chapters', tmp]);
+  it('verifies a book without chapters', () => {
+    const r = run(['verify', '--books', empty]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('오류 0개');
   });
 
   it('exits 1 for a missing directory', () => {
-    const r = run(['verify', '--chapters', join(tmp, 'missing')]);
+    const r = run(['verify', '--books', join(tmp, 'missing')]);
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain('챕터 디렉터리를 찾을 수 없습니다');
+    expect(r.stdout).toContain('책 폴더를 찾을 수 없습니다');
   });
 
   it('builds an empty bundle', () => {
     const out = join(tmp, 'out', 'b.json');
-    const r = run(['build', '--chapters', tmp, '--out', out]);
+    const r = run(['build', '--books', empty, '--out', out]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('번들을 썼습니다');
     expect(existsSync(out)).toBe(true);
     const parsed = contentBundleSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
     expect(parsed.chapters).toEqual([]);
+    expect(parsed.books.map((b) => b.title)).toEqual(['C언어 비급서']);
   });
 
   it('says so when a failed build writes no bundle', () => {
     const out = join(tmp, 'failed', 'b.json');
-    const r = run(['build', '--chapters', join(tmp, 'missing'), '--out', out]);
+    const r = run(['build', '--books', join(tmp, 'missing'), '--out', out]);
     expect(r.status).toBe(1);
     expect(r.stdout).toContain('번들을 쓰지 않았습니다');
     expect(existsSync(out)).toBe(false);

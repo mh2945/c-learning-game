@@ -2,7 +2,7 @@ import type { ChapterId, ContentBundle } from '@clg/core';
 import { expandAll } from './expand/expand.ts';
 import type { ContentIssue } from './issues.ts';
 import { assembleBundle } from './build/assemble.ts';
-import { loadContent } from './source/load.ts';
+import { loadBooks } from './source/load.ts';
 import { evaluate } from './verify/evaluate.ts';
 import { planJobs } from './verify/jobs.ts';
 import { runJobs } from './verify/pool.ts';
@@ -15,7 +15,7 @@ import { checkStructure } from './verify/structure.ts';
 import { checkWidth } from './verify/width.ts';
 
 export interface BuildOptions {
-  chaptersDir: string;
+  booksDir: string;
   createRunner: () => DisposableRunner;
   concurrency: number;
   /** Makes what C++ programs need compiled ahead. Without it each one takes seconds, and many at once run out of time. */
@@ -32,7 +32,7 @@ export interface BuildResult {
 }
 
 export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
-  const { content, issues: loadIssues } = loadContent(opts.chaptersDir);
+  const { content, issues: loadIssues } = loadBooks(opts.booksDir);
   const drafts = content.chapters.filter((c) => c.draft).map((c) => c.chapter.id);
   if (loadIssues.some((i) => i.level === 'error')) {
     return { bundle: null, issues: loadIssues, drafts, stats: { jobs: 0, executed: 0, cached: 0 } };

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  bookIdOf,
+  bookIdSchema,
   bossIdSchema,
   chapterIdSchema,
   conceptIdSchema,
@@ -210,16 +212,47 @@ export const bossSchema = z.object({
 });
 export type Boss = z.infer<typeof bossSchema>;
 
+/** One 비급서: a language, taught from its first chapter to its last. */
+export const bookSchema = z.object({
+  id: bookIdSchema,
+  order: z.number().int().positive(),
+  /** The language's name and 비급서. */
+  title: z.string().min(1),
+  /** The letters on its cover. */
+  mark: z.string().min(1).max(4),
+  /** The chapters whose bosses mark 소성 and 대성; null while the book is not written that far. */
+  small: chapterIdSchema.nullable(),
+  great: chapterIdSchema.nullable(),
+});
+export type Book = z.infer<typeof bookSchema>;
+
 export const contentBundleSchema = z
   .object({
     formatVersion: z.literal(1),
     contentHash: z.string(),
+    books: z.array(bookSchema).min(1),
     chapters: z.array(chapterSchema),
     templates: z.record(templateIdSchema, quizTemplateSchema),
     missions: z.record(missionIdSchema, missionSchema),
     bosses: z.record(bossIdSchema, bossSchema),
   })
   .superRefine((b, ctx) => {
+    const issue = (path: (string | number)[], message: string): void => {
+      ctx.addIssue({ code: 'custom', path, message });
+    };
+    const chapters = new Set(b.chapters.map((c) => c.id));
+    b.books.forEach((book, i) => {
+      const before = b.books.slice(0, i);
+      if (before.some((other) => other.id === book.id)) issue(['books', i, 'id'], `권의 id가 겹칩니다: ${book.id}`);
+      if (before.some((other) => other.order === book.order)) issue(['books', i, 'order'], `같은 order를 쓰는 권이 있습니다: ${book.order}`);
+      for (const key of ['small', 'great'] as const) {
+        const id = book[key];
+        if (id !== null && (bookIdOf(id) !== book.id || !chapters.has(id))) issue(['books', i, key], `권 '${book.id}'의 장이 아닙니다: ${id}`);
+      }
+    });
+    b.chapters.forEach((c, i) => {
+      if (!b.books.some((book) => book.id === bookIdOf(c.id))) issue(['chapters', i, 'id'], `장 '${c.id}'의 권이 books에 없습니다`);
+    });
     for (const recordName of ['templates', 'missions', 'bosses'] as const) {
       for (const [key, value] of Object.entries(b[recordName])) {
         if (key !== value.id) {

@@ -1,0 +1,11 @@
+# 제1권. 세계관과 경지는 docs/story/many-books-outline.md에 있다.
+id: c
+order: 1
+title: C언어 비급서
+# 표지의 글자
+mark: C
+# 이 장의 보스를 이기면 소성, 대성이다. 아직 쓰지 않았으면 null이다.
+small: c06
+great: c22
+# 배우는 사람이 이미 안다고 보는 권
+assumes: []

@@ -1,4 +1,4 @@
-import { heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
+import { chaptersInOrder, heroMaxHp, levelInfo, type Chapter, type ContentBundle, type SaveData } from '@clg/core';
 import { setFaction, type FactionId } from '@clg/core';
 import { useId, useMemo, useState } from 'react';
 import { FACTIONS, titleText } from '../../app/factions.ts';
@@ -177,7 +177,7 @@ function GrowthPage({ save, bundle }: { save: SaveData; bundle: ContentBundle })
   const masteryId = useId();
   const { level, xpIntoLevel, xpForNext } = levelInfo(save.player.totalXp);
   const lit = Math.floor((xpIntoLevel / xpForNext) * XP_CELLS.length);
-  const chapters = useMemo(() => [...bundle.chapters].sort((a, b) => a.order - b.order), [bundle]);
+  const chapters = useMemo(() => chaptersInOrder(bundle), [bundle]);
 
   return (
     <section className="page character-growth" aria-labelledby={headingId}>

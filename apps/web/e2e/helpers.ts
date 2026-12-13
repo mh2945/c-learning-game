@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { loadContent } from '@clg/content';
+import { loadBooks } from '@clg/content';
 import {
   allNodes,
   contentBundleSchema,
@@ -93,8 +93,8 @@ export async function writeProgram(page: Page, code: string): Promise<void> {
 
 /** The mission's model solution, from its source: the bundle the game ships leaves it out. */
 export function solutionOf(missionId: MissionId): string {
-  const chapters = fileURLToPath(new URL('../../../books/c/chapters', import.meta.url));
-  const solution = loadContent(chapters).content.missions[missionId]?.value.solution;
+  const books = fileURLToPath(new URL('../../../books', import.meta.url));
+  const solution = loadBooks(books).content.missions[missionId]?.value.solution;
   if (solution === undefined) throw new Error(`the content has no mission ${missionId}`);
   return solution;
 }

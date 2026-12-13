@@ -5,6 +5,7 @@ export {
   MIN_CODE_VARIANTS,
   MIN_MCQ_VARIANTS,
   RESERVED_PARAMS,
+  bookSourceSchema,
   bossSourceSchema,
   chapterSourceSchema,
   epilogueSourceSchema,
@@ -17,8 +18,8 @@ export {
 export type { BossSource, ChapterSource, EpilogueSource, MissionSource, NodeSource, ParamSpec, PrologueSource, TemplateSource } from './source/schema.ts';
 export { programBlocks, findRawHtml, proseLength } from './source/markdown.ts';
 export { normalizeNewlines, stripTrailingNewlines } from './source/text.ts';
-export { loadContent } from './source/load.ts';
-export type { LoadedChapter, LoadedContent, Located } from './source/load.ts';
+export { loadBooks } from './source/load.ts';
+export type { LoadedBook, LoadedChapter, LoadedContent, Located } from './source/load.ts';
 export {
   PLACEHOLDER_SOURCE,
   TemplateError,
