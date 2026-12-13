@@ -209,10 +209,23 @@
   font-weight: 700;
 }
 
-/* Loading: the stick holds still with every other sort in place; no progress is claimed. With motion
-   allowed the sorts are first set one by one, then lifted one by one, once: 3.2 s plus 1.5 s of
+/* As wide as 100%, so that the message beside it does not move as the number grows. */
+.compiler-band__percent {
+  flex: none;
+  min-width: 4ch;
+  margin-inline-start: calc(-1 * var(--s-2));
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.compiler-band__stick i[data-lit='true'] {
+  background-color: var(--ink);
+}
+
+/* Loading, before the first byte: the stick holds still with every other sort in place; no progress is
+   claimed. With motion allowed the sorts are first set one by one, then lifted one by one, once: 3.2 s plus 1.5 s of
    stagger, under the 5 s a moving thing may run on its own (WCAG 2.2.2). A retry plays it again. */
-.compiler-band[data-state='loading'] .compiler-band__stick i:nth-child(odd) {
+.compiler-band[data-state='loading'] .compiler-band__stick[data-still] i:nth-child(odd) {
   background-color: var(--ink);
 }
 .compiler-band[data-state='loading'] .compiler-band__stick[data-still='false'] i {

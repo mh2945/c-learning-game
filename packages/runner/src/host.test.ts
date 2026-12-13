@@ -722,6 +722,69 @@ describe('environment failures stay out of learner-visible text', () => {
     expect(f.compilers[0]?.terminateCalls).toBe(0);
   });
 
+  describe('while the compiler downloads', () => {
+    const progress = (done: number, total = 1000): FromCompiler => ({ type: 'progress', done, total });
+    beforeEach(() => {
+      runner.dispose();
+      runner = new WasmCodeRunner(f, { compileTimeoutMs: 15_000, healthTimeoutMs: 60_000 });
+      f.onVersion = () => undefined;
+    });
+
+    it('health passes on how far it is', async () => {
+      const heard: number[] = [];
+      const pending = runner.health({ onProgress: (fraction) => heard.push(fraction) });
+      f.compilers[0]?.emit(progress(250));
+      f.compilers[0]?.emit(progress(1000));
+      f.compilers[0]?.emit({ type: 'version', id: (f.compilers[0].sent[0] as VersionMsg).id, version: 'clang test' });
+      await expect(pending).resolves.toEqual({ ok: true, compiler: 'clang test' });
+      // Answered: it hears no more.
+      f.compilers[0]?.emit(progress(1000));
+      expect(heard).toEqual([0.25, 1]);
+    });
+
+    it('its wait starts over each time something arrives', async () => {
+      let result: unknown;
+      const pending = runner.health().then((h) => (result = h));
+      for (const done of [100, 200, 300]) {
+        await vi.advanceTimersByTimeAsync(59_000);
+        f.compilers[0]?.emit(progress(done));
+      }
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(result).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      await pending;
+      expect(result).toEqual({ ok: false, compiler: null });
+    });
+
+    it('a compile that waits for the same download is not stopped by it', async () => {
+      f.onCompile = () => undefined;
+      const pending = runner.run({ code: CODE });
+      await flush();
+      await vi.advanceTimersByTimeAsync(14_000);
+      f.compilers[0]?.emit(progress(500));
+      await vi.advanceTimersByTimeAsync(14_000);
+      expect(f.compilers[0]?.terminateCalls).toBe(0);
+      f.compilers[0]?.emit(compiledOk(f.compileMessages()[0]?.id ?? -1));
+      await expect(pending).resolves.toMatchObject({ compile: { ok: true } });
+    });
+
+    it.each([
+      ['no numbers', { type: 'progress', done: '1', total: 2 }],
+      ['not a number', { type: 'progress', done: Number.NaN, total: 2 }],
+      ['nothing to download', { type: 'progress', done: 0, total: 0 }],
+      ['more than there is', { type: 'progress', done: 3, total: 2 }],
+      ['less than nothing', { type: 'progress', done: -1, total: 2 }],
+    ])('leaves out a progress that says %s', async (_what, msg) => {
+      const heard: number[] = [];
+      const pending = runner.health({ onProgress: (fraction) => heard.push(fraction) });
+      await vi.advanceTimersByTimeAsync(59_000);
+      f.compilers[0]?.emit(msg);
+      await vi.advanceTimersByTimeAsync(1_000);
+      await expect(pending).resolves.toEqual({ ok: false, compiler: null });
+      expect(heard).toEqual([]);
+    });
+  });
+
   it('run deadline skips the remaining tests', async () => {
     runner.dispose();
     runner = new WasmCodeRunner(f, { runDeadlineMs: 3_000 });

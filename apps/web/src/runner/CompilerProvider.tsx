@@ -17,12 +17,12 @@ export const COMPILER_TEXT = {
 } as const;
 
 /** The reason to show next to a disabled run button, or null when runs can start. */
-export function runDisabledReason(state: CompilerState): string | null {
+export function runDisabledReason(state: CompilerState, percent: number | null = null): string | null {
   switch (state.status) {
     case 'ready':
       return null;
     case 'loading':
-      return COMPILER_TEXT.notReady;
+      return percent === null ? COMPILER_TEXT.notReady : `컴파일러 준비 중(${percent}%)이라 아직 실행할 수 없습니다.`;
     case 'failed':
       return COMPILER_TEXT.unavailable;
   }
@@ -36,6 +36,8 @@ const LOADING: CompilerState = { status: 'loading' };
 
 export interface CompilerApi {
   state: CompilerState;
+  /** How much of the compiler has been downloaded, in whole percents; null when that is not known or over. */
+  percent: number | null;
   runner: CodeRunner;
   /** Loads the compiler again (after a failure). */
   retry(): void;
@@ -52,6 +54,7 @@ const CompilerContext = createContext<CompilerApi | null>(null);
  */
 export function CompilerProvider({ runner, children }: { runner: CodeRunner; children: ReactNode }) {
   const [state, setState] = useState<CompilerState>(LOADING);
+  const [percent, setPercent] = useState<number | null>(null);
   // Only the latest check of a mounted provider may set the state: results that arrive after unmount,
   // or after a newer check started (retry, StrictMode's second mount), are dropped.
   const mounted = useRef(false);
@@ -59,11 +62,18 @@ export function CompilerProvider({ runner, children }: { runner: CodeRunner; chi
 
   const check = useCallback(() => {
     const id = ++latestCheck.current;
+    const current = (): boolean => mounted.current && id === latestCheck.current;
     setState(LOADING);
+    setPercent(null);
     const settle = (next: CompilerState): void => {
-      if (mounted.current && id === latestCheck.current) setState(next);
+      if (!current()) return;
+      setState(next);
+      setPercent(null);
     };
-    void runner.health().then(
+    const onProgress = (fraction: number): void => {
+      if (current()) setPercent(Math.floor(100 * fraction));
+    };
+    void runner.health({ onProgress }).then(
       (health) => settle(stateFromHealth(health)),
       () => settle({ status: 'failed' }),
     );
@@ -87,8 +97,8 @@ export function CompilerProvider({ runner, children }: { runner: CodeRunner; chi
   );
 
   const api = useMemo<CompilerApi>(
-    () => ({ state, runner, retry: check, noteResponse }),
-    [state, runner, check, noteResponse],
+    () => ({ state, percent, runner, retry: check, noteResponse }),
+    [state, percent, runner, check, noteResponse],
   );
   return <CompilerContext value={api}>{children}</CompilerContext>;
 }

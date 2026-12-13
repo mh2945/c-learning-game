@@ -2,6 +2,7 @@ import type {
   AbortSignalLike,
   CodeRunner,
   Diagnostic,
+  HealthOptions,
   RunOptions,
   RunRequest,
   RunResponse,
@@ -75,6 +76,7 @@ function deferred(): Deferred {
 export class FakeRunner implements CodeRunner {
   readonly calls: { req: RunRequest; signal?: AbortSignalLike }[] = [];
   #health: RunnerHealth | 'never' = { ok: true, compiler: FAKE_COMPILER };
+  #onProgress: HealthOptions['onProgress'];
   #respond: RunResponse | ((req: RunRequest) => RunResponse) = okResponse(['']);
   readonly #held: Deferred[] = [];
 
@@ -94,7 +96,13 @@ export class FakeRunner implements CodeRunner {
     return { resolve: held.resolve };
   }
 
-  health(): Promise<RunnerHealth> {
+  /** Tells whoever asked for the latest `health()` how much of the compiler has been downloaded. */
+  download(fraction: number): void {
+    this.#onProgress?.(fraction);
+  }
+
+  health(opts?: HealthOptions): Promise<RunnerHealth> {
+    this.#onProgress = opts?.onProgress;
     const h = this.#health;
     return h === 'never' ? new Promise<RunnerHealth>(() => {}) : Promise.resolve(h);
   }
