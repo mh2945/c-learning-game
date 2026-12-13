@@ -452,6 +452,8 @@ const BOSS_RIGS: Readonly<Record<BossId, Rig>> = {
   'c19-boss': { ...BOSS_RIG, waist: 29, arm: { top: 2, bottom: 37, joint: 3 }, cloth: [{ top: 27, bottom: 36, root: 17, dir: 1 }] },
   // The brush hand and its steel wrist; the stroke stays where it was painted. The hem stirs behind.
   'c20-boss': { ...BOSS_RIG, waist: 29, arm: { top: 15, bottom: 30, joint: 13 }, cloth: [{ top: 28, bottom: 36, root: 31, dir: 1 }] },
+  // The hand and the page in it. The floating pages are too high to wave: a wave would bend them.
+  'c21-boss': { ...BOSS_RIG, waist: 28, arm: { top: 18, bottom: 24, joint: 8 }, cloth: [{ top: 28, bottom: 36, root: 20, dir: 1 }] },
 };
 
 /** The boss as a fighter: its one drawing, bent by its rig (a boss not drawn yet uses 무성객's, like its sprite). */
