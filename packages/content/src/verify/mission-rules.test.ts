@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { unmetRules } from '@clg/core';
+import { fileMark, unmetRules } from '@clg/core';
 import type { MissionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../source/load.ts';
@@ -87,5 +87,49 @@ describe('mission rules', () => {
     expect(broken('c09-m-prime', 'int isPrime = 1;')).toHaveLength(1);
     expect(broken('c09-m-boss-shadow', '', { above: 'void digitSum(int n) {}', below: '' })).toHaveLength(1);
     expect(broken('c07-m-qi-orders', 'char c; if (c == 1) {}')).toHaveLength(1);
+  });
+
+  /** The rules a whole program of several files breaks. */
+  const brokenIn = (id: string, ...files: [name: string, text: string][]): string[] => {
+    const mission = content.missions[id as MissionId]?.value;
+    if (mission === undefined) throw new Error(`no mission ${id}`);
+    return unmetRules(mission.rules, files.map(([name, text]) => `${fileMark(name)}\n${text}`).join('\n')).map((r) => r.text);
+  };
+
+  it('lets a helper of one file stay out of the header', () => {
+    const pages = (bookCount: string): string[] =>
+      brokenIn(
+        'c21-m-boss-pages',
+        ['book.h', `extern struct Book books[];\n${bookCount}\nint addPage(const char *name, int page);`],
+        [
+          'book.c',
+          'struct Book books[20];\nint bookCount;\nstatic struct Book *findBook(const char *name) {}\nint addPage(const char *name, int page) {}',
+        ],
+        ['main.c', 'int main(void) {}'],
+      );
+    expect(pages('extern int bookCount;')).toEqual([]);
+    expect(pages('extern int bookCount, dropped;')).toEqual([]);
+    expect(pages('int bookCount;')).toHaveLength(1);
+  });
+
+  it('counts a call wherever it stands', () => {
+    const bell = 'int ringCount(int hour);\nint watchCount(int from, int to);';
+    const files: [string, string][] = [['bell.h', `#ifndef BELL_H\n${bell}\n#endif`], ['bell.c', bell]];
+    for (const call of ['rings += watchCount(from, to);', 'printf("%d\\n", watchCount(from, to));']) {
+      expect(brokenIn('c21-m-bell', ...files, ['main.c', call])).toEqual([]);
+    }
+    expect(brokenIn('c21-m-bell', ...files, ['main.c', 'rings = ringCount(from);'])).toHaveLength(1);
+  });
+
+  it('takes a check and a switch in any of their forms', () => {
+    const watch = (check: string, on: string, define = '#define TRACE 0'): string[] =>
+      brokenIn('c20-m-watch', ['main.c', `${define}\n${check}\n${on}\nprintf("x");\n#endif`]);
+    for (const check of ['assert(n > 0);', 'assert(!(count <= 0));', 'assert(0 != count);']) expect(watch(check, '#if TRACE')).toEqual([]);
+    for (const on of ['#if 0 != TRACE', '#if TRACE == 1', '#if !TRACE\n#else', '#if defined(TRACE) && TRACE']) {
+      expect(watch('assert(count);', on)).toEqual([]);
+    }
+    expect(watch('assert(count);', '#ifdef TRACE', '')).toHaveLength(1);
+    expect(watch('assert(count);', '#if 0')).toHaveLength(1);
+    expect(watch('if (count == 0) {}', '#if TRACE')).toHaveLength(1);
   });
 });

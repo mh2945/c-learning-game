@@ -128,7 +128,7 @@ function PublicTest({ index, test, result }: { index: number; test: TestCase; re
         ) : (
           <>
             {!compareOutput(result.stdout, test.expected, test.mode) && <Diff expected={test.expected} actual={result.stdout} />}
-            {wrongFiles(test.leaves, result.files, test.mode).map((name) => (
+            {wrongFiles(test, result.files).map((name) => (
               <WrongFile
                 key={name}
                 name={name}

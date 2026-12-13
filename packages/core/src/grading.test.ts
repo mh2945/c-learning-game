@@ -42,12 +42,20 @@ describe('wrongFiles', () => {
     { name: 'b.bin', size: 1, hex: '00' },
   ];
   it('names the files that are missing, differ or are no text, in the order asked for', () => {
-    expect(wrongFiles({ 'a.txt': 'a' }, left)).toEqual([]);
-    expect(wrongFiles({ 'a.txt': 'a' }, left, 'exact')).toEqual(['a.txt']);
-    expect(wrongFiles({ 'c.txt': '', 'b.bin': '\0', 'a.txt': 'A' }, left)).toEqual(['c.txt', 'b.bin', 'a.txt']);
+    expect(wrongFiles({ leaves: { 'a.txt': 'a' } }, left)).toEqual([]);
+    expect(wrongFiles({ leaves: { 'a.txt': 'a' }, mode: 'exact' }, left)).toEqual(['a.txt']);
+    expect(wrongFiles({ leaves: { 'c.txt': '', 'b.bin': '\0', 'a.txt': 'A' } }, left)).toEqual(['c.txt', 'b.bin', 'a.txt']);
   });
   it('asks for nothing without files to look for', () => {
-    expect(wrongFiles(undefined, left)).toEqual([]);
-    expect(wrongFiles({ 'a.txt': 'a' }, undefined)).toEqual(['a.txt']);
+    expect(wrongFiles({}, left)).toEqual([]);
+    expect(wrongFiles({ leaves: { 'a.txt': 'a' } }, undefined)).toEqual(['a.txt']);
+  });
+  it('takes a file the run did not change as it was at the start', () => {
+    const files = { 'roll.txt': 'x 1\n', 'a.txt': 'old' };
+    expect(wrongFiles({ files, leaves: { 'roll.txt': 'x 1\n' } }, undefined)).toEqual([]);
+    expect(wrongFiles({ files, leaves: { 'roll.txt': 'x 2\n' } }, left)).toEqual(['roll.txt']);
+    // What the run left counts over what was there.
+    expect(wrongFiles({ files, leaves: { 'a.txt': 'old' } }, left)).toEqual(['a.txt']);
+    expect(wrongFiles({ files: { 'b.bin': 'text' }, leaves: { 'b.bin': 'text' } }, left)).toEqual(['b.bin']);
   });
 });

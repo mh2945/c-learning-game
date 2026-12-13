@@ -2,7 +2,7 @@ id: c22-q-end-fill
 type: fill-blank
 concepts: [c22.eof]
 prompt: |
-  다음 프로그램은 `steps.txt`의 수에 {{k}}배를 해서 모두 출력합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
+  다음 프로그램은 `steps.txt`의 수를 모두 {{k}}배로 만들어 출력합니다. 아래와 같이 출력하려면 빈칸에 무엇을 넣어야 합니까?
 
   ```text
   {{output}}

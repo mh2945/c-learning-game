@@ -35,7 +35,7 @@ variants:
       - '파일마다 자기 `crowd`를 가져 `0`이 찍힙니다'
       - '`gate.h`에 값을 적어 컴파일 오류가 납니다'
     answer: 0
-  - prompt: 다음 프로그램은 어떻게 됩니까?
+  - prompt: '두 `.c` 파일을 모두 컴파일합니다. 다음 프로그램은 어떻게 됩니까?'
     expect: compile-error
     code: |
       // === sum.c ===

@@ -5,10 +5,13 @@ import { loadContent } from '@clg/content';
 import {
   allNodes,
   contentBundleSchema,
+  fixedClock,
+  newSave,
   type ContentBundle,
   type MapNode,
   type MissionId,
   type NodeId,
+  type SaveData,
 } from '@clg/core';
 import { expect, type Locator, type Page } from '@playwright/test';
 
@@ -146,6 +149,38 @@ export async function answerQuestion(page: Page, bundle: ContentBundle): Promise
 export async function answerCurrentQuestion(page: Page, bundle: ContentBundle): Promise<void> {
   const answered = await answerQuestion(page, bundle);
   await answered.getByRole('button', { name: /^(다음|전투로)$/ }).click();
+}
+
+/** What the e2e build puts on `window` (debug-handle.ts), as far as the tests use it. */
+export type DebugWindow = { __clg: { store: { openNode(nodeId: string): boolean; go(screen: { name: 'map' }): void } } };
+
+const SAVE_KEY = 'clg:save';
+/** As long as a name may be, every letter a wide one. */
+const LONGEST_NAME = '가나다라마바사아자차카타파하거너더러머버';
+
+/** A save that has done everything, so any boss can be fought. */
+function doneSave(bundle: ContentBundle): SaveData {
+  const save = newSave(LONGEST_NAME, 'mudang', fixedClock('2026-12-07T09:00:00'));
+  return {
+    ...save,
+    progress: {
+      ...save.progress,
+      completedNodes: allNodes(bundle).map((n) => n.id),
+      seenPrologues: bundle.chapters.map((c) => c.id),
+    },
+  };
+}
+
+/** Loads a save that has done everything and opens `bossNode`'s battle. The result opens it again, from any screen. */
+export async function openDoneBoss(page: Page, bundle: ContentBundle, bossNode: NodeId): Promise<() => Promise<boolean>> {
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [SAVE_KEY, JSON.stringify(doneSave(bundle))] as const);
+  await page.goto('/');
+  await page.getByRole('button', { name: '이어서 하기', exact: true }).click();
+  const open = (): Promise<boolean> =>
+    page.evaluate((nodeId) => (window as unknown as DebugWindow).__clg.store.openNode(nodeId), bossNode);
+  expect(await open()).toBe(true);
+  await expect(screenTitle(page)).toHaveText(nodeOf(bundle, bossNode).title);
+  return open;
 }
 
 /** The stage is 180 rows tall; the tallest boss's head is at row 112 of them (STAGE_LAYOUT's ground 150 - 38). */

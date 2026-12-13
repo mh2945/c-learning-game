@@ -313,7 +313,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
   const { bundle } = store.context();
   const chapter = bundle.chapters.find((c) => c.nodes.some((n) => n.id === node.id));
 
-  // The step page widens for the open question's code (battle.css).
+  // The open question's code is set at a size that shows its widest line whole (battle.css).
   const codeCols = questionOpen && battle.question !== null ? codeColumns(variantOf(battle.question.template, battle.question.item)) : 0;
 
   let panel;
@@ -379,7 +379,7 @@ function BattleView({ node, mission }: { node: BossNode; mission: Mission }) {
       <TopBar title={node.title} onBack={{ label: state.phase === 'victory' ? '지도로' : '물러나기', onClick: toMap }}>
         {state.phase === 'victory' ? null : <p className="battle-promise">져도 진행도는 그대로 남습니다.</p>}
       </TopBar>
-      {/* data-phase: while casting, the step page widens for the finisher's editor (battle.css). */}
+      {/* data-phase: while casting, the step page keeps room for the finisher's editor (battle.css). */}
       <div className="battle" data-phase={state.phase} style={{ '--code-cols': codeCols } as CSSProperties}>
         <div className="battle__main">
           <div className="plate battle-stage">

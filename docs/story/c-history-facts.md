@@ -304,7 +304,7 @@ f-cpp-args | 1973 | 전처리기가 생긴 지 얼마 지나지 않아 먼저 �
 id | 연도 | 사실 | 출처 URL | 확인일
 ---|---|---|---|---
 f-unix-c-1973 | 1973 | 1973년, 유닉스 4판이 C 언어로 다시 쓰였습니다. 운영체제처럼 크고 복잡한 프로그램은 어셈블리 언어로 써야 한다는 것이 그때의 상식이었습니다. | https://en.wikipedia.org/wiki/History_of_Unix | 2026-12-13
-f-make-1976 | 1976 | 1976년 4월, 벨 연구소의 스튜어트 펠드먼이 make의 첫 판을 완성했습니다. 파일 사이의 관계와 바뀐 때를 보고, 다시 번역해야 할 것만 골라 주는 도구입니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
+f-make-1976 | 1976 | 1976년 4월, 벨 연구소의 스튜어트 펠드먼이 make의 초기 판을 완성했습니다. 파일 사이의 관계와 바뀐 때를 보고, 다시 번역해야 할 것만 골라 주는 도구입니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
 f-make-morning | 1976 | 펠드먼이 make를 만든 계기는 동료 스티브 존슨의 하소연이었습니다. 존슨은 고친 파일을 다시 컴파일하지 않은 줄 모르고 올바른 프로그램을 디버깅하며 아침을 날렸습니다. 펠드먼도 전날 저녁 같은 일을 겪었습니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
 f-make-2003 | 2003 | 스튜어트 펠드먼은 make를 만든 공로로 2003년에 ACM 소프트웨어 시스템 상을 받았습니다. | https://en.wikipedia.org/wiki/Make_(software) | 2026-12-13
 

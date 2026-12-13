@@ -285,7 +285,7 @@ function evaluateMission(file: string, m: LoadedContent['missions'][MissionId]['
         push('error', `모범답안이 컴파일되지 않습니다: ${firstError(s0)}`);
       } else {
         const k = Math.max(0, s0.results.findIndex((r) => r.passed !== true));
-        const wrong = wrongFiles(m.tests[k]?.leaves, s0.results[k]?.files, m.tests[k]?.mode);
+        const wrong = wrongFiles(m.tests[k] ?? {}, s0.results[k]?.files);
         const files = wrong.length === 0 ? '' : `, 남긴 파일이 다름: ${wrong.join(', ')}`;
         push('error', `모범답안이 테스트를 통과하지 못합니다: 테스트 ${k} (${s0.results[k]?.outcome ?? 'none'}${files})`);
       }
