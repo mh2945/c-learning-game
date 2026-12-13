@@ -100,7 +100,7 @@ function code(over: Record<string, unknown>): TemplateSource {
 function content(templates: Record<string, TemplateSource>): LoadedContent {
   const rec: Record<string, Located<TemplateSource>> = {};
   for (const [k, v] of Object.entries(templates)) rec[k] = { file: `f/${k}.yaml`, value: v };
-  return { chapters: [], templates: rec as Record<TemplateId, Located<TemplateSource>>, missions: {}, bosses: {} };
+  return { books: [], chapters: [], templates: rec as Record<TemplateId, Located<TemplateSource>>, missions: {}, bosses: {} };
 }
 
 describe('expandAll', () => {

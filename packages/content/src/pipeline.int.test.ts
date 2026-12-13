@@ -17,7 +17,7 @@ const base = { createRunner: createNodeRunner, concurrency: 2, beforeCpp: buildC
 
 describe('buildContent (good fixture)', () => {
   it('builds a clean bundle', async () => {
-    const r = await buildContent({ ...base, chaptersDir: fixture('good') });
+    const r = await buildContent({ ...base, booksDir: fixture('good') });
     expect(r.issues).toEqual([]);
     expect(r.bundle).not.toBeNull();
     expect(r.drafts).toEqual(['c01']);
@@ -57,8 +57,8 @@ describe('buildContent (good fixture)', () => {
 
   it('is deterministic and cached on the second run', async () => {
     const file = join(tmp, 'cache.json');
-    const first = await buildContent({ ...base, chaptersDir: fixture('good'), cache: openRunCache(file) });
-    const second = await buildContent({ ...base, chaptersDir: fixture('good'), cache: openRunCache(file) });
+    const first = await buildContent({ ...base, booksDir: fixture('good'), cache: openRunCache(file) });
+    const second = await buildContent({ ...base, booksDir: fixture('good'), cache: openRunCache(file) });
     expect(first.stats.executed).toBeGreaterThan(0);
     expect(second.stats.executed).toBe(0);
     expect(second.bundle?.contentHash).toBe(first.bundle?.contentHash);
@@ -67,7 +67,7 @@ describe('buildContent (good fixture)', () => {
 
 describe('buildContent (a chapter in C++)', () => {
   it('runs its lesson, questions and mission as C++', async () => {
-    const r = await buildContent({ ...base, chaptersDir: fixture('cpp') });
+    const r = await buildContent({ ...base, booksDir: fixture('cpp') });
     expect(r.issues).toEqual([]);
     for (const v of r.bundle!.templates['cpp01-q-size' as TemplateId]!.variants) {
       if (v.type !== 'predict-output') throw new Error('type');
@@ -84,12 +84,12 @@ describe('buildContent (a chapter in C++)', () => {
 
 describe('buildContent (bad fixture)', () => {
   it('reports every defect and yields no bundle', async () => {
-    const r = await buildContent({ ...base, chaptersDir: fixture('bad') });
+    const r = await buildContent({ ...base, booksDir: fixture('bad') });
     expect(r.bundle).toBeNull();
     const text = (needle: string) => r.issues.find((i) => i.message.includes(needle));
     expect(text('-O0과 -O2 결과가 다릅니다')?.where).toContain('c01-q-ub');
     // Every variant writes past its array through a pointer: the output is right, and only the checks notice.
-    const stopped = r.issues.filter((i) => i.where.startsWith('01-bad/quizzes/c01-q-bounds.yaml 변형'));
+    const stopped = r.issues.filter((i) => i.where.startsWith('c/chapters/01-bad/quizzes/c01-q-bounds.yaml 변형'));
     expect(stopped).toHaveLength(6);
     for (const i of stopped) {
       expect(i.message).toBe(
@@ -100,11 +100,11 @@ describe('buildContent (bad fixture)', () => {
     expect(text('오답 보기 "%i"')).toBeDefined();
     expect(text('한 줄만')).toBeDefined();
     expect(text('시작 코드가 이미')).toBeDefined();
-    expect(text('아직 가르치지 않은 문법을 씁니다: for ')?.where).toBe('01-bad/quizzes/c01-q-bounds.yaml');
+    expect(text('아직 가르치지 않은 문법을 씁니다: for ')?.where).toBe('c/chapters/01-bad/quizzes/c01-q-bounds.yaml');
     // 값 {{a}}에서 is fine; {{a}}를 renders as "1를" for some values.
     const particles = r.issues.filter((i) => i.message.startsWith(PARTICLE_MESSAGE));
     expect(particles).toEqual([
-      { level: 'warning', where: '01-bad/quizzes/c01-q-two-lines.yaml explain', message: `${PARTICLE_MESSAGE}: {{a}}를` },
+      { level: 'warning', where: 'c/chapters/01-bad/quizzes/c01-q-two-lines.yaml explain', message: `${PARTICLE_MESSAGE}: {{a}}를` },
     ]);
   });
 });

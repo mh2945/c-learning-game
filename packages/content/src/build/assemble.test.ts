@@ -23,6 +23,7 @@ function fixture(explain = '해설', bugLine = 1): { content: LoadedContent; eva
     rules: [],
   };
   const content: LoadedContent = {
+    books: [{ file: 'c/book.yaml', assumes: [], book: { id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null } }],
     chapters: [
       {
         file: '01-a/chapter.yaml',
@@ -71,6 +72,7 @@ describe('assembleBundle', () => {
     expect(bundle).not.toBeNull();
     expect(contentBundleSchema.safeParse(bundle).success).toBe(true);
     expect(bundle?.formatVersion).toBe(1);
+    expect(bundle?.books).toEqual([{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: null, great: null }]);
     expect(bundle?.chapters[0]?.nodes[0]).toMatchObject({ kind: 'lesson', body: '본문' });
   });
 

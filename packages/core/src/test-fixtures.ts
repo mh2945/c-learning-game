@@ -42,6 +42,7 @@ export function makeBundle(): ContentBundle {
   return {
     formatVersion: 1,
     contentHash: 'fixture-hash',
+    books: [{ id: 'c', order: 1, title: 'C언어 비급서', mark: 'C', small: 'c01', great: 'c02' }],
     chapters: [
       {
         id: 'c01',
@@ -105,5 +106,31 @@ export function makeBundle(): ContentBundle {
         reward: { title: '첫 출력의 용사', cosmetic: 'cape-red', titleAliases: [] },
       },
     },
+  };
+}
+
+/** `makeBundle()` with a second book: C++, of which only the first chapter is written. */
+export function makeTwoBooks(): ContentBundle {
+  const bundle = makeBundle();
+  const boss = bundle.bosses['c01-boss'];
+  if (boss === undefined) throw new Error('the fixture has a boss');
+  return {
+    ...bundle,
+    // Listed last first: the order is in the data, not in the list.
+    books: [{ id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null }, ...bundle.books],
+    chapters: [
+      {
+        id: 'cpp01',
+        order: 1,
+        title: 'C++의 첫걸음',
+        concepts: [{ id: 'cpp01.iostream', name: 'iostream' }],
+        nodes: [
+          { id: 'cpp01-lesson-1', kind: 'lesson', title: '첫 출력', requires: [], body: 'std::cout으로 글자를 출력합니다.' },
+          { id: 'cpp01-boss-node', kind: 'boss', title: '첫 보스', requires: ['cpp01-lesson-1'], bossId: 'cpp01-boss' },
+        ],
+      },
+      ...bundle.chapters,
+    ],
+    bosses: { ...bundle.bosses, 'cpp01-boss': { ...boss, id: 'cpp01-boss', reward: { title: null, cosmetic: null, titleAliases: [] } } },
   };
 }

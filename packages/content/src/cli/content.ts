@@ -18,7 +18,7 @@ async function main(): Promise<number> {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
-      chapters: { type: 'string' },
+      books: { type: 'string' },
       out: { type: 'string' },
       jobs: { type: 'string' },
       'no-cache': { type: 'boolean', default: false },
@@ -27,7 +27,7 @@ async function main(): Promise<number> {
   });
   const command = positionals[0];
   if (command !== 'verify' && command !== 'build') {
-    console.error('사용법: content <verify|build> [--chapters DIR] [--out FILE] [--jobs N] [--no-cache] [--strict]');
+    console.error('사용법: content <verify|build> [--books DIR] [--out FILE] [--jobs N] [--no-cache] [--strict]');
     return 2;
   }
   const concurrency = values.jobs === undefined ? defaultConcurrency() : Number(values.jobs);
@@ -38,7 +38,7 @@ async function main(): Promise<number> {
 
   const cache = values['no-cache'] ? undefined : openRunCache(rootPath('.cache/content-runs.json'));
   const result = await buildContent({
-    chaptersDir: values.chapters ?? rootPath('books/c/chapters'),
+    booksDir: values.books ?? rootPath('books'),
     createRunner: createNodeRunner,
     concurrency,
     beforeCpp: buildCppParts,

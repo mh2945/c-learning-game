@@ -2,11 +2,11 @@ import { fileURLToPath } from 'node:url';
 import { fileMark, unmetRules } from '@clg/core';
 import type { MissionId } from '@clg/core';
 import { describe, expect, it } from 'vitest';
-import { loadContent } from '../source/load.ts';
+import { loadBooks } from '../source/load.ts';
 
 // The rules of the real missions against code a learner may well write: each body follows the prompt but not
 // the model solution, so none of them may break a rule. (verify:content checks the model solutions.)
-const { content } = loadContent(fileURLToPath(new URL('../../../../books/c/chapters', import.meta.url)));
+const { content } = loadBooks(fileURLToPath(new URL('../../../../books', import.meta.url)));
 
 /** The rules the body of `main` breaks, with `functions` defined or declared around it. */
 const broken = (id: string, body: string, functions = { above: '', below: '' }): string[] => {

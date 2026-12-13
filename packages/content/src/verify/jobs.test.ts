@@ -49,6 +49,7 @@ function contentFixture(): LoadedContent {
     ],
   } as unknown as Chapter;
   return {
+    books: [],
     chapters: [{ file: '01-x/chapter.yaml', draft: false, syntax: [], prologueFile: null, epilogueFile: null, chapter, lessonFiles: { 'c01-lesson-a': '01-x/lessons/a.md' } as never }],
     templates: {},
     missions: { [mission.id]: { file: 'm.yaml', value: mission } },
@@ -106,7 +107,7 @@ describe('planJobs', () => {
     for (const { value: t } of Object.values(expanded)) {
       t.variants = t.variants.map((v) => ({ ...v, stdin: '5\n' }) as ExpandedTemplate['variants'][number]);
     }
-    const empty: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
+    const empty: LoadedContent = { books: [], chapters: [], templates: {}, missions: {}, bosses: {} };
     const planned = planJobs(empty, expanded);
     expect(planned.map((j) => j.id)).toEqual([
       'c01-q-p#0/O0', 'c01-q-p#0/O2', 'c01-q-p#0/trap',
@@ -121,7 +122,7 @@ describe('planJobs', () => {
 
   it('plans an mcq variant only when it shows code', () => {
     expect(jobs.some((j) => j.id.startsWith('c01-q-m'))).toBe(false);
-    const empty: LoadedContent = { chapters: [], templates: {}, missions: {}, bosses: {} };
+    const empty: LoadedContent = { books: [], chapters: [], templates: {}, missions: {}, bosses: {} };
     const expanded = expandedFixture();
     const t = expanded[tid('c01-q-m')]!;
     t.value.variants.push({ type: 'mcq', prompt: 'p', explain: 'e', options: ['a', 'b'], answer: 0, code: 'shown', expect: 'output', stdin: '7\n' });

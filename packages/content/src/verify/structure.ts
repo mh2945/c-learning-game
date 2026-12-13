@@ -1,4 +1,4 @@
-import { FACTION_IDS, allNodes, findMissingRefs, openNodes, prologueScenes, validateGraph } from '@clg/core';
+import { FACTION_IDS, allNodes, bookIdOf, chaptersInOrder, findMissingRefs, openNodes, prologueScenes, validateGraph } from '@clg/core';
 import type { Chapter, ChapterId, ContentBundle, MapNode, NodeId, PrologueScene } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 import { findLooseMarks, findRawHtml, findTables, proseLength } from '../source/markdown.ts';
@@ -157,10 +157,11 @@ export function checkStructure(bundle: ContentBundle, drafts: ReadonlySet<Chapte
   for (const chapter of bundle.chapters) {
     for (const n of chapter.nodes) if (!chapterOf.has(n.id)) chapterOf.set(n.id, chapter.id);
   }
-  const ordered = [...bundle.chapters].sort((a, b) => a.order - b.order);
+  const ordered = chaptersInOrder(bundle);
   ordered.forEach((chapter, k) => {
-    // The first chapter has no previous chapter, so every reference to another chapter is an error there.
-    const prevBosses = (ordered[k - 1]?.nodes ?? []).filter((n) => n.kind === 'boss').map((n) => n.id);
+    // A book's first chapter has no previous chapter, so every reference to another chapter is an error there.
+    const previous = ordered[k - 1];
+    const prevBosses = (previous !== undefined && bookIdOf(previous.id) === bookIdOf(chapter.id) ? previous.nodes : []).filter((n) => n.kind === 'boss').map((n) => n.id);
     for (const n of chapter.nodes) {
       // An id that names no node is reported above as a missing requirement, so this rule skips it.
       const known = n.requires.filter((r) => chapterOf.has(r));

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { loadContent } from '../source/load.ts';
+import { loadBooks } from '../source/load.ts';
 import { formatIssues } from '../report.ts';
 import { collectTextUnits } from '../originality/units.ts';
 import { loadReferenceText, mainCheckoutRoot, resolveReferencePdfs } from '../originality/reference.ts';
@@ -17,11 +17,11 @@ function main(): number {
     options: {
       pdf: { type: 'string', multiple: true, default: [] },
       require: { type: 'boolean', default: false },
-      chapters: { type: 'string' },
+      books: { type: 'string' },
       'cache-dir': { type: 'string' },
     },
   });
-  const { content, issues } = loadContent(values.chapters ?? rootPath('books/c/chapters'));
+  const { content, issues } = loadBooks(values.books ?? rootPath('books'));
   const errors = issues.filter((i) => i.level === 'error');
   if (errors.length > 0) {
     console.log(formatIssues(issues));

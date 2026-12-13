@@ -1,4 +1,4 @@
-import { DEFAULT_BATTLE_CONFIG, XP, battleConfigFor, levelInfo, missionXp } from '@clg/core';
+import { DEFAULT_BATTLE_CONFIG, XP, battleConfigFor, booksInOrder, chaptersOf, levelInfo, missionXp } from '@clg/core';
 import type { BattleConfig, BossId, ChapterId, ContentBundle } from '@clg/core';
 import type { ContentIssue } from '../issues.ts';
 
@@ -45,19 +45,21 @@ export function winChance(config: BattleConfig, learner: Learner): number {
   return from(config.bossHp, config.playerHp, 0);
 }
 
-/** The level LEARNER has when they reach each boss, playing the chapters in order. */
+/** The level LEARNER has when they reach each boss, playing that book's chapters in order and no other book. */
 export function levelsAtBosses(bundle: ContentBundle): Map<BossId, number> {
   const levels = new Map<BossId, number>();
-  let xp = 0;
-  for (const chapter of bundle.chapters) {
-    for (const node of chapter.nodes) {
-      if (node.kind === 'quiz') xp += XP.quizCorrect * node.setSize * LEARNER.questions;
-      if (node.kind === 'mission') xp += missionXp(HINTS_PER_MISSION, false);
-    }
-    for (const node of chapter.nodes) {
-      if (node.kind !== 'boss') continue;
-      levels.set(node.bossId, levelInfo(xp).level);
-      xp += XP.boss;
+  for (const book of booksInOrder(bundle)) {
+    let xp = 0;
+    for (const chapter of chaptersOf(bundle, book.id)) {
+      for (const node of chapter.nodes) {
+        if (node.kind === 'quiz') xp += XP.quizCorrect * node.setSize * LEARNER.questions;
+        if (node.kind === 'mission') xp += missionXp(HINTS_PER_MISSION, false);
+      }
+      for (const node of chapter.nodes) {
+        if (node.kind !== 'boss') continue;
+        levels.set(node.bossId, levelInfo(xp).level);
+        xp += XP.boss;
+      }
     }
   }
   return levels;

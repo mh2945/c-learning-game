@@ -74,7 +74,7 @@ const chapter = (n: number, syntax: string[], lesson: string): LoadedChapter => 
     nodes: [{ id: `c0${n}-l`, kind: 'lesson', title: 'l', requires: [], body: lesson }],
   } as unknown as LoadedChapter['chapter'],
 });
-const content = (...chapters: LoadedChapter[]): LoadedContent => ({ chapters, templates: {}, missions: {}, bosses: {} });
+const content = (...chapters: LoadedChapter[]): LoadedContent => ({ books: [], chapters, templates: {}, missions: {}, bosses: {} });
 const check = (c: LoadedContent): string[] => checkSyntax(c, expandAll(c).expanded).map((i) => `${i.level} ${i.where}: ${i.message}`);
 const block = (code: string): string => `글\n\n\`\`\`c\n${code}\n\`\`\`\n`;
 const UNTAUGHT = (name: string): string =>
@@ -99,6 +99,18 @@ describe('checkSyntax', () => {
     expect(check(content(chapter(1, ['int'], block('int a;')), cpp(['std::cout', '::'], fenced)))).toEqual([]);
     expect(check(content(chapter(1, ['int'], block('int a;')), cpp(['::'], fenced)))).toEqual([`error 02-x/lessons/a.md:3: ${UNTAUGHT('std::cout')}`]);
     expect(check(content(cpp(['int'], block('int a;'))))).toEqual(['error 02-x/lessons/a.md:3: 이 장의 예제 코드는 ```cpp로 시작해야 합니다']);
+  });
+
+  it('counts what another book teaches only where the book is said to build on it', () => {
+    const c = content(chapter(1, ['int', 'while'], block('int a; while (a) a;')));
+    const other = JSON.parse(JSON.stringify(chapter(1, [], block('while (1) ;').replace('```c\n', '```cpp\n'))).replaceAll('c01', 'cpp01')) as LoadedChapter;
+    c.chapters.push({ ...other, file: 'cpp/chapters/01-x/chapter.yaml' });
+    const cpp = (assumes: string[]): LoadedContent => ({
+      ...c,
+      books: [{ file: 'cpp/book.yaml', assumes, book: { id: 'cpp', order: 2, title: 'C++ 비급서', mark: 'C++', small: null, great: null } }],
+    });
+    expect(check(cpp(['c']))).toEqual([]);
+    expect(check(cpp([]))).toEqual([`error 01-x/lessons/a.md:3: ${UNTAUGHT('while')}`]);
   });
 
   it('reads questions with the answer filled in, and missions', () => {

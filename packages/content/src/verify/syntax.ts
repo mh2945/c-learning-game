@@ -1,4 +1,4 @@
-import { languageOf, sourceText, tokenize, unifyLineEnds } from '@clg/core';
+import { bookIdOf, languageOf, sourceText, tokenize, unifyLineEnds } from '@clg/core';
 import type { Language, Token } from '@clg/core';
 import type { ExpandedTemplate } from '../expand/expand.ts';
 import type { ContentIssue } from '../issues.ts';
@@ -182,8 +182,14 @@ export function checkSyntax(content: LoadedContent, expanded: Readonly<Record<st
     issues.push({ level: 'error', where, message });
   };
   const programs = programsOf(content, expanded);
-  const taught = new Map<string, string>();
+  // What each book has taught so far: syntax name to chapter. A book also counts what the books it assumes teach.
+  const taughtBy = new Map<string, Map<string, string>>();
+  const assumed = new Map(content.books.map(({ book, assumes }) => [book.id, assumes]));
   for (const { file, chapter, syntax, lessonFiles } of content.chapters) {
+    const bookId = bookIdOf(chapter.id);
+    const own = taughtBy.get(bookId) ?? new Map<string, string>();
+    taughtBy.set(bookId, own);
+    const taught = new Map([...(assumed.get(bookId) ?? []).flatMap((id) => [...(taughtBy.get(id) ?? [])]), ...own]);
     const language = languageOf(chapter.id);
     for (const node of chapter.nodes) {
       if (node.kind !== 'lesson') continue;
@@ -203,7 +209,10 @@ export function checkSyntax(content: LoadedContent, expanded: Readonly<Record<st
       if (!isSyntaxName(name, language)) error(`${file} syntax`, `이 검사가 모르는 문법 이름입니다: ${name}`);
       else if (before !== undefined) error(`${file} syntax`, `이미 ${before}에서 가르친 문법입니다: ${name}`);
       else if (!shown.has(name)) error(`${file} syntax`, `이 장의 레슨에 나오지 않는 문법입니다: ${name}`);
-      if (before === undefined) taught.set(name, chapter.id);
+      if (before === undefined) {
+        taught.set(name, chapter.id);
+        own.set(name, chapter.id);
+      }
     }
     const reported = new Set<string>();
     for (const { where, code } of programs.get(chapter.id) ?? []) {
