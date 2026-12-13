@@ -1,7 +1,7 @@
 id: c22-boss
 name: 백지신군(白紙神君)
-hp: 300
-attack: 50
+hp: 200
+attack: 30
 templateIds:
   - c22-q-open-rule
   - c22-q-open-trace

@@ -1,7 +1,7 @@
 id: c10-boss
 name: 무주귀(無住鬼)
-hp: 170
-attack: 30
+hp: 150
+attack: 25
 templateIds:
   - c10-q-parts
   - c10-q-deref-trace

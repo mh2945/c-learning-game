@@ -8,6 +8,7 @@ import { planJobs } from './verify/jobs.ts';
 import { runJobs } from './verify/pool.ts';
 import type { DisposableRunner } from './verify/pool.ts';
 import type { RunCache } from './verify/cache.ts';
+import { checkBalance } from './verify/balance.ts';
 import { checkBundleParticles, checkParticles } from './verify/particles.ts';
 import { checkSyntax } from './verify/syntax.ts';
 import { checkStructure } from './verify/structure.ts';
@@ -54,6 +55,7 @@ export async function buildContent(opts: BuildOptions): Promise<BuildResult> {
     issues.push(
       ...checkStructure(assembled.bundle, new Set(drafts)),
       ...checkWidth(assembled.bundle),
+      ...checkBalance(assembled.bundle, new Set(drafts)),
       ...checkBundleParticles(assembled.bundle),
     );
   }

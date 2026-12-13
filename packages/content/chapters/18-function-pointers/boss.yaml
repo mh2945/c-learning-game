@@ -1,7 +1,7 @@
 id: c18-boss
 name: 괴뢰사(傀儡師)
-hp: 250
-attack: 45
+hp: 190
+attack: 25
 templateIds:
   - c18-q-declare-rule
   - c18-q-call-trace

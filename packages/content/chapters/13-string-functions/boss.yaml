@@ -1,7 +1,7 @@
 id: c13-boss
 name: 범람마(氾濫魔)
-hp: 200
-attack: 35
+hp: 170
+attack: 25
 templateIds:
   - c13-q-length-size
   - c13-q-length-cut

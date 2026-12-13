@@ -1,7 +1,7 @@
 id: c12-boss
 name: 무종가객(無終歌客)
-hp: 190
-attack: 35
+hp: 160
+attack: 25
 templateIds:
   - c12-q-null-rule
   - c12-q-cut

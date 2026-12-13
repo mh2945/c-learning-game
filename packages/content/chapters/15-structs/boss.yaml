@@ -1,7 +1,7 @@
 id: c15-boss
 name: 봉합사(縫合師)
-hp: 220
-attack: 40
+hp: 180
+attack: 25
 templateIds:
   - c15-q-define-rule
   - c15-q-member-trace

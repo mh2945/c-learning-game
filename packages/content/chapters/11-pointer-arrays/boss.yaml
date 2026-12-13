@@ -1,7 +1,7 @@
 id: c11-boss
 name: 축지객(縮地客)
-hp: 180
-attack: 35
+hp: 160
+attack: 25
 templateIds:
   - c11-q-decay-rule
   - c11-q-same-cell
