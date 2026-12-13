@@ -55,11 +55,11 @@ html:has(.battle) {
   max-height: var(--main-tall);
 }
 
-/* Casting (T11-r3): the code is the work now, so the step page always gets the 820px that hold 56 columns of
-   24px code (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the plate's
-   border and the page's padding and binding (56px): 815px, and a little to spare. Only in a window too narrow
-   for that beside the stage does the stage give way; it grows back the moment the cast ends, in time for the
-   blow. */
+/* Casting (T11-r3): the code is the work now, so the step page gets the 820px that hold 56 columns of 24px code
+   (12px each, 672px) beside the editor's gutters (63px) and line padding (24px), within the plate's border and
+   the page's padding and binding (56px): 815px, and a little to spare. Only in a window too narrow for that
+   beside the stage does the stage give way, down to 1x (below 1280px or so a long line scrolls in the editor
+   even then); it grows back the moment the cast ends, in time for the blow. */
 @media (min-width: 1024px) {
   .battle[data-phase='casting'] {
     --stage-w: round(down, min(var(--stage-tall), var(--room) - 820px), 320px);
