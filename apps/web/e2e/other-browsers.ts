@@ -177,16 +177,21 @@ try {
     const health = await inPage<[], RunnerHealth>(() => (window as unknown as RunnerWindow).__clg.runner.health());
     return `${health.compiler}; percents seen: ${[...seen].join(', ')}`;
   });
-  await step('a program runs, an endless one is stopped, a wild one is caught', async () => {
+  await step('programs in C and C++ run, an endless one is stopped, a wild one is caught', async () => {
     const run = (code: string): Promise<RunResponse> =>
       inPage((source) => (window as unknown as RunnerWindow).__clg.runner.run({ code: source }), code);
     const hello = await run('#include <stdio.h>\nint main(void){printf("안녕 %d\\n", 3);return 0;}');
     expectThat(hello.results[0]?.stdout === '안녕 3\n', JSON.stringify(hello));
+    const cpp = await inPage(
+      (source) => (window as unknown as RunnerWindow).__clg.runner.run({ code: source, language: 'cpp' }),
+      '#include <iostream>\n#include <stdexcept>\nint main() {\n  try { throw std::runtime_error("독"); }\n  catch (const std::exception& e) { std::cout << "잡음 " << e.what(); }\n  throw 1;\n}\n',
+    );
+    expectThat(cpp.results[0]?.stdout === '잡음 독' && /6번째 줄에서 던진/.test(cpp.results[0].crashReason ?? ''), JSON.stringify(cpp));
     const endless = await run('int main(void){for(;;){}}');
     expectThat(endless.results[0]?.outcome === 'timeout', JSON.stringify(endless));
     const wild = await run('int main(void){int a[2]={0};int i=5;return a[i];}');
     expectThat(wild.results[0]?.outcome === 'crash', JSON.stringify(wild));
-    return `hello compiled in ${Math.round(hello.compile.durationMs)} ms`;
+    return `hello compiled in ${Math.round(hello.compile.durationMs)} ms, C++ with its files in ${Math.round(cpp.compile.durationMs)} ms`;
   });
   await step('the game sets its own fonts', async () => {
     const faces = await inPage(async () => (await document.fonts.load('12px Galmuri11')).length);
