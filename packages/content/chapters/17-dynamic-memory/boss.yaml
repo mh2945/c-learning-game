@@ -1,7 +1,7 @@
 id: c17-boss
 name: 차용귀(借用鬼)
-hp: 240
-attack: 40
+hp: 180
+attack: 25
 templateIds:
   - c17-q-malloc-rule
   - c17-q-size-trace

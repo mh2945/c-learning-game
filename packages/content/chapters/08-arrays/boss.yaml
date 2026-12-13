@@ -1,7 +1,7 @@
 id: c08-boss
 name: 월장귀(越牆鬼)
-hp: 150
-attack: 30
+hp: 140
+attack: 25
 templateIds:
   - c08-q-init-rules
   - c08-q-array-assign

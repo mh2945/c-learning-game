@@ -1,7 +1,7 @@
 id: c19-boss
 name: 등롱행자(燈籠行者)
-hp: 260
-attack: 45
+hp: 190
+attack: 25
 templateIds:
   - c19-q-node-rule
   - c19-q-link-trace
